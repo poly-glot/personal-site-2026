@@ -151,6 +151,18 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .headline .highlight {
+    background: linear-gradient(
+      90deg,
+      var(--highlight-from),
+      var(--highlight-to)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .root:not([data-live]) .word {
     animation: reveal 300ms ease 1500ms backwards;

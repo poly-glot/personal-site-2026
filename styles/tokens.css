@@ -17,6 +17,9 @@
   --accent-fg: #010101;
   --accent-on-band: var(--accent);
   --diagram: #2193b0;
+  --highlight-from: #d6219c;
+  --highlight-peak: #f0437a;
+  --highlight-to: #8a3ff0;
   --mark: underline var(--accent) 2px;
   --mark-offset: 4px;
   --mark-display: underline var(--accent) 3px;
@@ -64,6 +67,9 @@
   --bg-2: #2a2a28;
   --fg: #f9f9f7;
   --fg-2: #e4e4e1;
+  --highlight-from: #ff7ac8;
+  --highlight-peak: #ff9a8b;
+  --highlight-to: #b794ff;
   --muted: #aaaaa0;
   --muted-2: #9a9a90;
   --rule: #343532;
@@ -81,6 +87,9 @@
     --bg-2: #2a2a28;
     --fg: #f9f9f7;
     --fg-2: #e4e4e1;
+    --highlight-from: #ff7ac8;
+    --highlight-peak: #ff9a8b;
+    --highlight-to: #b794ff;
     --muted: #aaaaa0;
     --muted-2: #9a9a90;
     --rule: #343532;

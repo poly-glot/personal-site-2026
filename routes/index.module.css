@@ -19,18 +19,62 @@
   row-gap: var(--s-2);
 }
 
-.lede {
-  color: var(--muted);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+@property --ink-1 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+@property --ink-2 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+@property --ink-3 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+@property --ink-4 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+@property --ink-5 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+@property --ink-6 {
+  inherits: false;
+  initial-value: 100%;
+  syntax: "<percentage>";
+}
+
+.statement {
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
   margin: 0;
-  max-width: 420px;
   text-box: trim-start cap alphabetic;
 }
 
-.lede strong {
-  color: var(--fg);
-  font-weight: 700;
+.proof {
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px
+    no-repeat;
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  margin: var(--s-3) 0 0;
 }
 
 .actions {
@@ -248,20 +292,110 @@
   }
 }
 
-@keyframes aside-in {
+@keyframes settle {
   from {
-    opacity: 0;
-    transform: translateY(var(--s-1));
+    opacity: 0.28;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .lede {
-    animation: aside-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 400ms backwards;
+@keyframes ink-1 {
+  from {
+    --ink-1: -12%;
+  }
+}
+
+@keyframes ink-2 {
+  from {
+    --ink-2: -12%;
+  }
+}
+
+@keyframes ink-3 {
+  from {
+    --ink-3: -12%;
+  }
+}
+
+@keyframes ink-4 {
+  from {
+    --ink-4: -12%;
+  }
+}
+
+@keyframes ink-5 {
+  from {
+    --ink-5: -12%;
+  }
+}
+
+@keyframes ink-6 {
+  from {
+    --ink-6: -12%;
+  }
+}
+
+@keyframes mark-draw {
+  from {
+    background-size: 0 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .statement {
+    --ghost: color-mix(in oklab, var(--fg) 26%, var(--bg));
+    animation:
+      ink-1 300ms cubic-bezier(0.3, 0, 0.2, 1) 300ms backwards,
+      ink-2 300ms cubic-bezier(0.3, 0, 0.2, 1) 450ms backwards,
+      ink-3 300ms cubic-bezier(0.3, 0, 0.2, 1) 600ms backwards,
+      ink-4 300ms cubic-bezier(0.3, 0, 0.2, 1) 750ms backwards,
+      ink-5 300ms cubic-bezier(0.3, 0, 0.2, 1) 900ms backwards,
+      ink-6 300ms cubic-bezier(0.3, 0, 0.2, 1) 1050ms backwards;
+    background:
+      linear-gradient(
+        90deg,
+        transparent var(--ink-1, 100%),
+        var(--ghost) calc(var(--ink-1, 100%) + 12%)
+      ) 0 0lh / 100% 1lh no-repeat,
+      linear-gradient(
+      90deg,
+      transparent var(--ink-2, 100%),
+      var(--ghost) calc(var(--ink-2, 100%) + 12%)
+    ) 0 1lh / 100% 1lh no-repeat,
+      linear-gradient(
+      90deg,
+      transparent var(--ink-3, 100%),
+      var(--ghost) calc(var(--ink-3, 100%) + 12%)
+    ) 0 2lh / 100% 1lh no-repeat,
+      linear-gradient(
+      90deg,
+      transparent var(--ink-4, 100%),
+      var(--ghost) calc(var(--ink-4, 100%) + 12%)
+    ) 0 3lh / 100% 1lh no-repeat,
+      linear-gradient(
+      90deg,
+      transparent var(--ink-5, 100%),
+      var(--ghost) calc(var(--ink-5, 100%) + 12%)
+    ) 0 4lh / 100% 1lh no-repeat,
+      linear-gradient(
+      90deg,
+      transparent var(--ink-6, 100%),
+      var(--ghost) calc(var(--ink-6, 100%) + 12%)
+    ) 0 5lh / 100% 1lh no-repeat,
+      linear-gradient(var(--fg), var(--fg));
+    background-clip: text;
+    color: transparent;
+  }
+
+  .proof {
+    animation: mark-draw 300ms cubic-bezier(0.3, 0, 0.2, 1) 900ms backwards;
+  }
+
+  .note {
+    animation: settle 350ms cubic-bezier(0.2, 0.8, 0.2, 1) 1050ms backwards;
   }
 
   .actions {
-    animation: aside-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 550ms backwards;
+    animation: settle 350ms cubic-bezier(0.2, 0.8, 0.2, 1) 1150ms backwards;
   }
 }
 
