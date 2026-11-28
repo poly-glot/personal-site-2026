@@ -7,6 +7,7 @@ import styles from "./HeadlineMotion.module.css";
 
 interface HeadlineMotionProps {
   headline: string;
+  highlights: string[];
   scales: string[];
 }
 
@@ -21,14 +22,17 @@ interface Spring {
 }
 
 interface Target extends Point {
+  tint?: number;
   weight: number;
 }
 
 interface Dot extends Body {
   weight: number;
   bow: number;
+  glow: number;
   jitter: number;
   rank: number;
+  tint: number;
 }
 
 interface WordSample {
@@ -101,6 +105,13 @@ const REST_SPEED = 0.05;
 const DOT_SPRING: Spring = { damping: 0.8, stiffness: 0.02 };
 const FRAME_SPRING: Spring = { damping: 0.85, stiffness: 0.008 };
 const VISIBLE_ALPHA = 0.01;
+const GLOW_DELAY_MS = 1400;
+const HEADLINE_GLOW_DELAY_MS = 900;
+const GLOW_SWEEP_MS = 500;
+const GLOW_DRIFT_MS = 2600;
+const GLOW_SPAN = 0.75;
+const GLOW_STOPS = ["--highlight-from", "--highlight-peak", "--highlight-to"];
+const STOP_STEPS = 16;
 
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -157,15 +168,48 @@ function cellCoverage(
   return alpha / (step * step * 255);
 }
 
-function inkedPoints(image: ImageData, step: number, dpr: number): Target[] {
+function highlightBox(text: HTMLElement, box: DOMRect): Box | null {
+  const rect = text.querySelector("[data-highlight]")?.getBoundingClientRect();
+  if (!rect) return null;
+
+  return {
+    bottom: rect.bottom - box.top,
+    left: rect.left - box.left,
+    right: rect.right - box.left,
+    top: rect.top - box.top,
+  };
+}
+
+function tintAt(
+  point: Point,
+  highlight: Box | null,
+  cell: number,
+): number | undefined {
+  if (!highlight) return undefined;
+
+  const { bottom, left, right, top } = highlight;
+  const inside = point.x >= left - cell && point.x <= right &&
+    point.y >= top - cell && point.y <= bottom;
+
+  return inside ? (point.x - left) / (right - left) : undefined;
+}
+
+function inkedPoints(
+  image: ImageData,
+  step: number,
+  dpr: number,
+  highlight: Box | null,
+): Target[] {
   const points: Target[] = [];
+  const cell = step / dpr;
 
   for (let y = 0; y < image.height; y += step) {
     for (let x = 0; x < image.width; x += step) {
       const weight = cellCoverage(image, x, y, step);
-      if (weight >= MIN_COVERAGE) {
-        points.push({ weight, x: x / dpr, y: y / dpr });
-      }
+      if (weight < MIN_COVERAGE) continue;
+
+      const point: Point = { x: x / dpr, y: y / dpr };
+      points.push({ ...point, tint: tintAt(point, highlight, cell), weight });
     }
   }
 
@@ -182,10 +226,11 @@ function sampleHeadline(
   let step = Math.max(1, Math.round((fontSize / GLYPH_ROWS) * dpr));
   if (!image) return { points: [], step };
 
-  let points = inkedPoints(image, step, dpr);
+  const highlight = highlightBox(headline, box);
+  let points = inkedPoints(image, step, dpr, highlight);
   while (points.length > MAX_DOTS) {
     step += 1;
-    points = inkedPoints(image, step, dpr);
+    points = inkedPoints(image, step, dpr, highlight);
   }
 
   return { points: points.sort(byColumn), step };
@@ -199,7 +244,9 @@ function sampleCaption(
 ): Target[] {
   const image = renderWords(caption, box, dpr);
 
-  return image ? inkedPoints(image, step, dpr) : [];
+  if (!image) return [];
+
+  return inkedPoints(image, step, dpr, highlightBox(caption, box));
 }
 
 function placeCaptions(captions: HTMLElement[], offsets: number[]): void {
@@ -210,6 +257,7 @@ function placeCaptions(captions: HTMLElement[], offsets: number[]): void {
 
 function offsetBy(points: Target[], origin: Point): Target[] {
   return points.map((point) => ({
+    tint: point.tint,
     weight: point.weight,
     x: point.x + origin.x,
     y: point.y + origin.y,
@@ -301,9 +349,11 @@ function buildDots(homes: Target[]): Dot[] {
 
   return homes.map((home, index) => ({
     bow: (Math.random() * 2 - 1) * BOW,
+    glow: 0,
     jitter: Math.random() * JITTER_MS,
     rank: index / count,
     pos: { x: home.x, y: home.y },
+    tint: 0,
     vel: { x: 0, y: 0 },
     weight: home.weight,
   }));
@@ -413,12 +463,52 @@ function paintFrame(
   paintPlus(ctx, centre, alpha * (1 - boxShare), accent);
 }
 
+function channels(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
+function blend(start: number[], end: number[], share: number): string {
+  const mixed = start.map((value, channel) =>
+    Math.round(value + (end[channel] - value) * share)
+  );
+
+  return `rgb(${mixed.join(" ")})`;
+}
+
+function buildPalette(
+  ctx: CanvasRenderingContext2D,
+  colours: string[],
+): string[] {
+  const stops = colours.map((colour) => {
+    ctx.fillStyle = colour;
+    return channels(ctx.fillStyle);
+  });
+
+  return stops.flatMap((stop, index) => {
+    const next = stops[(index + 1) % stops.length];
+
+    return Array.from(
+      { length: STOP_STEPS },
+      (_, step) => blend(stop, next, step / STOP_STEPS),
+    );
+  });
+}
+
+function glowColour(palette: string[], tint: number, drift: number): string {
+  const phase = tint * GLOW_SPAN - drift / GLOW_DRIFT_MS;
+  const share = phase - Math.floor(phase);
+
+  return palette[Math.floor(share * palette.length) % palette.length];
+}
+
 function paintDots(
   ctx: CanvasRenderingContext2D,
   dots: Dot[],
   pitch: number,
   ink: string,
   dpr: number,
+  palette: string[],
+  drift: number,
 ): void {
   const trails: Dot[] = [];
   ctx.fillStyle = ink;
@@ -432,8 +522,19 @@ function paintDots(
     const x = resting ? Math.round(pos.x * dpr) / dpr : pos.x;
     const y = resting ? Math.round(pos.y * dpr) / dpr : pos.y;
 
-    ctx.fillRect(x + inset, y + inset, size, size);
     if (speed >= STREAK_MIN_SPEED) trails.push(dot);
+    if (dot.glow < VISIBLE_ALPHA) {
+      ctx.fillRect(x + inset, y + inset, size, size);
+      continue;
+    }
+
+    ctx.globalAlpha = 1 - dot.glow;
+    ctx.fillRect(x + inset, y + inset, size, size);
+    ctx.globalAlpha = dot.glow;
+    ctx.fillStyle = glowColour(palette, dot.tint, drift);
+    ctx.fillRect(x + inset, y + inset, size, size);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = ink;
   }
 
   ctx.globalAlpha = STREAK_ALPHA;
@@ -467,6 +568,8 @@ function startEngine(surfaces: Surfaces, events: EngineEvents): Engine | null {
   let frameAlpha = 0;
   let ink = "";
   let accent = "";
+  let drift = 0;
+  let palette: string[] = [];
   let coloursReadAt = -STYLE_REFRESH_MS;
 
   const frameNear = restingAt({
@@ -515,6 +618,7 @@ function startEngine(surfaces: Surfaces, events: EngineEvents): Engine | null {
     const arriving = layout.targets[scene];
     const leaving = layout.targets[previous];
     const writesHeadline = scene === HEADLINE_SCENE;
+    const glowDelay = writesHeadline ? HEADLINE_GLOW_DELAY_MS : GLOW_DELAY_MS;
 
     for (let index = 0; index < dots.length; index++) {
       const dot = dots[index];
@@ -525,6 +629,12 @@ function startEngine(surfaces: Surfaces, events: EngineEvents): Engine | null {
       const homes = sinceChange >= lag ? arriving : leaving;
       if (pointer) pushFromPointer(dot, pointer);
       const home = homes[index];
+      if (homes === arriving) {
+        const lit = home.tint !== undefined &&
+          sinceChange >= glowDelay + home.tint * GLOW_SWEEP_MS;
+        if (home.tint !== undefined) dot.tint = home.tint;
+        dot.glow += ((lit ? 1 : 0) - dot.glow) * EASE;
+      }
       dot.weight += (home.weight - dot.weight) * EASE;
       springTo(dot, home, DOT_SPRING, dot.bow);
     }
@@ -547,13 +657,17 @@ function startEngine(surfaces: Surfaces, events: EngineEvents): Engine | null {
     coloursReadAt = now;
     ink = style.color;
     accent = style.getPropertyValue("--accent").trim();
+    palette = buildPalette(
+      ctx,
+      GLOW_STOPS.map((stop) => style.getPropertyValue(stop).trim()),
+    );
   };
 
   const paint = (now: number) => {
     refreshColours(now);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, layout.width, layout.height);
-    paintDots(ctx, dots, layout.pitch, ink, dpr);
+    paintDots(ctx, dots, layout.pitch, ink, dpr, palette, drift);
     paintFrame(ctx, frameNear.pos, frameFar.pos, frameAlpha, ink, accent);
   };
 
@@ -565,6 +679,7 @@ function startEngine(surfaces: Surfaces, events: EngineEvents): Engine | null {
     if (!paused) {
       clock = (clock + elapsed) % loopMs;
       sinceChange += elapsed;
+      drift += elapsed;
     }
 
     const due = Math.floor(clock / SCENE_MS);
@@ -637,12 +752,25 @@ function findSurfaces(
   return { canvas, captions, field, headline, root, stage };
 }
 
-function Words({ text }: { text: string }) {
+function Word({ word, highlight }: { word: string; highlight: string }) {
+  if (!highlight || !word.startsWith(highlight)) return <>{word}</>;
+
+  return (
+    <>
+      <span class={styles.highlight} data-highlight>{highlight}</span>
+      {word.slice(highlight.length)}
+    </>
+  );
+}
+
+function Words({ text, highlight }: { text: string; highlight: string }) {
   return (
     <>
       {text.split(" ").map((word, index) => (
         <Fragment key={index}>
-          <span class={styles.word} data-word>{word}</span>
+          <span class={styles.word} data-word>
+            <Word word={word} highlight={highlight} />
+          </span>
           {" "}
         </Fragment>
       ))}
@@ -651,7 +779,7 @@ function Words({ text }: { text: string }) {
 }
 
 export default function HeadlineMotion(
-  { headline, scales }: HeadlineMotionProps,
+  { headline, highlights, scales }: HeadlineMotionProps,
 ) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -704,13 +832,13 @@ export default function HeadlineMotion(
     >
       <div ref={stageRef} class={styles.stage}>
         <h1 ref={headlineRef} class={styles.headline}>
-          <Words text={headline} />
+          <Words text={headline} highlight={highlights[0] ?? ""} />
         </h1>
         <ol class={styles.scales}>
-          {scales.map((line) => (
+          {scales.map((line, index) => (
             <li class={styles.scale} data-scale-line key={line}>
               <span class={styles.scaleText}>
-                <Words text={line} />
+                <Words text={line} highlight={highlights[index + 1] ?? ""} />
               </span>
             </li>
           ))}

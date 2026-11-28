@@ -58,6 +58,8 @@ const SCALES = [
   "It scales across the enterprise.",
 ];
 
+const HIGHLIGHTS = ["AI", "prompt", "grows", "ships", "scales"];
+
 const HOW_I_WORK_ID = "how-i-work";
 
 interface Showcase {
@@ -99,14 +101,20 @@ export default define.page(function Home() {
         <div class={styles.fold} data-motion-field>
           <section class={styles.hero}>
             <div class={`container ${styles.heroGrid}`}>
-              <HeadlineMotion headline={HEADLINE} scales={SCALES} />
-              <div class={styles.aside}>
-                <p class={styles.lede}>
+              <HeadlineMotion
+                headline={HEADLINE}
+                highlights={HIGHLIGHTS}
+                scales={SCALES}
+              />
+              <div>
+                <p class={styles.statement}>
                   I'm a Principal Engineer at Inspired Thinking Group, working
                   on its product, Storyteq. There I built the foundations for
-                  its{" "}
-                  <strong>AI agents</strong>. That work belongs to my employer,
-                  so the projects here are my own products, built in public.
+                  its <span class={styles.proof}>AI agents</span>.
+                </p>
+                <p class={styles.note}>
+                  That work belongs to my employer, so the projects here are my
+                  own products, built in public.
                 </p>
                 <div class={styles.actions}>
                   <a class={styles.cta} href={`mailto:${CONTACT_EMAIL}`}>
