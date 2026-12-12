@@ -48,6 +48,8 @@ import ZigNeighbours from "@/components/diagrams/ZigNeighbours.tsx";
 import ZigLifecycle from "@/components/diagrams/ZigLifecycle.tsx";
 import ZigClusters from "@/components/diagrams/ZigClusters.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
 
 <Study>
 
@@ -114,21 +116,7 @@ import StoryRail from "@/islands/StoryRail.tsx";
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Making an old directory useful again." side="left" figure={{
-    "kind": "bars",
-    "unit": "links",
-    "decimals": 0,
-    "items": [
-      {
-        "label": "Archived by DMOZ in March 2017",
-        "value": 3573026
-      },
-      {
-        "label": "In DMOZSTYLE today",
-        "value": 3042241
-      }
-    ]
-  }}>
+<Scene num="01" label="The brief" title="Making an old directory useful again." side="left" bleed enlargeable={false} visual={<LaptopScene screenSrc="/img/work/zig-directory-dmoz.png" />}>
 
 **Context.** DMOZ, the Open Directory Project, organised the web into topics, curated by people. It closed in 2017. Its final archive held about 3.57 million links, but the experience of exploring it did not survive. The hierarchy mattered because it led visitors to things they had not known to search for.
 
@@ -152,7 +140,7 @@ import StoryRail from "@/islands/StoryRail.tsx";
 
 **Browse.** Fifteen top-level topics, from Arts to World, lead through 632,471 categories. The deepest sit fourteen levels below the root.
 
-**Search.** Describe what you want in a sentence. *Art in Japan about Buddhism* becomes three filters: art, Japan and Buddhism. Remove any filter to broaden the results. The search shows how it read the request.
+**Search.** Describe what you want in a sentence. [*Art in Japan about Buddhism*](https://directory.junaid.guru/search?q=art+in+japan+about+buddhism) becomes three filters: art, Japan and Buddhism. Remove any filter to broaden the results. The search shows how it read the request.
 
 **AI assistants.** Through the Model Context Protocol (MCP), they browse categories, search websites and answer questions about the collection, using the same data as visitors.
 
@@ -317,9 +305,11 @@ Nine of the ten were found by the keyword search, because their titles or descri
 
 **Facts index.** I built it alongside the search indexes. It records facts about each link, drawn from its address, its place in the directory and its title and description, following a simple ontology: the kinds of fact held and how they connect.
 
+**The ontology.** Every link is filed in one category, and each category sits inside another, which makes the tree. A link is hosted on a site, a host and a domain, all read from its address. People, organisations and religions are named in its title and description. Two rules connect these facts. A link is tied to a country by any of three routes: its domain ending, a category named for the country, or a place named in its text. A role such as politicians is not stored at all: it becomes the category names it stands for, such as Presidents and Prime Ministers, wherever they sit in the tree.
+
 ### Sites, hosts and domains.
 
-A domain is the registered name, a host is the name at the start of an address, and a site is the pages published as one website. Tripod shows why this matters: the directory holds 24,240 Tripod links across 17,475 hosts and 22,869 sites.
+A domain is the registered name, a host is the name at the start of an address, and a site is the pages published as one website. [Tripod](https://directory.junaid.guru/search?q=tripod.com) shows why this matters: the directory holds 24,240 Tripod links across 17,475 hosts and 22,869 sites.
 
 ### Countries and places.
 
@@ -339,13 +329,13 @@ These facts are useful for discovery, but they are not infallible, and false pos
 
 **Reading a sentence.** The search reads the query from left to right and takes the longest phrases it recognises as a site, country, religion, category or name. Each becomes a filter shown as a label above the results. Leftover words become text constraints. A query with no recognised filters falls back to ranked search.
 
-**Example.** *Art in Japan about Buddhism* becomes three filters. Remove Japan to broaden the results, or remove Buddhism to see more. There is no special syntax to learn.
+**Example.** [*Art in Japan about Buddhism*](https://directory.junaid.guru/search?q=art+in+japan+about+buddhism) becomes three filters. Remove Japan to broaden the results, or remove Buddhism to see more. There is no special syntax to learn.
 
-**Six types.** The filters cover sites (On imdb.com), countries (Tied to Japan), categories (In Arts), religions (About Buddhism), people and organisations (Naming Benazir Bhutto) and roles (People filed as Politicians). Thirty-six role words map to category names such as Presidents, Prime Ministers and MPs. The search finds those categories wherever they sit in the hierarchy.
+**Six types.** The filters cover sites (On imdb.com), countries (Tied to Japan), categories (In Arts), religions (About Buddhism), people and organisations (Naming [Benazir Bhutto](https://directory.junaid.guru/search?q=name%3A%22Benazir+Bhutto%22)) and roles (People filed as Politicians). Thirty-six role words map to category names such as Presidents, Prime Ministers and MPs. The search finds those categories wherever they sit in the hierarchy.
 
 ### Some examples from the live directory.
 
-**Live examples.** *Jazz festival* finds 319 links: 72 in the United States, 63 in France and 34 in the United Kingdom. *Biographies of politicians* finds 2,663 links across 872 sites, but the Games section has a Presidents category, so card-game pages can appear first. The system reads category names without enough context. Searching for IMDb also shows similar sites, filed in the same categories and led by rottentomatoes.com, all-reviews.com and tvguide.com. Smaller categories carry more weight, because they show a more specific relationship between sites.
+**Live examples.** *Jazz festival* finds 319 links: [72 in the United States](https://directory.junaid.guru/search?q=jazz+festival+in+the+united+states), [63 in France](https://directory.junaid.guru/search?q=jazz+festival+in+france) and [34 in the United Kingdom](https://directory.junaid.guru/search?q=jazz+festival+in+the+united+kingdom). [*Biographies of politicians*](https://directory.junaid.guru/search?q=biographies+of+politicians) finds 2,663 links across 872 sites, but the Games section has a Presidents category, so card-game pages can appear first. The system reads category names without enough context. [Searching for IMDb](https://directory.junaid.guru/search?q=imdb.com) also shows similar sites, filed in the same categories and led by rottentomatoes.com, all-reviews.com and tvguide.com. Smaller categories carry more weight, because they show a more specific relationship between sites.
 
 **Speed.** The filters add between zero and four milliseconds to site and name searches, and about 38 ms to category searches.
 
@@ -374,7 +364,7 @@ The server exposes six tools:
 - `find_related` finds similar sites, related names and categories.
 - `review_submission` handles the review of submitted websites.
 
-**Checks.** A query about Pakistan returns 1,735 links across 1,472 sites. I tested the tools against an [independent Python implementation](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/graph_facts.py) with nineteen questions. All nineteen answers matched.
+**Checks.** A [query about Pakistan](https://directory.junaid.guru/search?q=sites+in+pakistan) returns 1,735 links across 1,472 sites. I tested the tools against an [independent Python implementation](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/graph_facts.py) with nineteen questions. All nineteen answers matched.
 
 **Access.** Reading needs no account. Reviewing submissions needs an administrator to sign in. The website's account system issues the tokens, and the MCP service checks them against keys the website publishes, so the two share no secret. Only `review_submission` can change the directory.
 
@@ -386,55 +376,23 @@ The MCP endpoint is:
 
 Anyone with an account can submit a website through a four-step form and follow its progress. A submission stays pending and invisible until it is approved. Its embedding and facts are prepared when it arrives, so search is ready if it is approved.
 
-Administrators can approve, reject, move or delete links one at a time, or up to 200 at once. An approval can be reversed. Duplicate addresses are refused, first with a Bloom filter and then with an index of address hashes. An AI review also shows the directory's existing coverage of the domain: for IMDb, 10,832 approved links across 10,656 categories.
+Administrators can approve, reject, move or delete links one at a time, or up to 200 at once. An approval can be reversed. Duplicate addresses are refused, first with a Bloom filter and then with an index of address hashes. An AI review also shows the directory's existing coverage of the domain: for [IMDb](https://directory.junaid.guru/search?q=imdb.com), 10,832 approved links across 10,656 categories.
 
 </Scene>
 
-<Scene num="11" label="What works, what remains uncertain" title="A working system is not the same as a proven user experience." side="left" figure={{
-    "kind": "bars",
-    "unit": "searches that return the right link in the top ten",
-    "decimals": 0,
-    "items": [
-      {
-        "label": "Searches by a person's name",
-        "value": 92
-      },
-      {
-        "label": "Searches by topic",
-        "value": 40
-      }
-    ]
-  }}>
+<SceneRow>
 
-**Search quality.** The recall test ran on 91,995 links, and the directory now holds over three million. A check in October found the right link in the top ten for 92% of searches by a person's name, but only 40% of searches by topic. The full test set has not yet been run against the current directory.
+<Scene num="11" label="What works, what remains uncertain" title="A working system is not the same as a proven user experience." side="left" row>
 
-**Known gaps.** Keyword matching does not support phrases or spelling mistakes, and accented letters are not normalised, so `blüm` will not find `Blüm`. The entity model sometimes tags ordinary words as people, and category matching can misread context, as the Presidents category under Games shows.
+**Search quality.** On 12 December 2026 the 300 test lookups ran against all 3,042,241 links. The exact link each question was written about came back in the top ten 71% of the time, down from 91% on 91,995 links, because most descriptions now fit many sites. Judged on whether the results answer the question, [94% of lookups did](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#live-relevance-on-the-full-directory-live_lookupspy-2026-12-12), with three relevant sites in a typical top ten. Searches by a person's name find the right link about 90% of the time, but searches by topic only 40%.
+
+**Known gaps.** Keyword matching does not support phrases. Misspelt country, nationality, religion and role names are corrected, as [sites in pakiztan](https://directory.junaid.guru/search?q=sites+in+pakiztan) shows, but other misspelt words are not: [chees](https://directory.junaid.guru/search?q=chees) finds chemistry. An accented letter splits a word, so [müller](https://directory.junaid.guru/search?q=m%C3%BCller) also finds Möller and Höller. The entity model sometimes tags ordinary words as people, such as [Perl](https://directory.junaid.guru/search?q=name%3APerl) and [Topix](https://directory.junaid.guru/search?q=name%3ATopix), and category matching can misread context, as [the Presidents category under Games](https://directory.junaid.guru/search?q=role%3Apresidents) shows.
 
 **Operations.** Snapshots are written every hour. The file was 1.17 GB when first measured, and writing one pauses new writes for about 46 to 48 seconds. dmozdb has no encryption on the wire, so on the cluster it trusts the private network.
 
-**Open risk.** An unfiltered count across all three million links caused a production failure on 19 November 2026. The cause is fixed, but the query has not been run on production since. Until it is, the directory cannot report totals for the whole collection reliably.
-
-**Smaller issues.** The home and About pages say sixteen top-level categories, but there are fifteen. Every imported link shows the same Added date. The editor role does not yet grant any extra permissions.
-
-**No visitor data yet.** The benchmarks show that the system works under the measured conditions. They do not show how many people use the directory, or whether it helps them find sites they would have missed. Technical performance is measurable, but the product's value depends on the experience it gives the people using it.
-
 </Scene>
 
-<Scene num="12" label="What I learned" title="Measure the problem before committing to the solution." side="right" figure={{
-    "kind": "count",
-    "figures": [
-      {
-        "value": 311,
-        "decimals": 0,
-        "label": "Zig tests, run in CI alongside a style check"
-      },
-      {
-        "value": 0.907,
-        "decimals": 3,
-        "label": "recall at ten for hybrid search on the original 91,995-link dataset"
-      }
-    ]
-  }}>
+<Scene num="12" label="What I learned" title="Measure the problem before committing to the solution." side="left" row>
 
 **Test before building.** GraphRAG was an interesting alternative, but it did not beat hybrid search in the Python evaluation. Testing it there meant I did not build it in Zig.
 
@@ -446,6 +404,8 @@ Administrators can approve, reject, move or delete links one at a time, or up to
 
 </Scene>
 
+</SceneRow>
+
 <Chapter label="Closing" title="Bringing the pieces together" unnumbered>
 
 <div>
@@ -454,7 +414,7 @@ DMOZSTYLE began with an idea worth keeping: a web directory built around subject
 
 Making it work meant one storage layer, one search system and one shared set of facts, each shaped by the others. The database's memory limit shaped the indexes. The category hierarchy became a source of relevance. The facts made structured questions possible.
 
-What remains is proof: testing search against the full directory, making the facts more reliable, and measuring whether people find sites they would have missed.
+What remains is proof: better answers to questions about a topic, more reliable facts, and measuring whether people find sites they would have missed.
 
 </div>
 

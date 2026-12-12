@@ -640,3 +640,13 @@ such as `background-color`. Check scroll-driven work in Chrome and Firefox (a
 headless Firefox over WebDriver BiDi, stepping `scrollTo` with two frames per
 step), and animate the property that paints rather than a variable that feeds
 it.
+
+## A rule is done when it meets the viewport edge or another rule
+
+On the zig-directory case study the 11/12 row got a plain `border-top` and
+`border-bottom`, so both rules stopped at the text column while every other rule
+on the page bleeds edge to edge. A computed `1px solid` and a zoom on the middle
+of the line both passed; the break was at the right end (feedback/img_55). Any
+horizontal rule a section owns goes through `.bleed-rule` / `.bleed-divider`,
+and the check is a zoom on both ends of every rule, plus every place where a
+vertical rule should meet a horizontal one.
