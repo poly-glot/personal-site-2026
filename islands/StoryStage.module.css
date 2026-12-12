@@ -10,6 +10,10 @@
   position: relative;
 }
 
+.stage[data-bleed="true"] {
+  padding: 0;
+}
+
 .stage[data-tone="black"] {
   background: var(--stage-black);
 }
@@ -80,81 +84,6 @@
     height: auto;
     width: 100%;
   }
-}
-
-.bars {
-  display: grid;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  row-gap: var(--s-4);
-}
-
-.bar {
-  align-items: center;
-  column-gap: var(--s-2);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  row-gap: var(--s-1);
-}
-
-.barLabel {
-  color: var(--fg-2);
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-
-.track {
-  background: var(--rule);
-  border-radius: 999px;
-  grid-column: 1;
-  grid-row: 2;
-  height: 10px;
-  overflow: hidden;
-}
-
-.fill {
-  background: var(--diagram);
-  border-radius: inherit;
-  display: block;
-  height: 100%;
-  width: calc(var(--share, 0) * var(--reveal, 0) * 100%);
-}
-
-.barValue {
-  color: var(--fg);
-  font-family: var(--ff-mono);
-  font-size: var(--fs-mono);
-  font-variant-numeric: tabular-nums;
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.unit {
-  color: var(--muted);
-  list-style: none;
-}
-
-.counts {
-  display: grid;
-  row-gap: var(--s-5);
-}
-
-.count {
-  display: grid;
-  row-gap: var(--s-1);
-}
-
-.countValue {
-  color: var(--fg);
-  font-family: var(--ff-display);
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.countLabel {
-  color: var(--muted);
 }
 
 .steps {

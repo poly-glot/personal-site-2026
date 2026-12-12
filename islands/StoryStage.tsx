@@ -1,12 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { StoryFigure } from "@/src/types.ts";
-import { formatStoryNumber } from "@/src/story-numbers.ts";
 import styles from "./StoryStage.module.css";
 
-const COUNT_COMPLETE_AT = 0.45;
-const BAR_STAGGER = 0.12;
-const BAR_REVEAL_SPEED = 2.2;
 const EASE = 0.1;
 const SETTLE = 0.0005;
 
@@ -35,40 +31,15 @@ function paintGlyph(root: HTMLElement, progress: number): void {
 }
 
 function paint(root: HTMLElement, progress: number): void {
-  root.querySelectorAll<HTMLElement>("[data-fill]").forEach((fill, index) => {
-    const reveal = clamp(
-      progress * BAR_REVEAL_SPEED - index * BAR_STAGGER,
-      0,
-      1,
-    );
-    fill.style.setProperty("--reveal", reveal.toFixed(3));
-  });
-
-  root.querySelectorAll<HTMLElement>("[data-count]").forEach((node) => {
-    const ratio = clamp(progress / COUNT_COMPLETE_AT, 0, 1);
-    const value = Number(node.dataset.value) * ratio;
-    node.textContent = formatStoryNumber(value, Number(node.dataset.decimals));
-  });
-
   const steps = root.querySelectorAll<HTMLElement>("[data-step]");
   steps.forEach((step, index) => {
     step.dataset.on = String(progress >= index / steps.length);
   });
 }
 
-function sizeBars(root: HTMLElement): void {
-  const fills = Array.from(root.querySelectorAll<HTMLElement>("[data-fill]"));
-  const largest = Math.max(...fills.map((fill) => Number(fill.dataset.value)));
-  fills.forEach((fill) => {
-    fill.style.setProperty(
-      "--share",
-      (Number(fill.dataset.value) / largest).toFixed(4),
-    );
-  });
-}
-
 export default function StoryStage(
-  { children, enlargeable, figure, glyph, tone }: {
+  { bleed, children, enlargeable, figure, glyph, tone }: {
+    bleed?: boolean;
     children?: ComponentChildren;
     enlargeable?: boolean;
     figure?: StoryFigure;
@@ -83,7 +54,6 @@ export default function StoryStage(
     const scene = root?.closest<HTMLElement>("[data-scene]");
     if (!root || !scene) return;
 
-    sizeBars(root);
     const still = prefersStillMotion();
     if (still) {
       paint(root, 1);
@@ -120,54 +90,13 @@ export default function StoryStage(
     <div
       class={styles.stage}
       data-theme="dark"
+      data-bleed={bleed === true}
       data-tone={tone}
       ref={rootRef}
     >
       <span class={styles.glyph} aria-hidden="true">{glyph}</span>
       <div class={styles.figure}>
         {children}
-        {figure?.kind === "bars" && (
-          <ol class={styles.bars}>
-            {figure.items.map((item) => (
-              <li class={styles.bar} key={item.label}>
-                <span class={styles.barLabel}>{item.label}</span>
-                <span class={styles.track}>
-                  <span
-                    class={styles.fill}
-                    data-fill
-                    data-value={item.value}
-                  />
-                </span>
-                <span
-                  class={styles.barValue}
-                  data-count
-                  data-decimals={figure.decimals}
-                  data-value={item.value}
-                >
-                  {formatStoryNumber(item.value, figure.decimals)}
-                </span>
-              </li>
-            ))}
-            <li class={styles.unit}>{figure.unit}</li>
-          </ol>
-        )}
-        {figure?.kind === "count" && (
-          <div class={styles.counts}>
-            {figure.figures.map((item) => (
-              <div class={styles.count} key={item.label}>
-                <span
-                  class={styles.countValue}
-                  data-count
-                  data-decimals={item.decimals}
-                  data-value={item.value}
-                >
-                  {formatStoryNumber(item.value, item.decimals)}
-                </span>
-                <span class={styles.countLabel}>{item.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
         {figure?.kind === "flow" && (
           <ol class={styles.steps}>
             {figure.steps.map((step, index) => (

@@ -48,6 +48,7 @@
   color: var(--muted);
   display: flex;
   gap: var(--s-2);
+  position: relative;
   text-decoration: none;
 }
 
@@ -65,18 +66,11 @@
 }
 
 .label {
-  font-size: var(--fs-mono);
-  opacity: 0;
-  transform: translateX(-4px);
-  transition: opacity 200ms ease, transform 200ms ease;
-  white-space: nowrap;
-}
-
-.link:hover .label,
-.link:focus-visible .label {
-  color: var(--fg);
-  opacity: 1;
-  transform: translateX(0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
 }
 
 .link[data-state="passed"] .dot {

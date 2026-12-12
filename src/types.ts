@@ -156,18 +156,4 @@ export interface Box {
 
 export type Shade = (u: number, v: number) => number;
 
-export interface StoryBar {
-  label: string;
-  value: number;
-}
-
-export interface StoryCount {
-  decimals: number;
-  label: string;
-  value: number;
-}
-
-export type StoryFigure =
-  | { kind: "bars"; unit: string; decimals: number; items: StoryBar[] }
-  | { kind: "count"; figures: StoryCount[] }
-  | { kind: "flow"; steps: string[] };
+export type StoryFigure = { kind: "flow"; steps: string[] };
