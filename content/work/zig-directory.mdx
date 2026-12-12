@@ -128,15 +128,12 @@ import SceneRow from "@/components/story/SceneRow.tsx";
 
 </Scene>
 
-<Scene num="02" label="The product" title="Two ways to discover the web." side="right" figure={{
-    "kind": "flow",
-    "steps": [
-      "Browse 632,471 categories from fifteen topics",
-      "Describe what you want in a sentence",
-      "Ask an AI assistant through MCP",
-      "Submit a site for review"
-    ]
-  }}>
+<Scene num="02" label="The product" title="Two ways to discover the web." side="right" steps={[
+    "Browse 632,471 categories from fifteen topics",
+    "Describe what you want in a sentence",
+    "Ask an AI assistant through MCP",
+    "Submit a site for review"
+]}>
 
 **Browse.** Fifteen top-level topics, from Arts to World, lead through 632,471 categories. The deepest sit fourteen levels below the root.
 
@@ -382,7 +379,7 @@ Administrators can approve, reject, move or delete links one at a time, or up to
 
 <SceneRow>
 
-<Scene num="11" label="What works, what remains uncertain" title="A working system is not the same as a proven user experience." side="left" row>
+<Scene num="11" label="What works, what remains uncertain" title="A working system is not the same as a proven user experience." side="left">
 
 **Search quality.** On 12 December 2026 the 300 test lookups ran against all 3,042,241 links. The exact link each question was written about came back in the top ten 71% of the time, down from 91% on 91,995 links, because most descriptions now fit many sites. Judged on whether the results answer the question, [94% of lookups did](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#live-relevance-on-the-full-directory-live_lookupspy-2026-12-12), with three relevant sites in a typical top ten. Searches by a person's name find the right link about 90% of the time, but searches by topic only 40%.
 
@@ -392,7 +389,7 @@ Administrators can approve, reject, move or delete links one at a time, or up to
 
 </Scene>
 
-<Scene num="12" label="What I learned" title="Measure the problem before committing to the solution." side="left" row>
+<Scene num="12" label="What I learned" title="Measure the problem before committing to the solution." side="left">
 
 **Test before building.** GraphRAG was an interesting alternative, but it did not beat hybrid search in the Python evaluation. Testing it there meant I did not build it in Zig.
 

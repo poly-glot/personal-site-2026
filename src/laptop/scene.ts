@@ -7,11 +7,8 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import {
-  FUNCTION_ROW_DEPTH,
-  KEY_ROWS,
-  type KeyRow,
-} from "@/src/laptop/keyboard.ts";
+import { FUNCTION_ROW_DEPTH, KEY_ROWS } from "@/src/laptop/keyboard.ts";
+import { UI_FONT } from "@/src/laptop/screen.ts";
 import { poseAt } from "@/src/laptop/timeline.ts";
 
 export interface LaptopScene {
@@ -46,7 +43,6 @@ const KEYBOARD_DEPTH = KEY_ROWS.reduce((sum, row) => sum + row.depth, 0);
 const KEYBOARD_BACK = -0.93;
 const KEYBOARD_Z = KEYBOARD_BACK + KEYBOARD_DEPTH / 2;
 const LEGEND_SCALE = 2048 / KEYBOARD_WIDTH;
-const UI_FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
 
 const TABLE_WIDTH = 60;
 const TABLE_DEPTH = 24;
@@ -165,7 +161,7 @@ function faceDown<T extends THREE.Object3D>(
 function layoutKeys(): KeyPlacement[] {
   const placements: KeyPlacement[] = [];
   let rowBack = 0;
-  KEY_ROWS.forEach((row: KeyRow) => {
+  KEY_ROWS.forEach((row) => {
     let keyLeft = 0;
     row.keys.forEach((keyCap) => {
       const width = keyCap.units * KEY_UNIT;

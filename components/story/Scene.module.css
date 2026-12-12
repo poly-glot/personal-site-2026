@@ -1,7 +1,3 @@
-.scene.inRow {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .scene {
   align-items: start;
   column-gap: 0;

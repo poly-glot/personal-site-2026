@@ -1,5 +1,4 @@
 import type { ComponentChildren } from "preact";
-import type { StoryFigure } from "@/src/types.ts";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import StoryStage from "@/islands/StoryStage.tsx";
 import styles from "./Scene.module.css";
@@ -8,11 +7,10 @@ interface SceneProps {
   children: ComponentChildren;
   bleed?: boolean;
   enlargeable?: boolean;
-  figure?: StoryFigure;
   label: string;
   num: string;
-  row?: boolean;
   side: "left" | "right";
+  steps?: string[];
   title: string;
   visual?: ComponentChildren;
 }
@@ -22,11 +20,10 @@ export default function Scene(
     bleed,
     children,
     enlargeable = true,
-    figure,
     label,
     num,
-    row,
     side,
+    steps,
     title,
     visual,
   }: SceneProps,
@@ -37,7 +34,7 @@ export default function Scene(
 
   return (
     <section
-      class={`${styles.scene} ${sideClass}${row ? ` ${styles.inRow}` : ""}`}
+      class={`${styles.scene} ${sideClass}`}
       data-scene
       id={`scene-${num}`}
     >
@@ -53,14 +50,14 @@ export default function Scene(
         <h2 class={`${styles.title} display`}>{title}</h2>
         <div class={styles.body}>{children}</div>
       </div>
-      {(figure !== undefined || visual !== undefined) && (
+      {(steps !== undefined || visual !== undefined) && (
         <div class={styles.stageSlot}>
           <div class={styles.stageSticky}>
             <StoryStage
               bleed={bleed}
               enlargeable={canEnlarge}
-              figure={figure}
               glyph={num}
+              steps={steps}
               tone={tone}
             >
               {visual !== undefined && (

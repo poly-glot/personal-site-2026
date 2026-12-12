@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { LaptopScene as Stage } from "@/src/laptop/scene.ts";
 import { OPEN_STILL_TIME, SHUT_TIME, timeAt } from "@/src/laptop/timeline.ts";
-import { canRunWebGL2 } from "@/src/webgl.ts";
 import styles from "./LaptopScene.module.css";
 
 interface LaptopSceneProps {
@@ -13,6 +12,14 @@ type Mode = "checking" | "animated" | "still";
 const EASE = 0.1;
 const SETTLE = 0.0005;
 const SLIDER_STEPS = 1000;
+
+function canRunWebGL2(): boolean {
+  const context = document.createElement("canvas").getContext("webgl2");
+  if (context === null) return false;
+
+  context.getExtension("WEBGL_lose_context")?.loseContext();
+  return true;
+}
 
 export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
   const frameRef = useRef<HTMLDivElement>(null);

@@ -5,6 +5,10 @@
   padding-right: var(--bleed-right);
 }
 
+.row > section {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .row > :last-child {
   border-left: 1px solid var(--rule);
 }

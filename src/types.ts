@@ -155,5 +155,3 @@ export interface Box {
 }
 
 export type Shade = (u: number, v: number) => number;
-
-export type StoryFigure = { kind: "flow"; steps: string[] };

@@ -3,7 +3,7 @@ const PAGE_HEIGHT = 1200;
 const CORNER_RADIUS = 26;
 const MENU_BAR = 44;
 const TOOLBAR = 76;
-const UI_FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+export const UI_FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
 const MENU_WORDS = [
   "Browser",
   "File",
@@ -76,7 +76,7 @@ function drawPage(
   context.drawImage(page, (PAGE_WIDTH - width) / 2, top, width, height);
 }
 
-export function paintDesktop(page: HTMLImageElement): HTMLCanvasElement {
+function paintDesktop(page: HTMLImageElement): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = PAGE_WIDTH;
   canvas.height = PAGE_HEIGHT;

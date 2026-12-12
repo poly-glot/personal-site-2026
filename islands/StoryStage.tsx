@@ -1,6 +1,5 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import type { StoryFigure } from "@/src/types.ts";
 import styles from "./StoryStage.module.css";
 
 const EASE = 0.1;
@@ -38,12 +37,12 @@ function paint(root: HTMLElement, progress: number): void {
 }
 
 export default function StoryStage(
-  { bleed, children, enlargeable, figure, glyph, tone }: {
+  { bleed, children, enlargeable, glyph, steps, tone }: {
     bleed?: boolean;
     children?: ComponentChildren;
     enlargeable?: boolean;
-    figure?: StoryFigure;
     glyph: string;
+    steps?: string[];
     tone: "black" | "graphite";
   },
 ) {
@@ -97,9 +96,9 @@ export default function StoryStage(
       <span class={styles.glyph} aria-hidden="true">{glyph}</span>
       <div class={styles.figure}>
         {children}
-        {figure?.kind === "flow" && (
+        {steps !== undefined && (
           <ol class={styles.steps}>
-            {figure.steps.map((step, index) => (
+            {steps.map((step, index) => (
               <li class={styles.step} data-step key={step} data-on="false">
                 <span class={styles.stepIndex}>
                   {String(index + 1).padStart(2, "0")}
