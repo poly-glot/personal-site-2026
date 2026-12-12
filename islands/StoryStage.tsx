@@ -34,7 +34,7 @@ function paintGlyph(root: HTMLElement, progress: number): void {
   );
 }
 
-function paint(root: HTMLElement, scene: HTMLElement, progress: number): void {
+function paint(root: HTMLElement, progress: number): void {
   root.querySelectorAll<HTMLElement>("[data-fill]").forEach((fill, index) => {
     const reveal = clamp(
       progress * BAR_REVEAL_SPEED - index * BAR_STAGGER,
@@ -54,8 +54,6 @@ function paint(root: HTMLElement, scene: HTMLElement, progress: number): void {
   steps.forEach((step, index) => {
     step.dataset.on = String(progress >= index / steps.length);
   });
-
-  scene.dataset.stageProgress = progress.toFixed(3);
 }
 
 function sizeBars(root: HTMLElement): void {
@@ -67,10 +65,6 @@ function sizeBars(root: HTMLElement): void {
       (Number(fill.dataset.value) / largest).toFixed(4),
     );
   });
-}
-
-function openDiagramDialog(root: HTMLElement | null): void {
-  root?.querySelector<HTMLDialogElement>("dialog")?.showModal();
 }
 
 export default function StoryStage(
@@ -92,7 +86,7 @@ export default function StoryStage(
     sizeBars(root);
     const still = prefersStillMotion();
     if (still) {
-      paint(root, scene, 1);
+      paint(root, 1);
       paintGlyph(root, 0.5);
     }
 
@@ -106,7 +100,7 @@ export default function StoryStage(
       if (still) return;
       const target = sceneProgress(scene);
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
-      paint(root, scene, shown);
+      paint(root, shown);
       paintGlyph(root, shown);
       if (Math.abs(target - shown) > SETTLE) schedule();
     };
@@ -191,7 +185,9 @@ export default function StoryStage(
         <button
           aria-label="Enlarge diagram"
           class={styles.enlarge}
-          onClick={() => openDiagramDialog(rootRef.current)}
+          onClick={() =>
+            rootRef.current?.querySelector<HTMLDialogElement>("dialog")
+              ?.showModal()}
           type="button"
         >
           Enlarge

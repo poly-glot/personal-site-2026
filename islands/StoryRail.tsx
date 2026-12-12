@@ -40,13 +40,9 @@ export default function StoryRail({ scenes }: { scenes: StoryRailScene[] }) {
     const paint = () => {
       frame = 0;
       rail.style.setProperty("--progress", overallProgress().toFixed(4));
-      const active = activeSceneId(scenes);
+      const current = scenes.findIndex((s) => s.id === activeSceneId(scenes));
       rail.querySelectorAll<HTMLElement>("[data-scene-link]").forEach(
-        (link) => {
-          const index = scenes.findIndex((s) =>
-            s.id === link.dataset.sceneLink
-          );
-          const current = scenes.findIndex((s) => s.id === active);
+        (link, index) => {
           link.dataset.state = index < current
             ? "passed"
             : index === current

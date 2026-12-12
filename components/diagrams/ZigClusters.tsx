@@ -76,17 +76,10 @@ const FAR_NAMES: readonly string[] = [
   "Too few links",
 ];
 
-const PLACEHOLDER_RANKS: ReadonlySet<number> = new Set([
-  7,
-  8,
-  12,
-  17,
-  32,
-  43,
-  53,
-  57,
-  58,
-  64,
+const PLACEHOLDER_NAMES: ReadonlySet<string> = new Set([
+  "Too few links",
+  "No sample links",
+  "Mixed",
 ]);
 
 const COLS = 4;
@@ -141,7 +134,6 @@ function NameTile(
     y: number;
   },
 ) {
-  const placeholder = PLACEHOLDER_RANKS.has(rank);
   const baseline = y + TILE_H / 2 + NAME_SHIFT;
 
   return (
@@ -157,7 +149,7 @@ function NameTile(
         y={baseline}
       />
       <Label
-        faint={!focal || placeholder}
+        faint={!focal || PLACEHOLDER_NAMES.has(name)}
         kind="micro"
         text={name}
         x={x + NAME_DX}

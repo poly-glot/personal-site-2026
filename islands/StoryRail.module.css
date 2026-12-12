@@ -32,8 +32,10 @@
 
 .list::after {
   background: var(--fg);
-  height: calc(var(--progress, 0) * 100%);
-  transition: height 120ms linear;
+  height: 100%;
+  transform: scaleY(var(--progress, 0));
+  transform-origin: top;
+  transition: transform 120ms linear;
 }
 
 .item {
