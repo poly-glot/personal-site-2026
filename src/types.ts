@@ -31,6 +31,7 @@ export type WorkAbstract =
 export type WorkKind = "study" | "client";
 
 export type WorkLayout = "prose" | "chapters";
+export type WorkHeroTheme = "dark";
 
 export interface BlogPost {
   id: string;
@@ -58,6 +59,7 @@ export interface WorkProject {
   role?: string;
   kind?: WorkKind;
   layout?: WorkLayout;
+  heroTheme?: WorkHeroTheme;
   stack: string[];
   domains: string[];
   year: number;

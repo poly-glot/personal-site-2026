@@ -1,4 +1,6 @@
 .player {
+  background-color: var(--edge, transparent);
+  transition: background-color 400ms linear;
   --media-control-background: transparent;
   --media-control-hover-background: transparent;
   --media-font-family: var(--ff-mono);

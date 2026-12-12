@@ -5,6 +5,7 @@ import { proseComponents } from "@/components/Prose/proseComponents.tsx";
 import { studyComponents } from "@/components/study/kit.tsx";
 import TagLinks from "@/components/TagLinks/TagLinks.tsx";
 import BrowserThumb from "@/components/hero/BrowserThumb/BrowserThumb.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 import Lightbox from "@/islands/Lightbox.tsx";
 import { Github } from "@/components/Icons/Icons.tsx";
 import type { ComponentChildren, ComponentType } from "preact";
@@ -104,41 +105,84 @@ function Film({ project }: ProjectSlot) {
   );
 }
 
+function Screen({ project }: ProjectSlot) {
+  if (!project.video) return <Film project={project} />;
+
+  return (
+    <div class={`${styles.screen} bleed-rule`} id="film">
+      <CaseVideo
+        label={`${project.name}: ${project.tagline}`}
+        matchEdges
+        video={project.video}
+      />
+    </div>
+  );
+}
+
 function StudyHero({ project }: ProjectSlot) {
   const story = Object.entries(project.story ?? {});
 
+  const intro = (
+    <div class={styles.heroIntro}>
+      <h1 class={`${styles.heroTitle} display`}>{project.name}</h1>
+      <p class={styles.tagline}>{project.tagline}</p>
+      {story.length === 0 && <p class={styles.heroLede}>{project.summary}</p>}
+      <div class={styles.heroActions}>
+        <VisitLink project={project} />
+        <SourceLink project={project} />
+      </div>
+    </div>
+  );
+
+  const film = (
+    <div class={styles.heroFilm}>
+      {project.heroTheme
+        ? <Screen project={project} />
+        : <Film project={project} />}
+    </div>
+  );
+
+  const facts = (
+    <dl class={`${styles.heroFacts} bleed-divider-top`}>
+      <HeroFact label="Client">
+        <div class={styles.heroClient}>
+          <span>{clientLine(project)}</span>
+          <TagLinks
+            label="Domain"
+            tags={project.domains}
+            hrefFor={domainHref}
+          />
+        </div>
+      </HeroFact>
+      {story.map(([label, line]) => (
+        <HeroFact label={label} key={label}>{line}</HeroFact>
+      ))}
+      <HeroFact label="Stack">
+        <TagLinks label="Stack" tags={project.stack} hrefFor={stackHref} />
+      </HeroFact>
+    </dl>
+  );
+
+  if (project.heroTheme) {
+    return (
+      <header
+        class={`${styles.hero} ${styles.heroBand} bleed-panel`}
+        data-theme={project.heroTheme}
+      >
+        {film}
+        <div class={styles.heroDetail}>
+          {intro}
+          {facts}
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header class={styles.hero}>
-      <div class={styles.heroIntro}>
-        <h1 class={`${styles.heroTitle} display`}>{project.name}</h1>
-        <p class={styles.tagline}>{project.tagline}</p>
-        {story.length === 0 && <p class={styles.heroLede}>{project.summary}</p>}
-        <div class={styles.heroActions}>
-          <VisitLink project={project} />
-          <SourceLink project={project} />
-        </div>
-      </div>
-      <div class={styles.heroFilm}>
-        <Film project={project} />
-      </div>
-      <dl class={`${styles.heroFacts} bleed-divider-top`}>
-        <HeroFact label="Client">
-          <div class={styles.heroClient}>
-            <span>{clientLine(project)}</span>
-            <TagLinks
-              label="Domain"
-              tags={project.domains}
-              hrefFor={domainHref}
-            />
-          </div>
-        </HeroFact>
-        {story.map(([label, line]) => (
-          <HeroFact label={label} key={label}>{line}</HeroFact>
-        ))}
-        <HeroFact label="Stack">
-          <TagLinks label="Stack" tags={project.stack} hrefFor={stackHref} />
-        </HeroFact>
-      </dl>
+      {intro}
+      {film}
+      {facts}
     </header>
   );
 }
