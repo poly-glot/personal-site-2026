@@ -17,7 +17,6 @@ stack:
   - Fresh
   - Preact
   - Python
-  - Kubernetes
 domains:
   - Directory
 year: 2026
@@ -33,290 +32,439 @@ video:
   captions: /video/zig-directory.vtt
 ---
 
-import BarChart from "@/components/diagrams/BarChart.tsx";
+import Scene from "@/components/story/Scene.tsx";
+import Interlude from "@/components/story/Interlude.tsx";
+import Wish from "@/components/story/Wish.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
-import DurableWrite from "@/components/diagrams/DurableWrite.tsx";
-import ZigDepth from "@/components/diagrams/ZigDepth.tsx";
-import ZigLifecycle from "@/components/diagrams/ZigLifecycle.tsx";
-import ZigNeighbours from "@/components/diagrams/ZigNeighbours.tsx";
-import ZigOntology from "@/components/diagrams/ZigOntology.tsx";
-import ZigRanking from "@/components/diagrams/ZigRanking.tsx";
-import ZigRerank from "@/components/diagrams/ZigRerank.tsx";
 import ZigRunning from "@/components/diagrams/ZigRunning.tsx";
 import ZigSentence from "@/components/diagrams/ZigSentence.tsx";
+import ZigOntology from "@/components/diagrams/ZigOntology.tsx";
+import DurableWrite from "@/components/diagrams/DurableWrite.tsx";
+import ZigDepth from "@/components/diagrams/ZigDepth.tsx";
 import ZigWriteSpeed from "@/components/diagrams/ZigWriteSpeed.tsx";
+import ZigRanking from "@/components/diagrams/ZigRanking.tsx";
+import ZigRerank from "@/components/diagrams/ZigRerank.tsx";
+import ZigNeighbours from "@/components/diagrams/ZigNeighbours.tsx";
+import ZigLifecycle from "@/components/diagrams/ZigLifecycle.tsx";
+import ZigClusters from "@/components/diagrams/ZigClusters.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
 
 <Study>
 
-<Chapter label="The brief" title="Make the old web directory usable again." lede="DMOZ, the Open Directory Project, was a directory of the web that people built by hand, filing each site in a tree of topics. It closed in 2017, and its last archive lists about 3.57 million links. I built DMOZSTYLE to make that directory usable again, for people looking for a site and for the AI assistants that now look on their behalf. People had to be able to find a site by describing it in a plain sentence, and every answer would come from a database of my own." />
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The product"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "The scale and the constraints"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "The search problem"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "Building the database"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "Making search work at three million links"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "Keeping it fast at scale"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "Understanding what each link is about"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
+    "label": "Turning a sentence into something searchable"
+  },
+  {
+    "id": "scene-10",
+    "num": "10",
+    "label": "One directory, several ways to use it"
+  },
+  {
+    "id": "scene-11",
+    "num": "11",
+    "label": "What works, what remains uncertain"
+  },
+  {
+    "id": "scene-12",
+    "num": "12",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The outcome" title="People find a site among three million links by walking down the topics or asking in a sentence." dark>
-<Board>
-  <Screen size="lead" src="/img/work/zig-directory/board/home.webp" w={1600} h={900} alt="The DMOZSTYLE home page: the headline A hand-curated directory of the open web, a line about Zig and editor-vetted links, Browse the index and How it works buttons, and a search box beside 3,042,241 indexed links and 632,471 categories." />
-  <Screen size="lead" src="/img/work/zig-directory/board/category.webp" w={1600} h={900} alt="The Animation category page: a Directory, Arts and Animation breadcrumb, the heading Animation beside a panel of 21 subcategories, 5,976 indexed links, 5 direct links and 1,882 in the subtree." />
-  <Screen size="phone" src="/img/work/zig-directory/board/home-phone.webp" w={804} h={1880} alt="The home page on a phone: the headline A hand-curated directory of the open web, the Browse the index button, a search box with trending topics, and the counts of 3,042,241 indexed links and 632,471 categories." />
-  <Screen size="lead" src="/img/work/zig-directory/board/link-record.webp" w={1600} h={900} alt="A link record: the heading The Sculpture Center with its web address, its category path and a short description, beside a Record panel showing the ID DMZ-0150000, the status Approved and the review date." />
-  <Screen size="lead" src="/img/work/zig-directory/board/search-words.webp" w={1600} h={900} alt="The search page for the single word jazz, with the headline Find a site by describing it and a note that it is showing 50 categories and 50 links." />
-  <Screen src="/img/work/zig-directory/board/about.webp" w={1600} h={900} alt="The About page: the centred headline A reference implementation, a paragraph on the custom Zig database server, and the start of the Four principles section." />
-  <Screen src="/img/work/zig-directory/board/topic.webp" w={1600} h={900} alt="The Arts topic page: a Directory and Arts breadcrumb, the heading Arts beside a panel of 38 subcategories, 153,324 indexed links and 35,947 in the subtree, and the start of Browse by subcategory." />
-  <Screen src="/img/work/zig-directory/board/subcategory.webp" w={1600} h={900} alt="The Anime subcategory page: a four-step breadcrumb from Directory to Anime, the heading Anime beside a panel of 18 subcategories, 3,667 indexed links and 1,015 in the subtree." />
-  <Screen src="/img/work/zig-directory/board/deepest-category.webp" w={1600} h={900} alt="The Instytut Telekomunikacji category, fourteen levels down: a breadcrumb that wraps over two lines from World through Warszawa and Politechnika Warszawska, beside a panel showing no subcategories and one link." />
-  <Screen src="/img/work/zig-directory/board/login.webp" w={1600} h={900} alt="The editor sign-in page: a black Welcome back panel listing what editors do, beside a white Editor sign-in form with email and password boxes, a Sign in button and a Create account link." />
-  <Screen src="/img/work/zig-directory/board/register.webp" w={1600} h={900} alt="The create account page: the heading Create your editor account, a line saying account creation is open, and a form with display name, handle, email, password and confirm password boxes." />
-  <Screen src="/img/work/zig-directory/board/privacy.webp" w={1600} h={900} alt="The Privacy page: the heading Privacy, a line saying DMOZSTYLE collects the minimum data and does not share it, a contents list, and the start of the Data collected section." />
-  <Screen src="/img/work/zig-directory/board/terms.webp" w={1600} h={900} alt="The Terms of use page: the heading Terms of use, a line saying the terms are short on purpose, a contents list, and the start of the Acceptable use section." />
-  <Screen size="phone" src="/img/work/zig-directory/board/search-phone.webp" w={804} h={1880} alt="The search page on a phone for art in japan about buddhism: a count of 8 links on 8 sites, a Matching links heading, and three chips, Tied to Japan, About Buddhism and Mentioning art, above the first result." />
-</Board>
-</Chapter>
+<Scene num="01" label="The brief" title="Making an old directory useful again." side="left" figure={{
+    "kind": "bars",
+    "unit": "links",
+    "decimals": 0,
+    "items": [
+      {
+        "label": "Archived by DMOZ in March 2017",
+        "value": 3573026
+      },
+      {
+        "label": "In DMOZSTYLE today",
+        "value": 3042241
+      }
+    ]
+  }}>
 
-<Chapter label="Strategy" title="Help people find a site among DMOZ&apos;s three million links, however they ask." lede="Behind the pages above is one archive of DMOZ links. A directory is only worth keeping if people can find a site in it, and people ask in different ways. Some click down a tree of topics, some type a sentence, and some send an AI assistant to look. So the product has two jobs. It has to answer each of those well, and it has to keep every link safe in a database I built and run myself." split>
-<Split reverse>
-<Steps>
-  <Step open name="The aim" hint="find a site, however you ask">Winning means a person looking for a site finds it in the directory, whether they walk down the topics, describe the site in a sentence or ask an AI assistant to look for them. DMOZSTYLE is my own product, built to serve those people and to run on a database I wrote myself in Zig.</Step>
-  <Step name="Where to play" hint="visitors, AI assistants, submitters and admins">I built it for four kinds of user. Visitors browse fifteen topics, from Arts to World, down into 632,471 categories, or describe a site in their own words. Reading needs no account, and the reading pages load one script at most. AI assistants ask the same questions through MCP, the Model Context Protocol. Anyone who signs up can send in a link through a four-step form and follow it on their own dashboard. Admins approve or reject those links, and can edit, move or delete links and categories, one at a time or in bulk. Only an admin can change what visitors see.</Step>
-  <Step name="How to win" hint="a sentence turned into filters">To answer a search query written as a sentence, the search has to turn the sites, countries, religions, names and categories it recognises into filters the visitor can see and remove, and rank whatever is left well. I chose the search by measuring the options first, when the live directory held 91,995 links. I also keep facts about each link, such as the country it is tied to, beside the link itself, so the website and the AI assistants read the same facts. The cost is memory. Those facts and the search&apos;s own indexes are held in memory, and dmozdb already uses about 4.6 GiB of its 5 GiB limit.</Step>
-  <Step name="What it takes" hint="my own database, in 5 GiB of memory">It takes a database that keeps every link it has confirmed, even through a power cut, and that fits in 5 GiB of memory on a small cluster I share with other projects. I built dmozdb in Zig for this one directory. It replies ok only once a write is on disk, and after a restart it reads its indexes back from a snapshot file. The cost is everything a general-purpose database already does. dmozdb has no query language, no transactions across records and no backup while it runs.</Step>
-  <Step name="How we&apos;d know" hint="a number for each bet">Each bet has a number I can check. For the search it is recall at 10, the share of 300 test lookups whose link comes back in the first ten results, and the search built into dmozdb scored 0.907 when the live directory held 91,995 links. For speed it is the time a search spends inside dmozdb, 96 ms at the median in one run of 12 fixed queries. For the database it is restart time, 47 seconds until it serves again. For AI assistants it is whether query_links, the tool that counts and groups links, agrees with an independent Python reference, and it did on all 19 test questions. There are no figures for visitors, so I can&apos;t say how many people use it.</Step>
-</Steps>
-<Sites title="Similar strategy">
-  <Site name="Azadi" href="/work/azadi-go/" src="/img/work/azadi-go.webp" w={2560} h={1440} />
-  <Site name="Shorten" href="/work/shorten/" src="/img/work/shorten.webp" w={2560} h={1440} />
-</Sites>
-</Split>
-</Chapter>
+**Context.** DMOZ, the Open Directory Project, organised the web into topics, curated by people. It closed in 2017. Its final archive held about 3.57 million links, but the experience of exploring it did not survive. The hierarchy mattered because it led visitors to things they had not known to search for.
 
-<Chapter label="The scale" title="Three million links, served in 5 GiB of memory." lede="The strategy puts the whole directory in one small database, so its size matters. The link counter on the home page reads 3,042,241 today. The links came from the last DMOZ archive, and most of what didn't make it in was an address listed more than once. They fall very unevenly across the tree. Two topics hold seven in ten of them, and the deepest categories sit fourteen levels down.">
-<Split>
-<BarChart
-  readings={[
-    { label: "World", amount: 1398726, value: "1,398,726", chosen: true },
-    { label: "Regional", amount: 781903, value: "781,903" },
-    { label: "Business", amount: 162559, value: "162,559" },
-    { label: "Arts", amount: 153324, value: "153,324" },
-    { label: "Society", amount: 118334, value: "118,334" },
-    { label: "Computers", amount: 71550, value: "71,550" },
-    { label: "Recreation", amount: 67066, value: "67,066" },
-    { label: "Science", amount: 61447, value: "61,447" },
-    { label: "Sports", amount: 54080, value: "54,080" },
-    { label: "Shopping", amount: 51188, value: "51,188" },
-    { label: "Health", amount: 38124, value: "38,124" },
-    { label: "Reference", amount: 35861, value: "35,861" },
-    { label: "Games", amount: 26166, value: "26,166" },
-    { label: "Home", amount: 15941, value: "15,941" },
-    { label: "News", amount: 5972, value: "5,972" },
-  ]}
-/>
-<List>
-  <Item title="Where the links came from.">The last DMOZ archive, from March 2017, lists 3,573,026 links. About 369,000 repeated an address already listed, about 94,000 had an address longer than the 64 bytes a record holds, about 65,000 had a title or description too long for theirs, and about 8,000 sat in categories I dropped for over-long names. Some links had more than one of these problems, so the counts overlap. In all, 3,042,237 went in, and four more have arrived since.</Item>
-  <Item title="Two topics hold most of them.">World, the same tree rewritten in 90 languages, holds 46.0% of the links. Regional, filed by region and place, holds 25.7%. Together they hold 71.7%, and the other thirteen topics share the rest.</Item>
-  <Item title="Fourteen levels down.">One of the 39 deepest categories is the Institute of Telecommunications at Warsaw University of Technology, filed under World and Polski. Over half the links sit seven or more levels down, and three categories in four have no subcategories of their own.</Item>
-</List>
-</Split>
+<Wish>I wanted to bring that experience back.</Wish>
+
+**Constraints.** Keep the hierarchy. Let people describe what they want in plain language. Let AI assistants query the same data. Run within a limited memory and operating budget. Review submissions before they go live.
+
+**Scope.** Rebuild the directory, add natural-language search, and design and build dmozdb, a database written in Zig.
+
+</Scene>
+
+<Scene num="02" label="The product" title="Two ways to discover the web." side="right" figure={{
+    "kind": "flow",
+    "steps": [
+      "Browse 632,471 categories from fifteen topics",
+      "Describe what you want in a sentence",
+      "Ask an AI assistant through MCP",
+      "Submit a site for review"
+    ]
+  }}>
+
+**Browse.** Fifteen top-level topics, from Arts to World, lead through 632,471 categories. The deepest sit fourteen levels below the root.
+
+**Search.** Describe what you want in a sentence. *Art in Japan about Buddhism* becomes three filters: art, Japan and Buddhism. Remove any filter to broaden the results. The search shows how it read the request.
+
+**AI assistants.** Through the Model Context Protocol (MCP), they browse categories, search websites and answer questions about the collection, using the same data as visitors.
+
+**Contribute.** Anyone with an account can submit a site and follow its progress. Submissions stay private until an administrator approves them.
+
+One directory, three ways in, not separate products with separate collections.
+
+</Scene>
+
+<Scene num="03" label="The scale and the constraints" title="Three million links within five GiB of memory." side="left" enlargeable={false} visual={<ZigRunning />}>
+**Source.** The final DMOZ archive listed 3,573,026 links. The directory now holds 3,042,241. Most excluded records were duplicate addresses.
+
+**Skew.** World and Regional hold 71.7% of the links, and some categories sit fourteen levels below the root. The database cannot assume an even spread of links, or of queries.
+
+### A small database serving a large collection.
+
+**Memory.** The store is an 18 GB file, and a 256 MB cache answers 98.9% of page reads. The database uses 4.6 of a 5 GiB limit, on two ARM64 servers shared with my other projects. Every new index costs memory.
+
+**Restart.** Without a snapshot, a rebuild takes about fifteen minutes. With one, the database serves again in 47 seconds, and the site may show errors for about 80 seconds.
+
+**Speed.** On 23 November 2026, the median search across twelve fixed queries took 96 ms. Narrowing by country took 27 ms, and category names 3 ms.
+
+</Scene>
+
+<Interlude label="Depth of the directory">
+
+<Wide>
+
 <ZigDepth />
-<ZigRunning />
-</Chapter>
 
-<Chapter label="The engine" title="dmozdb confirms writes once they're on disk." lede="That 18 GB store file is written by dmozdb, the database server I built in Zig for this directory. When it answers ok to a new link, that link has to survive a power cut. Waiting for the disk on every record made big imports crawl, so I changed where the wait happens.">
-<DurableWrite />
-<Split>
-<Facts stacked>
-  <Fact k="Storage">A store file of 16 KB pages arranged as B+Trees, sorted trees that find any record in a few page reads.</Fact>
-  <Fact k="Log first">Every change goes first to the write-ahead log, a file where dmozdb adds each change to the end, with a checksum and a sequence number. Then dmozdb applies it to the trees.</Fact>
-  <Fact k="One wait">Each write in a request notes its sequence and lets go of the write lock. Before the reply leaves, the request waits once for its last entry to reach the disk.</Fact>
-  <Fact k="Group commit">A background thread syncs every 2 ms, or sooner at 256 waiting entries, so one disk sync covers many requests.</Fact>
-  <Fact k="Failure">If a sync fails, dmozdb stops the process before it replies, so after the restart it serves only what reached the disk.</Fact>
-</Facts>
-<List>
-  <Item title="The old cost.">Each write waited for its own sync while it held the write lock. A 1,000-item import paid for 1,000 syncs, one after another.</Item>
-  <Item title="Tested on a crash.">One test writes a link, drops the store without a clean shutdown, reopens it and checks the link comes back from the log. CI runs it on every pull request to main.</Item>
-</List>
-</Split>
+</Wide>
+
+</Interlude>
+
+<Scene num="04" label="The search problem" title="My first search failed 396 out of 420 queries." side="right" enlargeable={false} visual={<Scorecard
+    compact
+    runs={[
+      {
+        label: "Built into dmozdb",
+        scores: [
+          { label: "Every word", value: 8 },
+          { label: "Ranked keywords", value: 85 },
+          { label: "Hybrid", value: 91 },
+        ],
+        metrics: [{ label: "Test lookups", value: "300" }],
+      },
+      {
+        label: "Python test",
+        scores: [
+          { label: "Hybrid", value: 89 },
+          { label: "GraphRAG", value: 87 },
+        ],
+        metrics: [{ label: "Building the graph", value: "about 13 h" }],
+      },
+    ]}
+    checksLabel="The live directory then"
+    checks={[
+      { label: "Links", value: "91,995" },
+      { label: "Natural-language queries", value: "420" },
+    ]}
+    source="Each ring is recall at 10. It counts how many test lookups in 100 found their link in the first 10 results. The Python test set GraphRAG against a Python version of hybrid."
+  />}>
+
+**Start.** Storing three million links was only part of the problem. Visitors still needed a practical way to find what they wanted.
+
+**Strict matching.** The first search required every query word to appear in the link. It worked for exact searches, but it failed on plain sentences: 396 of 420 natural-language queries returned nothing.
+
+**Three options.** Rather than change the Zig code first, I tested each against the 91,995 links the live directory held then.
+
+- **Strict keyword matching** required every word. Too restrictive.
+- **Ranked keywords** scored matches by relevance, giving rarer words more weight. It reused the index dmozdb already had.
+- **Hybrid search** combined ranked keywords with semantic search, which matches meaning even when the words differ.
+
+**Result.** [Recall at ten](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md), from 300 test lookups: 0.08 for strict matching, 0.85 for ranked keywords and 0.91 for hybrid.
+
+**GraphRAG.** GraphRAG builds a graph of the people, places and topics the links mention. A [Python test](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/evaluate.py) put hybrid at 0.89 and GraphRAG at 0.87. Building the graph for 91,995 links would take about thirteen hours of model processing. I decided not to build it. The decision rested on measured results, not the appeal of an architecture. The [scripts and results](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag) are in the public repository.
+
+</Scene>
+
+<Scene num="05" label="Building the database" title="A confirmed write must survive a power cut." side="left" visual={<DurableWrite />}>
+
+**Why Zig.** The search system needed a database that could store the directory, maintain its indexes and stay within the memory budget. I built dmozdb in Zig for this directory, not as a general-purpose replacement.
+
+**Durability.** When dmozdb confirms a write, the write must already be on disk. An approved website must survive a crash or power cut. The store uses 16 KB pages arranged in B+Trees, which are sorted trees that find a record without scanning the file.
+
+**Group commit.** Originally every write waited for its own disk sync, so importing 1,000 links meant 1,000 syncs in turn. Now each write releases the lock and waits only for its last log entry to reach disk. A background thread syncs every 2 ms, or sooner at 256 waiting entries, so one sync covers many requests. If a sync fails, dmozdb stops before confirming those writes. When it starts again, it serves only the changes that reached disk.
+
+**Testing.** A [crash-recovery test](https://github.com/poly-glot/zig-directory/blob/main/src/e2e_test.zig) writes a link, stops the store without a clean shutdown and checks that the log recovers it. It runs in CI on every pull request to main.
+
+### The effect on import performance.
+
+- **1,000 links per request:** from 3,180 to 45,454 links/s.
+- **10 links per request:** from 4,278 to 22,222 links/s.
+
+**Result.** A 1,000-link import now has a median time below 22 ms, down from 306 ms: about fourteen times faster. Small batches are 5.2 times faster. The [benchmark](https://github.com/poly-glot/zig-directory/blob/main/bench/baseline-2026-10-17-summary.md) used a 50,000-link test store, and the small-batch figures include the duplicates dmozdb rejected. The gain comes from waiting for the disk less often, not from weakening durability.
+
+**Trade-offs.** dmozdb serves one directory. It has no query language, no transactions across records, one writing process and no backup while it runs.
+
+</Scene>
+
+<Interlude label="Import speed before and after group commit">
+
+<Wide>
+
 <ZigWriteSpeed />
-</Chapter>
 
-<Chapter label="The search" title="I tested each search idea before building it." lede="A link that is safe on disk still has to be found. The first search required every word of the search query to match. So 396 of 420 natural-language test queries, each written as a plain sentence, returned nothing. Before changing any Zig, I tested the options against the 91,995 links the live directory held then.">
-<Scorecard
-  runs={[
-    {
-      label: "Built into dmozdb",
-      scores: [
-        { label: "Every word", value: 8 },
-        { label: "Ranked keywords", value: 85 },
-        { label: "Hybrid", value: 91 },
-      ],
-      metrics: [
-        { label: "Test lookups", value: "300" },
-      ],
-    },
-    {
-      label: "Python test",
-      scores: [
-        { label: "Hybrid", value: 89 },
-        { label: "GraphRAG", value: 87 },
-      ],
-      metrics: [
-        { label: "Building the graph", value: "about 13 h" },
-      ],
-    },
-  ]}
-  checksLabel="The live directory then"
-  checks={[
-    { label: "Links", value: "91,995" },
-    { label: "Natural-language queries", value: "420" },
-  ]}
-  source="Each ring is recall at 10. It counts how many test lookups in 100 found their link in the first 10 results. The Python test set GraphRAG against a Python version of hybrid."
-/>
-<List>
-  <Item title="Ranked keywords.">Ranked keywords drops the rule that every word must match. Each matching word adds its IDF score, so rarer words count for more. It ignores how often a word appears and how long a link's text is. Even so, it scored within a point or two of BM25, the standard keyword ranking. It uses the inverted index dmozdb already had, a list of links for each word, so nothing had to be rebuilt.</Item>
-  <Item title="Hybrid adds semantic search.">Hybrid runs ranked keywords and semantic search separately, then merges the two lists. Semantic search compares embeddings. An embedding is a list of 384 numbers, placed so that texts with similar meaning sit close together. So a link can match a search query that shares none of its words. Hybrid scored 91, against 85 for ranked keywords.</Item>
-  <Item title="A graph, tested and dropped.">GraphRAG searches a graph of the people, places and topics the links mention. In the same Python test, it scored 87 and hybrid scored 89. Finding those people, places and topics with a large language model would have taken about 13 hours for all 91,995 links, going by 42 minutes for 5,000. So I dropped it.</Item>
-  <Item title="The tests are public.">The scripts and results are in the [public repository](https://github.com/poly-glot/zig-directory/tree/main/eval/graphrag), in the eval/graphrag folder.</Item>
-</List>
-</Chapter>
+</Wide>
 
-<Chapter label="The ranking" title="How a search puts three million links in order." lede="When I chose hybrid, the live directory held 91,995 links. It now holds 3,042,241, 33 times as many, so every step had to stay quick at that size. On each search, the website turns the search query into an embedding. dmozdb then builds three shortlists of up to 200 links each. Reciprocal rank fusion merges them into one order.">
-<ZigRanking />
-<List>
-  <Item title="Why bge-small-en-v1.5.">[bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) is a small embedding model from BAAI, trained for search. It was the model in the Python test that chose hybrid, so the scores I had measured were its scores. It runs inside the website on one processor thread. It embeds a search query in about 8 ms. Its embeddings have 384 dimensions. At one byte a dimension, three million links need over a gigabyte. A model with 768 dimensions would need twice that.</Item>
-  <Item title="Checked before it shipped.">The website runs [an ONNX export](https://huggingface.co/Xenova/bge-small-en-v1.5) of the model, quantised to a 32 MB file and pinned to one version, so it needs no Python. Its embeddings matched those of the model in the Python test at an average similarity of 0.996. Storing each dimension in one byte instead of four left every test score the same to three decimal places.</Item>
-  <Item title="Three shortlists.">The keyword list takes the 200 links whose words match the search query best. The semantic list takes the 200 links whose embeddings are nearest to the search query's embedding. The category list compares the search query with each category's path embedding, the embedding of its place in the tree, such as Arts › Animation. It takes the 3 nearest categories and scores every link filed under them, subcategories included. So a link can turn up through its category, even when its own text doesn't contain the words typed. The category list came after the hybrid tests, so the 0.907 score covers the keyword and semantic lists alone.</Item>
-  <Item title="Reciprocal rank fusion merges by rank.">The merge uses reciprocal rank fusion. It scores a link by its rank in each list, not by its score. A keyword score and a semantic score aren't on the same scale, so rank is the only thing the lists share. A link gets 1 ÷ (60 + its rank) from each list, and the scores are added. A link ranked tenth on two lists scores 2 ÷ 70. That beats a link ranked first on one list, at 1 ÷ 61. In the search drawn above, nine of the ten links matched the keywords of the search query. Buddha Image Archive, ranked seventh, came from the semantic list alone.</Item>
-  <Item title="Keywords alone if the model is missing.">If the website can't embed the search query, dmozdb answers from the keyword list alone. It does the same when the store holds embeddings from a different model. A search never fails because of the model.</Item>
-</List>
-<BarChart
-  readings={[
-    { amount: 35, label: "Category list, inside dmozdb", value: "35 ms" },
-    { amount: 25, label: "Semantic shortlist, inside dmozdb", value: "25 ms" },
-    { amount: 8, label: "Search query into an embedding, in the website", value: "8 ms" },
-  ]}
-/>
-<List>
-  <Item title="The slowest steps on the live site.">The category list is the slowest step, at 35 ms. It compares the search query with the path embeddings of all 632,000 or so categories. The semantic shortlist takes 25 ms, and turning the search query into an embedding takes 8 ms. The first two run inside dmozdb, the Zig engine, and the embedding runs in the website, the Deno server. The three steps are median times on production. A whole ranked search, timed separately over 12 fixed queries, takes 96 ms at the median inside dmozdb.</Item>
-  <Item title="No stale embeddings.">Embeddings always match the current text. Each embedding arrives with a fingerprint of the title and description it was made from. When dmozdb receives an embedding, it checks that the fingerprint still matches the link's current text. If the text has changed, dmozdb refuses the embedding. When a link's title or description is edited, dmozdb also deletes that link's old embedding. This prevents a link from being ranked using words that are no longer there.</Item>
-</List>
-</Chapter>
+</Interlude>
 
-<Chapter label="The rerank" title="An approximate score picks 200 links, then an exact score puts them in order." lede="Exact semantic search would compare the search query with every link's embedding. At 3,042,241 links, that is too much to read for each search. So dmozdb compares twice. An approximate comparison covers part of the store and keeps 200 links. An exact comparison then puts just those 200 in order.">
+<Scene num="06" label="Making search work at three million links" title="Three different ways to find a relevant website." side="right" visual={<ZigRanking />}>
+
+**The problem.** One search method on its own misses good sites. Keyword search finds sites that use the words you typed, but it misses a site described in different words. Semantic search uses embeddings, which turn text into numbers so that similar meanings sit close together. It finds those sites, but it can miss an exact name. Neither method uses the knowledge DMOZ's editors added when they filed every site under a topic.
+
+**The solution.** dmozdb runs all three searches at once, then merges the results. First, the website turns the search query into an embedding, using bge-small-en-v1.5, a small model from BAAI, in about 8 ms. dmozdb then builds three lists:
+
+- **Keyword.** Up to 200 links whose text best matches the search query.
+- **Semantic.** Up to 200 links whose embeddings are closest to the query's embedding, so a site can match without using the same words.
+- **Category.** Links filed under the three closest topics, such as Arts › Animation, including their subcategories.
+
+**Merging.** Each list ranks links by its own kind of score, and those scores cannot be compared. A keyword score adds up the weights of the matching words, with rarer words weighing more, and it has no fixed maximum. A semantic score measures how close two embeddings are, from −1 to 1. There is no fair way to put a keyword score of 9 and a semantic score of 0.8 on one scale.
+
+So the merge ignores the scores and uses only each link's position in each list. This method is called reciprocal rank fusion. Every list a link appears in gives it 1 ÷ (60 + its position), and the points are added together.
+
+Take two links. Link A comes first in the keyword list and appears in no other list, so it scores 1/61, about 0.016. Link B comes tenth in both the keyword and the semantic list, so it scores 1/70 + 1/70 = 2/70, about 0.029. Link B ranks higher, because two different searches agreed on it.
+
+The 60 decides how much a top position is worth. Without it, first place would earn 1/1 and tenth place 1/10, so a single first place would beat a link that came tenth in two lists. With 60, first place earns 1/61 and tenth place 1/70, which are close, so being found by more than one search counts for more than winning one. 60 is the standard value for this method.
+
+**Example.** Here is a real search on the live directory: [*buddhist art in japan*](https://directory.junaid.guru/search?q=buddhist+art+in+japan). The “Top ten” list in this section’s diagram shows the ten results it returns, and which search found each one.
+
+Nine of the ten were found by the keyword search, because their titles or descriptions use words from the query, such as Asian Art Gallery and Japanese Art. The seventh, Buddha Image Archive, was not among the keyword search’s 200 best matches. The semantic search found it because its listing is close in meaning to the query. Merging put it seventh, so a visitor sees a relevant site that a keyword-only search would have left out.
+
+</Scene>
+
+<Interlude label="Approximate search, then exact rescoring" sheet>
+
+<Wide>
+
 <ZigRerank />
-<List>
-  <Item title="TL;DR for search engineers.">Vector search is IVF-PQ over unit-length bge-small-en-v1.5 embeddings (384 dimensions, inner product): 256 lists, nprobe 32, and PQ at M = 96, 8 bits, on raw vectors rather than residuals, scored by ADC. The top 200 are then rescored against their 384-dimension int8 vectors, read from the store's B+Tree. Reciprocal rank fusion (k = 60, equal weights) merges three lists of up to 200: the reranked vector list, an OR keyword query scored by summed IDF, and every link in the subtrees of the three categories whose path embeddings are nearest the query, scored by the same ADC.</Item>
-</List>
-<List>
-  <Item title="Why not compare everything exactly.">A link's full embedding is 384 bytes, one byte per dimension. The 3,042,241 of them come to about 1.2 GB. An exact search would have to read all of it. So dmozdb keeps the full embeddings in the store file on disk, and reads only the 200 it needs.</Item>
-  <Item title="An inverted file index searches only the nearest clusters.">An inverted file index groups the links into 256 clusters. Each cluster has a centroid, the central embedding of its links. The 256 centroids come from k-means clustering, run once, offline, on a sample of embeddings. When a link's embedding is saved, dmozdb adds the link to the cluster of its nearest centroid. A search compares the search query with the 256 centroids. It then scores only the links in the 32 nearest clusters.</Item>
-  <Item title="Product quantisation keeps a compressed vector in memory.">Product quantisation gives each link a compressed 384-dimension vector, 96 bytes long, held in memory. For the whole directory that is about 290 MB. It cuts the embedding into 96 sub-vectors of 4 dimensions. Each sub-vector position has a codebook of 256 centroids. Each sub-vector is replaced by one byte that names its closest centroid. The compressed vector is less precise than the original, but it is quick to score. ADC, asymmetric distance computation, scores the compressed vectors. It keeps the search query at full precision. Once per search, it builds a table that scores each sub-vector of the query against all 256 centroids in that position's codebook. A link's approximate score is then the sum of 96 table lookups, one for each byte of its compressed vector.</Item>
-  <Item title="Why the exact score is still needed.">Approximate scores are close but not exact, so two links with almost the same score can sit in the wrong order. The exact comparison scores the 200 again with their full embeddings and sorts them properly. It fixes the order of those 200. It can't bring back a link the approximate pass left out.</Item>
-  <Item title="What it costs on the live site.">The approximate pass, the semantic shortlist, takes about 25 ms of a search. The 200 links then go to the merge in their exact order.</Item>
-</List>
-</Chapter>
 
-<Chapter label="The ontology" title="What the directory knows about each link." lede="In the search tests I dropped GraphRAG, but the questions it was meant to answer were still there. Hybrid search ranks links by keywords and by semantic search, yet it can't count the sites on one host or keep only the links tied to Japan. For that, dmozdb needs facts about each link. An ontology is the list of the kinds of fact it holds and how they connect. I keep them in a facts index in dmozdb's memory, worked out from each link's address, its place in the tree and its text.">
-<ZigOntology />
-<List>
-  <Item title="One domain, many sites.">A site is the unit a person publishes, such as one Tripod member's pages. A host is the name at the front of an address, and a domain is the part someone registers. tripod.com is one domain spread over 17,475 hosts, 22,869 sites and 24,240 links, because members published under their own host name and under members.tripod.com/~name.</Item>
-  <Item title="Three ways to a country.">A link is tied to a country by the ending of its address, such as .pk, by a category named for the country above it, or by a place its text names. Endings sold to anyone, such as .tv and .io, don't count. Places are matched against 36,465 place names, mostly from GeoNames, an open database of places, and 87 nationality words such as Japanese. Scored against 300 links that Claude labelled, 89% of the countries the index names are right, and it finds 75% of the ones there.</Item>
-  <Item title="Names from a small model.">bert-base-NER, a small model trained to spot names in text, finds people and organisations, and a word list finds 11 religions from words such as mosque, church and gurdwara. On the same 300 links the religion list was never wrong, and about three in four of the organisations it named were right. Only 54% of the people were, though it missed almost no one. Qwen3-8B, a larger model, read countries better but was about 40 times slower for each link.</Item>
-  <Item title="Start from the shortest list.">For each category, domain and name, the index keeps a sorted list of its links, so a question starts from the shortest list and never has to read every link. On the live store, half of these questions now finish within 4.3 ms, down from 604 ms when each one read every link.</Item>
-</List>
-</Chapter>
+</Wide>
 
-<Chapter label="Ask in a sentence" title="The search turns a sentence into filters you can see." lede="The facts index is what lets a visitor ask in plain words. The search page reads the search query from left to right, takes the longest phrase it recognises as a site, a country, a religion, a category or a name, and turns each one into a chip, a small label above the results. Whatever words are left have to appear in the link. A search query with no chip at all goes to the ranked search instead. Nothing has to be typed in a special form, and removing a chip widens the search again.">
-<ZigSentence />
-<List>
-  <Item title="Six kinds of chip.">A chip can name a site (On imdb.com), a country (Tied to Japan), a category (In Arts), a religion (About Buddhism), a person or organisation (Naming Benazir Bhutto) or a role (People filed as Politicians). Each one links to its typed form, such as site:imdb.com, for people who would rather write it. Words left over get a chip of their own, such as Mentioning art.</Item>
-  <Item title="Counts by country.">A search for jazz festival matches 319 links that hold both words, and the By country row splits them, 72 in the United States, 63 in France and 34 in the United Kingdom. Country is the only split so far.</Item>
-  <Item title="Roles are a lookup.">Thirty-six role words, such as politicians, stand for the category names people are filed under, from Presidents to Prime Ministers and MPs. Roles aren't stored on links, so a role chip searches those categories wherever they sit in the tree.</Item>
-</List>
+</Interlude>
+
+<Scene num="07" label="Keeping it fast at scale" title="Searching 32 clusters instead of three million links." side="left" visual={<ZigClusters />}>
+
+**The problem.** I tested hybrid search when the directory held 91,995 links. It now holds 3,042,241, over 33x as many. Comparing each search query with every link's full embedding would mean reading about 1.2 GB on every search.
+
+**The solution.** The search runs in two steps. First, an approximate search. The links are grouped into 256 clusters, and each search checks only the 32 nearest. Each link is compressed to 96 bytes, so the compressed copies take about 290 MB in memory. Second, an exact comparison. The best 200 candidates are rescored with their full embeddings. The trade-off is that rescoring fixes their order but cannot bring back a link the first step missed.
+
+**Inside a cluster.** The diagram shows the 32 clusters searched for [*buddhist art in japan*](https://directory.junaid.guru/search?q=buddhist+art+in+japan), nearest first. Each cluster holds links with similar meaning: Buddhism and meditation includes Insight Meditation Society, Travel in Japan includes Shinzen Japanese Garden, and Japanese food includes the Umami Information Center. The names summarise each cluster's most distinctive words, from a 91,995-link sample of the directory.
+
+**The model.** The website runs a 32 MB copy of the model in the ONNX format, which needs no Python. Its embeddings match the original at 0.996 similarity. Storing each of its 384 numbers in one byte rather than four left the scores unchanged to three decimal places. If an embedding is missing, search falls back to keyword results. Each embedding stores a fingerprint of its link's title and description. When the title or description is edited, the stale embedding is removed.
+
+**Timing.** The semantic shortlist takes about 25 ms inside dmozdb, and the category shortlist about 35 ms.
+
+</Scene>
+
+<Scene num="08" label="Understanding what each link is about" title="Search needs more than words and embeddings." side="right" visual={<ZigOntology />}>
+
+**Why.** Some questions depend on what a link is, not how its description reads: links in a country, links that mention a person, the number of sites in a domain, or similar subjects.
+
+**Facts index.** I built it alongside the search indexes. It records facts about each link, drawn from its address, its place in the directory and its title and description, following a simple ontology: the kinds of fact held and how they connect.
+
+### Sites, hosts and domains.
+
+A domain is the registered name, a host is the name at the start of an address, and a site is the pages published as one website. Tripod shows why this matters: the directory holds 24,240 Tripod links across 17,475 hosts and 22,869 sites.
+
+### Countries and places.
+
+A link is tied to a country through a country-code ending such as .pk, a category path, or a place named in its text. Endings such as .tv and .io don't count, since anyone can use them. Places come from a list of 36,465, mostly from GeoNames, plus 87 nationality words. The [300 labelled links](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/entity_gold.jsonl) were labelled by Claude. On them, 89% of the country associations found were correct, and 75% of the labelled associations were found.
+
+### People, organisations and religions.
+
+The index uses bert-base-NER ([evaluated here](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/entity_bakeoff.py)) for names, plus a word list for eleven religions. On the same 300 links, the religion list had no incorrect matches, about three quarters of the organisations were correct, and only 54% of the people were correct. The model missed very few of the actual people in the test set. Qwen3-8B was better on countries, but took about forty times longer per link.
+
+These facts are useful for discovery, but they are not infallible, and false positives remain an area to improve.
+
+**Speed.** Each category, domain and name keeps a sorted list of its links, so queries start with the smallest relevant list. Half of these queries now finish within 4.3 ms, against 604 ms when every link had to be read.
+
+</Scene>
+
+<Scene num="09" label="Turning a sentence into something searchable" title="Filters that visitors can see and change." side="left" visual={<ZigSentence />}>
+
+**Reading a sentence.** The search reads the query from left to right and takes the longest phrases it recognises as a site, country, religion, category or name. Each becomes a filter shown as a label above the results. Leftover words become text constraints. A query with no recognised filters falls back to ranked search.
+
+**Example.** *Art in Japan about Buddhism* becomes three filters. Remove Japan to broaden the results, or remove Buddhism to see more. There is no special syntax to learn.
+
+**Six types.** The filters cover sites (On imdb.com), countries (Tied to Japan), categories (In Arts), religions (About Buddhism), people and organisations (Naming Benazir Bhutto) and roles (People filed as Politicians). Thirty-six role words map to category names such as Presidents, Prime Ministers and MPs. The search finds those categories wherever they sit in the hierarchy.
+
+### Some examples from the live directory.
+
+**Live examples.** *Jazz festival* finds 319 links: 72 in the United States, 63 in France and 34 in the United Kingdom. *Biographies of politicians* finds 2,663 links across 872 sites, but the Games section has a Presidents category, so card-game pages can appear first. The system reads category names without enough context. Searching for IMDb also shows similar sites, filed in the same categories and led by rottentomatoes.com, all-reviews.com and tvguide.com. Smaller categories carry more weight, because they show a more specific relationship between sites.
+
+**Speed.** The filters add between zero and four milliseconds to site and name searches, and about 38 ms to category searches.
+
+</Scene>
+
+<Interlude label="Three kinds of neighbour: sites, names and categories" sheet>
+
+<Wide>
+
 <ZigNeighbours />
-<List>
-  <Item title="Similar sites.">A search for one site lists the sites filed in the same categories. A small category says more about two sites than a big one, so each shared category counts for less the more links it holds, and one with over 512 links is skipped.</Item>
-  <Item title="Named alongside.">A search for a person or organisation lists the other names that appear on the same links, ranked by how many links they share.</Item>
-  <Item title="See also.">Every category page ends with categories of the same name elsewhere in the tree, then the semantically nearest. A name repeated under every region, such as Education, gets no namesakes, because more than 24 categories share it.</Item>
-  <Item title="Read from the same lists.">All three use the lists the facts index already keeps. On production they add 0 to 4 ms to a search for a site or a name, and about 38 ms to one for a category.</Item>
-</List>
-<Figures numbered bleed dark quartered>
-  <Figure src="/img/work/zig-directory/sentence-chips.webp" w={1600} h={900} alt="The chips row for the search art in japan about buddhism: Tied to Japan, About Buddhism and Mentioning art, above the first four matching links, with art highlighted in each." title="Searching “art in japan about buddhism”" live="https://directory.junaid.guru/search?q=art+in+japan+about+buddhism">The search query becomes three chips, and 8 links match all three.</Figure>
-  <Figure src="/img/work/zig-directory/category-chip.webp" w={1600} h={900} alt="The search show me links in art category under Pakistan for islam, with three chips, In Arts, Tied to Pakistan and About Islam, a Related categories row of other places in the tree called Arts, and one result, Islamic Calligraphy by Rasheed Butt." title="Searching “show me links in art category under Pakistan for islam”" live="https://directory.junaid.guru/search?q=show+me+links+in+art+category+under+Pakistan+for+islam">“In art category” becomes a category chip beside the country and the religion, and one link matches all three.</Figure>
-  <Figure src="/img/work/zig-directory/country-facets.webp" w={1600} h={900} alt="The By country row for the search jazz festival: United States 72, France 63, United Kingdom 34, Canada 31, Italy 20 and Germany 9, above cards for the St. Lucia, National Youth and Dominican Republic jazz festivals and the Newport Jazz Weekend." title="Searching “jazz festival”" live="https://directory.junaid.guru/search?q=jazz+festival">Plain words get a By country row once the page has loaded.</Figure>
-  <Figure src="/img/work/zig-directory/role-chip.webp" w={1600} h={900} alt="The search biographies of politicians, with one chip, People filed as Politicians, above four results: two about a card game called President, a beer site and a BBC profile." title="Searching “biographies of politicians”" live="https://directory.junaid.guru/search?q=biographies+of+politicians">The chip finds 2,663 links on 872 sites. Games also has a category called Presidents, so a card game comes first.</Figure>
-  <Figure src="/img/work/zig-directory/site-counts.webp" w={1600} h={900} alt="The search site:tripod.com, with the count line 24,240 links on 22,869 sites, 17,475 hosts and 1 domain above the matching links." title="Searching “site:tripod.com”" live="https://directory.junaid.guru/search?q=site%3Atripod.com">24,240 links on one domain, but 22,869 sites, because each member's pages on tripod.com count as a site of their own.</Figure>
-  <Figure src="/img/work/zig-directory/similar-sites.webp" w={1600} h={900} alt="The search site:imdb.com, with an On imdb.com chip and a Similar sites row of eight sites, from rottentomatoes.com to allreaders.com, above the first IMDb results." title="Searching “site:imdb.com”" live="https://directory.junaid.guru/search?q=site%3Aimdb.com">The Similar sites row lists the sites filed beside IMDb, led by rottentomatoes.com, all-reviews.com and tvguide.com.</Figure>
-  <Figure src="/img/work/zig-directory/named-alongside.webp" w={1600} h={900} alt="The search for the name Benazir Bhutto, with a Naming Benazir Bhutto chip and a Named alongside row of eight names, from Al Jazeera to The New York Times, above the first results." title="Searching a name, Benazir Bhutto" live="https://directory.junaid.guru/search?q=name%3A%22Benazir+Bhutto%22">Al Jazeera, the Pakistan People's Party and CNN, among words the model took for names, such as “and” and “David”.</Figure>
-  <Figure src="/img/work/zig-directory/see-also.webp" w={1600} h={900} alt="The See also list at the foot of Arts › Animation: six other categories called Animation, from French audiovisual to ASCII art, each with its link count and a Browse link." title="See also, at the foot of Arts › Animation" live="https://directory.junaid.guru/category/arts/animation">Six other categories called Animation, from French television to ASCII art.</Figure>
-</Figures>
-</Chapter>
 
-<Chapter label="Two front doors" title="The same directory for people and AI assistants." lede="An AI assistant gets those same answers through MCP. Its tools read the same dmozdb through the website's JSON API, so an AI assistant asking for sites like imdb.com gets the list a visitor sees. There are six tools, and only one of them, for ruling on submitted links, changes anything.">
-<Split>
-<Facts>
-  <Fact k="Tools">browse_category, list_links, search_directory, query_links, find_related and review_submission, each one a whole task, such as browsing a category or reviewing a submission.</Fact>
-  <Fact k="Counting">query_links counts, filters and groups links by site, host, domain, country, religion, person and organisation. It answered all 19 test questions the same way as an [independent Python reference](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#graph-facts-check-graph_factspy-graph_checkts).</Fact>
-  <Fact k="An answer">For Pakistan, query_links counts 1,735 links on 1,472 sites, whether the tie is a .pk address, a category named for Pakistan or a place in Pakistan named in the text.</Fact>
-  <Fact k="Related">find_related gives an AI assistant the similar sites, the names named alongside and the related categories that the search page shows.</Fact>
-</Facts>
-<List>
-  <Item title="Add it to an AI assistant.">
+</Wide>
 
-The MCP server's address is `https://directory.junaid.guru/mcp`. In Claude, add that address as a custom connector, under Settings, then Connectors. In Claude Code, run this command:
+</Interlude>
 
-```bash
-claude mcp add --transport http dmozdb \
-  https://directory.junaid.guru/mcp
-```
+<Scene num="10" label="One directory, several ways to use it" title="The same information for people and AI assistants." side="right" visual={<ZigLifecycle />}>
 
-</Item>
-  <Item title="Reading needs no account.">Any AI assistant can browse and search the way a visitor can.</Item>
-  <Item title="Sign in to review submissions.">review_submission is for admins. Called without a token, it answers with a sign-in challenge, so the AI assistant can ask the user to sign in at that moment.</Item>
-  <Item title="One set of accounts.">The website's own accounts act as the OAuth server that signs an AI assistant in, and the Python MCP service checks its tokens against keys the website publishes, so the two share no secret.</Item>
-  <Item title="Checked twice.">The tool checks the role, and so does the API route behind it. A test in CI fails if a tool that writes is missing from the list of tools that need a sign-in.</Item>
-</List>
-</Split>
-</Chapter>
+**One source.** The MCP server reads the website's JSON API and the same dmozdb store. It has no separate search service.
 
-<Chapter label="Submissions" title="A new link goes live once an admin approves it." lede="Ruling on a submitted link is the one change an AI assistant can make, and it closes a short journey. Anyone with an account can send in a link through a four-step form. It is stored as pending, which visitors never see, and its embedding and facts are worked out the moment it arrives. It goes live only when an admin approves it.">
-<ZigLifecycle />
-<List>
-  <Item title="Three ways to rule.">An admin can rule from the admin pages, where a bulk bar approves, rejects, moves or deletes up to 200 links at once, from the JSON API with an admin's token, or from an AI assistant through review_submission.</Item>
-  <Item title="A ruling can be undone.">A link can move from any state to any other, so an approved link can be rejected later and a rejected one approved.</Item>
-  <Item title="Duplicates turned away.">A link whose address is already in the directory is refused before it is stored. A bloom filter, a small test in memory that can prove an address is new, answers first, and an index of address hashes settles the rest.</Item>
-  <Item title="The domain's standing.">When an AI assistant rules, the reply adds what the directory already holds from that domain. For imdb.com that is 10,832 approved links in 10,656 categories.</Item>
-</List>
-</Chapter>
+The server exposes six tools:
 
-<Chapter label="The limits" title="Where the strategy is not proven yet." lede="Once approved, a link reaches visitors through everything above, and parts of it fall short today. The search scores date from when the directory held 91,995 links, the facts carry the mistakes of the model that found them, and a few pages on the live site say things that aren't true. I also built dmozdb to serve one directory and nothing else. Each limit below is set against the part of the strategy it puts at risk.">
-<List>
-  <Item title="How we&apos;d know: search quality was measured on 91,995 links.">The live store now holds 3,042,241. A check against the live site in October found the right link in the top 10 for 92% of searches by a person's name and 40% of searches by topic. I would run the whole test set against the live store next.</Item>
-  <Item title="How to win: keywords must match as typed.">dmozdb has no phrase search and no allowance for typing mistakes, and it doesn't lowercase accented letters, so blüm won't find Blüm.</Item>
-  <Item title="How to win: the facts are noisy.">Only about half the names the model calls people are people, so ordinary words turn up beside real names. A search for biographies of politicians puts card-game pages first, because Games also has a category called Presidents.</Item>
-  <Item title="What it takes: saving the indexes pauses writes.">The snapshot file that makes a restart quick is written every hour (1.17 GB when I first measured it). Each snapshot takes 46 to 48 seconds, and new writes wait while each part is written.</Item>
-  <Item title="What it takes: dmozdb is built for one directory.">It has no query language, no transactions across records, one writing process and no backup while it runs. The wire protocol has no encryption, so dmozdb listens only to its own machine unless told to trust a network, and on the cluster it trusts the cluster's private one.</Item>
-  <Item title="What it takes: totals across every link aren't safe yet.">A count over all three million links with no filter crashed production on 19 November 2026. I fixed the cause but haven't run that query on production since, so the directory can't yet say how many sites or people it holds in total.</Item>
-  <Item title="Where to play: some pages say the wrong thing.">The home and about pages say sixteen categories and list fifteen. Every imported link shows the same Added date, the day of the import. The home page's Cache pages counter shows every page in the store file.</Item>
-  <Item title="Where to play: two pieces aren't finished.">The editor role exists but gives no rights beyond a normal account, and only an AI assistant's reply shows a domain's standing. The admin pages don't show it yet.</Item>
-</List>
-</Chapter>
+- `browse_category` explores the directory's hierarchy.
+- `list_links` retrieves links from a category.
+- `search_directory` searches the collection.
+- `query_links` counts, filters and groups links by site, host, domain, country, religion, person or organisation.
+- `find_related` finds similar sites, related names and categories.
+- `review_submission` handles the review of submitted websites.
 
-<Chapter label="The lessons" title="Three things I would do the same way again." lede="Even with those limits, a visitor who describes a site in a sentence gets links that reached the disk before dmozdb said ok, narrowed by what the directory knows about each one and ranked in an order I chose by measuring it. An AI assistant asking through MCP gets the same answer from the same store, and a new link reaches both once an admin approves it. These three choices did most of that work.">
-<Split>
-<List>
-  <Item title="Test the idea before building it.">In a [folder of Python scripts](https://github.com/poly-glot/zig-directory/tree/main/eval/graphrag), GraphRAG scored no better than hybrid search and would have taken 13 hours of model time, so I never built it in Zig. The search I did build was chosen by its score.</Item>
-  <Item title="Wait for the disk once per request.">A confirmed write still means a write on disk, and a bulk import no longer queues behind 1,000 syncs.</Item>
-  <Item title="Keep the facts beside the links.">Counting sites, countries and names became a walk down one short sorted list, and those lists serve the search page, the API and AI assistants alike.</Item>
-</List>
-<Facts>
-  <Fact k="Links">3,042,241 in 632,471 categories</Fact>
-  <Fact k="Zig">27,435 lines here, plus 13,730 in zigstore, the storage library dmozdb is built on</Fact>
-  <Fact k="Tests">311 Zig tests, run in CI with a style check</Fact>
-  <Fact k="Search">0.907 recall at 10 for hybrid, against 0.853 for ranked keywords, on 91,995 links</Fact>
-  <Fact k="Source">[github.com/poly-glot/zig-directory](https://github.com/poly-glot/zig-directory)</Fact>
-</Facts>
-</Split>
+**Checks.** A query about Pakistan returns 1,735 links across 1,472 sites. I tested the tools against an [independent Python implementation](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/graph_facts.py) with nineteen questions. All nineteen answers matched.
+
+**Access.** Reading needs no account. Reviewing submissions needs an administrator to sign in. The website's account system issues the tokens, and the MCP service checks them against keys the website publishes, so the two share no secret. Only `review_submission` can change the directory.
+
+The MCP endpoint is:
+
+`https://directory.junaid.guru/mcp`
+
+### Keeping editorial control.
+
+Anyone with an account can submit a website through a four-step form and follow its progress. A submission stays pending and invisible until it is approved. Its embedding and facts are prepared when it arrives, so search is ready if it is approved.
+
+Administrators can approve, reject, move or delete links one at a time, or up to 200 at once. An approval can be reversed. Duplicate addresses are refused, first with a Bloom filter and then with an index of address hashes. An AI review also shows the directory's existing coverage of the domain: for IMDb, 10,832 approved links across 10,656 categories.
+
+</Scene>
+
+<Scene num="11" label="What works, what remains uncertain" title="A working system is not the same as a proven user experience." side="left" figure={{
+    "kind": "bars",
+    "unit": "searches that return the right link in the top ten",
+    "decimals": 0,
+    "items": [
+      {
+        "label": "Searches by a person's name",
+        "value": 92
+      },
+      {
+        "label": "Searches by topic",
+        "value": 40
+      }
+    ]
+  }}>
+
+**Search quality.** The recall test ran on 91,995 links, and the directory now holds over three million. A check in October found the right link in the top ten for 92% of searches by a person's name, but only 40% of searches by topic. The full test set has not yet been run against the current directory.
+
+**Known gaps.** Keyword matching does not support phrases or spelling mistakes, and accented letters are not normalised, so `blüm` will not find `Blüm`. The entity model sometimes tags ordinary words as people, and category matching can misread context, as the Presidents category under Games shows.
+
+**Operations.** Snapshots are written every hour. The file was 1.17 GB when first measured, and writing one pauses new writes for about 46 to 48 seconds. dmozdb has no encryption on the wire, so on the cluster it trusts the private network.
+
+**Open risk.** An unfiltered count across all three million links caused a production failure on 19 November 2026. The cause is fixed, but the query has not been run on production since. Until it is, the directory cannot report totals for the whole collection reliably.
+
+**Smaller issues.** The home and About pages say sixteen top-level categories, but there are fifteen. Every imported link shows the same Added date. The editor role does not yet grant any extra permissions.
+
+**No visitor data yet.** The benchmarks show that the system works under the measured conditions. They do not show how many people use the directory, or whether it helps them find sites they would have missed. Technical performance is measurable, but the product's value depends on the experience it gives the people using it.
+
+</Scene>
+
+<Scene num="12" label="What I learned" title="Measure the problem before committing to the solution." side="right" figure={{
+    "kind": "count",
+    "figures": [
+      {
+        "value": 311,
+        "decimals": 0,
+        "label": "Zig tests, run in CI alongside a style check"
+      },
+      {
+        "value": 0.907,
+        "decimals": 3,
+        "label": "recall at ten for hybrid search on the original 91,995-link dataset"
+      }
+    ]
+  }}>
+
+**Test before building.** GraphRAG was an interesting alternative, but it did not beat hybrid search in the Python evaluation. Testing it there meant I did not build it in Zig.
+
+**Keep durability, share the cost.** Group commit makes confirmed writes wait for disk less often, not less safely. Imports are about fourteen times faster.
+
+**Keep facts beside the records.** The facts index answers questions keyword and semantic search cannot. The website, the JSON API and the AI assistants all read the same information.
+
+**The numbers.** More than three million links across 632,471 categories. The Zig code in this project is 27,435 lines, plus 13,730 lines in zigstore, the storage library that dmozdb is built on. There are 311 Zig tests, run in CI with a style check. Hybrid search reaches a [recall at ten](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md) of 0.907 on the original 91,995-link dataset, against 0.853 for ranked keywords.
+
+</Scene>
+
+<Chapter label="Closing" title="Bringing the pieces together" unnumbered>
+
+<div>
+
+DMOZSTYLE began with an idea worth keeping: a web directory built around subjects and human judgement, not popularity alone.
+
+Making it work meant one storage layer, one search system and one shared set of facts, each shaped by the others. The database's memory limit shaped the indexes. The category hierarchy became a source of relevance. The facts made structured questions possible.
+
+What remains is proof: testing search against the full directory, making the facts more reliable, and measuring whether people find sites they would have missed.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Describe the site you're looking for and see what the directory finds.</ClosingCopy>
+  <ClosingCopy>Describe the site you are looking for and see what the directory finds.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://directory.junaid.guru/" external>Open DMOZSTYLE <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/zig-directory" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 

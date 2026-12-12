@@ -211,3 +211,59 @@
     border-bottom: 0;
   }
 }
+
+.compact.scorecard {
+  gap: var(--s-2);
+  height: auto;
+  margin-inline: auto;
+  max-width: 520px;
+}
+
+.compact.scorecard .runs {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-2);
+}
+
+.compact.scorecard .run {
+  border-bottom: 0;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+}
+
+.compact.scorecard .run:last-child {
+  grid-column: 1 / -1;
+}
+
+.compact.scorecard .gauges {
+  grid-template-columns: repeat(3, 9.5rem);
+  justify-content: start;
+}
+
+.compact.scorecard .gaugeLabel {
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+}
+
+.compact.scorecard .metricLabel {
+  font-size: 1rem;
+}
+
+.compact.scorecard .source {
+  color: var(--fg-2);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 1080px) and (max-height: 780px) {
+  .compact.scorecard {
+    gap: var(--s-1);
+  }
+
+  .compact.scorecard .runs {
+    row-gap: var(--s-1);
+  }
+
+  .compact.scorecard .run {
+    gap: var(--s-1);
+    padding: var(--s-1) 0;
+  }
+}

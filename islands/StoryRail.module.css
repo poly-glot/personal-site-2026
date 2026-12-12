@@ -1,0 +1,95 @@
+.rail {
+  display: none;
+  left: var(--s-4);
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+}
+
+.list {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  row-gap: var(--s-2);
+}
+
+.list::before,
+.list::after {
+  content: "";
+  left: 4px;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+.list::before {
+  background: var(--rule-2);
+  bottom: 0;
+}
+
+.list::after {
+  background: var(--fg);
+  height: calc(var(--progress, 0) * 100%);
+  transition: height 120ms linear;
+}
+
+.item {
+  position: relative;
+  z-index: 1;
+}
+
+.link {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  gap: var(--s-2);
+  text-decoration: none;
+}
+
+.dot {
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  flex: none;
+  height: 9px;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease;
+  width: 9px;
+}
+
+.label {
+  font-size: var(--fs-mono);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  white-space: nowrap;
+}
+
+.link:hover .label,
+.link:focus-visible .label {
+  color: var(--fg);
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.link[data-state="passed"] .dot {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+.link[data-state="current"] .dot {
+  background: var(--diagram);
+  border-color: var(--diagram);
+  transform: scale(1.35);
+}
+
+@media (min-width: 1080px) {
+  .rail {
+    display: block;
+  }
+}

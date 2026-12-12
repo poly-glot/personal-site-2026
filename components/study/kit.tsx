@@ -71,16 +71,21 @@ function Opening({ lede, split, title }: ChapterOpening) {
 }
 
 export function Chapter(
-  { label, title, lede, dark, split, children }: Slot & ChapterOpening & {
-    dark?: boolean;
-    label: string;
-  },
+  { label, title, lede, dark, split, unnumbered, children }:
+    & Slot
+    & ChapterOpening
+    & {
+      dark?: boolean;
+      label: string;
+      unnumbered?: boolean;
+    },
 ) {
   const counter = useContext(CounterContext);
-  counter.chapter++;
+  if (!unnumbered) counter.chapter++;
 
   const banded = counter.chapter % 2 === 0;
   const tone = dark ? styles.dark : banded && styles.banded;
+  const num = unnumbered ? "·" : `${String(counter.chapter).padStart(2, "0")}.`;
 
   return (
     <section
@@ -88,7 +93,7 @@ export function Chapter(
       data-theme={dark ? "dark" : undefined}
     >
       <SectionEyebrow
-        num={`${String(counter.chapter).padStart(2, "0")}.`}
+        num={num}
         label={label}
         variant="sans"
         align="baseline"
