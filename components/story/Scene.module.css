@@ -89,6 +89,10 @@
     height: 100%;
   }
 
+  .visual [data-pair="abreast"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .dialog[open] {
     display: flex;
     flex-direction: column;

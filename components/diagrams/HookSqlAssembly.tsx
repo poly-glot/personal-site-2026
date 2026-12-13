@@ -217,7 +217,7 @@ function After() {
 
 export default function HookSqlAssembly() {
   return (
-    <Pair>
+    <Pair abreast>
       <Before />
       <After />
     </Pair>
