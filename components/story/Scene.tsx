@@ -70,7 +70,10 @@ export default function Scene(
                 </div>
               )}
               {canEnlarge && (
-                <dialog aria-label={`${label}: diagram`} class={styles.dialog}>
+                <dialog
+                  aria-label={`${label}: enlarged view`}
+                  class={styles.dialog}
+                >
                   <form class={styles.dialogTools} method="dialog">
                     <button class={styles.close} type="submit">Close</button>
                   </form>

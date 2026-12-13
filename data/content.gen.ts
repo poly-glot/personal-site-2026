@@ -280,20 +280,25 @@ export const PROJECTS: WorkProject[] = [
     "id": "hooklab",
     "order": 2,
     "name": "HookLab",
-    "tagline": "How do you let strangers run code on your server?",
+    "tagline":
+      "A webhook tool where anyone, guests included, can write the reply as a script, and every script runs on my server.",
     "summary":
-      "A webhook tool for developers. Create an endpoint in seconds, see every request that arrives, and script the reply in JavaScript. Every script is written by a stranger and runs on my server, so I designed for that person first.",
+      "HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, its own thread with its permissions switched off.",
+    "story": {
+      "Audience":
+        "Developers who need to see what a service such as Stripe or GitHub sends, and to control the reply it gets back.",
+      "Outcome":
+        "Anyone can create an endpoint, as a guest or with an account, and watch each request it accepts arrive with its headers, body and query string. A short script decides the reply. It runs on its own thread with no access to the network, files, environment variables or subprocesses, and the server stops it after 10 seconds at the latest. A reporting chat answers questions about past requests. The model supplies parts of a database query, and the server writes the user filter, the time window and the row limit itself.",
+    },
     "client": "My own product",
-    "delivered":
-      "Web app, webhook receiver, script sandbox, reporting chat, Terraform",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
     "stack": [
       "Deno",
       "React",
-      "Firestore",
+      "Firebase",
       "Cloud Run",
+      "BigQuery",
       "Terraform",
     ],
     "domains": [

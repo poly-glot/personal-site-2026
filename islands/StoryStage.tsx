@@ -137,7 +137,7 @@ export default function StoryStage(
       </div>
       {enlargeable && (
         <button
-          aria-label="Enlarge diagram"
+          aria-label="Enlarge"
           class={styles.enlarge}
           onClick={() =>
             rootRef.current?.querySelector<HTMLDialogElement>("dialog")

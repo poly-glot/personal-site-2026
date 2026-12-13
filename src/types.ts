@@ -142,6 +142,13 @@ export interface SketchPage {
   name: string;
 }
 
+export interface Picture {
+  alt: string;
+  h: number;
+  src: string;
+  w: number;
+}
+
 export interface Point {
   x: number;
   y: number;

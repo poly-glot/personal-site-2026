@@ -1,0 +1,16 @@
+.shot {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.image {
+  border: 1px solid var(--rule-2);
+  display: block;
+  height: auto;
+  max-height: calc(100svh - var(--header-h) - 2 * var(--s-5));
+  max-width: 100%;
+  width: auto;
+}
