@@ -15,7 +15,6 @@ const MENU_WORDS = [
   "Help",
 ];
 const TRAFFIC_LIGHTS = ["#ff5f57", "#febc2e", "#28c840"];
-const ADDRESS = "dmoz.org";
 
 function drawMenuBar(context: CanvasRenderingContext2D): void {
   context.fillStyle = "#1b1b1d";
@@ -41,7 +40,7 @@ function drawMenuBar(context: CanvasRenderingContext2D): void {
   context.fill();
 }
 
-function drawToolbar(context: CanvasRenderingContext2D): void {
+function drawToolbar(context: CanvasRenderingContext2D, address: string): void {
   const top = MENU_BAR;
   context.fillStyle = "#ececee";
   context.fillRect(0, top, PAGE_WIDTH, TOOLBAR);
@@ -62,7 +61,7 @@ function drawToolbar(context: CanvasRenderingContext2D): void {
   context.fillStyle = "#3a3a3c";
   context.font = `500 22px ${UI_FONT}`;
   context.textAlign = "center";
-  context.fillText(ADDRESS, PAGE_WIDTH / 2, top + TOOLBAR / 2 + 1);
+  context.fillText(address, PAGE_WIDTH / 2, top + TOOLBAR / 2 + 1);
 }
 
 function drawPage(
@@ -76,7 +75,10 @@ function drawPage(
   context.drawImage(page, (PAGE_WIDTH - width) / 2, top, width, height);
 }
 
-function paintDesktop(page: HTMLImageElement): HTMLCanvasElement {
+function paintDesktop(
+  page: HTMLImageElement,
+  address: string,
+): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = PAGE_WIDTH;
   canvas.height = PAGE_HEIGHT;
@@ -90,16 +92,43 @@ function paintDesktop(page: HTMLImageElement): HTMLCanvasElement {
   context.fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT);
 
   drawMenuBar(context);
-  drawToolbar(context);
+  drawToolbar(context, address);
   drawPage(context, page);
   return canvas;
 }
 
-export function loadScreen(source: string): Promise<HTMLCanvasElement> {
+export function loadScreen(
+  source: string,
+  address: string,
+): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(paintDesktop(image));
+    image.onload = () => resolve(paintDesktop(image, address));
     image.onerror = () => reject(new Error(`Could not load ${source}`));
     image.src = source;
   });
+}
+
+export function blankScreen(): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE_WIDTH;
+  canvas.height = PAGE_HEIGHT;
+  return canvas;
+}
+
+export function blendScreens(
+  display: HTMLCanvasElement,
+  from: HTMLCanvasElement,
+  to: HTMLCanvasElement | undefined,
+  amount: number,
+): void {
+  const context = display.getContext("2d");
+  if (context === null) return;
+
+  context.globalAlpha = 1;
+  context.drawImage(from, 0, 0);
+  if (to === undefined || amount === 0) return;
+
+  context.globalAlpha = amount;
+  context.drawImage(to, 0, 0);
 }

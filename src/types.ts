@@ -163,6 +163,17 @@ export interface Box {
 
 export type Shade = (u: number, v: number) => number;
 
+export interface LaptopScreen {
+  name: string;
+  note: string;
+  src: string;
+}
+
+export interface LaptopTourFrame {
+  blend: number;
+  index: number;
+}
+
 export interface LaptopPose {
   drift: number;
   lidAngle: number;

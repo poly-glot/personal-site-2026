@@ -5,14 +5,28 @@ import {
   poseAt,
   SHUT_TIME,
   timeAt,
+  TOUR_STILL_TIME,
+  tourEnd,
+  tourPoseAt,
+  tourScreenAt,
+  tourTimeAt,
 } from "@/src/laptop/timeline.ts";
+import type { LaptopScreen } from "@/src/types.ts";
 import styles from "./LaptopScene.module.css";
 
 interface LaptopSceneProps {
-  screenSrc: string;
+  address: string;
+  label: string;
+  screens: LaptopScreen[];
 }
 
 type Mode = "checking" | "animated" | "still";
+type BlendScreens = (
+  display: HTMLCanvasElement,
+  from: HTMLCanvasElement,
+  to: HTMLCanvasElement | undefined,
+  amount: number,
+) => void;
 
 const EASE = 0.1;
 const SETTLE = 0.0005;
@@ -26,7 +40,13 @@ function canRunWebGL2(): boolean {
   return true;
 }
 
-export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
+export default function LaptopScene(
+  { address, label, screens }: LaptopSceneProps,
+) {
+  const tour = screens.length > 1;
+  const endTime = tour ? tourEnd(screens.length) : SHUT_TIME;
+  const stillTime = tour ? TOUR_STILL_TIME : OPEN_STILL_TIME;
+  const captionsRef = useRef<HTMLOListElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
@@ -50,7 +70,35 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
     let disposed = false;
     let animation = 0;
     let shown = -1;
-    let scrubTime: number | null = still ? OPEN_STILL_TIME : null;
+    let scrubTime: number | null = still ? stillTime : null;
+    let pages: HTMLCanvasElement[] = [];
+    let display: HTMLCanvasElement | undefined;
+    let painted = "";
+
+    const scrollTime = () => {
+      const { height, top } = section.getBoundingClientRect();
+      const viewport = globalThis.innerHeight;
+      return tour
+        ? tourTimeAt(top, height, viewport, screens.length)
+        : timeAt(top, viewport);
+    };
+
+    const showScreen = (time: number, blend: BlendScreens) => {
+      const frame = tourScreenAt(time, screens.length);
+      const key = `${frame.index}:${frame.blend.toFixed(3)}`;
+      if (!display || key === painted) return;
+      painted = key;
+
+      blend(display, pages[frame.index], pages[frame.index + 1], frame.blend);
+      stage?.refreshScreen();
+
+      const active = frame.index + Math.round(frame.blend);
+      Array.from(captionsRef.current?.children ?? []).forEach((item, index) => {
+        (item as HTMLElement).dataset.on = String(index === active);
+      });
+    };
+
+    let blendScreens: BlendScreens | undefined;
 
     const schedule = () => {
       if (animation === 0) animation = requestAnimationFrame(update);
@@ -59,11 +107,11 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
     const update = () => {
       animation = 0;
       if (!stage) return;
-      const target = scrubTime ??
-        timeAt(section.getBoundingClientRect().top, globalThis.innerHeight);
+      const target = scrubTime ?? scrollTime();
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
-      stage.render(poseAt(shown));
-      const position = shown / SHUT_TIME;
+      if (tour && blendScreens) showScreen(shown, blendScreens);
+      stage.render(tour ? tourPoseAt(shown) : poseAt(shown));
+      const position = shown / endTime;
       slider.value = String(Math.round(position * SLIDER_STEPS));
       slider.style.setProperty("--played", `${(position * 100).toFixed(2)}%`);
       if (Math.abs(target - shown) > SETTLE) schedule();
@@ -76,7 +124,7 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
     };
 
     const scrub = () => {
-      scrubTime = (Number(slider.value) / SLIDER_STEPS) * SHUT_TIME;
+      scrubTime = (Number(slider.value) / SLIDER_STEPS) * endTime;
       schedule();
     };
 
@@ -86,13 +134,17 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
     };
 
     const start = async () => {
-      const [{ buildLaptopScene }, { loadScreen }] = await Promise.all([
+      const [{ buildLaptopScene }, screenKit] = await Promise.all([
         import("@/src/laptop/scene.ts"),
         import("@/src/laptop/screen.ts"),
       ]);
-      const screen = await loadScreen(screenSrc);
+      pages = await Promise.all(
+        screens.map((screen) => screenKit.loadScreen(screen.src, address)),
+      );
       if (disposed) return;
-      stage = buildLaptopScene(canvas, screen);
+      display = tour ? screenKit.blankScreen() : pages[0];
+      blendScreens = screenKit.blendScreens;
+      stage = buildLaptopScene(canvas, display);
       resize();
       if (!still) {
         globalThis.addEventListener("scroll", followScroll, { passive: true });
@@ -113,22 +165,16 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
       cancelAnimationFrame(animation);
       stage?.dispose();
     };
-  }, [mode, screenSrc]);
+  }, [mode]);
 
   return (
-    <div class={styles.frame} ref={frameRef}>
+    <div class={styles.frame} data-pin={tour} ref={frameRef}>
       {mode === "still"
-        ? (
-          <img
-            alt="The DMOZ home page on a laptop screen"
-            class={styles.still}
-            src={screenSrc}
-          />
-        )
+        ? <img alt={label} class={styles.still} src={screens[0].src} />
         : (
           <>
             <canvas
-              aria-label="A laptop showing the DMOZ home page turns to the viewer, then shuts as you scroll"
+              aria-label={label}
               class={styles.canvas}
               ref={canvasRef}
               role="img"
@@ -148,6 +194,21 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
             </label>
           </>
         )}
+      {tour && (
+        <ol class={styles.captions} ref={captionsRef}>
+          {screens.map((screen, index) => (
+            <li class={styles.caption} data-on={index === 0} key={screen.src}>
+              <span class={styles.name}>
+                <span class={styles.count}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {screen.name}
+              </span>
+              <span class={styles.note}>{screen.note}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

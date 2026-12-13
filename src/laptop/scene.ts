@@ -13,6 +13,7 @@ import type { LaptopPose } from "@/src/types.ts";
 
 export interface LaptopScene {
   dispose(): void;
+  refreshScreen(): void;
   render(pose: LaptopPose): void;
   resize(width: number, height: number): void;
 }
@@ -477,6 +478,9 @@ export function buildLaptopScene(
   return {
     dispose() {
       renderer.dispose();
+    },
+    refreshScreen() {
+      screenTexture.needsUpdate = true;
     },
     render(pose: LaptopPose) {
       laptop.rotation.y = Math.PI * (1 - pose.turn) - pose.drift;

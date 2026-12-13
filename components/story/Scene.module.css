@@ -189,7 +189,7 @@
 }
 
 @media (min-width: 1080px) {
-  .scene:has([data-cue]) {
+  .scene:has([data-cue], [data-pin="true"]) {
     min-height: 170svh;
   }
 

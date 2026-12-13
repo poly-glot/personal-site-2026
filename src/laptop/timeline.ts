@@ -1,4 +1,4 @@
-import type { LaptopPose } from "@/src/types.ts";
+import type { LaptopPose, LaptopTourFrame } from "@/src/types.ts";
 
 const BACK_HOLD_END = 1.2;
 const TURN_END = 2.7;
@@ -13,9 +13,12 @@ const WAKE_BASE = 0.45;
 const SCREEN_LIT_FROM = 0.12;
 const SCREEN_LIT_TO = 0.6;
 const START_AT_VIEWPORT = 0.5;
+const SCREEN_HOLD = 1.6;
+const BLEND_FROM = 0.75;
 
 export const SHUT_TIME = CLOSE_END + SLEEP_TAIL;
 export const OPEN_STILL_TIME = 4.2;
+export const TOUR_STILL_TIME = TURN_END;
 
 function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
@@ -55,4 +58,37 @@ export function poseAt(time: number): LaptopPose {
 export function timeAt(sectionTop: number, viewportHeight: number): number {
   const startTop = viewportHeight * START_AT_VIEWPORT;
   return SHUT_TIME * clamp((startTop - sectionTop) / startTop, 0, 1);
+}
+
+export function tourEnd(screens: number): number {
+  return TURN_END + screens * SCREEN_HOLD;
+}
+
+export function tourPoseAt(time: number): LaptopPose {
+  return poseAt(Math.min(time, FRONT_HOLD_END));
+}
+
+export function tourScreenAt(time: number, screens: number): LaptopTourFrame {
+  const last = screens - 1;
+  const position = clamp((time - TURN_END) / SCREEN_HOLD, 0, screens);
+  const index = Math.min(Math.floor(position), last);
+  const blend = index === last
+    ? 0
+    : smoothstep(position - index, BLEND_FROM, 1);
+
+  return { blend, index };
+}
+
+export function tourTimeAt(
+  sectionTop: number,
+  sectionHeight: number,
+  viewportHeight: number,
+  screens: number,
+): number {
+  const startTop = viewportHeight * START_AT_VIEWPORT;
+  const pinned = Math.max(sectionHeight - viewportHeight, 1);
+  const turning = clamp((startTop - sectionTop) / startTop, 0, 1);
+  const touring = clamp(-sectionTop / pinned, 0, 1);
+
+  return TURN_END * turning + (tourEnd(screens) - TURN_END) * touring;
 }

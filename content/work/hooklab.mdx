@@ -38,6 +38,7 @@ import SceneRow from "@/components/story/SceneRow.tsx";
 import Interlude from "@/components/story/Interlude.tsx";
 import Shot from "@/components/story/Shot.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import TrustBoundary from "@/components/diagrams/TrustBoundary.tsx";
 import HookRequestPath from "@/components/diagrams/HookRequestPath.tsx";
 import HookTimers from "@/components/diagrams/HookTimers.tsx";
@@ -121,12 +122,12 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
 
 </Scene>
 
-<Scene num="02" label="The product" title="Four screens: endpoints, requests, the script and reports." side="right" steps={[
-    "Create an endpoint with just a name",
-    "Watch each request arrive while Live is on",
-    "Write the reply as a script",
-    "Ask the reporting chat about past requests"
-]}>
+<Scene num="02" label="The product" title="Four screens: endpoints, requests, the script and reports." side="right" bleed enlargeable={false} visual={<LaptopScene address="hooklab.junaid.guru" label="A laptop turns to the viewer and shows four HookLab screens in turn as you scroll: the endpoint list, the request inspector, the script editor and the reporting chat" screens={[
+    { name: "Endpoints", note: "The dashboard lists every endpoint and its address", src: "/img/work/hooklab/endpoints.webp" },
+    { name: "Requests", note: "The inspector shows each request an endpoint accepted", src: "/img/work/hooklab/inspector.webp" },
+    { name: "Script", note: "The editor where the reply is written and tested", src: "/img/work/hooklab/script.webp" },
+    { name: "Reports", note: "The chat answers questions about past requests", src: "/img/work/hooklab/reports.webp" }
+]} />}>
 
 **Endpoints.** A new endpoint needs only a name. It starts switched on, with a script that replies with status 200 and a small JSON body. A guest can have up to ten endpoints, six of them the demo set.
 
