@@ -109,9 +109,9 @@ Deno.test("openguessr project matches its case study", () => {
     "JavaScript",
     "Lit",
     "Firebase",
-    "Gemini",
     "Leaflet",
     "Google Maps",
+    "Gemini",
   ]);
   assertEquals(og.domains, ["Games"]);
   assertEquals(og.year, 2026);
@@ -121,7 +121,7 @@ Deno.test("openguessr project matches its case study", () => {
   assertEquals(og.layout, "chapters");
   assertEquals(
     og.tagline,
-    "A geography game for friends, played from one link.",
+    "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
   );
 });
 
