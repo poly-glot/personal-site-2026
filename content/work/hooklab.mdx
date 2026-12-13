@@ -43,7 +43,6 @@ import TrustBoundary from "@/components/diagrams/TrustBoundary.tsx";
 import HookRequestPath from "@/components/diagrams/HookRequestPath.tsx";
 import HookTimers from "@/components/diagrams/HookTimers.tsx";
 import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
-import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
 
 <Study>
 
@@ -86,16 +85,11 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
   {
     "id": "scene-08",
     "num": "08",
-    "label": "The scheduled jobs"
+    "label": "What remains open"
   },
   {
     "id": "scene-09",
     "num": "09",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-10",
-    "num": "10",
     "label": "What I learned"
   }
 ]} />
@@ -206,23 +200,9 @@ The problems I found later were in the code around the sandbox, starting with th
 
 </Interlude>
 
-<Scene num="08" label="The scheduled jobs" title="The scheduled jobs were refused for almost six months." side="right" visual={<HookSchedulerKeys />}>
-
-**The problem.** Two scheduled jobs keep HookLab tidy. They run on Cloud Scheduler, Google's service that calls an address on a timetable. The cleanup job runs at 03:00 UTC every day and deletes request records older than 30 days. The aggregation job runs every hour and writes the day's statistics for each endpoint. I added both jobs to the Terraform on [30 March](https://github.com/poly-glot/firebase-cloud/commit/d9ec2e11a534d34adeedcc0dd3d98616798be6d5). Each call includes an OIDC token, a signed identity token that Google issues for the jobs' service account.
-
-**What broke.** On 6 April I made these routes verify the token's signature. Checking a signature needs Google's certificates, the public keys that match the keys Google signs with. The check looked in the certificates for Firebase sign-in tokens. Scheduler tokens are signed with a different set, Google's OAuth2 certificates. I wrote in [pull request #13](https://github.com/poly-glot/hooklab/pull/13), which fixed it, that the two sets share no key id, so every call was refused with 401 (not authorised).
-
-**Result.** In the same pull request I wrote that the jobs were refused "on every attempt" and "have not run since". The break reached production with the deploy after pull request #11 merged on 7 April. It lasted until the fix merged just after midnight on 3 October, almost six months (178 days). In that time, request records older than 30 days were not deleted, and the hourly statistics were not written.
-
-**The solution.** The [fix](https://github.com/poly-glot/hooklab/commit/e25acbdd21d57080c19a34c32016c50ea24d2072) checks scheduler tokens against the OAuth2 certificates. It also makes two settings required: the audience, the address the token is meant for, and the email of the jobs' service account. Before, an empty setting skipped those checks. I noted in the pull request that this "would have let any Google-signed identity token through once the key lookup worked". On 2 October I set both [in the Terraform](https://github.com/poly-glot/firebase-cloud/commit/b88bc0c11b43e6ddb465874cb6a3c986d3759675): the audience to `https://hooklab.junaid.guru/api/internal`, and the email to the app's service account, which the jobs also use. On the live site, an unauthenticated request to the cleanup route gets 401.
-
-**The tests.** The April tests ran a copy of the token checks and never called the real code. The new [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/jwt.test.ts) signs a token with a test key and checks it against stubbed certificate addresses.
-
-</Scene>
-
 <SceneRow>
 
-<Scene num="09" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
+<Scene num="08" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
 
 **Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
 
@@ -234,15 +214,13 @@ The problems I found later were in the code around the sandbox, starting with th
 
 </Scene>
 
-<Scene num="10" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
+<Scene num="09" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
 
 **Put the first defence in the runtime.** In the sandbox, Deno's permission model is the main defence, and the Worker's own checks are a second layer. Seven permissions are switched off for every script.
 
 **Check every path to the data.** The endpoint limit lived in the Firestore rules, and the server's own route skipped them. The endpoint limits are still not enforced on every path.
 
 **Write the access filter on the server.** Two versions of a check on model-written SQL passed queries that could read every user's requests. Now the server writes the user filter, and the model supplies only the parts.
-
-**Test the real code.** The scheduled-job check passed tests that ran a copy of it. I wrote in the pull request that fixed it that the jobs had not run since my change on 6 April.
 
 **Run the tests you write.** HookLab has 465 tests, CI runs none of them, and the two sandbox test files are skipped as well.
 
@@ -258,7 +236,7 @@ The problems I found later were in the code around the sandbox, starting with th
 
 The riskiest feature in HookLab is a reply written as a script by anyone, guests included.
 
-Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fixes I describe were in the code around the sandbox: the chat's SQL and the scheduled jobs' token.
+Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fix I describe was in the code around the sandbox: the chat's SQL.
 
 What remains for me is to enforce the daily request quota, enforce the endpoint limits on every path, tighten the checks on what the model returns for the chat, run the tests in CI, give each Worker its own memory and CPU limit, and bring the README up to date.
 
