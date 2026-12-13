@@ -668,3 +668,38 @@ right locally.
 - When a test fails on content, find out whether the content change was intended
   before restoring the content. Kubernetes had been removed from the
   zig-directory stack on purpose; the test needed updating.
+
+## 2026-12-13 — Copy that follows the voice rules still read as AI to Grammarly
+
+- **Correction:** OpenGuessr's scene 01 brief "keeps detecting it as strongly
+  AI" in Grammarly's AI Detector, though the copy followed the voice rules. A
+  BBC news story passes the same detector.
+- **Cause:** the rules produce tidy, balanced prose: short parallel sentences,
+  contrast pairs, reason clauses that argue, glossary sentences and stand-alone
+  lists. The detector reads that register as model text.
+- **Rule:** prose a reader sees must pass Grammarly's AI Detector with no
+  passages left to review. Write it in a spoken register (second person for what
+  the user does, contractions, loose joins, plain repeated words) and test it in
+  the detector, rewriting the darkest highlight until it passes. The full list
+  is rule 26 of the `junaid-copy` skill.
+
+## 2026-12-13 — A case study read as a pile of facts, not a story
+
+- **Correction:** "pay close attention instead of just throwing random
+  information". Each OpenGuessr scene was four labelled blocks (problem,
+  solution, result, trade-offs), each repeated facts from other scenes, and the
+  lessons restated the open gaps.
+- **Rule:** a case study is one story. Each scene tells its problem and its fix
+  in one paragraph, hands on to the next scene in one line, and says a fact
+  once: limits live in "What remains open" and other scenes point to it. Read
+  the whole page in order for repeats before calling it done, and pass every
+  section through the detector on its own.
+
+## 2026-12-13 — A server left running stalled the case-study runner
+
+- **Symptom:** the review phase wrote its notes and its result at 13:37, but
+  `claude -p` stayed alive for an hour because a `deno task dev` its agent
+  started in the background was still running, so accept never started.
+- **Rule:** the runner never waits on an agent's children. `entrypoint.sh` runs
+  each phase in its own process group, watches the log for the result line and
+  then kills the group.
