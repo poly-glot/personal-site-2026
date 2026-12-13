@@ -703,3 +703,16 @@ right locally.
 - **Rule:** the runner never waits on an agent's children. `entrypoint.sh` runs
   each phase in its own process group, watches the log for the result line and
   then kills the group.
+
+## 2026-12-13 — A new copy rule was never applied to the pages already live
+
+- **Correction:** "Confirm the lesson learn to avoid AI slop ... has been
+  applied to Dmozstyle and Hooklab retrospectively". It had not: both pages
+  still had bold lead-in labels and the HookLab brief alone drew three strong
+  detector passages.
+- **Rule:** when a copy rule is learned on one page, list every published page
+  it covers and re-test each one in the same session. Passing drafts through
+  the Grammarly Humanizer first, then fixing its fact errors with the smallest
+  edit, passes far more often than rewording by hand. Paste text into the
+  detector by typing it; `execCommand("insertText")` does not re-run the
+  detector and can crash the Coda doc.
