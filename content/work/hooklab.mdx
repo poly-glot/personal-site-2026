@@ -195,7 +195,7 @@ The problems I found later were in the code around the sandbox, starting with th
 
 **Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
 
-**Tests.** Until December 2026 [CI](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml), the workflow GitHub runs on every pull request, type-checked and built the app but ran none of its tests. The server test task also skipped four files, including both sandbox test files. [Pull request #14](https://github.com/poly-glot/hooklab/pull/14) added a CI job that runs the web app's tests, including the Firestore rules tests, and every server test on each pull request and before each deploy. On its first run that was 128 web app tests and 310 server tests. Two sandbox tests were wrong. One expected `Deno` and `fetch` to be missing inside the Worker. They are there, and the test now checks that every call needing a permission is refused. The end-to-end job is still switched off.
+**Tests.** [CI](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml) runs the web app's tests, including the Firestore rules tests, and every server test on each pull request and before each deploy. The end-to-end tests do not run in CI yet.
 
 **The sandbox.** Each Worker runs inside the server's own container, with no memory or CPU limit per Worker.
 
