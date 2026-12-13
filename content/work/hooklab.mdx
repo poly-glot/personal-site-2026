@@ -95,11 +95,9 @@ import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
 
 <Scene num="01" label="The brief" title="HookLab runs every script in a sandbox." side="left" visual={<Shot src="/img/work/hooklab/endpoints.webp" w={1600} h={1000} alt="The HookLab dashboard for a guest, listing six demo endpoints named Payment Webhooks, User Signups, Order Notifications, GitHub Push Events, Slack Alerts and Stripe Events. Each shows its hooklab.junaid.guru/w address, an Active status and a request count." />}>
 
-**Context.** A webhook is the automatic message one service sends another, such as Stripe telling a shop that a payment went through. When an integration breaks, the developer needs to see what arrived. HookLab gives each developer endpoints, addresses of the form `/w/{id}` that a service sends its webhooks to. Each endpoint keeps a record of every request it accepts, with its method, headers, query string and body.
+HookLab is a webhook tester that I built. You point Stripe, GitHub or whatever you're working with at one of your endpoints and every request that they send shows up in HookLab exactly as it arrived. So when an integration breaks you can see precisely what came in. You can write a bit of JavaScript to determine what gets sent back as well. You can [have a go as a guest](https://hooklab.junaid.guru/) without having to sign up and you get six demo endpoints to get you started.
 
-**The problem.** The developer also has to answer each request the way the real service would. In HookLab the reply comes from a script, a short JavaScript function the developer writes, and the server runs it on every request that gets through. That script is someone else's code, running on my server. Anyone can try [HookLab](https://hooklab.junaid.guru/) as a guest with no account, and each guest starts with six demo endpoints. So the person writing the script could be anyone.
-
-**Scope.** I built the web app, the server that receives the webhooks, the sandbox and a reporting chat that answers questions about past requests. The sandbox is the closed-off place where each script runs, with its permissions switched off.
+That means my server runs scripts written by people I've never met. Most of my work went into making that safe, but before I get to it, this is what HookLab looks like.
 
 </Scene>
 
@@ -110,82 +108,55 @@ import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
     { name: "Reports", note: "The chat answers questions about past requests", src: "/img/work/hooklab/reports.webp" }
 ]} />}>
 
-**Endpoints.** A new endpoint needs only a name. It starts switched on, with a script that replies with status 200 and a small JSON body. A guest can have up to ten endpoints, six of them the demo set.
+You create a new endpoint by giving it a name. It's active straight away with a script that returns a 200 status and a little bit of JSON. Guests can have up to 10 endpoints and 6 of those are the demo set.
 
-**Requests.** The inspector lists the latest 100 requests for an endpoint, 20 to a page and newest first, with tabs for headers, body, query string and reply. New requests appear without a refresh while the endpoint's Live switch is on. The same switch turns the endpoint itself on and off, so it refuses requests while Live is off.
+The inspector shows the latest 100 requests for an endpoint (newest first), 20 per page. There are tabs for the headers, body, query string and reply. When the Live switch is on new requests will appear as they come in without the need for a refresh. When it's off the endpoint simply turns the requests away. You write your script in an editor which opens from the endpoint page and its Test button will send out a real request, so the test appears in the inspector just like any other.
 
-**Script.** The script is written in an editor opened from the endpoint page. Its Test button sends a real request to the endpoint, so each test appears in the inspector like any other request.
-
-**Reports.** Webhook data has no fixed shape. Stripe, GitHub and Slack each send their own fields, and HookLab stores every body exactly as it arrived. Getting an answer out of that normally means writing a query for each sender. The reporting chat does it from a plain question such as "Error rate by endpoint". Gemini picks the columns and can reach into a field inside the stored JSON body, so one question works across endpoints that share no structure. The answer comes back as a table, CSV, JSON, a chart or a summary. Guests can ask two questions a day and registered users 50 questions.
+Then there's the reporting chat. Stripe, GitHub and Slack all send different fields and HookLab just stores every body exactly as it comes in so you'd normally have to write a separate query for each of them. With the chat you just ask something like "Error rate by endpoint" and Gemini will pick the columns out and be able to drill into the fields within the stored JSON and return the answer as a table, a CSV, a JSON, a chart or a summary. Guests get two questions a day and registered users get 50.
 
 </Scene>
 
 <Scene num="03" label="Where each part runs" title="Firebase handles sign-in and storage, and a Deno server runs the scripts." side="left" visual={<TrustBoundary />}>
 
-**The problem.** Most of HookLab is sign-in, saving endpoints and showing them back. Taking a request from anyone and running a stranger's script is a different job, and it needs a server I control.
+Most of HookLab is just signing in, saving the endpoints and then displaying them back to you. Firebase does all of that. Firebase Hosting serves the React web app, Firebase Auth handles the sign in and Firestore is where the users, endpoints and the request records are stored. The web app saves the endpoints directly into Firestore and the [security rules](https://github.com/poly-glot/hooklab/blob/main/firestore.rules) determine what each user is allowed to read or change. It's all denied initially and then each collection is opened up with its own rule.
 
-**The solution.** Firebase, Google's platform for app sign-in, storage and hosting, handles the first part. Firebase Hosting serves the web app, built with React. Firebase Auth signs people in, and Firestore, Firebase's database, holds users, endpoints and request records. The web app saves endpoints straight to Firestore. Its security rules, a file of conditions Firestore checks on every read and write from a browser, decide what each user may read or change. The [rules](https://github.com/poly-glot/hooklab/blob/main/firestore.rules) deny everything by default and open each collection with its own rule.
+Taking a request from anyone and then running a stranger's script needs a server that I control, so that's a single Deno server on Cloud Run. Firebase Hosting will [pass it two paths](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68): `/w/**` for webhooks and `/api/**` for the calls that come from the web app itself. The calls to `/api/**` will come with a Firebase sign in token which the server will validate. A webhook has nothing of the sort so the server has to be public and validate every single request to `/w/**` itself.
 
-The second job runs on one server written for Deno, a JavaScript runtime. It runs on Cloud Run, Google's service for running a container. Firebase Hosting sends it two paths, `/w/**` for webhooks and `/api/**` for the web app's own calls, as the [hosting config](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68) shows. The server has to be public, because any service must be able to send it a webhook.
-
-**Infrastructure.** The Cloud Run service, its service account and the Firestore database are defined in my firebase-cloud repository, in [Terraform](https://github.com/poly-glot/firebase-cloud/blob/main/terraform/apps/hooklab.tf). The same file defines the Hosting site and BigQuery, Google's data warehouse. It also defines two scheduled jobs, calls that Google makes to the server on a timetable. Terraform is a tool that creates cloud services from files that describe them. A service account is the identity a server uses when it calls other Google services. HookLab's deploy workflow, which GitHub runs on every push to `main`, deploys through Workload Identity Federation. That lets GitHub sign in to Google Cloud without a stored key.
-
-**Checks.** A call from the web app to `/api/**` sends a Firebase sign-in token, and the server verifies its signature. A webhook sends no token, so the server has to check each request to `/w/**` itself.
+The Cloud Run service, the service account, Firestore, the Hosting site, BigQuery and the two scheduled jobs are all provisioned via [Terraform](https://github.com/poly-glot/firebase-cloud/blob/main/terraform/apps/hooklab.tf) in my firebase-cloud repo. GitHub deploys HookLab on every push to `main` and logs into Google Cloud via Workload Identity Federation so there are no stored keys.
 
 </Scene>
 
 <Scene num="04" label="One request" title="Every webhook passes three checks before its script runs." side="right" visual={<HookRequestPath />}>
 
-**The problem.** Anyone on the internet can send a request to `/w/{id}`, with any method. Each request that gets through costs one Firestore read, one Firestore write and one insert into BigQuery. So the server refuses unwanted requests before they reach a script.
+Anyone can send a request to `/w/{id}` and every one that gets through costs me a read and a few writes so I didn't want any rubbish getting anywhere near a script. A request has to pass [three checks](https://github.com/poly-glot/hooklab/blob/main/server/routes/webhooks.ts#L50-L171) before its script will actually run. The rate limit is counted separately on each server instance so it's not exact and if the developer has cleared the script the endpoint just returns its stored default reply.
 
-**The solution.** The [server](https://github.com/poly-glot/hooklab/blob/main/server/routes/webhooks.ts#L50-L171) works through each request in a fixed order: three checks, then the script.
-
-- **Endpoint.** It reads the endpoint from Firestore. An unknown or switched-off endpoint gets 404 (not found).
-- **Rate limit.** An endpoint accepts at most 100 requests in each one-minute window, counted on each server instance, and the next one gets 429 (too many requests).
-- **Body size.** A body over 1 MiB gets 413 (too large).
-- **Script.** If the endpoint has a script, it runs in the sandbox. An empty script sends back the endpoint's stored default reply instead, which happens only if the developer clears the script.
-
-**Result.** The server builds the reply, then starts writing the record to Firestore and BigQuery without waiting for either. A failed write is logged, and the sender still gets the reply.
-
-**Example.** A [`GET` to a made-up id](https://hooklab.junaid.guru/w/does-not-exist-probe) on the live site gets 404 with `{"error":"Webhook endpoint not found"}`, and so does a `POST`.
-
-**Trade-offs.** The rate limit is a counter in the server's memory, so each server instance keeps its own count.
+The server doesn't hang around waiting for the database either. As soon as it has the reply it starts writing the record to Firestore and BigQuery and then sends the reply straight away. If the write fails it just gets logged. You can try it yourself. Go to a [made up id](https://hooklab.junaid.guru/w/does-not-exist-probe) on the live site with a `GET` and you'll get a 404 with `{"error":"Webhook endpoint not found"}` and a `POST` gives you exactly the same.
 
 </Scene>
 
 <Scene num="05" label="The sandbox" title="Each script runs in a fresh Worker with seven permissions switched off." side="left" visual={<Shot src="/img/work/hooklab/script.webp" w={1600} h={1000} alt="The HookLab script editor open on an echo script that returns status 200 with the request body, method and a timestamp as JSON. Above it are the Reset, Test and Save buttons. A Reference column on the right shows the request object (method, url, headers, query, body) and the reply format (status, headers, body), with tips that read Sandboxed Deno Worker (no file/network) and 5-second execution timeout." />}>
 
-**The problem.** Only a request that passes all three checks reaches a script. A script could try to call out to the network, read the server's files or read its environment variables. The environment is where the server keeps settings such as its email API key.
+A request that gets through the checks makes it to the script and the script could in theory attempt to contact the network, read the server's files or read its environment variables (where things like the email API key are kept). So every request that has a script gets its own brand new Deno Worker (a separate thread with its own memory) and that Worker gets shut down as soon as the result comes back or the time limit is reached. The server [creates the Worker](https://github.com/poly-glot/hooklab/blob/main/server/services/script-runner.ts#L73-L90) with seven permissions switched off: network, file read, file write, environment variables, subprocesses, native code and system info. Deno enforces those permissions itself and that's the main security boundary, which I've marked as such in the [Worker file](https://github.com/poly-glot/hooklab/blob/main/server/workers/sandbox.worker.ts).
 
-**The solution.** Each request with a script gets a new Deno Worker, a separate thread with its own memory. The Worker is shut down as soon as the result arrives or time runs out. The server [creates it](https://github.com/poly-glot/hooklab/blob/main/server/services/script-runner.ts#L73-L90) with seven permissions switched off: network, file read, file write, environment variables, subprocesses, native code and system information. Deno itself enforces those permissions. I marked this in the [Worker file](https://github.com/poly-glot/hooklab/blob/main/server/workers/sandbox.worker.ts) as the main security boundary.
-
-**A second layer.** The Worker also sets 13 global names to `undefined`, including `fetch` and `Deno`. It also refuses scripts whose text matches a few import and require patterns. I call this defence in depth: a second layer in case the first one fails.
-
-**Input and reply.** The script gets one object, frozen at the top level, with the method, URL, headers, query string and body. The headers include the caller's IP address. The Worker puts the script's reply into the form the server sends: a status, headers and a body. A script over 64 KiB is refused, and a reply over 1 MiB fails the run.
+The Worker also sets 13 global names to `undefined` (`fetch` and `Deno` amongst them) and will reject any scripts that match a number of import and require patterns. That's a second layer in the event that the first one ever fails.
 
 </Scene>
 
 <Scene num="06" label="Two timers" title="Two timers stop a script: one at 5 seconds while it waits, and one at 10 in every case." side="right" visual={<HookTimers />}>
 
-**The problem.** Permissions say nothing about time. A script with an endless loop holds its Worker until something outside stops it.
+None of the permissions do anything to deal with time of course and a script in a loop would hang on to its Worker until something external to it terminated it. Inside the Worker the script races a 5 second timer that's baked into the Worker's own file, as the Worker can't access the server settings. Outside the Worker the server has a 10 second timer (set in [config.ts](https://github.com/poly-glot/hooklab/blob/main/server/config.ts#L80-L81)) which will terminate the Worker. Either way the sender gets a 500 with `{"error":"Script execution failed"}` and the actual error is only logged on the server.
 
-**The solution.** Inside the Worker, the script races a 5-second timer. That value is written in the Worker's own file, because the Worker cannot read the server's settings. On the server, a 10-second timer set in [config.ts](https://github.com/poly-glot/hooklab/blob/main/server/config.ts#L80-L81) shuts the Worker down. Either way the sender gets status 500 (server error) with `{"error":"Script execution failed"}`. The error itself is logged on the server and never sent back.
+A script which is waiting on a slow promise is stopped at 5 seconds. A loop which never waits never gets to the point of starting the inner timer, so it's the outer one that stops it at 10 seconds. A busy loop which takes 6 seconds to finish is not stopped at all.
 
-**Example.** A script waiting on a slow promise, a value that arrives later, is stopped at 5 seconds. A loop that never waits never reaches the line that starts the inner timer, so only the outer timer stops it, at 10 seconds. A busy loop that finishes in 6 seconds is not stopped.
-
-**Trade-offs.** A new Worker for every request costs start-up time. The sandbox spec I wrote accepts that cost: there is no pool of reused Workers, so every script starts in a clean one.
-
-The problems I found later were in the code around the sandbox, starting with the reporting chat.
+A new Worker is required for every request which takes a bit of time. The sandbox spec I wrote is happy with that so there's no reuse of Workers and every script starts in a fresh one. The issues I discovered subsequently were in the code surrounding the sandbox, starting with the reporting chat.
 
 </Scene>
 
 <Scene num="07" label="The chat's SQL" title="My checks on the model's SQL failed twice, so the server now writes the query." side="left" visual={<HookSqlAssembly />}>
 
-**The problem.** Every request an endpoint accepts is also copied to one BigQuery table. It holds every user's requests, so each query must be limited to the person asking. In the first build Gemini, Google's language model, wrote the whole SQL query and the server checked it. The first check only looked for the text `@userId` somewhere in the query. The [6 April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) required `user_id = @userId`, but `WHERE user_id = @userId OR 1=1` still passed, and `OR 1=1` is true for every row. My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md) sums it up: "The validator was a substring check, not a predicate-strength check." A predicate is the condition in the `WHERE` clause.
+Every request an endpoint accepts is copied over to a single BigQuery table. That table contains everyone's requests so each query has to be restricted to just the person asking. In the first build Gemini would generate the entire SQL query and the server would validate it. The initial validation just did a substring check for `@userId`. The [6th April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) changed it to look for `user_id = @userId`. `WHERE user_id = @userId OR 1=1` still got through though and `OR 1=1` is true for every row. My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md) described it as "The validator was a substring check, not a predicate-strength check."
 
-**The solution.** Since the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7), Gemini returns only parts of a query: the columns, an extra condition, grouping, ordering and a row limit. The [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) on the server writes the rest. It writes the user filter and the time window itself, keeps the row limit between 1 and 1,000, and takes the user id from the verified sign-in token. A [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/sql-assembler.test.ts#L52-L66) checks that the model's condition comes after the time window. BigQuery then does a dry run, and a query that would read more than 500 MiB is not run.
-
-**Trade-offs.** The assembler checks each part against a list of forbidden terms. That makes it a narrower target than model-written SQL, not a proof, and no test sends a hostile question to Gemini.
+Since the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7) Gemini only returns a subset of the query: the columns, an additional condition, the grouping, the ordering and a row limit. The server side [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) then builds the rest of the query. It adds in the user filter and the time window itself, keeps the row limit between 1 and 1,000 and pulls the user id from the sign-in token that it's verified. There's a [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/sql-assembler.test.ts#L52-L66) to ensure the model's condition comes after the time window and BigQuery does a dry run first so that a query which would read more than 500 MiB doesn't actually run. It still isn't watertight though, and I've put what's left at the end.
 
 </Scene>
 
@@ -193,21 +164,15 @@ The problems I found later were in the code around the sandbox, starting with th
 
 <Scene num="08" label="What remains open" title="Some of HookLab's limits are not enforced yet." side="left">
 
-**Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
+Each user has a daily request quota (100 for guests and 10,000 for registered users) which is stored but not enforced yet, as nothing actually counts requests against it. The endpoint limits of 10 for guests and 50 for registered users aren't enforced on all paths either. And each Worker runs inside the server's own container with no memory or CPU limit of its own.
 
-**Tests.** [CI](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml) runs the web app's tests, including the Firestore rules tests, and every server test on each pull request and before each deploy. The end-to-end tests do not run in CI yet.
-
-**The sandbox.** Each Worker runs inside the server's own container, with no memory or CPU limit per Worker.
+[GitHub runs](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml) the web app's tests and all of the server tests on every pull request but it doesn't run the end-to-end tests yet. Nothing sends Gemini a nasty question either, and the chat's assembler just checks each part of the query against a list of banned terms.
 
 </Scene>
 
-<Scene num="09" label="What I learned" title="Put each check on the path the data takes." side="left">
+<Scene num="09" label="What I learned" title="The server should have written the query from the start." side="left">
 
-**Put the first defence in the runtime.** In the sandbox, Deno's permission model is the main defence, and the Worker's own checks are a second layer. Seven permissions are switched off for every script.
-
-**Check every path to the data.** The endpoint limit lived in the Firestore rules, and the server's own route skipped them. The endpoint limits are still not enforced on every path.
-
-**Write the access filter on the server.** Two versions of a check on model-written SQL passed queries that could read every user's requests. Now the server writes the user filter, and the model supplies only the parts.
+The first check on the model's SQL only checked for `@userId` and the second one just let `OR 1=1` through, so on two occasions I had a check in place which would allow queries to read everyone's requests. It wasn't until I removed the user filter from the model and had the server write that bit itself that the filter stopped being dependent on what the model wrote. If the server had been writing the query from the outset I wouldn't have needed either of those checks.
 
 </Scene>
 
@@ -217,11 +182,7 @@ The problems I found later were in the code around the sandbox, starting with th
 
 <div>
 
-The riskiest feature in HookLab is a reply written as a script by anyone, guests included.
-
-Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fix I describe was in the code around the sandbox: the chat's SQL.
-
-What remains for me is to enforce the daily request quota, enforce the endpoint limits on every path, tighten the checks on what the model returns for the chat, run the end-to-end tests in CI, and give each Worker its own memory and CPU limit.
+Next I want to enforce the daily quota and the endpoint limits on every path, tighten the checks on what the model returns for the chat, get the end-to-end tests running in CI and give each Worker its own memory and CPU limit.
 
 </div>
 
