@@ -35,7 +35,6 @@ video:
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
-import Interlude from "@/components/story/Interlude.tsx";
 import Shot from "@/components/story/Shot.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
 import LaptopScene from "@/islands/LaptopScene.tsx";
@@ -180,7 +179,7 @@ The problems I found later were in the code around the sandbox, starting with th
 
 </Scene>
 
-<Scene num="07" label="The chat's SQL" title="My checks on the model's SQL failed twice, so the server now writes the query." side="left" visual={<Shot src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Hooklab AI reporting chat for a guest, with four suggested questions: how many webhooks did I get this week, show me the slowest requests, error rate by endpoint, and show request volume over time as a chart. Below them are duration options of 7, 30, 90 and 180 days and format options of Table, CSV, JSON, Chart and Summary. The top right reads Queries: 0/2." />}>
+<Scene num="07" label="The chat's SQL" title="My checks on the model's SQL failed twice, so the server now writes the query." side="left" visual={<HookSqlAssembly />}>
 
 **The problem.** Every request an endpoint accepts is also copied to one BigQuery table. It holds every user's requests, so each query must be limited to the person asking. In the first build Gemini, Google's language model, wrote the whole SQL query and the server checked it. The first check only looked for the text `@userId` somewhere in the query. The [6 April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) required `user_id = @userId`, but `WHERE user_id = @userId OR 1=1` still passed, and `OR 1=1` is true for every row. My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md) sums it up: "The validator was a substring check, not a predicate-strength check." A predicate is the condition in the `WHERE` clause.
 
@@ -189,16 +188,6 @@ The problems I found later were in the code around the sandbox, starting with th
 **Trade-offs.** The assembler checks each part against a list of forbidden terms. That makes it a narrower target than model-written SQL, not a proof, and no test sends a hostile question to Gemini.
 
 </Scene>
-
-<Interlude label="Model-written SQL and an assembled query">
-
-<Wide>
-
-<HookSqlAssembly />
-
-</Wide>
-
-</Interlude>
 
 <SceneRow>
 
