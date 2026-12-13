@@ -81,26 +81,21 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
   {
     "id": "scene-07",
     "num": "07",
-    "label": "The chat's SQL checks"
+    "label": "The chat's SQL"
   },
   {
     "id": "scene-08",
     "num": "08",
-    "label": "The assembled query"
+    "label": "The scheduled jobs"
   },
   {
     "id": "scene-09",
     "num": "09",
-    "label": "The scheduled jobs"
+    "label": "What remains open"
   },
   {
     "id": "scene-10",
     "num": "10",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-11",
-    "num": "11",
     "label": "What I learned"
   }
 ]} />
@@ -191,35 +186,13 @@ The problems I found later were in the code around the sandbox, starting with th
 
 </Scene>
 
-<Scene num="07" label="The chat's SQL checks" title="My checks on the model's SQL let through queries that could read other users' requests." side="left" steps={[
-    "OR 1=1 after the user filter widened it to every row",
-    "Leaving out the time window made the query read the whole table",
-    "LIMIT 999999999 got past the row limit"
-]}>
+<Scene num="07" label="The chat's SQL" title="My checks on the model's SQL failed twice, so the server now writes the query." side="left" visual={<Shot src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Hooklab AI reporting chat for a guest, with four suggested questions: how many webhooks did I get this week, show me the slowest requests, error rate by endpoint, and show request volume over time as a chart. Below them are duration options of 7, 30, 90 and 180 days and format options of Table, CSV, JSON, Chart and Summary. The top right reads Queries: 0/2." />}>
 
-**The problem.** The reporting chat answers questions about a user's past requests. Every request an endpoint accepts is also copied to one BigQuery table, with a `user_id` column that says whose it is. Gemini, Google's language model, turns each question into SQL, the language used to query a database. The table holds every user's requests, so each query must be limited to the person asking.
+**The problem.** Every request an endpoint accepts is also copied to one BigQuery table. It holds every user's requests, so each query must be limited to the person asking. In the first build Gemini, Google's language model, wrote the whole SQL query and the server checked it. The first check only looked for the text `@userId` somewhere in the query. The [6 April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) required `user_id = @userId`, but `WHERE user_id = @userId OR 1=1` still passed, and `OR 1=1` is true for every row. My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md) sums it up: "The validator was a substring check, not a predicate-strength check." A predicate is the condition in the `WHERE` clause.
 
-**The first check.** In the first build Gemini wrote the whole SQL query, and the server checked it before running it. For the user filter, the check only looked for the text `@userId` somewhere in the query. In the commit message for the [6 April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) I explained why that was not enough. A crafted question could lead Gemini to put `@userId` in a comment, or in a part of the query that never runs, while the rest returned all users' data. That is prompt injection: text in the input that steers the model away from its instructions.
+**The solution.** Since the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7), Gemini returns only parts of a query: the columns, an extra condition, grouping, ordering and a row limit. The [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) on the server writes the rest. It writes the user filter and the time window itself, keeps the row limit between 1 and 1,000, and takes the user id from the verified sign-in token. A [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/sql-assembler.test.ts#L52-L66) checks that the model's condition comes after the time window. BigQuery then does a dry run, and a query that would read more than 500 MiB is not run.
 
-**The second check.** The 6 April version stripped comments and required `user_id = @userId` in the query. It also blocked semicolons, `UNION` and `CROSS JOIN`, and came with 15 tests. It confirmed that `user_id = @userId` appeared in the query, but not that the filter limited the results to one user. `WHERE user_id = @userId OR 1=1` passed it, and `OR 1=1` is true for every row.
-
-**Result.** My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md), updated on 26 April, lists three bypasses of this kind. It sums them up in one line: "The validator was a substring check, not a predicate-strength check." A predicate is the condition in the `WHERE` clause.
-
-So on 26 April I stopped letting the model write the SQL, and checked the parts it returned instead.
-
-</Scene>
-
-<Scene num="08" label="The assembled query" title="The model now fills in parts of an SQL query that the server writes." side="right" visual={<Shot src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Hooklab AI reporting chat for a guest, with four suggested questions: how many webhooks did I get this week, show me the slowest requests, error rate by endpoint, and show request volume over time as a chart. Below them are duration options of 7, 30, 90 and 180 days and format options of Table, CSV, JSON, Chart and Summary. The top right reads Queries: 0/2." />}>
-
-**The solution.** After the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7), Gemini returns fragments, parts of a query, instead of SQL: the columns, an extra condition, grouping, ordering and a row limit. The [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts), the server code that builds the query, writes everything else. The user filter and the time window are written by the server, not by the model, and the server keeps the row limit between 1 and 1,000. The user id is a query parameter set from the verified sign-in token, never from the model.
-
-**Example.** For a question about errors, the model returns a condition such as `status = 'error'`. The server puts the user filter and the time window ahead of it. A [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/sql-assembler.test.ts#L52-L66) checks that the condition comes after the time window.
-
-**Other guards.** A fragment is rejected if it contains a statement separator, a comment or a keyword that starts another part of the query, or if it runs past 1,000 characters. Before a query runs, BigQuery does a dry run, which estimates how much data the query would read without reading it. The estimate must be 500 MiB or less, and the real job has the same cap.
-
-**Daily limits.** The same change cut a guest's daily question limit from five questions and 500 MiB to two questions and 100 MiB of data read a day. It also added a 2-second gap between one user's questions. And it made the daily question counter atomic, so two questions answered at the same time are both counted.
-
-**Trade-offs.** The assembler checks fragments against a list of forbidden terms. That makes it a narrower target than model-written SQL, not a proof. Tests check that Gemini's instructions still hold their safety rules, but no test sends a hostile question to Gemini.
+**Trade-offs.** The assembler checks each part against a list of forbidden terms. That makes it a narrower target than model-written SQL, not a proof, and no test sends a hostile question to Gemini.
 
 </Scene>
 
@@ -233,7 +206,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 </Interlude>
 
-<Scene num="09" label="The scheduled jobs" title="The scheduled jobs were refused for almost six months." side="left" visual={<HookSchedulerKeys />}>
+<Scene num="08" label="The scheduled jobs" title="The scheduled jobs were refused for almost six months." side="right" visual={<HookSchedulerKeys />}>
 
 **The problem.** Two scheduled jobs keep HookLab tidy. They run on Cloud Scheduler, Google's service that calls an address on a timetable. The cleanup job runs at 03:00 UTC every day and deletes request records older than 30 days. The aggregation job runs every hour and writes the day's statistics for each endpoint. I added both jobs to the Terraform on [30 March](https://github.com/poly-glot/firebase-cloud/commit/d9ec2e11a534d34adeedcc0dd3d98616798be6d5). Each call includes an OIDC token, a signed identity token that Google issues for the jobs' service account.
 
@@ -249,7 +222,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 <SceneRow>
 
-<Scene num="10" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
+<Scene num="09" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
 
 **Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
 
@@ -261,7 +234,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 </Scene>
 
-<Scene num="11" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
+<Scene num="10" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
 
 **Put the first defence in the runtime.** In the sandbox, Deno's permission model is the main defence, and the Worker's own checks are a second layer. Seven permissions are switched off for every script.
 
