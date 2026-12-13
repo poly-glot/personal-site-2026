@@ -109,7 +109,6 @@ Deno.test("openguessr project matches its case study", () => {
     "JavaScript",
     "Lit",
     "Firebase",
-    "Gemini",
     "Leaflet",
     "Google Maps",
   ]);
@@ -121,7 +120,7 @@ Deno.test("openguessr project matches its case study", () => {
   assertEquals(og.layout, "chapters");
   assertEquals(
     og.tagline,
-    "A geography game for friends, played from one link.",
+    "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
   );
 });
 
@@ -149,7 +148,6 @@ Deno.test("derived stack and years cover the project data", () => {
     "firestore",
     "framer-motion",
     "fresh",
-    "gemini",
     "go",
     "google-maps",
     "graphql",

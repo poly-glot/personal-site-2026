@@ -2,18 +2,18 @@
 id: openguessr
 order: 3
 name: OpenGuessr
-tagline: A geography game for friends, played from one link.
-summary: A free, open-source game for a group of friends. Everyone sees the same Street View panorama, drops a pin where they think it is, and scores by how close they get. The places come from a daily pipeline. Gemini suggests ordinary streets, and Google's Street View data confirms each one is real.
+tagline: A geography game where friends join from one link, see the same street and score by how close their pin lands.
+summary: OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.
+story:
+  Audience: Groups of friends who want a quick geography game with no accounts.
+  Outcome: The host shares one link and friends join with a name. A game is five rounds of 60 seconds, a round is worth up to 5,000 points, and the room can vote in a new host.
 client: My own product, open source
-delivered: Multiplayer game, location pipeline, Cloud Functions, Playwright suite
-role: System author
 kind: study
 layout: chapters
 stack:
   - JavaScript
   - Lit
   - Firebase
-  - Gemini
   - Leaflet
   - Google Maps
 domains:
@@ -23,6 +23,7 @@ url: openguessr.junaid.guru
 href: "https://openguessr.junaid.guru/"
 source: "https://github.com/poly-glot/openguessr"
 cover: /img/work/openguessr.webp
+heroTheme: dark
 video:
   src: /video/openguessr.mp4
   poster: /video/openguessr.webp
@@ -31,99 +32,169 @@ abstract: MAP
 tone: "linear-gradient(135deg, #2e7d3220, #01010808)"
 ---
 
-import BarChart from "@/components/diagrams/BarChart.tsx";
-import LocationPipeline from "@/components/diagrams/LocationPipeline.tsx";
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import Shot from "@/components/story/Shot.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
+import HaversineScore from "@/components/diagrams/HaversineScore.tsx";
+import GuessJourney from "@/components/diagrams/GuessJourney.tsx";
+import RevealTogether from "@/components/diagrams/RevealTogether.tsx";
 
 <Study>
 
-<Chapter label="The challenge" title="Play with friends on places nobody has seen." lede="A geography game only works if the places are a real puzzle and the scores feel fair. A famous square is guessed in a second, a recycled list soon becomes familiar, and right-or-wrong scoring treats a near miss like a wild guess. The game also had to start from a shared link, with no accounts.">
-<Rows>
-  <Row title="Start from a link">A name and a shared link are enough. The host runs the room, and if the host leaves, the game carries on.</Row>
-  <Row title="Places nobody knows">Ordinary streets in small towns, not landmarks, and a fresh supply every day so the list never becomes familiar.</Row>
-  <Row title="Score how close">A guess in the next town should beat a guess on the wrong continent. Points fall smoothly with distance.</Row>
-  <Row title="Keep it honest">The server scores every guess and holds the answer until everyone has played the round.</Row>
-</Rows>
-</Chapter>
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The product"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "The pin and the curve"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "Scoring on the server"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "The panorama"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "The reveal"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "The host vote"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The game" title="Five rounds, one minute each." lede="The host shares a link, friends join with a name, and everyone plays the same five places at the same time.">
-<Figures numbered bleed>
-  <Figure src="/img/work/openguessr/lobby.webp" w={1600} h={1000} alt="The lobby: two players waiting for the host to start, with the leaderboard and a world map." title="Lobby">The host shares one link. Friends join with a name, and the list updates as they arrive.</Figure>
-  <Figure src="/img/work/openguessr/round.webp" w={1600} h={1000} alt="A round: a Street View panorama of a side street, the timer at 53 seconds and a pin on the guess map." title="Round">Look around the street, then drop a pin, or pick a country to fly the map there. Sixty seconds.</Figure>
-  <Figure src="/img/work/openguessr/result.webp" w={1600} h={1000} alt="A result: a dashed line from the guess in Algeria to the real place in Portugal, 1,674 km away, worth 2,166 points." title="Result">Once everyone has guessed, the answer appears with a line from the pin to the real place. Here 1,674 km off earned 2,166 points.</Figure>
-  <Figure src="/img/work/openguessr/leaderboard.webp" w={1600} h={1000} alt="The last round's result next to the final leaderboard of two players." title="Leaderboard">Scores add up over five rounds, live for everyone, and the final standings close the game.</Figure>
-</Figures>
-</Chapter>
+<Scene num="01" label="The brief" title="OpenGuessr lets friends guess where a street is, from one shared link." side="left" visual={<Shot src="/img/work/openguessr/result.webp" w={1600} h={1000} alt="The result of round 1 of 5 in OpenGuessr. A header reads +2166 pts, 1,674 km away, Could be better. On a map, a dashed line runs from a blue pin in Algeria to a pink marker in Portugal. The leaderboard beside it shows Junaid (host) on 2166 and Sam on 577, under a Next Round button." />}>
 
-<Chapter label="Picking places" title="How to pick a place nobody can guess." lede="Every day a scheduled function asks Gemini for 50 new places, and Google decides which ones are real. A place reaches a game only after passing every step.">
-<LocationPipeline />
-<Facts>
-  <Fact k="Ask">Gemini 2.5 Flash, once a day, for 50 streets: at least four of six world regions, no country more than twice, named roads in small towns and side streets, never near a top-100 landmark.</Fact>
-  <Fact k="Check">Each suggestion goes to Google's Street View metadata API. Only places with a real panorama within 1 km survive, moved to where the panorama actually is.</Fact>
-  <Fact k="Thin out">Places within about a kilometre of one already in the pool are dropped. The pool stops at 500.</Fact>
-  <Fact k="Deal">Each new game shuffles the pool and takes five. If the pool is ever short, a list of about 100 places across six continents keeps the game working.</Fact>
-  <Fact k="Hide">The panorama opens facing north, with the address, road labels and movement arrows switched off. The country stays on the server until the round is revealed.</Fact>
-</Facts>
-</Chapter>
+OpenGuessr is a geography game I made to play with friends. It's [free and open source](https://github.com/poly-glot/openguessr). The host starts a game, shares the link, and everyone else just types a name to join (no accounts, no passwords). You get five rounds of 60 seconds. Everyone looks at the same Street View photo, which you can spin round and zoom into, and then you drop a pin on the map where you think it is. The closer you get, the more points you score.
 
-<Chapter label="Scoring" title="Score how close you were." lede="The server measures the distance between the pin and the real place along the curve of the Earth, then turns it into points: 5,000 × e to the power of minus the distance over 2,000 km. Up to 5,000 points a round, falling away smoothly as the guess gets further off.">
-<Split>
-<BarChart
-  readings={[
-    { label: "25 km away", amount: 4938, value: "4,938" },
-    { label: "100 km", amount: 4756, value: "4,756" },
-    { label: "500 km", amount: 3894, value: "3,894" },
-    { label: "1,000 km", amount: 3033, value: "3,033" },
-    { label: "2,000 km", amount: 1839, value: "1,839" },
-    { label: "5,000 km", amount: 410, value: "410" },
-    { label: "10,000 km", amount: 34, value: "34" },
-  ]}
-/>
-<List>
-  <Item title="Distance on a sphere.">The haversine formula gives the great-circle distance, so a guess across the Pacific is measured the right way round.</Item>
-  <Item title="A curve, not a cliff.">The right region still earns most of the points. The other side of the world earns almost none.</Item>
-  <Item title="Scored on the server.">The browser sends only the pin. A function works out the score and adds it to the total in one transaction.</Item>
-  <Item title="No guess, no points.">If the minute runs out, the round scores zero.</Item>
-</List>
-</Split>
-</Chapter>
+A fair bit of my work went into stopping people from cheating, but before I get to that, this is what a game looks like from start to finish.
 
-<Chapter label="Playing live" title="Everyone sees the same round at once." lede="The game state lives in Firebase Realtime Database, so every change reaches every player as it happens.">
-<List>
-  <Item title="Presence.">When a player's connection drops, the database marks them offline, and the round no longer waits for them.</Item>
-  <Item title="The host can leave.">If the host disappears, the highest-scoring player still online takes over. Players can also ask the room to vote them in.</Item>
-  <Item title="Reveal when ready.">The answer appears the moment every online player has guessed, without waiting out the clock.</Item>
-  <Item title="No accounts.">A name gets a signed token for this game only. Old rooms are deleted after 24 hours.</Item>
-</List>
-</Chapter>
+</Scene>
 
-<Chapter label="The limits" title="Where it stops today." lede="Each limit is a known trade.">
-<List>
-  <Item title="The coordinates reach the browser.">The panorama needs them, so a player with the developer tools open can read the answer. The country is already locked away, and a locked place for coordinates exists with tests. The game doesn't use it yet, because the panorama is still created from the coordinates.</Item>
-  <Item title="The pool follows the prompt.">Gemini spreads places by the rules it is given, which is varied but not truly random. A random sample of Street View coverage would be fairer and costlier.</Item>
-</List>
-</Chapter>
+<Scene num="02" label="The product" title="Four screens: the lobby, a round, the result and the final table." side="right" bleed enlargeable={false} visual={<LaptopScene address="openguessr.junaid.guru" label="A laptop turns to the viewer and shows four OpenGuessr screens in turn as you scroll: the lobby, a round, the result and the final table" screens={[
+    { name: "Lobby", note: "Friends join with a name and wait for the host to start", src: "/img/work/openguessr/lobby.webp" },
+    { name: "Round", note: "Everyone looks around the same street and drops a pin", src: "/img/work/openguessr/round.webp" },
+    { name: "Result", note: "Each player sees how far off they were", src: "/img/work/openguessr/result.webp" },
+    { name: "Final table", note: "The final table ranks the players", src: "/img/work/openguessr/game-over.webp" }
+]} />}>
 
-<Chapter label="The learning" title="What carried forward." lede="The figures below come from the code and can be checked in the repository.">
-<Split>
-<List>
-  <Item title="Let AI suggest, let real data decide.">Gemini is good at ordinary places, and wrong often enough that every one is checked against Street View before it counts.</Item>
-  <Item title="Score on a curve.">A near miss in the right region earns most of the points, so the score rewards knowing the world, not luck with one country.</Item>
-  <Item title="Choose the database for what it does.">Realtime Database's presence and connection signals do the multiplayer work that would take extra services elsewhere.</Item>
-</List>
-<Facts>
-  <Fact k="Rounds">Five, one minute each</Fact>
-  <Fact k="Best game">25,000 points</Fact>
-  <Fact k="Pool">Up to 500 places, topped up daily</Fact>
-  <Fact k="Tests">469 unit tests, nine Playwright suites</Fact>
-  <Fact k="Source">[github.com/poly-glot/openguessr](https://github.com/poly-glot/openguessr)</Fact>
-</Facts>
-</Split>
+Everyone waits in the lobby until the host presses Start Game. In each round the photo's on one side and the map's on the other. When the round is over the map shows your pin in relation to the real place, along with the distance and your points. At the end there's a final table and the person with the most points out of 25,000 wins.
+
+When I started on it, the game didn't measure distance at all.
+
+</Scene>
+
+<Scene num="03" label="The pin and the curve" title="A guess is a pin on the map, and the points fall with distance." side="left" visual={<HaversineScore abreast />}>
+
+Back then it was more of a country quiz. You picked a country from a list and [got 1,000 points](https://github.com/poly-glot/openguessr/blob/7d7d7691052af7ccf98489d7c1260046c2da45f4/functions/index.js#L174-L181) if it was the right one, plus up to 500 for speed, but nothing at all if you were one border out. So [I rewrote the game](https://github.com/poly-glot/openguessr/commit/90ddae29a27a3f984a3f5ed712800832f251eeb9) so you drop a pin and your score is just down to how far your pin is from the actual location. [The server calculates the distance](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L32-L45) using the haversine formula (which measures distance along the curve of the Earth) and the points go down as you get further away: 5,000 × e^(−d ÷ 2,000), where d is in kilometres. A pin 100 km out gets you 4,756 points, 1,000 km out gets you 3,033 and 10,000 km out gets you 34.
+
+[The country list came back later](https://github.com/poly-glot/openguessr/commit/e838f790c036d58461ff88ea4475846148389f1c) as another way of placing your pin. Select a country and the pin goes in the middle of a box drawn round it, and you're scored from there.
+
+None of that actually matters though if you can just tell the game you've scored 5,000.
+
+</Scene>
+
+<Scene num="04" label="Scoring on the server" title="The browser sends the pin, and a function works out the score." side="right" visual={<GuessJourney />}>
+
+That's why scoring has always been on the server in a Cloud Function and there's no scoring code in the web app itself. When you make a guess your browser just sends over the room, the round and where your pin is. [The server checks](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L195-L234) that you're signed in, that the game is still going, that it's the right round and that you haven't already guessed, and then it calculates your score and adds it to your total.
+
+The totals are stored in Firebase's Realtime Database (browsers can generally read and write to it directly), so I [set the rules on it](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/database.rules.json#L22-L24) to stop any browser from changing a total. There are [tests](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/src/features/database/database.rules.spec.js#L197-L219) that try it as a player and as the host and both get rejected.
+
+If the clock runs out your browser sends your pin if you've put one down, and if you haven't the round is recorded as a zero.
+
+The next problem was Street View itself, which kept giving the answer away.
+
+</Scene>
+
+<Scene num="05" label="The panorama" title="Street View with the address, arrows and road labels switched off." side="left" visual={<Shot src="/img/work/openguessr/round.webp" w={1600} h={1000} alt="A round in OpenGuessr. A Street View panorama shows a street with parked cars and pale yellow buildings, with the timer at 00:53 and Round 1 / 5 above it. The controls on the panorama are a compass and zoom buttons, beside Google's own logo and footer links. On the right, a pin sits on Algeria on the guess map, under a hint that reads Type a country to fly the map there, then submit your guess from below, and above a Submit Guess button." />}>
+
+The first version had Street View in an embedded Google Maps frame with all of the usual Street View controls (the address box in the corner, arrows to take you down the road and road names over the picture). Any one of those could have given the place away without you having to work it out. So I [took the frame out](https://github.com/poly-glot/openguessr/commit/b600af5e8692225dba7086ca4cd89aea385edc86) and used Google's Maps JavaScript API instead, where I could [switch each of them off](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/src/component/street-view/index.js#L203-L213), and I got rid of the full-screen button while I was at it. You can still look round and zoom in, and every round starts off facing north.
+
+The result screen needed sorting out next.
+
+</Scene>
+
+<Scene num="06" label="The reveal" title="Everyone sees the result map at the same moment." side="right" visual={<RevealTogether />}>
+
+After the rewrite the game would just show you your result immediately, and the server's reply would contain the actual location too. So if you'd guessed early you could see the answer whilst everyone else was still looking. I've now [changed the reply](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) so that it just returns your score and the distance. The result map waits until the server has [marked the round as revealed](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L52-L73) (which happens for everyone at the same time). That's when everyone has guessed, when a browser's timer runs out and the server's own clock agrees the 60 seconds are up or when the host moves on to the next round. Until then you just get a "Guess locked in" message and you can carry on looking round the photo.
+
+There are still a couple of gaps here, which I've put at the end. Then there's the host, who's the only one who can move the game on.
+
+</Scene>
+
+<Scene num="07" label="The host vote" title="Players can vote in a new host, and a player who does not vote is not counted." side="left" visual={<Shot src="/img/work/openguessr/host-vote.webp" w={560} h={700} alt="A dialog headed Host promotion vote over a dimmed OpenGuessr lobby. It reads Sam has requested to become host, above a ring countdown at 59 seconds. Below are the counts 2 approved, 0 rejected and 1 pending, then a list: Priya approved, Sam approved, 1 member pending. Approve and Reject buttons sit at the bottom." />}>
+
+If the host wanders off then no-one else can start the next round and the game just sits there. So any other player can press Request Host Access, and that [starts a vote](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L626-L696) lasting 60 seconds. Everyone gets a pop-up with an Approve and a Reject button and they can see who's voted so far. You only get one vote. If there are more yeses than noes when the vote is complete (or when the time runs out) then the person who asked becomes the host. In the first version anyone who didn't vote was counted as a yes, so a request could go through even if there were more people against it, and now [only the votes people actually cast are counted](https://github.com/poly-glot/openguessr/commit/72d7485caf94e1ce029c52b60054037f2f689066).
+
+The vote still needs a browser to ask the server to close it after the 60 seconds (same as the reveal) and the functions behind it don't have tests yet. That's one of a number of things I haven't finished.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="08" label="What remains open" title="Some of OpenGuessr's checks are not enforced yet, and some features are not finished." side="left">
+
+The server still doesn't keep all of the answer back until the reveal. I did write [database rules](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/database.rules.json#L43-L46) for somewhere to store it that no browser can read, and some tests for them, but I haven't changed the game to use it yet, and those tests run on a record I made by hand. The server doesn't check the time when your guess gets to it at all and the database doesn't check what's in the guess record. Some of the functions don't check that you're actually in the room and your sign-in isn't tied to a particular game.
+
+Leaving doesn't work properly yet. When your connection drops your browser asks the database to mark you as offline, but the rules don't allow it. If the host goes offline the top-scoring player's browser is meant to ask to take over, but the server only lets the host do that, so for now the vote's the only way the game gives you to change host.
+
+I can't confirm that the job which adds new places has ever run in production. It's supposed to ask Gemini for up to 50 places, take the ones that have Street View nearby and stop when there are 500 in the pool. The problem is the key it passes has [a different name](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L12) to [the one the Gemini code looks for](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/gemini.js#L19), so it may just be falling back on the list of 99.
+
+[GitHub's set up to run 428 tests](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/.github/workflows/ci.yml#L16-L34) on every pull request but it doesn't run the 49 browser tests yet. And the game's own landing page still says "guess the country", same as the README.
+
+</Scene>
+
+<Scene num="09" label="What I learned" title="The answer could get out in more than one place." side="left">
+
+I hid the Street View labels in the first week but it was nearly a month before I changed the reply to a guess, which had the answer in it as well. They were both in effect giving away the same thing in different ways. If I'd gone through every route the answer could take at the very beginning I could have fixed them together.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="Where OpenGuessr stands" unnumbered>
+
+<div>
+
+Next I want to keep the answer on the server until the reveal, let the server run the clock and get leaving and the host handover working.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
   <ClosingCopy>Start a game and send the link to a friend.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://openguessr.junaid.guru/" external>Open OpenGuessr <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/openguessr" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 

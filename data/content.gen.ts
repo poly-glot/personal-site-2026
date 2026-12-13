@@ -322,20 +322,24 @@ export const PROJECTS: WorkProject[] = [
     "id": "openguessr",
     "order": 3,
     "name": "OpenGuessr",
-    "tagline": "A geography game for friends, played from one link.",
+    "tagline":
+      "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
     "summary":
-      "A free, open-source game for a group of friends. Everyone sees the same Street View panorama, drops a pin where they think it is, and scores by how close they get. The places come from a daily pipeline. Gemini suggests ordinary streets, and Google's Street View data confirms each one is real.",
+      "OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.",
+    "story": {
+      "Audience":
+        "Groups of friends who want a quick geography game with no accounts.",
+      "Outcome":
+        "The host shares one link and friends join with a name. A game is five rounds of 60 seconds, a round is worth up to 5,000 points, and the room can vote in a new host.",
+    },
     "client": "My own product, open source",
-    "delivered":
-      "Multiplayer game, location pipeline, Cloud Functions, Playwright suite",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "JavaScript",
       "Lit",
       "Firebase",
-      "Gemini",
       "Leaflet",
       "Google Maps",
     ],
