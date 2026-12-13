@@ -2,11 +2,11 @@
 id: azadi-go
 order: 4
 name: Azadi
-tagline: A car finance portal, built three times to measure what each runtime costs to run safely.
-summary: The customer portal of Azadi Financial Services, the finance arm of an imaginary luxury car maker. I built it in Spring Boot, Helidon and Go, measured all three live on Cloud Run, and Go runs it now.
+tagline: A car finance portal where the customer sorts out their agreement themselves, built three times to see what each runtime costs to run.
+summary: Azadi is the customer portal for a car finance company. You log in with your agreement number, date of birth and postcode and can then change your payment date, get your settlement figure or update your bank details yourself. I built it in Spring Boot, Go and Helidon and measured all three live on Cloud Run.
 story:
-  Audience: People with a finance agreement on an Azadi car, who visit the portal a few times a year.
-  Outcome: Customers make payments, settle early, change their payment date and update their bank details online, without phoning. Card numbers go straight to Stripe and bank details are stored encrypted. Go was chosen after measuring three runtimes. It costs no more than the others in a busy hour, has the smallest image and starts fastest, a lead customers will feel once a 5-second wait in the infrastructure is removed. The portal works on a phone as well as a computer.
+  Audience: People with a finance agreement on an Azadi car who come to the portal a couple of times a year.
+  Outcome: Customers log in without a password, check their balance and next payment, get a settlement figure, can move their payment date or change their bank details. Card numbers go straight to Stripe and the bank details are encrypted. Go starts the fastest and uses the least memory and a busy hour on it costs the same as it would on Helidon.
 client: Azadi Financial Services, an imaginary brand
 kind: study
 layout: chapters
@@ -24,182 +24,171 @@ year: 2026
 url: azadi-go.junaid.guru
 href: "https://azadi-go.junaid.guru/"
 source: "https://github.com/poly-glot/azadi-go"
-abstract: FLAG
-tone: "linear-gradient(135deg, #02292022, #03222808)"
 cover: /img/work/azadi-go.webp
+heroTheme: dark
 video:
   src: /video/azadi-go.mp4
   poster: /video/azadi-go.webp
   captions: /video/azadi-go.vtt
+abstract: FLAG
+tone: "linear-gradient(135deg, #02292022, #03222808)"
 ---
 
-import AzadiColdStart from "@/components/diagrams/AzadiColdStart.tsx";
-import AzadiHourCost from "@/components/diagrams/AzadiHourCost.tsx";
-import AzadiPortalMap from "@/components/diagrams/AzadiPortalMap.tsx";
-import AzadiRelease from "@/components/diagrams/AzadiRelease.tsx";
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import Shot from "@/components/story/Shot.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import AzadiRequestGuard from "@/components/diagrams/AzadiRequestGuard.tsx";
+import AzadiMoney from "@/components/diagrams/AzadiMoney.tsx";
 import AzadiRuntimes from "@/components/diagrams/AzadiRuntimes.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import AzadiHourCost from "@/components/diagrams/AzadiHourCost.tsx";
+import AzadiColdStart from "@/components/diagrams/AzadiColdStart.tsx";
 
 <Study>
 
-<Chapter label="The brief" title="A car finance portal that is safe with money and cheap to run." lede="Azadi Financial Services lends money to people buying cars from Azadi, an imaginary luxury car maker. Its customers needed to manage their agreement themselves, on a phone or a computer, without calling: make a payment, get a settlement figure to pay it off early, change the payment date, ask for a statement and update their bank details. Besides those tasks, the portal had to be safe, because it handles money and bank details, and cheap to run, because customers visit only a few times a year. I built it on three runtimes to find the cheapest one that stays safe." />
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The product"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "Logging in"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "Cards and bank details"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "Three builds"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "What an hour costs"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "The 5-second wait"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The outcome" title="Customers pay, settle early and update their bank details by themselves." dark>
-<Board>
-  <Screen size="lead" src="/img/work/azadi-go/board/login.webp" w={1600} h={900} alt="The Azadi Financial Services sign-in page on a desktop: a white card headed Welcome to Azadi Financial Services over a dark car interior, with date of birth, postcode and agreement number fields, a Login button and a Login as demo user link." />
-  <Screen size="lead" src="/img/work/azadi-go/board/my-account.webp" w={1600} h={900} alt="The My account page for James Wilson: a side menu beside agreement AGR-100001, with a current balance of £64,999.60, a 49-month term and 10.0% APR on the left and the last and next payment of £1,326.52 on the right." />
-  <Screen size="phone" src="/img/work/azadi-go/board/login-phone.webp" w={804} h={1880} alt="The sign-in page on a phone: the Azadi Financial Services header above a white card with date of birth, postcode and agreement number fields, a Login button and a Login as demo user link." />
-  <Screen src="/img/work/azadi-go/board/agreement-detail.webp" w={1600} h={900} alt="The Agreement AGR-100001 page: a PCP agreement with a current balance of £64,999.60, 49-month term and 10.0% APR beside the last and next payment details." />
-  <Screen src="/img/work/azadi-go/board/my-documents.webp" w={1600} h={900} alt="The My documents page: two PDF files, finance-agreement.pdf and welcome-pack.pdf, each with a Download link." />
-  <Screen src="/img/work/azadi-go/board/make-a-payment.webp" w={1600} h={900} alt="The Make a payment page: an agreement picker set to AGR-100001, a payment amount field and a card number field supplied by Stripe." />
-  <Screen src="/img/work/azadi-go/board/change-payment-date.webp" w={1600} h={900} alt="The Change payment date page: a red note that only one change is allowed, the current payment date of the 21st, a new date picker, a tick box to accept extra interest, and Cancel and Confirm buttons." />
-  <Screen src="/img/work/azadi-go/board/settlement-figure.webp" w={1600} h={900} alt="The Settlement figure page: an agreement picker, a Get settlement figure button, and a Settlement figure by text section asking for a mobile number." />
-  <Screen src="/img/work/azadi-go/board/request-a-statement.webp" w={1600} h={900} alt="The Request a statement page: the email address james.wilson@email.com with a Send statement button, and the address 10 Downing Street with a Request statement button." />
-  <Screen src="/img/work/azadi-go/board/update-bank-details.webp" w={1600} h={900} alt="The Update bank details page: three confirmation tick boxes, then fields for the account holder's name, the account number shown as ****5678, and the bank sort code." />
-  <Screen src="/img/work/azadi-go/board/update-bank-details-ticked.webp" w={1600} h={900} alt="The Update bank details page with all three confirmation boxes ticked, above the empty account holder name field and the account number shown as ****5678." />
-  <Screen src="/img/work/azadi-go/board/my-contact-details.webp" w={1600} h={900} alt="The My contact details page: a red note that changes apply to every account, then the address 10 Downing Street SW1A 1AA and the phone numbers and email address, each with an Edit link." />
-  <Screen src="/img/work/azadi-go/board/faqs.webp" w={1600} h={900} alt="The FAQs page: a side menu beside a numbered list of questions, the first one open with its answer and the customer services number 0345 786 4321." />
-  <Screen src="/img/work/azadi-go/board/ways-to-pay.webp" w={1600} h={900} alt="The Ways to pay page: Direct debit, Debit card and Bank transfer panels, with Bank transfer open to show a sort code of 20-22-33 and an account number of 00123456." />
-  <Screen src="/img/work/azadi-go/board/contact-us.webp" w={1600} h={900} alt="The Contact us page: a Customer services panel with the phone number 0345 786 4321 in large type and the opening hours beneath it." />
-  <Screen src="/img/work/azadi-go/board/login-error.webp" w={1600} h={900} alt="The sign-in page after a wrong detail: a pink box reading Login failed: Invalid credentials, please try again, above the empty date of birth, postcode and agreement number fields." />
-  <Screen src="/img/work/azadi-go/board/cookies.webp" w={1600} h={900} alt="The Cookies policy page: the heading Cookies policy, the sections What are cookies and Cookies we use, and a table that starts with the session cookie." />
-  <Screen src="/img/work/azadi-go/board/privacy.webp" w={1600} h={900} alt="The Privacy policy page: the heading Privacy policy, a Who we are section and a bulleted list of the identity, contact, financial and technical data collected." />
-  <Screen src="/img/work/azadi-go/board/terms.webp" w={1600} h={900} alt="The Terms and conditions page: the heading Terms and conditions above the Introduction, Eligibility and Account security sections." />
-</Board>
-</Chapter>
+<Scene num="01" label="The brief" title="Azadi lets car finance customers sort out their agreement online, without phoning." side="left" visual={<Shot src="/img/work/azadi-go/login.webp" w={1600} h={900} alt="The Azadi Financial Services sign-in page on a desktop: a white card headed Welcome to Azadi Financial Services over a dark car interior, with date of birth, postcode and agreement number fields, a Login button and a Login as demo user link." />}>
 
-<Chapter label="Strategy" title="Let customers manage their agreement themselves, whenever something needs doing." lede="Every page on that board serves someone who already has a finance agreement on an Azadi car. They come when something needs doing, such as a payment, a new bank account or paying off early, and then not again for months. So the portal has two jobs. It has to let them finish the task themselves the moment they need to, and it has to cost Azadi next to nothing in the months between." split>
-<Split reverse>
-<Steps>
-  <Step open name="The aim" hint="customers sort it out themselves">Winning means a customer who needs to pay, settle early or change their bank details does it in the portal in a few minutes, at any hour, and never has to phone. Azadi&apos;s phone lines are then left for the questions that need a person.</Step>
-  <Step name="Where to play" hint="existing agreements only">The portal is for people who already have an agreement with Azadi Financial Services, and the list of what it leaves out is written down. It offers no new finance, no quotes, no applications and no way to change the car. Leaving those out keeps every page about the agreement the customer already has.</Step>
-  <Step name="How to win" hint="nothing to remember">A customer who visits a few times a year will not remember a password. So logging in takes three things they already have, their agreement number, date of birth and postcode, and after that every task is one menu away. Each visit has to work without help, because a customer who comes a few times a year never gets the chance to learn the portal.</Step>
-  <Step name="What it takes" hint="safe with money, and pennies to run">The portal takes card payments and stores bank details, so it has to keep both safe. It also sits idle most of the time, so it has to be cheap to run. The brief treats cost as a requirement in the same way as safety, which meant the runtime underneath the portal had to be chosen by measuring it.</Step>
-  <Step name="How we'd know" hint="something to measure for each">Each bet gets something to measure. Calls replaced and tasks finished online would show whether customers sort things out themselves, though Azadi is imaginary, so there are no calls or customers to count. Pence per busy hour, an hour in which the portal serves the whole time, would show the cost of running it, and the seconds a customer waits after a quiet spell would show whether the portal is ready when they arrive. Those two are measured on the live portal.</Step>
-</Steps>
-<Sites title="Similar strategy">
-  <Site name="Meridian Airport" href="/work/airport-drupal/" src="/img/work/airport-drupal.webp" w={2560} h={1440} />
-  <Site name="txtlocal" href="/work/txtlocal/" src="/img/work/txtlocal.webp" w={2560} h={1440} />
-</Sites>
-</Split>
-</Chapter>
+Azadi Financial Services is the finance arm of Azadi (an imaginary luxury car maker) and this is the portal that their customers use. If you've got a finance agreement on one of their cars you can log in to the site to check your balance, get a figure for paying it off early, move your payment date or change your bank details all without having to phone anyone. You log in with your agreement number, your date of birth and your postcode (no password to remember for something you only do a couple of times a year). There's a 'demo customer' link on the [login page](https://azadi-go.junaid.guru/) if you'd like to take a look round.
 
-<Chapter label="Content architecture" title="Log in once, and every task is one menu away." lede="Serving existing agreements only decided how the portal is organised. Its content architecture, what the portal holds and where each page lives, is 16 pages. Seven are open to anyone, such as the FAQs and Ways to Pay. Nine sit behind the login, and five of those are the tasks under Manage My Finance. What the portal leaves out, new finance, quotes and applications, is drawn as a dashed box, so the list of exclusions is part of the map.">
-<AzadiPortalMap />
-</Chapter>
+I built it three times actually (Spring Boot first, then Go and then Helidon) just to find out what it really costs to run each one on Cloud Run. All three are still live. This is the Go one.
 
-<Chapter label="Security" title="The same checks stand between every request and the money." lede="Two of those nine pages handle money directly. Make a Payment takes card payments through Stripe, and Update Bank Details changes the account that payments are taken from. The brief asked for the portal to be safe with both, so every request passes the checks drawn below before it reaches a page. All three builds make exactly the same checks, which keeps the runtime comparison that follows fair.">
-<AzadiRequestGuard />
-<List>
-  <Item title="Card numbers never reach the portal.">The customer types their card into Stripe&apos;s own field, which sends it straight to Stripe. A payment counts only when Stripe confirms it with a signed message back to the portal.</Item>
-  <Item title="Bank details are encrypted before they are stored.">The customer ticks three confirmation boxes first. The details are then encrypted with AES-256-GCM, and only the last four digits of the account number and the last two of the sort code stay readable.</Item>
-  <Item title="Wrong guesses lock the login.">Five wrong tries lock that agreement for 30 minutes. Each caller also gets five logins every 15 minutes, three payments an hour and 60 requests a minute.</Item>
-  <Item title="Every change leaves a record.">Payments, changes to contact details and changes to bank details are all written to an audit trail.</Item>
-</List>
-</Chapter>
+</Scene>
 
-<Chapter label="The runtime" title="Go starts fastest, and Cloud Run charges more for time than for memory." lede="Safety was the same in every build, so the brief&apos;s other requirement, a low running cost, decided the runtime. A common view is that Java is too heavy for Cloud Run, Google&apos;s service that runs a server only while it has work and bills by the second. I treated that as a hypothesis to test. I built the portal in Spring Boot, then Helidon, then Go, and kept the pages, the data and the checks the same. Each build is a working portal by itself, live in London.">
-<AzadiRuntimes />
-<AzadiHourCost />
-<List>
-  <Item title="Memory is the cheap part of the bill.">The Java builds use 75 and 104 MiB against Go&apos;s 8, so the hypothesis is right about memory. Spring Boot gets that low only as a native image, compiled ahead of time into one program; on a full Java runtime it held 441 MB in an earlier lab test. But a second of a gigabyte of memory costs about a tenth of a second of one processor, so memory is 9% of Spring Boot&apos;s hourly price and 5% of the others&apos;.</Item>
-  <Item title="Time is the expensive part.">Cloud Run bills the processor for every second an instance, one running copy of the server, spends starting or serving. Go is ready in under a second and the Java builds take about three, so once the wait drawn further down is gone, Go will be billed for about 2.3 to 2.6 fewer seconds each start. That is a fraction of a penny; the customer&apos;s wait matters far more than the bill. For a busy hour, Go and Helidon cost £0.096 and Spring Boot £0.100.</Item>
-  <Item title="At today&apos;s traffic, all three cost pennies.">Over the last 30 days each build was billed for between 65 and 76 minutes, worth 10p to 13p at list price, and Helidon&apos;s was lowest by a penny. A month at demonstration traffic is too small to separate them, so the comparisons that matter are the busy hour and the seconds each start costs.</Item>
-  <Item title="Go runs the portal now.">It costs no more than the others in a busy hour, and it starts fastest. Its image, the package a server downloads before it starts, is 16 MiB against 93 and 118. It needs two libraries beyond the language, and a push reaches the live site in about 8 minutes, half Spring Boot&apos;s time and a little slower than Helidon.</Item>
-</List>
-</Chapter>
+<Scene num="02" label="The product" title="Four screens: logging in, the account, a payment and new bank details." side="right" bleed enlargeable={false} visual={<LaptopScene address="azadi-go.junaid.guru" label="A laptop turns to the viewer and shows four Azadi screens in turn as you scroll: logging in, the account, a payment and new bank details" screens={[
+    { name: "Log in", note: "Three details you already have, and no password", src: "/img/work/azadi-go/login.webp" },
+    { name: "My account", note: "The balance, the rate and the next payment", src: "/img/work/azadi-go/my-account.webp" },
+    { name: "Make a payment", note: "The card number goes into Stripe's own box", src: "/img/work/azadi-go/make-a-payment.webp" },
+    { name: "Bank details", note: "Three boxes to tick before you change the account", src: "/img/work/azadi-go/update-bank-details.webp" }
+]} />}>
 
-<Chapter label="The cold start" title="After a quiet spell, every build makes a customer wait 5 seconds." lede="Starting in under a second should give Go the quickest first page, but the drawing shows it does not yet. When nobody has visited for a while, Cloud Run stops every instance, and the next customer waits while a new one starts. That is a cold start. Cloud Run sends the customer in only once a health check passes, a test request asking the server whether it is ready. Ours waits 5 seconds before its first try. So the first page takes 5.0 seconds on all three builds.">
-<AzadiColdStart />
-<List>
-  <Item title="The wait comes from the infrastructure settings.">Every service is set up by the same shared infrastructure code, which tells the health check to wait 5 seconds and then try every 10. Go is ready after 0.65 seconds and spends the other 4.3 waiting.</Item>
-  <Item title="The fix is the next saving.">Starting the check straight away and trying every second would let each build take the customer as soon as it is ready. That is where Go&apos;s quick start would finally reach the customer and the bill. It is a change to the infrastructure, and it is not applied yet.</Item>
-</List>
-</Chapter>
+When you log in you're taken to My Account and you see your balance, the term, the interest rate and when your next payment is due. The rest of it is in the menu down the side. Make a payment has a box for your card and Update bank details wants you to tick three boxes before you're allowed to save a new account. You can use it on your phone as well (though in November the tables on the phone were cutting off the balances, amounts and dates so I've [changed the label column](https://github.com/poly-glot/azadi-go/commit/7971f6952dfd53853c2344c6ff66f80a934f7dac) to only be wide on larger screens).
 
-<Chapter label="Accessibility and speed" title="Pages load quickly, and the tables now fit a phone." lede="After that first wait, a visit depends on how quickly each page loads and how well it fits the screen in hand. The scorecard is Lighthouse on the live login page of the Go build. Checking the portal on a phone 390 pixels wide found three tables, on My Account, Ways to Pay and Cookies, cutting off 11 values, among them the balance, payment amounts, dates and bank numbers. Their label column kept a fixed width at every size. It now keeps that width only from 768 pixels up, and the values show in full.">
-<Scorecard
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 95 },
-        { label: "Accessibility", value: 93 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "113 KB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 93 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "113 KB" },
-      ],
-    },
-  ]}
-  checks={[
-    { label: "Works from a keyboard", value: "Yes, with a visible focus ring" },
-    { label: "Date of birth boxes named for screen readers", value: "No" },
-    { label: "Zoom", value: "Allowed" },
-    { label: "Works without JavaScript", value: "Logging in, yes; card payment, no" },
-  ]}
-  source="Lighthouse 12.8 on the Go build&apos;s live login page, 23 November 2026: the middle of three runs for mobile and for desktop."
-/>
-</Chapter>
+Two of the pages are about money obviously, but you've got to get in first.
 
-<Chapter label="The build" title="A new version takes customers only after it passes its checks." lede="That fix reached customers the way every change does. A push to the main branch runs the steps drawn below. The new version, a revision in Cloud Run&apos;s words, starts beside the old one and takes no customers until its health check passes. If any step fails, the release stops there, and customers stay on the version they already had. One of those steps runs 231 test functions with Go&apos;s race detector, which catches two parts of the code changing the same data at once.">
-<AzadiRelease />
-</Chapter>
+</Scene>
 
-<Chapter label="The limits" title="Where the strategy is not proven yet." lede="The release routine keeps a broken version away from customers, but some gaps sit in the design itself. Each one below is set against the part of the strategy it puts at risk. The one a customer meets first is the 5-second wait after a quiet spell, and the one that would matter most if traffic grew is where a customer&apos;s session is kept.">
-<List>
-  <Item title="How to win: a customer waits 5 seconds after a quiet spell.">The health check&apos;s first try comes 5 seconds after an instance starts, so the first page after a quiet spell takes 5 seconds on every build. The fix, starting the check straight away, is named and not applied.</Item>
-  <Item title="What it takes: a second instance would log customers out.">In all three builds the cookie holds only an encrypted session ID, and the session itself lives in the memory of the instance that made it. It ends after 15 minutes idle. Helidon is pinned to one instance for that reason. Spring Boot and Go may run up to 10, and a customer whose next request reached a new one would be logged out. Today&apos;s traffic never starts a second. The next step is to keep the session itself in the encrypted cookie, or to pin every build to one instance.</Item>
-  <Item title="What it takes: login limits are counted by each instance.">For the same reason, the lockout after five wrong tries and the limits per caller are kept in each instance&apos;s memory. Two instances would each keep their own count, and every count starts again from zero when Cloud Run stops an instance after a quiet spell.</Item>
-  <Item title="How to win: the date of birth boxes have no names for screen readers.">The day, month and year boxes on the login page share one label, so a screen reader announces three unnamed lists. It is the one point Lighthouse marks down, and the fix is a hidden label on each box.</Item>
-  <Item title="The aim: a mistyped address gets plain text.">An unknown address returns the words ‘404 page not found’ and nothing else, with no menu and no link back to My Account.</Item>
-</List>
-</Chapter>
+<Scene num="03" label="Logging in" title="Five wrong tries lock an agreement for 30 minutes." side="left" visual={<AzadiRequestGuard />}>
 
-<Chapter label="The lessons" title="Three things I would do the same way again." lede="The strategy asked for a portal that customers can use by themselves, that is safe with their money and that costs very little to run. The limits above are what is left to close. These three choices did most of the work behind the rest, and I would make them again.">
-<Split>
-<List>
-  <Item title="Test a common belief before acting on it.">The usual case against Java is memory. On the live bill, memory was 5 to 9% of an hour&apos;s price, and the next real saving turned out to be the health check&apos;s wait, which changing the runtime alone would never have found.</Item>
-  <Item title="Change one thing at a time.">All three builds share the same pages, the same data and the same checks, and bank details saved by one build can be read by the others. Their Cloud Run settings differ, Spring Boot with 1 GiB and Helidon held to one instance, so the sheet shows those settings beside the numbers.</Item>
-  <Item title="Make every step worth having by itself.">Each build is a whole portal, live at its own address. If the experiment had stopped after any one of them, Azadi would still have had a working portal.</Item>
-</List>
-<Facts>
-  <Fact k="Builds">Three, with the same 16 pages</Fact>
-  <Fact k="Image">16 MiB for Go, 93 and 118 for Helidon and Spring Boot</Fact>
-  <Fact k="Ready">0.65 s for Go, about 3 s for the Java builds</Fact>
-  <Fact k="Hour">£0.096 for a busy hour on Go</Fact>
-  <Fact k="Go">[github.com/poly-glot/azadi-go](https://github.com/poly-glot/azadi-go)</Fact>
-  <Fact k="Helidon">[github.com/poly-glot/azadi-helidon](https://github.com/poly-glot/azadi-helidon)</Fact>
-  <Fact k="Spring Boot">[github.com/poly-glot/azadi](https://github.com/poly-glot/azadi)</Fact>
-</Facts>
-</Split>
+Your date of birth and postcode are far easier to obtain than a password so the portal [keeps a count of incorrect attempts](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/auth/tracker.go#L9-L12) on each agreement number. If you get it wrong 5 times that agreement gets locked for 30 minutes. You get the same error page either way so there's no way of knowing whether you've got a detail wrong or you've just hit the lock. There's a [limit per caller](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/auth/ratelimit.go#L24-L34) as well (5 logins every 15 minutes, 3 payments per hour, 60 requests per minute). Once you're in the [cookie only contains a session ID](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/auth/session.go#L79-L83) and the rest is stored on the server and you're logged out 15 minutes after you log in. Each form has a [token](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/middleware/csrf.go#L16-L56) in it as well so another site can't submit it on your behalf.
+
+The counts are all held in the server's memory (I'll come back to that at the end). There's also the money.
+
+</Scene>
+
+<Scene num="04" label="Cards and bank details" title="Card numbers go straight to Stripe, and bank details are encrypted before they're saved." side="right" visual={<AzadiMoney />}>
+
+When you pay, your card number goes in a box that's [actually Stripe's](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/templates/finance/make-a-payment.html#L66-L81), so it goes off to Stripe and the portal doesn't see it at all. All my server gets is how much and which agreement. It [asks Stripe to hold that amount](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/payment/stripe.go#L20-L33) on your card and it'll only mark the payment as paid once Stripe sends a [signed message](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/payment/webhook.go#L46-L59) back to say the money's gone through. Nothing in this build takes it yet, and that's at the end. Bank details are different as the portal does need to store those. The account number and sort code are [encrypted with AES-256-GCM](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/bank/encryptor.go#L16-L41) prior to being stored and the only bits left readable are the [last 4 digits of the account and the last 2 of the sort code](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/bank/service.go#L71-L75) along with the name on the account (which is sufficient to identify which account it is). All payments and any changes to your bank details or contact details go into an audit trail.
+
+Cards and bank details are handled like that in all three builds so the only thing left to compare was the cost of running them.
+
+</Scene>
+
+<Scene num="05" label="Three builds" title="The same portal, built in Spring Boot, Go and Helidon." side="left" visual={<AzadiRuntimes />}>
+
+People frequently say Java is just too heavy for Cloud Run (Google's service which only runs your server when there's work to do and bills you per second). I wanted to check that for myself. In April I built the portal in [Spring Boot](https://github.com/poly-glot/azadi) as a native image (Java compiled into a single program in advance) and then in [Go](https://github.com/poly-glot/azadi-go). In the autumn I added [Helidon](https://github.com/poly-glot/azadi-helidon) on a reduced Java runtime to see just how small Java could get [without a native image](https://github.com/poly-glot/azadi-helidon#readme). It's the same pages, the same customers and each one is live at its own address in London. Go requires [two libraries](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/go.mod) on top of the language (one for the database and one for Stripe).
+
+Spring Boot and Helidon take around 3 seconds to get up and running after they've started, Go takes about half a second. Go's image (which is what the server downloads prior to starting) is 17 MiB, Helidon's is 94 and Spring Boot's is 119. Go's using 8 MiB of memory, Spring Boot 74 and Helidon 104 so on memory the usual argument holds up. I hadn't a clue yet as to how much memory actually counts on the bill.
+
+</Scene>
+
+<Scene num="06" label="What an hour costs" title="Go and Helidon cost the same for a busy hour, and Spring Boot a little more." side="right" visual={<AzadiHourCost />}>
+
+Cloud Run bills you on the memory you allocate (regardless of how much you actually use) and I've allocated 512 MiB to both Go and Helidon and 1 GiB to Spring Boot. It also bills you for the processor time an instance (one running copy of the server) uses, i.e. for every second it's either starting up or serving. At the London list price a second of processor is about ten times the cost of a second of a gigabyte of memory. Over a busy hour where the portal is serving the entire time memory comes to 9% of the Spring Boot cost and 5% of the Go/Helidon cost. Go and Helidon come to £0.097 for the hour and Spring Boot comes to £0.102 so the runtime makes very little difference to the bill.
+
+At the traffic it gets now, it's all pennies anyway. In the last 30 days Go was billed for 64 minutes, Spring Boot for 62 and Helidon for 43. The most expensive of the three was 11p. Where Go should really stand out is on the first page after a quiet period as it's ready so much earlier.
+
+</Scene>
+
+<Scene num="07" label="The 5-second wait" title="After a quiet spell, every build makes the first customer wait 5 seconds." side="left" visual={<AzadiColdStart />}>
+
+If no one's come along for a while Cloud Run will shut down every instance and the next customer has to wait while a new one gets spun up. That's a cold start. Cloud Run won't send anyone over to that new instance until its health check has passed (a small request to the server to see if it's ready) and [my settings for these services](https://github.com/poly-glot/firebase-cloud/blob/3ec383f7ed79c48b1693399be7d7362b38eb3142/terraform/modules/cloud-run/variables.tf#L70-L84) are set to wait 5 seconds before the first check and then every 10 seconds thereafter. Go is ready in half a second and then just sits there for another 4.5 seconds and the first page takes 5 seconds on all three builds. If the health check had started straight away and been run every second then each build would have had the customer served within about a second of being ready and Go's quick start would have been apparent. I haven't changed that for Azadi yet.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="08" label="What remains open" title="Card payments aren't taken yet, and a few pages aren't finished." side="left">
+
+The payments are the big one. This build asks Stripe to [hold the money](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/internal/payment/stripe.go#L20-L26) and to take it later, but nothing in the code actually takes it so the portal never marks a payment as paid by itself. The three boxes on the Update bank details page are only checked in the browser and not on the server yet. Sessions, the lockout and the limits all reside in each instance's memory. Helidon only ever runs one instance but Go and Spring Boot can run up to 10 and if your next request was to a different instance you'd be logged out.
+
+A few pages are still not finished. A request for a statement will save your request but nothing will actually send it and the download of a document hasn't been implemented yet. On the login page the month and year fields have no names for screen readers and you can't log in at all without JavaScript. If you mistype an address you just get a "404 page not found" with no way to go back.
+
+[CI runs 231 tests](https://github.com/poly-glot/azadi-go/blob/7971f6952dfd53853c2344c6ff66f80a934f7dac/.github/workflows/ci.yml#L53) with Go's race detector prior to each release. 36 of those require a database emulator which the CI doesn't start so they get skipped.
+
+</Scene>
+
+<Scene num="09" label="What I learned" title="I'd fixed the same 5-second wait on my own site in June." side="left">
+
+I spent most of the comparison on memory as that's what people typically hold against Java and it came in at less than 10% of the cost. The wait that the customers actually notice was down to the default health check settings in my shared Cloud Run setup. I'd [changed those](https://github.com/poly-glot/firebase-cloud/commit/45e84b92013f9d8cc07df4f25304ac3c8aac0866) for this portfolio site in June and never went back to Azadi. If I'd timed a full first visit rather than just how long each build took to get ready I would have picked it up before I even started comparing anything.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="Where Azadi stands" unnumbered>
+
+<div>
+
+Next I want the portal to take card payments, the health check to start straight away and sessions kept where every instance can see them.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Log in as the demo customer, from the link on the login page, then open Manage My Finance and ask for a settlement figure.</ClosingCopy>
+  <ClosingCopy>Log in as the demo customer from the link on the login page and ask for a settlement figure.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://azadi-go.junaid.guru/" external>Open the portal <span aria-hidden="true">→</span></ClosingLink>
-    <ClosingLink href="#film">Watch the film <span aria-hidden="true">↑</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/azadi-go" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 

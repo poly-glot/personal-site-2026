@@ -365,18 +365,19 @@ export const PROJECTS: WorkProject[] = [
     "order": 4,
     "name": "Azadi",
     "tagline":
-      "A car finance portal, built three times to measure what each runtime costs to run safely.",
+      "A car finance portal where the customer sorts out their agreement themselves, built three times to see what each runtime costs to run.",
     "summary":
-      "The customer portal of Azadi Financial Services, the finance arm of an imaginary luxury car maker. I built it in Spring Boot, Helidon and Go, measured all three live on Cloud Run, and Go runs it now.",
+      "Azadi is the customer portal for a car finance company. You log in with your agreement number, date of birth and postcode and can then change your payment date, get your settlement figure or update your bank details yourself. I built it in Spring Boot, Go and Helidon and measured all three live on Cloud Run.",
     "story": {
       "Audience":
-        "People with a finance agreement on an Azadi car, who visit the portal a few times a year.",
+        "People with a finance agreement on an Azadi car who come to the portal a couple of times a year.",
       "Outcome":
-        "Customers make payments, settle early, change their payment date and update their bank details online, without phoning. Card numbers go straight to Stripe and bank details are stored encrypted. Go was chosen after measuring three runtimes. It costs no more than the others in a busy hour, has the smallest image and starts fastest, a lead customers will feel once a 5-second wait in the infrastructure is removed. The portal works on a phone as well as a computer.",
+        "Customers log in without a password, check their balance and next payment, get a settlement figure, can move their payment date or change their bank details. Card numbers go straight to Stripe and the bank details are encrypted. Go starts the fastest and uses the least memory and a busy hour on it costs the same as it would on Helidon.",
     },
     "client": "Azadi Financial Services, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Java",
       "Spring",
