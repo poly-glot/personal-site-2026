@@ -1,0 +1,131 @@
+.stage {
+  align-items: center;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  overflow: hidden;
+  padding: var(--s-6) var(--s-5) var(--s-6) calc(var(--s-5) * 2);
+  position: relative;
+}
+
+.stage[data-bleed="true"] {
+  padding: 0;
+}
+
+.stage[data-tone="black"] {
+  background: var(--stage-black);
+}
+
+.glyph {
+  color: transparent;
+  font-family: var(--ff-display);
+  font-size: clamp(10rem, 26vw, 24rem);
+  line-height: 1;
+  opacity: var(--glyph-opacity, 1);
+  pointer-events: none;
+  position: absolute;
+  right: -4%;
+  top: 50%;
+  transform: translateY(calc(-50% + var(--shift, 0px)));
+  -webkit-text-stroke: 1px var(--rule-2);
+  user-select: none;
+}
+
+.figure {
+  max-height: 100%;
+  overflow-y: auto;
+  position: relative;
+  width: 100%;
+  z-index: 1;
+}
+
+.enlarge {
+  background: transparent;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  bottom: var(--s-2);
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--ff-body);
+  font-size: 0.875rem;
+  padding: var(--s-1) var(--s-3);
+  position: absolute;
+  right: var(--s-3);
+  z-index: 2;
+}
+
+.enlarge:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1080px) {
+  .stage {
+    padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) * 2);
+  }
+  .figure {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    max-height: none;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1079px) {
+  .figure {
+    overflow-y: visible;
+  }
+
+  .figure figure > svg {
+    height: auto;
+    width: 100%;
+  }
+}
+
+.steps {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  column-gap: var(--s-3);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  padding: var(--s-3) 0;
+  transition: color 300ms ease;
+}
+
+.step[data-on="true"] {
+  color: var(--fg);
+}
+
+.stepIndex {
+  color: var(--muted);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
+  transition: color 300ms ease;
+}
+
+.step[data-on="true"] .stepIndex {
+  color: var(--diagram);
+}
+
+@media (max-width: 1079px) {
+  .glyph {
+    display: none;
+  }
+
+  .stage {
+    padding: var(--s-5) var(--gutter);
+  }
+}

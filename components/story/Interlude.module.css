@@ -1,0 +1,68 @@
+.interlude {
+  --band-drift: 12svh;
+  --band-measure: calc(2 * 520px + var(--s-2));
+  --bleed-panel-bg: var(--bg);
+  --bleed-panel-border: 1px solid var(--rule-2);
+  --bleed-panel-border-bottom: 1px solid var(--rule-2);
+  color: var(--fg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--s-5) 0;
+  place-items: center;
+  view-timeline-name: --band;
+}
+
+.sheet {
+  --band-measure: min(100%, var(--max-w-bleed));
+}
+
+.content {
+  left: calc((var(--bleed-right) - var(--bleed-left)) / 2);
+  width: min(100%, var(--band-measure));
+}
+
+.content [data-wide] {
+  margin: 0;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .interlude {
+      padding-block: calc(var(--s-5) + var(--band-drift));
+    }
+
+    .interlude::before {
+      animation: interlude-darken linear both;
+      animation-range: cover 0% cover 50%;
+      animation-timeline: --band;
+    }
+
+    .content {
+      animation: interlude-drift linear both;
+      animation-range: cover 0% cover 100%;
+      animation-timeline: --band;
+    }
+  }
+}
+
+@keyframes interlude-darken {
+  from {
+    background-color: var(--band-grey);
+  }
+
+  to {
+    background-color: var(--stage-black);
+  }
+}
+
+@keyframes interlude-drift {
+  from {
+    translate: 0 var(--band-drift);
+  }
+
+  to {
+    translate: 0 calc(-1 * var(--band-drift));
+  }
+}

@@ -252,6 +252,7 @@ export const PROJECTS: WorkProject[] = [
     "client": "My own product",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Zig",
       "Deno",
@@ -270,6 +271,11 @@ export const PROJECTS: WorkProject[] = [
     "tone": "linear-gradient(135deg, #0a0a0a22, #ffffff05)",
     "cover": "/img/work/zig-directory.webp",
     "source": "https://github.com/poly-glot/zig-directory",
+    "video": {
+      "src": "/video/zig-directory.mp4",
+      "poster": "/video/zig-directory.jpg",
+      "captions": "/video/zig-directory.vtt",
+    },
   },
   {
     "id": "hooklab",

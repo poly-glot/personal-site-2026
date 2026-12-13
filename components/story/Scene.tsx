@@ -1,0 +1,86 @@
+import type { ComponentChildren } from "preact";
+import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
+import StoryStage from "@/islands/StoryStage.tsx";
+import styles from "./Scene.module.css";
+
+interface SceneProps {
+  children: ComponentChildren;
+  bleed?: boolean;
+  enlargeable?: boolean;
+  label: string;
+  num: string;
+  side: "left" | "right";
+  steps?: string[];
+  title: string;
+  visual?: ComponentChildren;
+}
+
+export default function Scene(
+  {
+    bleed,
+    children,
+    enlargeable = true,
+    label,
+    num,
+    side,
+    steps,
+    title,
+    visual,
+  }: SceneProps,
+) {
+  const sideClass = side === "left" ? styles.textLeft : styles.textRight;
+  const tone = Number(num) % 2 === 1 ? "black" : "graphite";
+  const canEnlarge = enlargeable && visual !== undefined;
+
+  return (
+    <section
+      class={`${styles.scene} ${sideClass}`}
+      data-scene
+      id={`scene-${num}`}
+    >
+      <div class={styles.text} data-story-text>
+        <SectionEyebrow
+          num={`${num}.`}
+          label={label}
+          variant="sans"
+          align="baseline"
+          numTone="muted"
+          rule={false}
+        />
+        <h2 class={`${styles.title} display`}>{title}</h2>
+        <div class={styles.body}>{children}</div>
+      </div>
+      {(steps !== undefined || visual !== undefined) && (
+        <div class={styles.stageSlot}>
+          <div class={styles.stageSticky}>
+            <StoryStage
+              bleed={bleed}
+              enlargeable={canEnlarge}
+              glyph={num}
+              steps={steps}
+              tone={tone}
+            >
+              {visual !== undefined && (
+                <div
+                  class={canEnlarge
+                    ? `${styles.visual} ${styles.reservedBand}`
+                    : styles.visual}
+                >
+                  {visual}
+                </div>
+              )}
+              {canEnlarge && (
+                <dialog aria-label={`${label}: diagram`} class={styles.dialog}>
+                  <form class={styles.dialogTools} method="dialog">
+                    <button class={styles.close} type="submit">Close</button>
+                  </form>
+                  <div class={styles.dialogBody}>{visual}</div>
+                </dialog>
+              )}
+            </StoryStage>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

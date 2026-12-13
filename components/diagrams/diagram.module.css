@@ -10,6 +10,7 @@
   --d-heading: 20px;
   --d-label: 16px;
   --d-measure: 4px;
+  --d-micro: 7.3px;
   --d-name: 28px;
   --d-note: 18px;
   --d-stroke: 2px;
@@ -27,6 +28,7 @@
   --d-heading: 16px;
   --d-label: 13px;
   --d-measure: 3px;
+  --d-micro: 7.3px;
   --d-name: 21px;
   --d-note: 15px;
   --d-stroke: 1.5px;
@@ -77,6 +79,17 @@
 
 .label {
   fill: var(--fg);
+}
+
+.micro {
+  fill: var(--fg);
+  font-family: var(--ff-body);
+  font-size: var(--d-micro);
+  font-weight: 500;
+}
+
+.faint {
+  fill: var(--muted);
 }
 
 .data,

@@ -153,7 +153,7 @@ function Tile({ gauge }: { gauge: Gauge }) {
 
 export default function ZigRunning() {
   return (
-    <div class={`${styles.band} bleed-panel`} data-theme="dark">
+    <div class={styles.band}>
       <div class={styles.tiles}>
         {GAUGES.map((gauge) => <Tile gauge={gauge} key={gauge.label} />)}
       </div>

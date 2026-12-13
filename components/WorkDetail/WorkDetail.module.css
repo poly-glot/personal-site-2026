@@ -14,6 +14,10 @@
   display: grid;
 }
 
+.heroBand {
+  --bleed-panel-bg: var(--bg);
+}
+
 .heroIntro {
   display: flex;
   flex-direction: column;
@@ -351,4 +355,85 @@
 
 .navSpacer {
   display: block;
+}
+
+.hero.heroBand {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  padding: 0;
+}
+
+.hero.heroBand .heroFilm {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.hero.heroBand .heroFilm::before {
+  display: none;
+}
+
+.hero.heroBand .heroDetail {
+  align-content: center;
+  display: grid;
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 100svh;
+  padding: var(--s-5) 0;
+  row-gap: var(--s-4);
+}
+
+.hero.heroBand .heroIntro {
+  padding: 0;
+}
+
+.screen {
+  aspect-ratio: 16 / 9;
+  background: #000;
+  position: relative;
+}
+
+.screen media-controller video {
+  object-fit: contain;
+}
+
+@media (min-width: 768px) {
+  .screen {
+    aspect-ratio: auto;
+    height: calc(100svh - var(--header-h));
+    min-height: 420px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .hero.heroBand .heroDetail {
+    align-items: start;
+    column-gap: var(--s-6);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    position: relative;
+  }
+
+  .hero.heroBand .heroDetail::before {
+    border-left: 1px solid var(--rule);
+    bottom: 0;
+    content: "";
+    left: 50%;
+    position: absolute;
+    top: 0;
+  }
+
+  .hero.heroBand .heroIntro {
+    align-self: start;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hero.heroBand .heroFacts {
+    --bleed-divider-left: calc(var(--s-6) / 2);
+    --bleed-divider-right: var(--bleed-right);
+    grid-column: 2;
+    grid-row: 1;
+  }
 }

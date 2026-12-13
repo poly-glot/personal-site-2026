@@ -19,6 +19,7 @@ export type LabelKind =
   | "data"
   | "heading"
   | "label"
+  | "micro"
   | "name"
   | "note";
 
@@ -73,6 +74,7 @@ const KINDS: Record<LabelKind, string> = {
   data: styles.data,
   heading: styles.heading,
   label: styles.label,
+  micro: styles.micro,
   name: styles.name,
   note: styles.note,
 };
@@ -215,7 +217,7 @@ export function Panel(
 export function Pair({ children }: { children: ComponentChildren }) {
   return (
     <div class={styles.pairFrame}>
-      <div class={styles.pair}>{children}</div>
+      <div class={styles.pair} data-pair="">{children}</div>
     </div>
   );
 }
@@ -320,17 +322,18 @@ export function Chip(
 }
 
 export function Label(
-  { anchor = "start", kind = "label", text, x, y }: {
+  { anchor = "start", faint, kind = "label", text, x, y }: {
     anchor?: Anchor;
+    faint?: boolean;
     kind?: LabelKind;
     text: string;
     x: number;
     y: number;
   },
 ) {
-  return (
-    <text class={KINDS[kind]} text-anchor={anchor} x={x} y={y}>{text}</text>
-  );
+  const className = faint ? `${KINDS[kind]} ${styles.faint}` : KINDS[kind];
+
+  return <text class={className} text-anchor={anchor} x={x} y={y}>{text}</text>;
 }
 
 export function Wire({ d, from }: { d: string; from?: "dot" }) {

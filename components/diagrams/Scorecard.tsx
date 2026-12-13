@@ -54,15 +54,20 @@ function Metrics({ metrics }: { metrics: readonly Metric[] }) {
 }
 
 export default function Scorecard(
-  { runs, checks, checksLabel = "Checked by hand", source }: {
+  { checks, checksLabel = "Checked by hand", compact = false, runs, source }: {
     checks: readonly Metric[];
     checksLabel?: string;
+    compact?: boolean;
     runs: readonly Run[];
     source: string;
   },
 ) {
   return (
-    <figure class={styles.scorecard}>
+    <figure
+      class={compact
+        ? `${styles.scorecard} ${styles.compact}`
+        : styles.scorecard}
+    >
       <div class={styles.runs}>
         {runs.map((run) => (
           <section class={styles.run} key={run.label}>
