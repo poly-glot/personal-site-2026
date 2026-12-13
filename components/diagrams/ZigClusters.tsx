@@ -1,4 +1,5 @@
 import { Chip, Label, Panel, S3, Sketch } from "./parts.tsx";
+import styles from "./ZigClusters.module.css";
 
 const CLUSTERS_TEXT =
   "The search query “buddhist art in japan” is compared with 256 clusters of links. The 32 nearest are searched and shown from nearest to furthest, starting with Paintings and artists, Buddhism and meditation, Galleries and artists, Anime and manga, Travel in Japan and Japan. Five have too few or no sample links to name. Sixteen further clusters are named either side of them, and the other 224 are squares, not searched.";
@@ -137,7 +138,7 @@ function NameTile(
   const baseline = y + TILE_H / 2 + NAME_SHIFT;
 
   return (
-    <g>
+    <g data-cue={focal ? "" : undefined}>
       {focal
         ? <Chip h={TILE_H} tone="focal" w={TILE_W} x={x} y={y} />
         : <Sketch h={TILE_H} w={TILE_W} x={x} y={y} />}
@@ -222,13 +223,15 @@ export default function ZigClusters() {
         x={X}
         y={NOT_SEARCHED_Y}
       />
-      <SquareGrid top={SQUARES_TOP_Y} />
-      <NameGrid
-        firstRank={33}
-        focal={false}
-        names={NEAR_NAMES}
-        top={NEAR_TOP_Y}
-      />
+      <g class={styles.unsearched}>
+        <SquareGrid top={SQUARES_TOP_Y} />
+        <NameGrid
+          firstRank={33}
+          focal={false}
+          names={NEAR_NAMES}
+          top={NEAR_TOP_Y}
+        />
+      </g>
       <Label
         faint
         kind="micro"
@@ -236,19 +239,23 @@ export default function ZigClusters() {
         x={X}
         y={SEARCHED_CAPTION_Y}
       />
-      <NameGrid
-        firstRank={1}
-        focal
-        names={SEARCHED_NAMES}
-        top={SEARCHED_TOP_Y}
-      />
-      <NameGrid
-        firstRank={49}
-        focal={false}
-        names={FAR_NAMES}
-        top={FAR_TOP_Y}
-      />
-      <SquareGrid top={REST_SQUARES_Y} />
+      <g class={styles.searched}>
+        <NameGrid
+          firstRank={1}
+          focal
+          names={SEARCHED_NAMES}
+          top={SEARCHED_TOP_Y}
+        />
+      </g>
+      <g class={styles.unsearched}>
+        <NameGrid
+          firstRank={49}
+          focal={false}
+          names={FAR_NAMES}
+          top={FAR_TOP_Y}
+        />
+        <SquareGrid top={REST_SQUARES_Y} />
+      </g>
       <Label
         faint
         kind="micro"

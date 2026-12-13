@@ -3,6 +3,10 @@ import { useEffect, useRef } from "preact/hooks";
 import styles from "./StoryStage.module.css";
 
 const EASE = 0.1;
+const REVEAL_START = 0.25;
+const PINNED_SHARE = 0.85;
+const CUES_FROM = 0.3;
+const CUES_TO = 0.9;
 const SETTLE = 0.0005;
 
 function clamp(value: number, low: number, high: number): number {
@@ -29,7 +33,29 @@ function paintGlyph(root: HTMLElement, progress: number): void {
   );
 }
 
-function paint(root: HTMLElement, progress: number): void {
+function revealAt(progress: number, sceneHeight: number): number {
+  const viewport = globalThis.innerHeight;
+  const top = viewport - progress * (sceneHeight + viewport);
+  const start = viewport * REVEAL_START;
+  const pinned = Math.max(sceneHeight - viewport, 0) * PINNED_SHARE;
+  return clamp((start - top) / (start + pinned), 0, 1);
+}
+
+function paintCues(root: HTMLElement, reveal: number): void {
+  const cues = root.querySelectorAll<HTMLElement>(
+    "[data-cue]:not(dialog [data-cue])",
+  );
+  const spacing = (CUES_TO - CUES_FROM) / cues.length;
+  cues.forEach((cue, index) => {
+    cue.dataset.on = String(reveal >= CUES_FROM + index * spacing);
+  });
+}
+
+function paint(root: HTMLElement, scene: HTMLElement, progress: number): void {
+  const reveal = revealAt(progress, scene.offsetHeight);
+  root.style.setProperty("--reveal", reveal.toFixed(3));
+  paintCues(root, reveal);
+
   const steps = root.querySelectorAll<HTMLElement>("[data-step]");
   steps.forEach((step, index) => {
     step.dataset.on = String(progress >= index / steps.length);
@@ -55,7 +81,7 @@ export default function StoryStage(
 
     const still = prefersStillMotion();
     if (still) {
-      paint(root, 1);
+      paint(root, scene, 1);
       paintGlyph(root, 0.5);
     }
 
@@ -69,7 +95,7 @@ export default function StoryStage(
       if (still) return;
       const target = sceneProgress(scene);
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
-      paint(root, shown);
+      paint(root, scene, shown);
       paintGlyph(root, shown);
       if (Math.abs(target - shown) > SETTLE) schedule();
     };

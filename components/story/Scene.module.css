@@ -11,6 +11,7 @@
 }
 
 .dialog {
+  --reveal: 1;
   background: var(--bg);
   border: 1px solid var(--rule-2);
   color: var(--fg);
@@ -188,6 +189,10 @@
 }
 
 @media (min-width: 1080px) {
+  .scene:has([data-cue]) {
+    min-height: 170svh;
+  }
+
   .textLeft .stageSlot {
     margin-right: calc(-1 * var(--bleed-right));
   }

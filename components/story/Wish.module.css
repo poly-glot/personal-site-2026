@@ -17,6 +17,8 @@
 @media (min-width: 1080px) {
   .wish {
     margin-left: calc(-1 * (var(--bleed-left) + var(--s-5)));
+    margin-right: calc(-1 * var(--s-5));
     padding-left: calc(var(--bleed-left) + var(--s-5));
+    padding-right: var(--s-5);
   }
 }

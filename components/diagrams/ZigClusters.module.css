@@ -1,0 +1,33 @@
+.searched,
+.unsearched {
+  --grey: color-mix(
+    in oklab,
+    var(--muted) calc(16% + min(1, var(--reveal, 1) / 0.3) * 16%),
+    var(--stage-black)
+  );
+  --outline: color-mix(in oklab, var(--muted) 45%, var(--stage-black));
+}
+
+.unsearched rect,
+.searched [data-on="false"] rect {
+  fill: var(--grey);
+  fill-opacity: 1;
+  stroke: var(--outline);
+  stroke-width: 1px;
+}
+
+.searched [data-on="false"] text {
+  fill: var(--muted);
+}
+
+.searched rect,
+.searched text {
+  transition: fill 450ms ease, stroke 450ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .searched rect,
+  .searched text {
+    transition: none;
+  }
+}
