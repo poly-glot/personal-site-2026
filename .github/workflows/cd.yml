@@ -68,7 +68,7 @@ jobs:
             ${{ steps.meta.outputs.image }}
             ${{ steps.meta.outputs.image_latest }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: type=gha,mode=min
 
   deploy:
     name: Deploy
