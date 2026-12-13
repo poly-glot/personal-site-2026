@@ -342,6 +342,7 @@ export const PROJECTS: WorkProject[] = [
       "Firebase",
       "Leaflet",
       "Google Maps",
+      "Gemini",
     ],
     "domains": [
       "Games",

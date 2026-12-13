@@ -16,6 +16,7 @@ stack:
   - Firebase
   - Leaflet
   - Google Maps
+  - Gemini
 domains:
   - Games
 year: 2026
@@ -91,11 +92,11 @@ import RevealTogether from "@/components/diagrams/RevealTogether.tsx";
   }
 ]} />
 
-<Scene num="01" label="The brief" title="OpenGuessr lets friends guess where a street is, from one shared link." side="left" visual={<Shot src="/img/work/openguessr/result.webp" w={1600} h={1000} alt="The result of round 1 of 5 in OpenGuessr. A header reads +2166 pts, 1,674 km away, Could be better. On a map, a dashed line runs from a blue pin in Algeria to a pink marker in Portugal. The leaderboard beside it shows Junaid (host) on 2166 and Sam on 577, under a Next Round button." />}>
+<Scene num="01" label="The brief" title="OpenGuessr lets friends guess where a street is, from one shared link." side="left" visual={<Shot src="/img/work/openguessr/result.webp" w={1600} h={1000} alt="The result of round 1 of 5 in OpenGuessr. A header reads +2671 pts, 1,254 km away, Could be better. On a map, a dashed line runs from a blue pin in the Gulf of Guinea to a pink marker in Ghana. The leaderboard beside it shows Junaid (host) on 2671 and Sam on 710, under a Next Round button." />}>
 
 OpenGuessr is a geography game I made to play with friends. It's [free and open source](https://github.com/poly-glot/openguessr). The host starts a game, shares the link, and everyone else just types a name to join (no accounts, no passwords). You get five rounds of 60 seconds. Everyone looks at the same Street View photo, which you can spin round and zoom into, and then you drop a pin on the map where you think it is. The closer you get, the more points you score.
 
-A fair bit of my work went into stopping people from cheating, but before I get to that, this is what a game looks like from start to finish.
+Most of my work went into stopping people from cheating, but before I get to that, this is what a game looks like from start to finish.
 
 </Scene>
 
@@ -134,9 +135,9 @@ The next problem was Street View itself, which kept giving the answer away.
 
 </Scene>
 
-<Scene num="05" label="The panorama" title="Street View with the address, arrows and road labels switched off." side="left" visual={<Shot src="/img/work/openguessr/round.webp" w={1600} h={1000} alt="A round in OpenGuessr. A Street View panorama shows a street with parked cars and pale yellow buildings, with the timer at 00:53 and Round 1 / 5 above it. The controls on the panorama are a compass and zoom buttons, beside Google's own logo and footer links. On the right, a pin sits on Algeria on the guess map, under a hint that reads Type a country to fly the map there, then submit your guess from below, and above a Submit Guess button." />}>
+<Scene num="05" label="The panorama" title="Street View with the address, arrows and road labels switched off." side="left" visual={<Shot src="/img/work/openguessr/round.webp" w={1600} h={1000} alt="A round in OpenGuessr. A Street View panorama shows a road lined with trees and walls, with a motorcyclist and a car, the timer at 00:54 and Round 1 / 5 above it. The controls on the panorama are a compass and zoom buttons, beside Google's own logo and footer links. On the right, a pin sits in the Gulf of Guinea on the guess map, under a hint that reads Type a country to fly the map there, then submit your guess from below, and above a Submit Guess button." />}>
 
-The first version had Street View in an embedded Google Maps frame with all of the usual Street View controls (the address box in the corner, arrows to take you down the road and road names over the picture). Any one of those could have given the place away without you having to work it out. So I [took the frame out](https://github.com/poly-glot/openguessr/commit/b600af5e8692225dba7086ca4cd89aea385edc86) and used Google's Maps JavaScript API instead, where I could [switch each of them off](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/src/component/street-view/index.js#L203-L213), and I got rid of the full-screen button while I was at it. You can still look round and zoom in, and every round starts off facing north.
+The first version had Street View in an embedded Google Maps frame with all of the usual Street View controls (the address box in the corner, arrows to take you down the road and road names over the picture). The address box and the road names would have just told you where you were, and with the arrows you could wander off down the road until you found a sign. So I [took the frame out](https://github.com/poly-glot/openguessr/commit/b600af5e8692225dba7086ca4cd89aea385edc86) and used Google's Maps JavaScript API instead, where I could [switch each of them off](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/src/component/street-view/index.js#L203-L213), and I got rid of the full-screen button while I was at it. You can still look round and zoom in, and every round starts off facing north.
 
 The result screen needed sorting out next.
 
@@ -144,7 +145,7 @@ The result screen needed sorting out next.
 
 <Scene num="06" label="The reveal" title="Everyone sees the result map at the same moment." side="right" visual={<RevealTogether />}>
 
-After the rewrite the game would just show you your result immediately, and the server's reply would contain the actual location too. So if you'd guessed early you could see the answer whilst everyone else was still looking. I've now [changed the reply](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) so that it just returns your score and the distance. The result map waits until the server has [marked the round as revealed](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L52-L73) (which happens for everyone at the same time). That's when everyone has guessed, when a browser's timer runs out and the server's own clock agrees the 60 seconds are up or when the host moves on to the next round. Until then you just get a "Guess locked in" message and you can carry on looking round the photo.
+After the rewrite the game would just show you your result immediately, and the server's reply would contain the actual location too. So if you'd guessed early you could see the answer whilst everyone else was still looking. I've now [changed the reply](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) so that it just returns your score and the distance. The result map waits until the server has [marked the round as revealed](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L52-L73) (which happens for everyone at the same time). That's when everyone has guessed, when the 60 seconds are up by the server's clock or when the host moves on to the next round. Until then you just get a "Guess locked in" message and you can carry on looking round the photo.
 
 There are still a couple of gaps here, which I've put at the end. Then there's the host, who's the only one who can move the game on.
 
@@ -164,9 +165,7 @@ The vote still needs a browser to ask the server to close it after the 60 second
 
 The server still doesn't keep all of the answer back until the reveal. I did write [database rules](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/database.rules.json#L43-L46) for somewhere to store it that no browser can read, and some tests for them, but I haven't changed the game to use it yet, and those tests run on a record I made by hand. The server doesn't check the time when your guess gets to it at all and the database doesn't check what's in the guess record. Some of the functions don't check that you're actually in the room and your sign-in isn't tied to a particular game.
 
-Leaving doesn't work properly yet. When your connection drops your browser asks the database to mark you as offline, but the rules don't allow it. If the host goes offline the top-scoring player's browser is meant to ask to take over, but the server only lets the host do that, so for now the vote's the only way the game gives you to change host.
-
-I can't confirm that the job which adds new places has ever run in production. It's supposed to ask Gemini for up to 50 places, take the ones that have Street View nearby and stop when there are 500 in the pool. The problem is the key it passes has [a different name](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L12) to [the one the Gemini code looks for](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/gemini.js#L19), so it may just be falling back on the list of 99.
+Leaving doesn't work properly yet. When your connection drops your browser asks the database to mark you as offline, but the rules don't allow it. If the host goes offline, whoever's top of the leaderboard has their browser ask to take over, but the server only lets the host do that, so right now the only way to change host in the game is the vote.
 
 [GitHub's set up to run 428 tests](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/.github/workflows/ci.yml#L16-L34) on every pull request but it doesn't run the 49 browser tests yet. And the game's own landing page still says "guess the country", same as the README.
 

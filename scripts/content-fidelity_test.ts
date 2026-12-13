@@ -111,6 +111,7 @@ Deno.test("openguessr project matches its case study", () => {
     "Firebase",
     "Leaflet",
     "Google Maps",
+    "Gemini",
   ]);
   assertEquals(og.domains, ["Games"]);
   assertEquals(og.year, 2026);
@@ -148,6 +149,7 @@ Deno.test("derived stack and years cover the project data", () => {
     "firestore",
     "framer-motion",
     "fresh",
+    "gemini",
     "go",
     "google-maps",
     "graphql",
