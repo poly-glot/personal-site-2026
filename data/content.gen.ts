@@ -259,6 +259,7 @@ export const PROJECTS: WorkProject[] = [
       "Fresh",
       "Preact",
       "Python",
+      "Kubernetes",
     ],
     "domains": [
       "Directory",
