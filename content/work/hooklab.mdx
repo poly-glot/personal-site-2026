@@ -135,9 +135,7 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
 
 **Script.** The script is written in an editor opened from the endpoint page. Its Test button sends a real request to the endpoint, so each test appears in the inspector like any other request.
 
-**Reports.** The reporting chat turns a question such as "Error rate by endpoint" into a query over the user's past requests. It answers as a table, CSV, JSON, a chart or a summary. Guests can ask two questions a day and registered users 50 questions.
-
-Because HookLab runs code from strangers, it splits its work between two places.
+**Reports.** Webhook data has no fixed shape. Stripe, GitHub and Slack each send their own fields, and HookLab stores every body exactly as it arrived. Getting an answer out of that normally means writing a query for each sender. The reporting chat does it from a plain question such as "Error rate by endpoint". Gemini picks the columns and can reach into a field inside the stored JSON body, so one question works across endpoints that share no structure. The answer comes back as a table, CSV, JSON, a chart or a summary. Guests can ask two questions a day and registered users 50 questions.
 
 </Scene>
 
