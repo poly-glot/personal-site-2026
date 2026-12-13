@@ -1,3 +1,5 @@
+import type { LaptopPose } from "@/src/types.ts";
+
 const BACK_HOLD_END = 1.2;
 const TURN_END = 2.7;
 const FRONT_HOLD_END = 5.6;
@@ -14,15 +16,6 @@ const START_AT_VIEWPORT = 0.5;
 
 export const SHUT_TIME = CLOSE_END + SLEEP_TAIL;
 export const OPEN_STILL_TIME = 4.2;
-
-export interface LaptopPose {
-  drift: number;
-  lidAngle: number;
-  lit: number;
-  sleep: number;
-  turn: number;
-  wake: number;
-}
 
 function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));

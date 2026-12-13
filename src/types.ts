@@ -155,3 +155,12 @@ export interface Box {
 }
 
 export type Shade = (u: number, v: number) => number;
+
+export interface LaptopPose {
+  drift: number;
+  lidAngle: number;
+  lit: number;
+  sleep: number;
+  turn: number;
+  wake: number;
+}

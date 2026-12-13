@@ -9,11 +9,11 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { FUNCTION_ROW_DEPTH, KEY_ROWS } from "@/src/laptop/keyboard.ts";
 import { UI_FONT } from "@/src/laptop/screen.ts";
-import { poseAt } from "@/src/laptop/timeline.ts";
+import type { LaptopPose } from "@/src/types.ts";
 
 export interface LaptopScene {
   dispose(): void;
-  render(time: number): void;
+  render(pose: LaptopPose): void;
   resize(width: number, height: number): void;
 }
 
@@ -478,8 +478,7 @@ export function buildLaptopScene(
     dispose() {
       renderer.dispose();
     },
-    render(time: number) {
-      const pose = poseAt(time);
+    render(pose: LaptopPose) {
       laptop.rotation.y = Math.PI * (1 - pose.turn) - pose.drift;
       lid.rotation.x = -pose.lidAngle;
       screenMaterial.color.setScalar(SCREEN_BRIGHTNESS * pose.lit);
