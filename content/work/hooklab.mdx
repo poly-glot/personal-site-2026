@@ -191,19 +191,17 @@ The problems I found later were in the code around the sandbox, starting with th
 
 <SceneRow>
 
-<Scene num="08" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
+<Scene num="08" label="What remains open" title="Some of HookLab's limits are not enforced yet." side="left">
 
 **Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
 
-**Tests.** The repository has 465 tests across the server, the web app and the end-to-end suites. [CI](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml), the workflow GitHub runs on every pull request, type-checks and builds the app but runs none of them, and the end-to-end job is switched off. The [server test task](https://github.com/poly-glot/hooklab/blob/main/deno.json#L12) also skips four files, including both sandbox test files. I wrote in pull request #13 that those two hang.
+**Tests.** Until December 2026 [CI](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml), the workflow GitHub runs on every pull request, type-checked and built the app but ran none of its tests. The server test task also skipped four files, including both sandbox test files. [Pull request #14](https://github.com/poly-glot/hooklab/pull/14) added a CI job that runs the web app's tests, including the Firestore rules tests, and every server test on each pull request and before each deploy. On its first run that was 128 web app tests and 310 server tests. Two sandbox tests were wrong. One expected `Deno` and `fetch` to be missing inside the Worker. They are there, and the test now checks that every call needing a permission is refused. The end-to-end job is still switched off.
 
 **The sandbox.** Each Worker runs inside the server's own container, with no memory or CPU limit per Worker.
 
-**The README.** The [README](https://github.com/poly-glot/hooklab/blob/main/README.MD) has not changed since the first commit. It still says the inspector polls, guests get three endpoints and a failed script sends the default reply. The guest limit of three is the example I used in [a post on written decisions](/blog/adr-as-build-gates/).
-
 </Scene>
 
-<Scene num="09" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
+<Scene num="09" label="What I learned" title="Put each check on the path the data takes." side="left">
 
 **Put the first defence in the runtime.** In the sandbox, Deno's permission model is the main defence, and the Worker's own checks are a second layer. Seven permissions are switched off for every script.
 
@@ -223,7 +221,7 @@ The riskiest feature in HookLab is a reply written as a script by anyone, guests
 
 Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fix I describe was in the code around the sandbox: the chat's SQL.
 
-What remains for me is to enforce the daily request quota, enforce the endpoint limits on every path, tighten the checks on what the model returns for the chat, run the tests in CI, give each Worker its own memory and CPU limit, and bring the README up to date.
+What remains for me is to enforce the daily request quota, enforce the endpoint limits on every path, tighten the checks on what the model returns for the chat, run the end-to-end tests in CI, and give each Worker its own memory and CPU limit.
 
 </div>
 
