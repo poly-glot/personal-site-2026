@@ -58,10 +58,13 @@ the decision in your phase note, and carry on.
    to "this check is not enforced yet".
 6. Before asking the owner for a key, look for it: the product's `.env.*`
    comments, then `gcloud secrets list` and `gcloud services api-keys list` in
-   the product's project, whose allowed referrers say where a key works. Read a
-   secret into an environment variable only; never write it to a file, a note or
-   a log. Read `/work/notes/owner-answers.md` before writing anything the owner
-   has already answered.
+   the product's project, whose allowed referrers say where a key works. A
+   secret can be stale: OpenGuessr's `openguessr-GOOGLE_MAPS_API_KEY` held the
+   old development key, and the working key came from
+   `gcloud services api-keys get-key-string`. Read a secret into an environment
+   variable only; never write it to a file, a note or a log. Read
+   `/work/notes/owner-answers.md` before writing anything the owner has already
+   answered.
 
 ### Writing
 
