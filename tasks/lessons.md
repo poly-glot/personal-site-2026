@@ -650,3 +650,21 @@ of the line both passed; the break was at the right end (feedback/img_55). Any
 horizontal rule a section owns goes through `.bleed-rule` / `.bleed-divider`,
 and the check is a zoom on both ends of every rule, plus every place where a
 vertical rule should meet a horizontal one.
+
+## 2026-12-13: an island the build splits loses its CSS, and a test is not the spec
+
+The live zig-directory laptop rendered at its pixel size, 2018px in a 1009px
+stage, with an unstyled slider. `scene.ts`, loaded lazily by the island,
+imported `poseAt` from `timeline.ts`, which the island imports too, so Rollup
+moved the island and its CSS module into a shared chunk. Fresh links only the
+`fresh-island__*.css` of the island entry. Dev serves no chunks, so it looked
+right locally.
+
+- A module an island loads lazily never imports runtime code the island also
+  imports. Pass values in; share only types (`import type`).
+- After a build, `ls _fresh/client/assets | grep <Island>`: an island with a CSS
+  module must have a `fresh-island__<Island>-*.css`. Check the production build
+  (`deno task build && deno task preview`) in Chrome, not only dev.
+- When a test fails on content, find out whether the content change was intended
+  before restoring the content. Kubernetes had been removed from the
+  zig-directory stack on purpose; the test needed updating.

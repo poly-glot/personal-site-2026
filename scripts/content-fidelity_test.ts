@@ -157,7 +157,6 @@ Deno.test("derived stack and years cover the project data", () => {
     "java",
     "javascript",
     "jquery",
-    "kubernetes",
     "leaflet",
     "lit",
     "mdx",

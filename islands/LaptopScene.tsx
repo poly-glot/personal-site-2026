@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { LaptopScene as Stage } from "@/src/laptop/scene.ts";
-import { OPEN_STILL_TIME, SHUT_TIME, timeAt } from "@/src/laptop/timeline.ts";
+import {
+  OPEN_STILL_TIME,
+  poseAt,
+  SHUT_TIME,
+  timeAt,
+} from "@/src/laptop/timeline.ts";
 import styles from "./LaptopScene.module.css";
 
 interface LaptopSceneProps {
@@ -57,7 +62,7 @@ export default function LaptopScene({ screenSrc }: LaptopSceneProps) {
       const target = scrubTime ??
         timeAt(section.getBoundingClientRect().top, globalThis.innerHeight);
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
-      stage.render(shown);
+      stage.render(poseAt(shown));
       const position = shown / SHUT_TIME;
       slider.value = String(Math.round(position * SLIDER_STEPS));
       slider.style.setProperty("--played", `${(position * 100).toFixed(2)}%`);
