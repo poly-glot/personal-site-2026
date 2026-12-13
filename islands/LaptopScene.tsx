@@ -21,12 +21,7 @@ interface LaptopSceneProps {
 }
 
 type Mode = "checking" | "animated" | "still";
-type BlendScreens = (
-  display: HTMLCanvasElement,
-  from: HTMLCanvasElement,
-  to: HTMLCanvasElement | undefined,
-  amount: number,
-) => void;
+type ScreenKit = typeof import("@/src/laptop/screen.ts");
 
 const EASE = 0.1;
 const SETTLE = 0.0005;
@@ -74,6 +69,7 @@ export default function LaptopScene(
     let pages: HTMLCanvasElement[] = [];
     let display: HTMLCanvasElement | undefined;
     let painted = "";
+    let screenKit: ScreenKit | undefined;
 
     const scrollTime = () => {
       const { height, top } = section.getBoundingClientRect();
@@ -83,13 +79,18 @@ export default function LaptopScene(
         : timeAt(top, viewport);
     };
 
-    const showScreen = (time: number, blend: BlendScreens) => {
+    const showScreen = (time: number) => {
       const frame = tourScreenAt(time, screens.length);
       const key = `${frame.index}:${frame.blend.toFixed(3)}`;
-      if (!display || key === painted) return;
+      if (!display || !screenKit || key === painted) return;
       painted = key;
 
-      blend(display, pages[frame.index], pages[frame.index + 1], frame.blend);
+      screenKit.blendScreens(
+        display,
+        pages[frame.index],
+        pages[frame.index + 1],
+        frame.blend,
+      );
       stage?.refreshScreen();
 
       const active = frame.index + Math.round(frame.blend);
@@ -97,8 +98,6 @@ export default function LaptopScene(
         (item as HTMLElement).dataset.on = String(index === active);
       });
     };
-
-    let blendScreens: BlendScreens | undefined;
 
     const schedule = () => {
       if (animation === 0) animation = requestAnimationFrame(update);
@@ -109,7 +108,7 @@ export default function LaptopScene(
       if (!stage) return;
       const target = scrubTime ?? scrollTime();
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
-      if (tour && blendScreens) showScreen(shown, blendScreens);
+      if (tour) showScreen(shown);
       stage.render(tour ? tourPoseAt(shown) : poseAt(shown));
       const position = shown / endTime;
       slider.value = String(Math.round(position * SLIDER_STEPS));
@@ -134,16 +133,16 @@ export default function LaptopScene(
     };
 
     const start = async () => {
-      const [{ buildLaptopScene }, screenKit] = await Promise.all([
+      const [{ buildLaptopScene }, kit] = await Promise.all([
         import("@/src/laptop/scene.ts"),
         import("@/src/laptop/screen.ts"),
       ]);
       pages = await Promise.all(
-        screens.map((screen) => screenKit.loadScreen(screen.src, address)),
+        screens.map((screen) => kit.loadScreen(screen.src, address)),
       );
       if (disposed) return;
-      display = tour ? screenKit.blankScreen() : pages[0];
-      blendScreens = screenKit.blendScreens;
+      display = tour ? kit.blankScreen() : pages[0];
+      screenKit = kit;
       stage = buildLaptopScene(canvas, display);
       resize();
       if (!still) {
