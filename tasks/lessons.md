@@ -711,8 +711,8 @@ right locally.
   still had bold lead-in labels and the HookLab brief alone drew three strong
   detector passages.
 - **Rule:** when a copy rule is learned on one page, list every published page
-  it covers and re-test each one in the same session. Passing drafts through
-  the Grammarly Humanizer first, then fixing its fact errors with the smallest
-  edit, passes far more often than rewording by hand. Paste text into the
-  detector by typing it; `execCommand("insertText")` does not re-run the
-  detector and can crash the Coda doc.
+  it covers and re-test each one in the same session. Passing drafts through the
+  Grammarly Humanizer first, then fixing its fact errors with the smallest edit,
+  passes far more often than rewording by hand. Paste text into the detector by
+  typing it; `execCommand("insertText")` does not re-run the detector and can
+  crash the Coda doc.
