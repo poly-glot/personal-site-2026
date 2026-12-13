@@ -52,12 +52,23 @@ function useEdgeMatch(
     const context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return;
 
-    const sample = () => {
-      if (video.readyState < 2) return;
-      context.drawImage(video, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT);
+    const hasFrame = () => video.readyState >= 2;
+
+    const match = (source: CanvasImageSource) => {
+      context.drawImage(source, 0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT);
       const { data } = context.getImageData(0, 0, SAMPLE_WIDTH, SAMPLE_HEIGHT);
       player.style.setProperty("--edge", edgeColour(data));
     };
+
+    const sample = () => {
+      if (hasFrame()) match(video);
+    };
+
+    const poster = new Image();
+    poster.addEventListener("load", () => {
+      if (!hasFrame()) match(poster);
+    });
+    poster.src = video.poster;
 
     const events = ["loadeddata", "seeked", "timeupdate"] as const;
     events.forEach((name) => video.addEventListener(name, sample));

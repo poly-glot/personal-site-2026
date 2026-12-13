@@ -293,6 +293,7 @@ export const PROJECTS: WorkProject[] = [
     "client": "My own product",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Deno",
       "React",
