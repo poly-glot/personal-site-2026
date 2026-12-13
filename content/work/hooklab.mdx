@@ -2,7 +2,7 @@
 id: hooklab
 order: 2
 name: HookLab
-tagline: A webhook tool where anyone, guests included, can write the reply as a script, and every script runs on my server.
+tagline: A webhook tool where anyone, guests included, can write the reply as a script, and every script runs in a sandbox.
 summary: HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, its own thread with its permissions switched off.
 story:
   Audience: Developers who need to see what a service such as Stripe or GitHub sends, and to control the reply it gets back.
@@ -110,7 +110,7 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
   }
 ]} />
 
-<Scene num="01" label="The brief" title="HookLab runs code written by strangers." side="left" visual={<Shot src="/img/work/hooklab/endpoints.webp" w={1600} h={1000} alt="The HookLab dashboard for a guest, listing six demo endpoints named Payment Webhooks, User Signups, Order Notifications, GitHub Push Events, Slack Alerts and Stripe Events. Each shows its hooklab.junaid.guru/w address, an Active status and a request count." />}>
+<Scene num="01" label="The brief" title="HookLab runs every script in a sandbox." side="left" visual={<Shot src="/img/work/hooklab/endpoints.webp" w={1600} h={1000} alt="The HookLab dashboard for a guest, listing six demo endpoints named Payment Webhooks, User Signups, Order Notifications, GitHub Push Events, Slack Alerts and Stripe Events. Each shows its hooklab.junaid.guru/w address, an Active status and a request count." />}>
 
 **Context.** A webhook is the automatic message one service sends another, such as Stripe telling a shop that a payment went through. When an integration breaks, the developer needs to see what arrived. HookLab gives each developer endpoints, addresses of the form `/w/{id}` that a service sends its webhooks to. Each endpoint keeps a record of every request it accepts, with its method, headers, query string and body.
 

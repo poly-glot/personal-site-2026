@@ -281,7 +281,7 @@ export const PROJECTS: WorkProject[] = [
     "order": 2,
     "name": "HookLab",
     "tagline":
-      "A webhook tool where anyone, guests included, can write the reply as a script, and every script runs on my server.",
+      "A webhook tool where anyone, guests included, can write the reply as a script, and every script runs in a sandbox.",
     "summary":
       "HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, its own thread with its permissions switched off.",
     "story": {
