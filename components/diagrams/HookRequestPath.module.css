@@ -1,0 +1,33 @@
+.steps {
+  --grey: color-mix(in oklab, var(--fg) 12%, transparent);
+  --outline: color-mix(in oklab, var(--fg) 45%, transparent);
+}
+
+.steps [data-on="false"] rect {
+  fill: var(--grey);
+  stroke: var(--outline);
+  stroke-width: 1.5px;
+}
+
+.steps [data-on="false"] text {
+  fill: var(--muted);
+}
+
+.steps [data-on="false"] path {
+  marker-end: none;
+  stroke: var(--outline);
+}
+
+.steps path,
+.steps rect,
+.steps text {
+  transition: fill 450ms ease, stroke 450ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steps path,
+  .steps rect,
+  .steps text {
+    transition: none;
+  }
+}

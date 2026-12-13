@@ -214,10 +214,17 @@ export function Panel(
   );
 }
 
-export function Pair({ children }: { children: ComponentChildren }) {
+export function Pair(
+  { abreast = false, children }: {
+    abreast?: boolean;
+    children: ComponentChildren;
+  },
+) {
   return (
     <div class={styles.pairFrame}>
-      <div class={styles.pair} data-pair="">{children}</div>
+      <div class={styles.pair} data-pair={abreast ? "abreast" : ""}>
+        {children}
+      </div>
     </div>
   );
 }

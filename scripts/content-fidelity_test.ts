@@ -132,6 +132,7 @@ Deno.test("derived stack and years cover the project data", () => {
     "asp-net-core",
     "athena",
     "aws-lambda",
+    "bigquery",
     "builder-io",
     "cakephp",
     "cloud-run",

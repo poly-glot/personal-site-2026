@@ -1,6 +1,7 @@
 import { createContext, Fragment, h } from "preact";
 import { useContext } from "preact/hooks";
 import type { ComponentChildren } from "preact";
+import type { Picture } from "@/src/types.ts";
 import { Link } from "@/components/Prose/proseComponents.tsx";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import BoardScroller from "@/islands/BoardScroller.tsx";
@@ -12,13 +13,6 @@ interface StudyCounter {
 
 interface Slot {
   children: ComponentChildren;
-}
-
-interface Picture {
-  alt: string;
-  h: number;
-  src: string;
-  w: number;
 }
 
 const CounterContext = createContext<StudyCounter>({ chapter: 0 });
