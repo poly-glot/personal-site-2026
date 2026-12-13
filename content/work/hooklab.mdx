@@ -42,8 +42,6 @@ import LaptopScene from "@/islands/LaptopScene.tsx";
 import TrustBoundary from "@/components/diagrams/TrustBoundary.tsx";
 import HookRequestPath from "@/components/diagrams/HookRequestPath.tsx";
 import HookTimers from "@/components/diagrams/HookTimers.tsx";
-import HookTimeline from "@/components/diagrams/HookTimeline.tsx";
-import HookDeleteCheck from "@/components/diagrams/HookDeleteCheck.tsx";
 import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
 import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
 
@@ -83,31 +81,26 @@ import HookSchedulerKeys from "@/components/diagrams/HookSchedulerKeys.tsx";
   {
     "id": "scene-07",
     "num": "07",
-    "label": "The fixes of 6 April"
+    "label": "The chat's SQL checks"
   },
   {
     "id": "scene-08",
     "num": "08",
-    "label": "The chat's SQL checks"
+    "label": "The assembled query"
   },
   {
     "id": "scene-09",
     "num": "09",
-    "label": "The assembled query"
+    "label": "The scheduled jobs"
   },
   {
     "id": "scene-10",
     "num": "10",
-    "label": "The scheduled jobs"
+    "label": "What remains open"
   },
   {
     "id": "scene-11",
     "num": "11",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-12",
-    "num": "12",
     "label": "What I learned"
   }
 ]} />
@@ -194,43 +187,11 @@ The second job runs on one server written for Deno, a JavaScript runtime. It run
 
 **Trade-offs.** A new Worker for every request costs start-up time. The sandbox spec I wrote accepts that cost: there is no pool of reused Workers, so every script starts in a clean one.
 
-The fixes in the next scenes were in the code around the sandbox, and I committed twelve of them on one morning.
+The problems I found later were in the code around the sandbox, starting with the reporting chat.
 
 </Scene>
 
-<Interlude label="HookLab's commits, March to October" sheet>
-
-<Wide>
-
-<HookTimeline />
-
-</Wide>
-
-</Interlude>
-
-<Scene num="07" label="The fixes of 6 April" title="I committed twelve fixes on the morning of 6 April." side="left" visual={<HookDeleteCheck />}>
-
-**Context.** On 6 April 2026 I committed twelve fixes, each a saved change in the repository's history, timed between 07:19 and 07:37 UK time. They merged the next evening in pull request [#11](https://github.com/poly-glot/hooklab/pull/11), a set of commits proposed and added to the main branch as one. I did not write down what prompted them. Half closed access or abuse gaps, and the other half were ordinary bugs. Each commit touched a test.
-
-**The problem.** The clearest gap was in the route that deletes one stored record, `/api/endpoints/:id/requests/:requestId`. The route checked that the endpoint belonged to the caller, then deleted whatever record id it was given. This is an insecure direct object reference: the server acts on an id from the caller without checking who owns the thing it names.
-
-**Example.** Say I own endpoint A, and you own endpoint B, which holds record R. If I asked to delete R under endpoint A, the old check passed because A is mine, and R was deleted. Record ids are random Firestore ids, so I would first have needed to learn yours.
-
-**The solution.** The [fix](https://github.com/poly-glot/hooklab/commit/a94874603ae0fc56659e87c3c3ec04b7c5d479c0) reads R first. The server deletes R only when [R belongs to endpoint A and to me](https://github.com/poly-glot/hooklab/blob/main/server/utils/ownership.ts), and otherwise answers 404.
-
-**The other fixes.** The batch also included these.
-
-- The server's own route for creating endpoints had no endpoint limit. The limit lived only in the Firestore rules, which do not apply to the server's service account. The [fix](https://github.com/poly-glot/hooklab/commit/9c82c9bfb02ee7c0e1d21555525e01afdbfc6961) added the limit to the route.
-- The scheduled-job routes accepted any request with a `Bearer` header, the header that holds a sign-in token, on a server that has to be public. The [fix](https://github.com/poly-glot/hooklab/commit/31e89489bc0047cdb338537d4a6cd89e98021155) made them verify the token's signature.
-- The server read the whole body before checking its size. The [fix](https://github.com/poly-glot/hooklab/commit/d1f0b4edbcf4e19a52dca273950b59eabe9673b2) added an earlier check.
-- An owner could add any field to their own endpoint in Firestore. The [fix](https://github.com/poly-glot/hooklab/commit/36a3f50cfcbc00ec7d0f64de6a0b8750b1a3652d) added a list of allowed fields to the rules.
-- The guest endpoint limit was three, but every guest starts with six demo endpoints, so no guest could create one of their own. The [fix](https://github.com/poly-glot/hooklab/commit/6418dec84a4242bd3aea1b3a1d9904d195c03762) raised it to 10.
-
-**Trade-offs.** Several of the new tests ran a copy of the logic instead of the real code. A later [change](https://github.com/poly-glot/hooklab/commit/acc6c1c30a057b1a5c25f8aaaa2b4b16e25668b0), two hours on, switched four of them to the real code, because a copy "would leave tests green while production breaks".
-
-</Scene>
-
-<Scene num="08" label="The chat's SQL checks" title="My checks on the model's SQL let through queries that could read other users' requests." side="right" steps={[
+<Scene num="07" label="The chat's SQL checks" title="My checks on the model's SQL let through queries that could read other users' requests." side="left" steps={[
     "OR 1=1 after the user filter widened it to every row",
     "Leaving out the time window made the query read the whole table",
     "LIMIT 999999999 got past the row limit"
@@ -248,7 +209,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 </Scene>
 
-<Scene num="09" label="The assembled query" title="The model now fills in parts of an SQL query that the server writes." side="left" visual={<Shot src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Hooklab AI reporting chat for a guest, with four suggested questions: how many webhooks did I get this week, show me the slowest requests, error rate by endpoint, and show request volume over time as a chart. Below them are duration options of 7, 30, 90 and 180 days and format options of Table, CSV, JSON, Chart and Summary. The top right reads Queries: 0/2." />}>
+<Scene num="08" label="The assembled query" title="The model now fills in parts of an SQL query that the server writes." side="right" visual={<Shot src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Hooklab AI reporting chat for a guest, with four suggested questions: how many webhooks did I get this week, show me the slowest requests, error rate by endpoint, and show request volume over time as a chart. Below them are duration options of 7, 30, 90 and 180 days and format options of Table, CSV, JSON, Chart and Summary. The top right reads Queries: 0/2." />}>
 
 **The solution.** After the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7), Gemini returns fragments, parts of a query, instead of SQL: the columns, an extra condition, grouping, ordering and a row limit. The [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts), the server code that builds the query, writes everything else. The user filter and the time window are written by the server, not by the model, and the server keeps the row limit between 1 and 1,000. The user id is a query parameter set from the verified sign-in token, never from the model.
 
@@ -272,7 +233,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 </Interlude>
 
-<Scene num="10" label="The scheduled jobs" title="The scheduled jobs were refused for almost six months." side="right" visual={<HookSchedulerKeys />}>
+<Scene num="09" label="The scheduled jobs" title="The scheduled jobs were refused for almost six months." side="left" visual={<HookSchedulerKeys />}>
 
 **The problem.** Two scheduled jobs keep HookLab tidy. They run on Cloud Scheduler, Google's service that calls an address on a timetable. The cleanup job runs at 03:00 UTC every day and deletes request records older than 30 days. The aggregation job runs every hour and writes the day's statistics for each endpoint. I added both jobs to the Terraform on [30 March](https://github.com/poly-glot/firebase-cloud/commit/d9ec2e11a534d34adeedcc0dd3d98616798be6d5). Each call includes an OIDC token, a signed identity token that Google issues for the jobs' service account.
 
@@ -288,7 +249,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 <SceneRow>
 
-<Scene num="11" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
+<Scene num="10" label="What remains open" title="Some of HookLab's limits are not enforced, and its tests do not run in CI." side="left">
 
 **Limits.** Three limits apply to a request that reaches a script: 100 requests in each one-minute window per endpoint, 1 MiB per body and 10 seconds per script. Each user also has a daily request quota, 100 for guests and 10,000 for registered users. It is stored but not enforced, because no code counts requests against it. The endpoint limits, 10 for guests and 50 for registered users, are not yet enforced on every path.
 
@@ -300,7 +261,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 </Scene>
 
-<Scene num="12" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
+<Scene num="11" label="What I learned" title="Put each check on the path the data takes, and run its test." side="left">
 
 **Put the first defence in the runtime.** In the sandbox, Deno's permission model is the main defence, and the Worker's own checks are a second layer. Seven permissions are switched off for every script.
 
@@ -324,7 +285,7 @@ So on 26 April I stopped letting the model write the SQL, and checked the parts 
 
 The riskiest feature in HookLab is a reply written as a script by anyone, guests included.
 
-Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fixes I describe were in the code around the sandbox: a delete, an endpoint limit, a size check, the chat's SQL and the scheduled jobs' token.
+Firebase handles sign-in and storage, and one Deno server runs each script in a Worker with its permissions switched off. The fixes I describe were in the code around the sandbox: the chat's SQL and the scheduled jobs' token.
 
 What remains for me is to enforce the daily request quota, enforce the endpoint limits on every path, tighten the checks on what the model returns for the chat, run the tests in CI, give each Worker its own memory and CPU limit, and bring the README up to date.
 
