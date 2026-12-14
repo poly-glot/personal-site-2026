@@ -2,11 +2,12 @@
 id: txtlocal
 order: 6
 name: txtlocal
-tagline: Business texting on AWS Lambda, with a fake carrier so the demo costs nothing.
-summary: A business texting platform for a small team that sends texts to its customers and pays for each one in pounds. It has a console, a developer API and Stripe billing, and every message passes one send policy and one gateway, which runs a fake carrier on the live site. The worker claims each text before it calls AWS, so a retried job never sends it twice.
+tagline: Business texting on AWS for small teams who pay per text in pounds, built so that a text goes out once and the balance is correct.
+summary: txtlocal is a texting platform for small teams. You send a text or a campaign, you answer the replies from a shared inbox and you pay per text from a balance in pounds. You can also send from your own code. It's on AWS Lambda and DynamoDB. The bulk of my work was around ensuring that a retried job would never send a text twice and that every change to the balance was counted exactly once.
+story:
+  Audience: Made for small teams (a shop, a clinic front desk etc) who text their customers and pay per message.
+  Outcome: A shop signs up, gets £2 to try it with and sends its first texts out from the console. Later on their developer will then link that same account up to their own code via the API. Regardless of how it's sent out, a retried text only ever gets sent once and the balance is in whole micro-pounds.
 client: My own product
-delivered: Web console, developer API, signed webhooks, Stripe billing, four SMS modes, landing page
-role: System author
 kind: study
 layout: chapters
 stack:
@@ -22,6 +23,7 @@ year: 2026
 url: txtlocal.junaid.guru
 href: "https://txtlocal.junaid.guru/"
 source: "https://github.com/poly-glot/txtlocal"
+heroTheme: dark
 video:
   src: /video/txtlocal.mp4
   poster: /video/txtlocal.webp
@@ -31,115 +33,158 @@ tone: "linear-gradient(135deg, #2657c422, #ffffff05)"
 cover: /img/work/txtlocal.webp
 ---
 
-import SendGate from "@/components/diagrams/SendGate.tsx";
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import Shot from "@/components/story/Shot.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
+import TextPath from "@/components/diagrams/TextPath.tsx";
+import ReserveSettle from "@/components/diagrams/ReserveSettle.tsx";
+import TopUpOnce from "@/components/diagrams/TopUpOnce.tsx";
+import SendPolicy from "@/components/diagrams/SendPolicy.tsx";
+import SendOnce from "@/components/diagrams/SendOnce.tsx";
 
 <Study>
 
-<Chapter label="The customer" title="Text your customers and pay per message." lede="A small team texts its customers: a shop sends an order update, the front desk answers a reply, and the team pays in pounds for each message. That team has to trust that each text goes out once and that its balance is right. A real text costs money, so the public demonstration had to run for free.">
-<Rows>
-  <Row title="Send one text or thousands">Type a number or pick a list, send now or at a set time, and see the price before you confirm.</Row>
-  <Row title="Answer every reply">Replies land in one shared inbox, threaded by contact, so anyone on the team can pick them up.</Row>
-  <Row title="Pay as you go in pounds">A new account gets £2 of trial credit to use within 14 days. The team tops up by card through Stripe, and a UK text costs £0.0427.</Row>
-  <Row title="Send from code">A developer can send up to 1,000 messages in one call to the API and have delivery reports and replies sent to their own server as signed messages, called webhooks.</Row>
-</Rows>
-</Chapter>
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The product"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "Where each part runs"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "The money"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "Reserve, then settle"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "Top-ups"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "The send policy"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "Send once"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-10",
+    "num": "10",
+    "label": "What I learnt"
+  }
+]} />
 
-<Chapter label="The product" title="From sign-up to a sent message." lede="The live site is that demonstration, and only its landing page opens without an account. I modelled the features on an existing SMS console, and the repository's specification transcribes 46 of its screenshots. txtlocal is a personal build with no connection to any SMS company. The console screens come from a local run with test data.">
-<Figures numbered bleed>
-  <Figure src="/img/work/txtlocal/landing-hero.webp" w={1600} h={1000} alt="The txtlocal landing page with the headline Send SMS your customers actually read, Start free and View on GitHub buttons, and an Order updates card showing two of three messages delivered." title="Landing page">The one page open to everyone, with the offer as the product states it: £2 of trial credit, no contract, pay as you go. The sending card beside the headline is a fixed illustration.</Figure>
-  <Figure src="/img/work/txtlocal/home-dashboard.webp" w={1600} h={1000} phone="/img/work/txtlocal/home-dashboard-phone.webp" phoneAlt="The console home on a phone, with the sidebar folded away, Balance £2.00, the trial banner and a Welcome to txtlocal card." alt="The console home with Balance £2.00, a banner saying 14 days are left to use the free trial credit, a Send a test message tab with a handset preview, and a sidebar of Home, Contacts, Sender IDs, SMS, MMS and Developers." title="Home">After sign-in the balance and the days of trial left sit at the top. A test message previews on a handset before it goes.</Figure>
-  <Figure src="/img/work/txtlocal/quick-sms-quote.webp" w={1600} h={1000} alt="The Quick SMS form with one recipient and an order message, under a Confirm SMS Send dialog listing 1 recipient, immediate delivery and £0.0427 cost deducted, with Close and Send buttons." title="Quick SMS">Add a number and write the message. Preview and confirm shows the recipients, the delivery time and the cost before you press Send.</Figure>
-  <Figure src="/img/work/txtlocal/history-statuses.webp" w={1600} h={1000} alt="The SMS History table with two Delivered messages, one Failed message to a number ending 100, and two Received replies, under the note that historical data is retained for 4 months." title="History">Each message with its status, kept for 4 months. The fake carrier sends nothing and picks each outcome from the number's last two digits, so a number ending 00 fails.</Figure>
-</Figures>
-<Figures bleed quartered>
-  <Figure src="/img/work/txtlocal/messenger-thread.webp" w={1600} h={1000} alt="The Messenger inbox with two conversations and an open thread: an appointment reminder, then the reply Hi, can I move my appointment to Thursday?" title="Messenger">Read a reply in the shared inbox and answer it from the same screen.</Figure>
-  <Figure src="/img/work/txtlocal/landing-features.webp" w={1600} h={1000} alt="The landing page section Everything a small team needs to text customers, with five cards from Quick SMS and campaigns to Developer API." title="Features">Five cards on the landing page list what the console does.</Figure>
-  <Figure src="/img/work/txtlocal/landing-developers.webp" w={1600} h={1000} alt="The landing page section Send your first SMS with one request, with three ticks beside a dark send-sms.sh curl sample." title="One request">One request from the command line sends a text, using the same account and balance as the console.</Figure>
-  <Figure src="/img/work/txtlocal/api-documentation.webp" w={1600} h={1000} alt="The API Documentation screen showing GET /api/v3/account with a table of response fields, then GET /api/v3/account/balance." title="API reference">The console draws its API reference from the OpenAPI file, a machine-readable list of every endpoint.</Figure>
-</Figures>
-</Chapter>
+<Scene num="01" label="The brief" title="txtlocal lets small teams text their customers and pay for each text in pounds." side="left" visual={<Shot src="/img/work/txtlocal/landing-hero.webp" w={1600} h={1000} alt='The txtlocal landing page with the headline "Send SMS your customers actually read", Start free and View on GitHub buttons, and an Order updates card' />}>
 
-<Chapter label="The gate" title="Every message passes one gate." lede="Each of those sends, from the console or the API, goes through one gateway, the only code that hands a text to AWS, after a send policy of seven checks has said yes. One setting picks the gateway's mode. That keeps the code that spends money, and the switch from a laptop to production, in one place.">
-<Split>
-<Facts>
-  <Fact k="Fake">Sends nothing. The gateway reports every text delivered, unless the number ends 00 to 03, which fail as invalid, unreachable, blocked or spam. The live site runs this mode.</Fact>
-  <Fact k="Dry run">AWS checks the request and stops, so a developer can test the real path and nobody receives or pays for a text.</Fact>
-  <Fact k="Sandbox">Real texts, but only to the account's own verified numbers, under AWS's cap of US$1.00 a month.</Fact>
-  <Fact k="Live">Real texts to anyone the policy allows, once AWS grants production access.</Fact>
-</Facts>
-<Facts>
-  <Fact k="Country">Refuses a country the account hasn't enabled. The default list holds GB alone.</Fact>
-  <Fact k="Opt-out">Refuses a number that has opted out.</Fact>
-  <Fact k="Trial">Refuses once the 14-day trial ends without a top-up.</Fact>
-  <Fact k="Balance">Refuses a send that costs more than the balance, and names both amounts.</Fact>
-  <Fact k="Daily cap">Refuses the 501st message of the day, under the default cap of 500.</Fact>
-  <Fact k="Sender">Refuses a sender ID, the brand name or number a text comes from, that isn't ready for that country.</Fact>
-  <Fact k="Verified">In sandbox mode, refuses a number the account hasn't verified.</Fact>
-</Facts>
-</Split>
-<List>
-  <Item title="Fake mode refuses the same sends as live.">The policy runs in fake mode too, in the order above, and a test checks each refusal's wording letter for letter.</Item>
-  <Item title="A price ceiling on each call.">Each request to AWS carries a maximum price, US$0.10 by default, so a text that would cost more fails on its own instead of running up the AWS bill.</Item>
-</List>
-</Chapter>
+I built txtlocal for small teams that text their customers (a shop texting their customers to say their order has been dispatched, a front desk texting to move an appointment etc). You top up a balance in pounds and each text is drawn from that. The bulk of my effort went into getting each text sent just once and maintaining that balance correctly. It's my own project, [free and open source](https://github.com/poly-glot/txtlocal). The name is very close to Textlocal (the UK SMS company) but has nothing at all to do with them.
 
-<Chapter label="The money" title="Count money in millionths of a pound." lede="The balance check in that policy compares two amounts, and a UK text costs £0.0427, a sum pence can't hold. I stored every amount as a whole number of micro-pounds, millionths of a pound, and kept floating-point numbers, which round, away from balances, quotes and rates.">
-<Facts>
-  <Fact k="Units">£0.0427 is 42,700 and the £2 trial credit is 2,000,000. Stripe works in pence, and the code converts at that one boundary.</Fact>
-  <Fact k="One owner">Only the billing part of the code changes a balance.</Fact>
-  <Fact k="The debit">One transaction in DynamoDB, Amazon's database, holds two writes that succeed or fail together. It takes the money if the balance still covers it, and adds a row to the ledger, the record of each change to the balance, if that row is new.</Fact>
-  <Fact k="Reserve, then settle">Confirming a send reserves the full quote. When the last recipient is accounted for, the campaign keeps the cost of what AWS accepted and refunds the rest with a refund row.</Fact>
-  <Fact k="Failed texts">The campaign bills a text AWS accepted even if it later fails, because AWS bills the platform the same way. A text AWS never accepted goes back to the balance.</Fact>
-  <Fact k="The ledger">Rows are only ever added, so reading one account's rows rebuilds its balance.</Fact>
-  <Fact k="Both sides">Tests sit on each side of a limit: a balance equal to the quote sends, the policy refuses a balance one micro-pound short, and the 500th send of the day goes while the 501st stops.</Fact>
-</Facts>
-</Chapter>
+</Scene>
 
-<Chapter label="The retries" title="Send each text once, even on a retry." lede="A reserved balance stays right only if each text goes once. The queue feeding the send worker, a small function on AWS Lambda, can deliver a job twice, and AWS has no way to mark a send as a repeat. The worker writes a claim to DynamoDB before calling the gateway, so a repeated job finds the claim and stops.">
-<SendGate />
-<Facts>
-  <Fact k="Claim the row">In one transaction, the worker writes the message row as queued and a marker for that send and number, on the condition that no marker exists yet. If one exists, the job is a repeat.</Fact>
-  <Fact k="Check again">The worker checks the opt-out list and the daily cap again, because time has passed since the customer confirmed.</Fact>
-  <Fact k="Claim the attempt">One conditional update, a write that applies only if the row still matches, stamps the row as attempted if it is still queued and unattempted. The worker calls the gateway after that, and marks the row sent.</Fact>
-  <Fact k="After a crash">A row with no attempt stamp that is at least 60 seconds old resumes. A row with a stamp never sends again, because AWS may already have it. A crash at that moment loses the text instead, and the sweep for stuck campaigns refunds it.</Fact>
-  <Fact k="Late reports">Each send carries its row's key, so a delivery report updates the row in one write. A late Sent can't overwrite Delivered, and a repeated report changes nothing.</Fact>
-  <Fact k="One bad job">The worker reports failures message by message, so one bad job doesn't resend the nine that worked. After three failed tries a job moves to a dead-letter queue, a holding queue for failed jobs.</Fact>
-  <Fact k="Stuck campaigns">The scheduler settles a campaign with no progress for an hour and refunds the texts that never went out.</Fact>
-  <Fact k="Proof">Tests run the same job twice and see one call to the gateway, and check that a 60-second claim resumes while a 59-second one doesn't. The spec allowed one duplicate after a crash; the code is stricter, and a test holds it there.</Fact>
-</Facts>
-</Chapter>
+<Scene num="02" label="The product" title="Top up, write a text, see the price, then send." side="right" bleed enlargeable={false} visual={<LaptopScene address="txtlocal.junaid.guru" label="A laptop turns to the viewer and shows four txtlocal screens in turn as you scroll: the home page, Quick SMS, the Messenger inbox and the API reference" screens={[
+    { name: "Home", note: "Your balance and the trial days you have left", src: "/img/work/txtlocal/home-dashboard.webp" },
+    { name: "Quick SMS", note: "The price shows before you press Send", src: "/img/work/txtlocal/quick-sms-quote.webp" },
+    { name: "Messenger", note: "Replies land in one shared inbox", src: "/img/work/txtlocal/messenger-thread.webp" },
+    { name: "API reference", note: "Every endpoint, with its fields", src: "/img/work/txtlocal/api-documentation.webp" }
+]} />}>
 
-<Chapter label="The limits" title="Where it stops today." lede="The claim before each send and the ledger both run against the fake carrier on the live site, and that is the first limit. The code and its specs show the other three.">
-<List>
-  <Item title="No real text leaves the live site.">The deployment runs the fake carrier and takes payments through a Stripe sandbox, Stripe's test mode, so it sends no text and charges no card. Live sending needs production access from AWS, a raised spend quota and a country block set at AWS.</Item>
-  <Item title="About five messages a second.">The send worker runs two copies at once on a table it shares with two other apps. The spec works that out at about five messages a second, or half an hour for 10,000. The spec's next step is a table of its own and more copies of the worker.</Item>
-  <Item title="No emails go out.">The code can send low-balance and invitation emails through Amazon SES, Amazon's email service, but the deployment sets no sender address, so it logs a line in place of each email.</Item>
-  <Item title="A ledger note can drift.">Each ledger row also notes the balance after it, worked out from a read before the transaction. Two debits at the same moment can leave that note off by the other's amount, while the account's balance stays exact.</Item>
-</List>
-</Chapter>
+A new account comes with £2 of trial credit which you can use in the first 14 days. After that you top up via card through Stripe. You type in a number or select from a list and prior to anything going you see exactly how many people it's going to, when it's going and what it's going to cost. All the replies come back into one inbox which the whole team can read. Developers get an API so they can send texts, read their history and manage their lists from their own code.
 
-<Chapter label="The outcome" title="What carried forward." lede="The small team at the start needed each text to go out once and its balance to be right. The claim before each send stops a second text, and the ledger transaction keeps the balance exact. The gate lets the live site show every screen without sending a text.">
-<Split>
-<List>
-  <Item title="Put the call that costs money behind one gateway.">With one gateway and one policy, moving from the fake carrier to live is one setting in the code. The rest is set up at AWS.</Item>
-  <Item title="Pick the unit from the smallest price.">£0.0427 set the unit. With whole micro-pounds, the code never rounds a balance.</Item>
-  <Item title="Write the ceilings down.">The data model spec names 38 deliberate limits, and most say the scale they suit and the step beyond it.</Item>
-</List>
-<Facts>
-  <Fact k="Functions">11 on AWS Lambda</Fact>
-  <Fact k="Backend">1,085 test functions, run in CI against a local copy of DynamoDB</Fact>
-  <Fact k="Console">112 test files, run in CI</Fact>
-  <Fact k="Ceilings">38 in the data model spec</Fact>
-  <Fact k="Source">[github.com/poly-glot/txtlocal](https://github.com/poly-glot/txtlocal)</Fact>
-</Facts>
-</Split>
+These screens are running via txtlocal's fake gateway so none of those texts have actually gone to a phone.
+
+</Scene>
+
+<Scene num="03" label="Where each part runs" title="A send goes from the console to a queue, then to a worker that hands it to AWS." side="left" visual={<TextPath />}>
+
+The API and the workers are all small functions on AWS Lambda and there's one DynamoDB table (shared with two other apps). Pressing send in the console doesn't actually send anything. The API function prices it, takes the money and puts the texts on a queue, and then a send worker picks them up and gives them to [the gateway](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py#L82-L92). The gateway is the only thing that's allowed to pass a text to AWS. Delivery reports and replies come back in the other direction.
+
+</Scene>
+
+<Scene num="04" label="The money" title="Every amount is a whole number of micro-pounds." side="right" visual={<Shot src="/img/work/txtlocal/quick-sms-quote.webp" w={1600} h={1000} alt='The Quick SMS form under a Confirm SMS Send dialog listing 1 recipient, immediate delivery and £0.0427 cost deducted, with Close and Send buttons' />}>
+
+A UK text comes to £0.0427 and you can't express that as a whole number of pence. All balances, prices and refunds in txtlocal are therefore stored in [micro-pounds](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/shared/money.py#L4-L7) (millionths of a pound) as whole numbers. That text is 42,700 and the £2 trial is 2,000,000. Nothing that changes a balance needs the computer to round decimals. Stripe operates in pence so the only place where the conversion occurs is where we're talking to Stripe.
+
+</Scene>
+
+<Scene num="05" label="Reserve, then settle" title="Confirming a campaign reserves its full price, and the unsent part comes back." side="left" visual={<ReserveSettle />}>
+
+When you confirm a campaign txtlocal immediately [reserves the full quote](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L405-L419) from your balance. That's [one DynamoDB transaction with two writes](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L248-L251), both of which happen or neither of which does. The first one takes the money (only if you have sufficient balance to cover it). The second one writes the row to the ledger. So you can't have two sends at the same time both spending the same pounds. Once every text in the campaign has either gone through or failed, txtlocal will [settle it](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436). It keeps the price of the texts that AWS accepted and refunds the rest with a single refund row.
+
+</Scene>
+
+<Scene num="06" label="Top-ups" title="A Stripe payment adds to the balance once, even when Stripe sends it twice." side="right" visual={<TopUpOnce />}>
+
+When you top up Stripe sends txtlocal a signed message (a webhook) and it can send the same one more than once. The code [checks the signature](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/gateway.py#L281-L300) and will reject anything more than 5 minutes old so an old copy can't be re-sent later. Then [one transaction](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L355-L385) records the payment's event id, adds the money and writes the ledger row. If that id is already recorded then the whole transaction fails and the balance remains as it was. There's [a test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/tests/test_dynamo_repo.py#L191) which sends the same event twice, and the money goes in once.
+
+</Scene>
+
+<Scene num="07" label="The send policy" title="Seven checks stand between a quick send and the gateway." side="left" visual={<SendPolicy />}>
+
+Before a quick send or API send even gets to the gateway, every number is checked against [the send policy](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/policy.py#L93-L151). It will reject a country that txtlocal doesn't send to, a number that's opted out and an account that's past its trial and has never topped up. It will also reject a send that would cost more than the balance or one that's past the account's daily cap (which is 500 by default). The sender has to be eligible for that country so a brand name that's still awaiting approval can't be used at that point. In sandbox mode the number has to be one that the account has verified.
+
+</Scene>
+
+<Scene num="08" label="Send once" title="The send worker can get the same text twice, but it only sends it once." side="right" visual={<SendOnce />}>
+
+The queue guarantees every job gets delivered at least once (which will be twice in some cases) and AWS can't tell the difference between a repeat and a new message. The worker therefore [claims the message](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L329-L365) prior to making the call to AWS. One transaction writes the message row and a marker for that send and number and fails if the marker is already there. The worker then [marks the row as attempted](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L402-L416) (and only if no-one else has). From that point the message is considered "maybe sent" and will never be tried again. A repeat job will find the claim and stop (unless the first worker has already died before it gets that far). [A test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_service.py#L226) will run the same job twice and will see one call to the gateway.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="09" label="What remains open" title="Big campaigns are slow, and the API can't schedule a text yet." side="left">
+
+The data model spec has the send worker working at around 5 texts per second so 10k texts takes about 30 mins. The landing page says you can schedule a text up to 90 days in advance but the API as it stands will just [reject any schedule](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/developer/service.py#L238-L243). A worker can also crash after it marks a text as attempted. The retry won't re-send that text as AWS may have it already. It will be refunded once the campaign has been stuck for an hour. Each ledger row has a note of the balance after it (calculated before the write), so two debits at the same time can leave the balance note incorrect, but the balance itself is always exact.
+
+</Scene>
+
+<Scene num="10" label="What I learnt" title="The code ended up stricter than the spec, and the spec wasn't updated." side="left">
+
+The data model spec allows a crashed worker to re-send a text once after 60 seconds. When I wrote the worker I decided that a text which may have in fact reached AWS would never be re-sent, because a lost text gets refunded and you can't take back a double text. The spec still says 60 seconds. The README says a failed delivery is refunded which the code doesn't do (AWS charge for it anyway). If I'd updated the docs in the same commit as the code they'd have stayed consistent.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="What I'll do next" unnumbered>
+
+<div>
+
+Next up I want the specs and the landing page to tell you what the code actually does. Then I'd like to add scheduling to the API and give txtlocal its own table so that we can have more instances of the send worker running at the same time.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the landing page, then read the send policy in the source, which is public on GitHub.</ClosingCopy>
+  <ClosingCopy>Open up txtlocal and have a look at the send policy in the source.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://txtlocal.junaid.guru/" external>Open txtlocal <span aria-hidden="true">→</span></ClosingLink>
-    <ClosingLink href="https://github.com/poly-glot/txtlocal" external>Read the source <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/txtlocal" external>Source on GitHub</ClosingLink>
     <ClosingLink href="#film">Watch the film <span aria-hidden="true">↑</span></ClosingLink>
   </ClosingLinks>
 </Closing>
