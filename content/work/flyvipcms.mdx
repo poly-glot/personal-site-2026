@@ -106,6 +106,8 @@ I rebuilt the club's 2015 membership app in PHP in October and then rewrote it i
 
 This is the map of all 40 pages. Three are open to the public: the gate, the sign-in page and a page not found. Once you've signed in you're on your own side where a member has six pages and staff have 31 in the back office. Password is one of the six and staff use it too. Each of the nine fleet and crew sections has a list and a form (that's 18 of the 31) and a form that both creates and edits counts as one page. The blue line is one way a member goes from the gate to Book a flight.
 
+That's the plan, so here are the pages.
+
 </Scene>
 
 <Scene num="03" label="The site" title="Nine of the 40 pages, from the gate to the back office." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Nine of the pages on the FlyVIP site" screens={[
@@ -165,7 +167,7 @@ This is the map of all 40 pages. Three are open to the public: the gate, the sig
   }
 ]} />}>
 
-The gate and the sign-in page are screenshots of the live site, and so is the 404. I never signed in to it and it has no demo data, so I ran the site locally for everything else, with two members I made up, Ana and Carlos.
+The gate, the sign-in page and the 404 are screenshots of the live site, and I never signed in to it because it has no demo data, so I ran the site locally for everything else with two members I made up, Ana and Carlos. I haven't shown all of the pages as the nine fleet and crew sections share one list page and one form page and they look like each other. The whole front end is eight stylesheets and six scripts and there's no build step.
 
 </Scene>
 
@@ -190,13 +192,17 @@ The gate and the sign-in page are screenshots of the live site, and so is the 40
   }
 ]} />}>
 
-Every page you sign in to has the same [sidebar and heading](https://github.com/poly-glot/flyvipcms/blob/67a7039/app/Views/layouts/shell.php), and the same account link. The [flight card](https://github.com/poly-glot/flyvipcms/blob/67a7039/app/Views/partials/flight_card.php) shows up on six of them, and a member and staff see it the same way.
+Every page you sign in to has the same sidebar and heading and the same account link, and that's one [app shell](https://github.com/poly-glot/flyvipcms/blob/67a7039/app/Views/layouts/shell.php) which 37 of the 40 pages use. The [flight card](https://github.com/poly-glot/flyvipcms/blob/67a7039/app/Views/partials/flight_card.php) shows up on six of them and it's the same card on a member's overview and the staff dashboard, so a member and staff see the same date, route, status and points.
+
+Staff use those pages to run the club, so next is what happens when they change something.
 
 </Scene>
 
 <Scene num="05" label="Editing" title="Staff record a payment once, and the balance, the points history and the due date all follow." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the FlyVIP site in the back office, then opens the pages the change reaches, played at double speed" video={{ src: "/video/flyvipcms-editing.mp4", poster: "/video/flyvipcms-editing.webp", captions: "/video/flyvipcms-editing.vtt" }} />}>
 
 Staff do everything in the back office and a payment is the most obvious example of this. The admin selects a member and a type of payment and the amount comes from the plan that's stored for that member regardless of what the browser sends. In the recording it's one quarter of Ana's fee, 3,000, and a [single call](https://github.com/poly-glot/flyvipcms/blob/67a7039/app/Services/PaymentService.php#L58-L85) will save the payment, add 3,000 points to the ledger and move the date that her next payment is due. Her overview then goes from 10,700 to 13,700 points and her points history will have a new line for the quarterly fee. The payments list, the member page in the back office and the overdue list on the dashboard all read from the same three things.
+
+I can't measure the pages behind the sign-in on the live site, so here's how the gate did.
 
 </Scene>
 
@@ -245,6 +251,8 @@ Staff do everything in the back office and a payment is the most obvious example
 The gate scores 100 on performance, accessibility and best practices both on phone and on desktop. The whole page is 19 KiB. I ran axe on the gate and on the sign-in page (in both light and dark) and it found nothing. Neither page scrolls sideways at 320 pixels wide. The only score below 100 is the SEO score and I've given the reason for that at the end.
 
 The repo has its own axe test as well, and that runs on every pull request. It signs in as an admin and a member and a sub-member then checks 24 pages across them. I haven't signed in to the live site so it's the only check I've got on the pages behind the sign-in.
+
+Now for how a change gets to the live site.
 
 </Scene>
 
@@ -307,6 +315,8 @@ Nothing is sitting in front of the pages to cache them. The site sends no-store 
 
 Firebase Hosting is in front of Cloud Run and the only thing it passes through is a cookie called __session. That's the session cookie and the sessions are stored in MySQL. The .NET build goes live in the same way, just that its pipeline tests the image first.
 
+There are a couple of gaps in that, and they're at the end.
+
 </Scene>
 
 <SceneRow>
@@ -321,7 +331,7 @@ On the live site there's one contrast problem on the 404 page that axe found and
 
 <Scene num="09" label="What I learned" title="Writing it a second time made the first one easier to trust." side="left">
 
-I started the .NET build two weeks after the PHP one and copied the front end over as it was, so when a page looked different in .NET it was my C# that was wrong.
+I started the .NET build two weeks after the PHP one. I copied the eight stylesheets and six scripts across without changing a byte and they're still the same in both repos, so I ran the same browser tests against both. If a page looked different in .NET I knew it was my C# that was wrong.
 
 </Scene>
 
@@ -331,14 +341,14 @@ I started the .NET build two weeks after the PHP one and copied the front end ov
 
 <div>
 
-The PHP deploy still goes out before its tests have run, and no page has a meta description yet. I'd fix both next.
+I haven't got a test that books two seats at once, and that's the first thing I'd add. The PHP deploy also goes out before its tests have run and no page has a meta description yet, so I'd sort those next.
 
 </div>
 
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the gate and press Member sign in. The live sites stop at the sign-in page, so the rules and the tests are in the two repositories.</ClosingCopy>
+  <ClosingCopy>Open the gate and press Member sign in, and that's as far as the live sites go because the rest is behind the sign-in. The rules and the tests are in the two repositories.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://flyvipcms.junaid.guru/" external>Open FlyVIP <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://flyvipcms-net.junaid.guru/" external>Open the .NET build <span aria-hidden="true">→</span></ClosingLink>

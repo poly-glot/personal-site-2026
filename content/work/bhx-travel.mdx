@@ -2,8 +2,8 @@
 id: bhx-travel
 order: 19
 name: BHX Travel
-tagline: This is the website I built for BHX Travel, a minibus hire firm in Birmingham, so a group can ask for a quote and the owners can change their own pages.
-summary: The owners edit the site's four pages themselves in Builder.io and every request from the quote form gets emailed to them.
+tagline: I built the website for BHX Travel, a minibus hire firm in Birmingham, where groups ask for a quote and the owners edit their own pages.
+summary: BHX Travel hires out minibuses and coaches with a driver. The owners change the site's four pages themselves in Builder.io, and each request from the quote form lands in their inbox.
 story:
   Audience: It's for groups in and around Birmingham planning a day trip, a night out, a match or a run to the airport, and for the owners who price every job by hand.
   Outcome: "A group can request a quote from either the home page or the contact page and that request ends up in the owners' inbox. The owners edit all four pages themselves via Builder.io (from eight components that I created) and a change is live within 15 seconds. It's on Vercel (every push to main gets deployed) and I wrote a weekly backup of the content."
@@ -99,7 +99,7 @@ The owners wanted to be able to change their own pages without having to call me
 
 <Scene num="02" label="Content architecture" title="Four pages behind four menu links, and a button to ask for a quote at the bottom of every one." side="left" visual={<BhxSiteMap />}>
 
-I drew the pages out on a site map before building any of them. The menu has four links: Home, About, Services and Contact. The home page is the long one with six sections. The button in the first section of the home page takes you to Contact Us and the same is true of the button in the footer of every page. The eight cards on Our Services each link to their own place on the Services page. The blue line is one possible route a visitor could take, from Our Services to Services and then on to Contact Us.
+Here is the whole site on one map. There are four pages and each of them ends with a button for Contact Us. Home is the long one with six sections and the first section has the same button. The eight cards in Our Services each go to their own place on the Services page. The blue line shows the way a visitor goes from Our Services to Services and on to Contact Us. That's the plan, so here are the pages I built from it.
 
 </Scene>
 
@@ -130,7 +130,7 @@ I drew the pages out on a site map before building any of them. The menu has fou
   }
 ]} />}>
 
-The menu items are Home, About, Services and Contact and the images follow the same pattern. Home is the longest at 4,461 pixels on a 1440 wide screen and contains the enquiry form, the eight services, four customer reviews and seven client logos. Contact has the same form again under a banner. If you click on any one of them you'll see the full page.
+The menu items are Home, About, Services and Contact and the images follow the same pattern. Home is the longest at 4,461 pixels on a 1440 wide screen and contains the enquiry form, the eight services, four customer reviews and seven client logos. Contact has the same form again under a banner. If you click on any one of them you'll see the full page. They're all built from the same set of components.
 
 </Scene>
 
@@ -211,7 +211,9 @@ The pages aren't in the code. The Next.js app [pulls each page in from Builder.i
   source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three runs each for mobile and desktop."
 />}>
 
-Home page: 99 for performance on desktop, 84 on phone (the biggest item takes 3.9 seconds to load). Accessibility 87 on both. axe ran on all four pages at 1440 and at 390 wide and finds the same three issues on each. White text on the red menu bar is 4.38:1 (should be 4.5), the light blue headings are 2.01:1. There's no lang attribute on the page, and the eight social links plus the logo have no names for a screen reader. Nothing sets a cookie and nothing will scroll horizontally at 320 wide.
+Lighthouse gives the home page 99 for performance on a desktop but only 84 on a phone because the biggest thing on the screen takes 3.9 seconds to show up, and accessibility is 87 on both.
+
+Here is what axe found on all four pages at 1440 and at 390 wide. It was the same three problems on every one. White text on the red menu bar is 4.38 to 1 where it needs 4.5 and the light blue headings are 2.01 to 1. The page has no lang attribute and the eight social links and the logo have no names for a screen reader. Nothing sets a cookie and nothing scrolls sideways at 320 wide. None of that is checked before a page goes live, which is next.
 
 </Scene>
 
@@ -288,7 +290,7 @@ GitHub has switched off the weekly backup for inactivity and there are no backup
 
 <Scene num="09" label="What I learned" title="I left Next.js on latest for three years, and the lock file changed by about 25,700 lines when I came back." side="left">
 
-If you'd opened the site's package.json on 15 February 2026 you'd have seen Next.js on "latest" and a script to export static files. I [set Next.js to version 14](https://github.com/poly-glot/bhxtravel/commit/6630b7b), removed the export script and fixed the build to accept /api/quote. Same day I swapped SendGrid for [Resend](https://github.com/poly-glot/bhxtravel/commit/a37e954) and set Node to 22. It took three commits and the first one changed about 25,700 lines of package-lock.json.
+I came back to the site on 15 February 2026 and Next.js was still on "latest" after three years. It took three commits to [move it to version 14](https://github.com/poly-glot/bhxtravel/commit/6630b7b) and the first one changed about 25,700 lines of package-lock.json. The export script came out too and the build was fixed to accept /api/quote. I swapped SendGrid for [Resend](https://github.com/poly-glot/bhxtravel/commit/a37e954) and set Node to 22 as well.
 
 </Scene>
 
@@ -298,7 +300,7 @@ If you'd opened the site's package.json on 15 February 2026 you'd have seen Next
 
 <div>
 
-First I'd let the server take an empty email. Then there's the terms page the form links to, which doesn't exist yet, and the weekly backup, which needs switching back on.
+Next I'd let the server take an empty email, and after that I'd write the terms page the form links to and switch the backup workflow back on.
 
 </div>
 

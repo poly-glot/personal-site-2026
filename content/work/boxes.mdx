@@ -2,11 +2,11 @@
 id: boxes
 order: 17
 name: Boxes
-tagline: This is the website I built for Boxes, a packaging shop in Northampton that doesn't actually exist, so a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.
-summary: Boxes is the website of an imaginary packaging shop that sells boxes, mailers, bags and tape to small businesses by the pack. I built it in WordPress without a shop plugin so the basket lives in the browser and the server works out the price again when an order comes in.
+tagline: This is the site I built for Boxes (which is a packaging shop in Northampton that doesn't actually exist) so that a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.
+summary: Boxes isn't a real shop. It's a made-up packaging supplier that sells boxes, mailers, bags and tape to small businesses by the pack, and the price per pack drops the more a buyer orders. I built the website in WordPress with no shop plugin, so the basket lives in the browser and the server works the price out again when an order lands.
 story:
-  Audience: It's for small businesses on the high street and online that buy packaging by the pack and order it again every few weeks.
-  Outcome: "The price per pack decreases as you go up in quantity and the basket reflects that as you type. There are 63 pages constructed from 34 template parts and a product is entered once and appears on all the pages which have it. A trade order can be submitted by the buyer without having to pay by card. Axe finds no accessibility violations on the 12 pages I checked and the site doesn't set a cookie. It's on Cloud Run and GitHub deploys it."
+  Audience: Small businesses, mostly. The kind that buy their packaging by the pack, on the high street or online, and come back for more every few weeks.
+  Outcome: "Put 12 packs in the basket and the price per pack drops, and it updates while you type. A trade order goes through without a card. Behind that there are 63 pages cut from 34 template parts, and a product only gets entered once. Axe finds nothing on the 12 pages I checked and the site doesn't set a single cookie, but nothing checks the delivery figures in the basket against Shop settings. It's on Cloud Run and GitHub deploys it."
 client: Boxes, an imaginary brand
 kind: study
 layout: chapters
@@ -250,7 +250,7 @@ What staff edit is the product behind it.
 
 <Scene num="05" label="Editing" title="Staff change a price and its three bulk prices in one record, and every page that shows them follows." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Boxes site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/boxes-editing.mp4", poster: "/video/boxes-editing.webp", captions: "/video/boxes-editing.vtt" }} />}>
 
-Staff open a product from the list in WordPress, change its price per pack and its three bulk prices and then press Update. That's [one record](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L29-L90) with the SKU, pack size, prices, stock level and the three other products to suggest. The crash-lock mailer box is on eight pages: its own page, Boxes & cartons, Best sellers, Shop all packaging, the home page, the Price list and the pages of two of the products that suggest it and all of them will have the new prices straight away. The search and the basket both read the same record from [one file that the theme builds](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/search-index.php#L3-L21). Categories and collections are edited in the same way and the phone number and address are in Shop settings so they only have to be typed in once. Staff sign in at the Cloud Run address as the public address only passes one cookie through to WordPress.
+If you work at Boxes you open a product from the list in WordPress, change its price per pack and its three bulk prices and press Update. It's [all one record](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L29-L90), with the SKU, the pack size, the stock level and the three other products to suggest in there as well. The crash-lock mailer box is on eight pages and you'd see the new prices on every one of them straight away. Those are its own page, Boxes & cartons, Best sellers, Shop all packaging, the home page, the Price list and the pages of two products that suggest it. The search and the basket read the same record from [one file that the theme builds](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/search-index.php#L3-L21). You edit categories and collections the same way, and you only have to type the phone number and address in once, in Shop settings. You sign in at the Cloud Run address because the public address only passes one cookie through to WordPress.
 
 Then I checked how it held up on a phone and with a keyboard.
 
@@ -298,7 +298,7 @@ Then I checked how it held up on a phone and with a keyboard.
   source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of three mobile runs."
 />}>
 
-I ran axe against 12 pages on the live site (home page, shop, a category, a product, the price list, custom printing, trade accounts, the basket, search, an article, contact and the 404). It found no violations of WCAG 2.2 AA on any of them. At 320 pixels wide none of the 11 pages I opened actually scrolled sideways. On the product page you can tab down to Add to basket in 20 presses and press Enter to add it. The basket is stored in the browser's local storage so the site sets no cookies (which is also stated in [the privacy notice](https://boxes.junaid.guru/privacy/)).
+I ran axe over 12 pages on the live site and got nothing, no WCAG 2.2 AA violations on any of them. The 12 were the home page, the shop, a category, a product, the price list, custom printing, trade accounts, the basket, search, an article, contact and the 404. Squeezed down to 320 pixels wide, none of the 11 pages I opened scrolled sideways. Tab down a product page and Add to basket is 20 presses away, and Enter puts it in. The basket lives in local storage, so the site never sets a cookie ([the privacy notice](https://boxes.junaid.guru/privacy/) says that too).
 
 None of that is checked before a deploy, though.
 
@@ -367,7 +367,7 @@ There are a few gaps here, which I've put at the end.
 
 <Scene num="08" label="What remains open" title="The delivery charge is typed into the browser as well as the settings, and nothing sends an email." side="left">
 
-The basket calculates delivery and VAT in the browser using the [figures written into its script](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/assets/js/basket.js#L2-L4) (£7.95, £150 and 20%) and the server takes those same three values from the Shop settings. If staff change a setting the basket will show one total and the order will store another. The price per pack and the first bulk price are [two separate fields](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L41-L47) and there is nothing that checks they match. The order form says [we send a confirmation](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L101) and the thank-you page says [we'll reply by email](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L63), but the theme has no code at all to actually send an email so an order just sits in WordPress waiting for someone to come along and look at it.
+Here's what happens to an order. The basket adds up delivery and VAT in the browser, using [£7.95, £150 and 20% typed straight into its script](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/assets/js/basket.js#L2-L4). The server adds them up again from Shop settings, and that's the total the order stores. The two agree until staff change a setting, and then the basket shows one total and the order stores another. The order form says [we send a confirmation](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L101) and the thank-you page says [we'll reply by email](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L63), but there's no code in the theme that sends anything, so the order just sits in WordPress until somebody opens it. The price per pack and the first bulk price are [two separate fields](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L41-L47) as well, and nothing checks they match.
 
 There's no payment, no customer account and the stock level doesn't go down when someone orders. There's no test in the repo at all so nothing actually checks that the PHP and the JavaScript come up with the same total.
 
@@ -385,14 +385,14 @@ Firebase Hosting only passes one cookie through to WordPress so a basket in a co
 
 <div>
 
-What I'd do next is put the delivery charge, the free delivery figure and VAT in the file the basket already loads, send each order to the shop's inbox, and add one test that prices the same baskets in JavaScript and in PHP.
+What I'd do is stop the basket keeping its own copy of the delivery charge, the free delivery figure and VAT, get the shop an email for every order, and write one test that makes JavaScript and PHP agree on the same total.
 
 </div>
 
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Add 12 packs of the crash-lock mailer box to your basket and the price per pack drops from £29.50 to £24.50, which makes £352.80 with VAT.</ClosingCopy>
+  <ClosingCopy>Open the crash-lock mailer box and look at the bulk prices: £29.50 a pack for 1 to 3, £27.25 for 4 to 11 and £24.50 for 12 or more. Add 12 to your basket and the total comes to £352.80 with VAT.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://boxes.junaid.guru/" external>Open Boxes <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/boxes" external>Source on GitHub</ClosingLink>
