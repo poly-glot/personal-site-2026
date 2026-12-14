@@ -222,8 +222,7 @@ Then it comes down to whether people can read all that on their phone.
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="Every pull request checks every page for accessibility at two widths." side="left" enlargeable={false} visual={<Scorecard
-  compact
+<Scene num="05" label="Accessibility and speed" title="Every pull request checks every page for accessibility at two widths." side="left" wide enlargeable={false} visual={<Scorecard
   runs={[
     {
       label: "Desktop",
@@ -240,6 +239,21 @@ Then it comes down to whether people can read all that on their phone.
         { label: "Page weight", value: "760 KiB" },
       ],
     },
+    {
+      label: "Mobile",
+      scores: [
+        { label: "Performance", value: 81 },
+        { label: "Accessibility", value: 100 },
+        { label: "Best practices", value: 100 },
+        { label: "SEO", value: 100 },
+      ],
+      metrics: [
+        { label: "Largest content shown", value: "3.9 s" },
+        { label: "Blocking time", value: "110 ms" },
+        { label: "Layout shift", value: "0.002" },
+        { label: "Page weight", value: "759 KiB" },
+      ],
+    },
   ]}
   checksLabel="On every pull request"
   checks={[
@@ -247,7 +261,7 @@ Then it comes down to whether people can read all that on their phone.
     { label: "Accessibility standard", value: "WCAG 2.2 AA, with axe" },
     { label: "Test runs", value: "130, 3 skipped by design" },
   ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs."
+  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
 />}>
 
 Whenever I open a pull request every one of the 29 pages gets opened twice, once at desktop size and once at phone size, on a copy of the site [GitHub builds just for that](https://github.com/poly-glot/airport-drupal/blob/866c71c/.github/workflows/verify.yaml#L36-L85). If a page errors or [axe](https://github.com/poly-glot/airport-drupal/blob/866c71c/next/e2e/a11y.spec.ts#L10) doesn't like something on it, the check fails. The home page has white text over 12 different photos, one for each time of day and weather, and there's [a script](https://github.com/poly-glot/airport-drupal/blob/866c71c/scripts/hero_contrast.py) that checks you can still read it on each one, but that only runs when I run it.
