@@ -3,21 +3,26 @@ import type { GridScreen } from "@/src/types.ts";
 export function balanceColumns(
   screens: GridScreen[],
   count: number,
+  minLength = 0,
 ): GridScreen[][] {
   const columns: GridScreen[][] = Array.from({ length: count }, () => []);
   const heights = new Array<number>(count).fill(0);
   const [first, ...rest] = screens;
   if (!first) return columns;
 
-  const centre = Math.floor((count - 1) / 2);
-  columns[centre].push(first);
-  heights[centre] = first.h / first.w;
+  const place = (screen: GridScreen, column: number) => {
+    columns[column].push(screen);
+    heights[column] += screen.h / screen.w;
+  };
 
-  rest.forEach((screen) => {
-    const shortest = heights.indexOf(Math.min(...heights));
-    columns[shortest].push(screen);
-    heights[shortest] += screen.h / screen.w;
-  });
+  const shortest = () => heights.indexOf(Math.min(...heights));
+
+  place(first, Math.floor((count - 1) / 2));
+  rest.forEach((screen) => place(screen, shortest()));
+
+  for (let next = 0; Math.min(...heights) < minLength; next++) {
+    place(screens[next % screens.length], shortest());
+  }
 
   return columns;
 }
