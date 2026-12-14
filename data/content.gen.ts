@@ -758,21 +758,23 @@ export const PROJECTS: WorkProject[] = [
     "order": 14,
     "name": "Halveron",
     "tagline":
-      "A consultancy's 57-page site for four kinds of visitor, where every sector page shows who to contact.",
+      "This is the site I built for Halveron (which is a consultancy in Oxfordshire that doesn't actually exist) so that people who run service operations can find out who would be able to help them and how.",
     "summary":
-      "Halveron is the website of an imaginary operations and customer-experience consultancy, for the operations leaders it helps, people choosing a course, members of its forum and job seekers. I settled its content, components and accessibility in plain HTML, then built it in WordPress.",
+      "Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
     "story": {
       "Audience":
-        "Operations leaders in UK service organisations, people choosing a course, members of a peer forum, and job seekers.",
+        "It's for operations leaders in UK service businesses, for anyone looking at a training course, the members of the forum and people looking for a job there.",
       "Outcome":
-        "57 pages that work on a phone and from a keyboard, built from 39 reusable components, with a section for each of the four kinds of visitor. Staff update the content themselves and enter each person once, so every page that names them agrees. The site is deployed on secure infrastructure.",
+        "There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every contact box, author box and team card pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Halveron Consulting, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
+      "HTML5",
       "CSS",
       "Cloud Run",
       "Firebase",
