@@ -2,11 +2,11 @@
 id: academy
 order: 12
 name: Academy
-tagline: A 26-page brochure site its own staff can update without a developer.
-summary: Academy is the website of an imaginary business-education body. I settled its content, components, accessibility and speed in plain HTML, then built it in WordPress.
+tagline: This is the site I built for Academy (a training body in Birmingham that doesn't actually exist) so people working on contracts and suppliers can work out which of its certificates they might want.
+summary: Academy is the website of an imaginary business-education body. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.
 story:
-  Audience: Professionals and the organisations that train them.
-  Outcome: 26 accessible, fast-loading pages built from 24 reusable components. Staff update the content themselves while the design stays consistent, and the site is deployed on secure infrastructure.
+  Audience: It's aimed at the people who actually do the contracts and suppliers work, and at the managers who decide where to send them for training.
+  Outcome: There are five certificates and each one has its own page. The information you'd want to compare them on is in the exact same place on each page. I built all 26 pages in plain HTML first and then rebuilt them in WordPress with the identical stylesheets, so the staff can change the copy and images without having to touch the design at all. It's on Cloud Run and GitHub deploys it.
 client: Academy, an imaginary brand
 kind: study
 layout: chapters
@@ -26,110 +26,202 @@ source: "https://github.com/poly-glot/academy"
 abstract: BLOCKS
 tone: "linear-gradient(135deg, #0a5fa322, #ffffff05)"
 cover: /img/work/academy.webp
+heroTheme: dark
 ---
 
-import ChangeRoutes from "@/components/diagrams/ChangeRoutes.tsx";
-import ContentModel from "@/components/diagrams/ContentModel.tsx";
-import PageWireframes from "@/components/diagrams/PageWireframes.tsx";
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import ScreenGrid from "@/components/story/ScreenGrid.tsx";
+import Shot from "@/components/story/Shot.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import GoLive from "@/components/diagrams/GoLive.tsx";
+import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
-import SiteMap from "@/components/diagrams/SiteMap.tsx";
 
 <Study>
 
-<Chapter label="The brief" title="An ordinary brief for a brochure site." lede="Academy is an imaginary business-education body, and its site is for professionals and the organisations that train them. It needed a 26+ page brochure site that is mobile friendly, accessible, quick to load and secure, and that its own staff can update without a developer." />
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The site"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "Components"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "Editing"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "Accessibility and speed"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "Going live"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The outcome" title="An accessible, quick and secure site that its own staff run." dark>
-<Board>
-  <Screen size="lead" src="/img/work/academy/home.webp" w={1600} h={900} alt="The Academy home page on a desktop: the heading The practical standard in business education, the buttons Explore certification and Browse courses, and a photograph of a woman at a laptop in a bright office." />
-  <Screen size="lead" src="/img/work/academy/about.webp" w={1600} h={900} alt="The About page on a desktop: the heading About Academy, the buttons Explore certification and Meet the people, and a photograph of a woman smiling at a laptop." />
-  <Screen size="phone" src="/img/work/academy/home-phone.webp" w={804} h={1880} alt="The home page on a phone: the logo above the menu links About, Membership, Certification, Courses and Community, the buttons My Academy and Join now, then the heading and the button Explore certification." />
-  <Screen src="/img/work/academy/membership.webp" w={1600} h={900} alt="The Membership page: the heading Membership, the buttons Join now and See membership levels, and a photograph of a man at a laptop." />
-  <Screen src="/img/work/academy/certification.webp" w={1600} h={900} alt="The Certification page: a navy banner reading Certification beside a photograph of a man in glasses, above the Overview text." />
-  <Screen src="/img/work/academy/courses.webp" w={1600} h={900} alt="The Courses page: a navy banner reading Courses beside a photograph of a woman at a laptop, above the heading Learn the work, one course at a time." />
-  <Screen src="/img/work/academy/community.webp" w={1600} h={900} alt="The Community page: the heading Community, a row of eight section links from Events to Regional networks, and the Events and Research sections." />
-  <Screen src="/img/work/academy/ccpp.webp" w={1600} h={900} alt="The Certified Commercial Practice Professional (CCPP) page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen." />
-  <Screen src="/img/work/academy/ccm.webp" w={1600} h={900} alt="The Certificate in Contract Management (CCM) page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen." />
-  <Screen src="/img/work/academy/csa.webp" w={1600} h={900} alt="The Certificate in Supplier Assurance (CSA) page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen." />
-  <Screen src="/img/work/academy/article-certificate.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Certificate in Supplier Assurance opens for booking and links to share it." />
-  <Screen size="phone" src="/img/work/academy/login-phone.webp" w={804} h={1880} alt="The My Academy page on a phone: the menu above a navy log-in form with fields for a username and a password and a Log in button." />
-  <Screen src="/img/work/academy/ccr.webp" w={1600} h={900} alt="The Certificate in Commercial Risk (CCR) page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen." />
-  <Screen size="feature" src="/img/work/academy/news.webp" w={1600} h={900} alt="The News and media page: the heading News & media above three article cards, each with a photograph, a category and a date." />
-  <Screen src="/img/work/academy/article-webinar.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Watch again: managing contract changes without the drama and links to share it." />
-  <Screen src="/img/work/academy/article-conference.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Registration opens for the autumn conference and links to share it." />
-  <Screen src="/img/work/academy/article-app.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Academy learning app now on mobile and links to share it." />
-  <Screen src="/img/work/academy/news-category.webp" w={1600} h={900} alt="The News category page: the heading Category: News above three article cards, each with a photograph, a date and a headline." />
-  <Screen src="/img/work/academy/media-category.webp" w={1600} h={900} alt="The Media category page: the heading Category: Media above two article cards, each with a photograph, a date and a headline." />
-  <Screen src="/img/work/academy/article-network.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Midlands Employers Network formed and links to share it." />
-  <Screen src="/img/work/academy/article-fees.webp" w={1600} h={900} alt="A news article: a photograph of brick warehouses and glass towers beside a canal, above the headline Membership fees held for 2027 and links to share it." />
-  <Screen src="/img/work/academy/contact.webp" w={1600} h={900} alt="The Contact page: the heading How may we help? above a list of common questions." />
-  <Screen src="/img/work/academy/fccp.webp" w={1600} h={900} alt="The Foundation Certificate in Commercial Practice (FCCP) page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen." />
-  <Screen src="/img/work/academy/careers.webp" w={1600} h={900} alt="The Careers page: the heading Careers above a note that there are no open roles and a description of how the team works." />
-  <Screen src="/img/work/academy/terms.webp" w={1600} h={900} alt="The Terms and conditions page: the heading Terms and conditions above a section explaining that this is a demonstration website." />
-  <Screen src="/img/work/academy/copyright.webp" w={1600} h={900} alt="The Copyright and trademarks page: the heading Copyright and trademarks above sections on copyright and on names and marks." />
-  <Screen src="/img/work/academy/privacy.webp" w={1600} h={900} alt="The Privacy notice page: the heading Privacy notice above a section headed Who we are." />
-  <Screen src="/img/work/academy/accessibility.webp" w={1600} h={900} alt="The Accessibility statement page: the heading Accessibility statement above sections headed Our target and How we tested." />
-  <Screen src="/img/work/academy/not-found.webp" w={1600} h={900} alt="The Page not found page: a short apology and links to the home page, the courses and the contact page." />
-</Board>
-</Chapter>
+<Scene num="01" label="The brief" title="People compare certificates before they spend money and time on one." side="left" visual={<Shot src="/img/work/academy/home.webp" w={1600} h={900} alt="The Academy home page on a desktop: the heading The practical standard in business education, the buttons Explore certification and Browse courses, and a photograph of a woman at a laptop in a bright office." />}>
 
-<Chapter label="Strategy" title="Help professionals choose a certificate, with a site Academy's own staff can run." lede="Academy is an imaginary business-education body in Birmingham. It earns its living from certificates, courses and membership, and its team of 23 keeps the site up to date without a developer. So the site has two jobs: help professionals choose and join, and stay easy for that team to run." split>
-<Split reverse>
-<Steps>
-  <Step open name="The aim" hint="professionals choose and join">Winning means a professional finds the certificate that fits their work, sees what it costs and how it is assessed, and gets in touch to enrol or joins as a member. Both the home and About pages lead with Explore certification, and Join now sits at the top of every page.</Step>
-  <Step name="Where to play" hint="certification first">The site is for working professionals and the organisations that train them. Of everything Academy offers, certification comes first: each of the five certificates has a page of its own, while courses, membership and community have one page each. The site does not sell online. Buy this certificate leads to an enquiry.</Step>
-  <Step name="How to win" hint="the same facts for every certificate">People compare qualifications before they spend money and time on one. So every certificate page answers the same questions in the same order: level, duration, assessment and price, then who it is for, what it covers and who teaches it. Nobody has to look for the price on one page and the assessment on another.</Step>
-  <Step name="What it takes" hint="staff who can edit without a developer">Prices, dates, people and news change, and Academy's staff have to change them without a developer. So each certificate, person and article is a form they fill in, while the layout, colours and contrast are fixed in code. That keeps every page accessible and quick, whoever does the editing.</Step>
-  <Step name="How we'd know" hint="enquiries and new members">Success would show in enquiries and new members, so the enquiry form and Join now are the two things to measure. In this demonstration neither one sends anything, so there are no figures. What can be checked today: all five certificates show the same facts, the lowest text contrast on the site is 4.61 to 1, and a new certificate is one form to fill in.</Step>
-</Steps>
-<Sites title="Similar strategy">
-  <Site name="Wealth" href="/work/wealth/" src="/img/work/wealth.webp" w={2560} h={1440} />
-  <Site name="Halveron" href="/work/halveron/" src="/img/work/halveron.webp" w={2560} h={1440} />
-</Sites>
-</Split>
-</Chapter>
+Academy is made up of course, but if it were real it would be in Birmingham somewhere you'd go to get trained in writing contracts and selecting suppliers. There are five certificates in total, starting with one for someone who's completely new to the job and finishing with an advanced one. You can also book on to short courses or just join as a member for £120 a year. The site doesn't take any money at all, so if you click on Buy this certificate you just end up on the enquiry form. The people in the photos are all made up.
 
-<Chapter label="Content architecture" title="The site map gives certification the most room: a page for each of the five certificates." lede="Putting certification first decided how the site is organised. Its content architecture, what the site holds and where each thing lives, is 26 pages, a menu, and three kinds of item staff fill in: certificates, people and news articles. Certification is the only section with a page for each item. Courses, membership and community have one page each.">
-<SiteMap />
-</Chapter>
+I built the whole site in [plain HTML](https://github.com/poly-glot/academy/tree/2330926/static) first (all 26 pages of it) and then ported it over to [WordPress](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy). The home page is the one in the picture and the rest of the site is just below that.
 
-<Chapter label="Components" title="24 components keep every page consistent, whatever staff add." lede="The site map says what each page holds. Components decide how it looks, once for all 26 pages. A component is a repeated piece of a page, such as the header or a news card, and every page is an arrangement of the 24. Their colours and sizes come from one shared list, called design tokens. So a visitor meets the same patterns everywhere, staff only ever add words and pictures, and a new page is put together from parts that already exist.">
-<PageWireframes />
-</Chapter>
+</Scene>
 
-<Chapter label="Editorial control" title="Staff keep the site current themselves, in forms that say what each box needs." lede="The strategy depends on Academy&apos;s staff keeping prices, dates, people and news current without a developer. Components already take care of how a page looks, so what staff need is somewhere to put the words. Each piece of text that might change is a named field, a box in a form, and the components show whatever the fields hold. The list of those fields is the content model.">
-<ContentModel />
-<Fanout
+<Scene num="02" label="The site" title="Twelve of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Academy site" screens={[
+  {
+    "alt": "The Home page: the menu above the heading The practical standard in business education with Explore certification and Browse courses beside a photograph of a woman at a laptop, a Training that stands up at work section with three reasons, a dark blue Our mission band, a Join Academy strip with the £120 membership, three news cards under What we have been working on, and the dark blue footer.",
+    "h": 2360,
+    "src": "/img/work/academy/pages/home.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Certification page: a dark blue banner with a photograph, an overview of how the certificates work, two cards for the Foundation Certificate in Commercial Practice and the Certified Commercial Practice Professional, a short list of specialist certificates, and the footer.",
+    "h": 1781,
+    "src": "/img/work/academy/pages/certification.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Courses page: a banner with a photograph, an introduction, a blue band showing four steps to become a student, a course list in two columns for the 100-series and 200-series courses, a blue band asking if you are working towards a certificate, and the footer.",
+    "h": 2528,
+    "src": "/img/work/academy/pages/courses.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Community page: a banner with a photograph, then a two-column list of short sections on events, research, publications, sponsorship, training, webinars, forums and regional networks, each with a link, and the footer.",
+    "h": 1543,
+    "src": "/img/work/academy/pages/community.webp",
+    "w": 960
+  },
+  {
+    "alt": "The About page: a banner with a photograph of a man at a desk, a section on who Academy is, a list of goals beside an office photograph, a blue band, The people behind Academy with tabs for Founding members and Staff over five portrait cards, three news cards, and the footer.",
+    "h": 3174,
+    "src": "/img/work/academy/pages/about.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Foundation Certificate in Commercial Practice page: a dark blue panel with the title over its course code, level, category, duration, assessment and price beside a photograph of a man in glasses, sections from Course vision to Key benefits with an Other certificates list down the side, a strip with Buy this certificate, and the footer.",
+    "h": 2279,
+    "src": "/img/work/academy/pages/certificate.webp",
+    "w": 960
+  },
+  {
+    "alt": "The News and media page: a heading, a row of filter links, six article cards with photographs, dates and headlines in two rows, and the footer.",
+    "h": 1595,
+    "src": "/img/work/academy/pages/news.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Contact page: the heading How may we help? over a list of common questions, a Get in touch section with phone, email and address beside a map, an enquiry form with name, email, organisation, topic and message, and the footer.",
+    "h": 2202,
+    "src": "/img/work/academy/pages/contact.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Membership page: a banner with a photograph, a Membership value section, three ways membership helps, a blue Join now band, three level cards for Associate, Certified and Senior with their benefits, an Annual fees row with the standard, concession and group rates, and the footer.",
+    "h": 3281,
+    "src": "/img/work/academy/pages/membership.webp",
+    "w": 960
+  },
+  {
+    "alt": "An article, Certificate in Supplier Assurance opens for booking: a photograph of canal-side offices, the headline and byline, sections on what the certificate covers, how it is assessed and dates and prices, share links and subjects down the side, and the footer.",
+    "h": 2049,
+    "src": "/img/work/academy/pages/article.webp",
+    "w": 960
+  },
+  {
+    "alt": "The My Academy page: a photograph of an office behind a dark blue panel holding a log-in form with a username and a password box and a Log in button, and the footer.",
+    "h": 1103,
+    "src": "/img/work/academy/pages/login.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Accessibility statement page: a heading, then plain text sections on the target, how it was tested, what has been built in, known limitations, how to give feedback and the date, and the footer.",
+    "h": 1770,
+    "src": "/img/work/academy/pages/accessibility.webp",
+    "w": 960
+  }
+]} />}>
+
+There are five links in the menu and Certification is by far the one that gets the most space. Each certificate has its own page, while courses, membership and the community only get one page each. Each certificate page answers the exact same questions in the exact same order, so you never have to go from one to another to find out the price on one and how it's assessed on the other. A lot of the pages are just different words so I've included one of each type. If you click on one you'll see the full page.
+
+They're all built from the same stylesheets.
+
+</Scene>
+
+<Scene num="03" label="Components" title="The plain HTML page and the WordPress one are made of the same parts." side="left" visual={<PageStacks title="Shared stylesheets" description="Two stacks of parts, one for the plain HTML certificate page and one for the same page in WordPress. Both have a site header, diagonal hero, facts, prose, subnav, award strip and site footer, in the same order. The facts panel, highlighted, is the one staff fill in for each certificate." heading="One certificate page, built twice" focal="facts" pages={[
+  {
+    "name": "fccp.html",
+    "components": [
+      "site-header",
+      "diagonal-hero",
+      "facts",
+      "prose",
+      "subnav",
+      "award-strip",
+      "site-footer"
+    ]
+  },
+  {
+    "name": "WordPress",
+    "components": [
+      "site-header",
+      "diagonal-hero",
+      "facts",
+      "prose",
+      "subnav",
+      "award-strip",
+      "site-footer"
+    ]
+  }
+]} />}>
+
+I wrote [33 stylesheets](https://github.com/poly-glot/academy/tree/2330926/static/assets/css) for the plain HTML pages, 24 of which are for the various parts (like the facts panel and the list of other certificates). When I built the [WordPress theme](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy) I just copied them over without changing a byte, so a certificate page has the same parts in the same order either way. The facts panel at the top is six boxes that the staff fill in for each certificate, which is why the price is always in the same place. When the site is built the [Dockerfile](https://github.com/poly-glot/academy/blob/2330926/Dockerfile#L6) concatenates all 33 of them into a single file, so your browser only has to download one stylesheet.
+
+The boxes in the facts panel are filled in on the WordPress edit screen.
+
+</Scene>
+
+<Scene num="04" label="Editing" title="Staff fill in one form for a certificate and it shows up in three places." side="right" visual={<Fanout
   source={{ src: "/img/work/academy/edit-certificate.webp", w: 1600, h: 1000, alt: "The WordPress form for the Foundation Certificate in Commercial Practice: labelled boxes for the abbreviation FCCP, the overview placement, the overview kicker Entry level, the overview summary, course code, level, category, duration, assessment and price, each with its value filled in.", label: "One form: the FCCP certificate" }}
   targets={[
     { src: "/img/work/academy/fccp.webp", w: 1600, h: 900, alt: "The FCCP page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen.", label: "Its own page" },
     { src: "/img/work/academy/certification-cards.webp", w: 1600, h: 900, alt: "The Certification page: two cards, Entry level for the Foundation Certificate in Commercial Practice and Advanced for the Certified Commercial Practice Professional, each with a summary and Learn more.", label: "Its card on the Certification page" },
     { src: "/img/work/academy/other-certificates.webp", w: 1600, h: 900, alt: "The Other certificates list on a certificate page: buttons for FCCP, CCPP, CCM, CSA and CCR.", label: "The list on every other certificate page" },
   ]}
-/>
-</Chapter>
+/>}>
 
-<Chapter label="Accessibility and speed" title="Responsive, accessible and designed for editorial control" lede="I delivered a site where certificates are straightforward to review and contact details are easy to find, across screen sizes and interaction methods, including keyboard navigation. These principles are built into shared components and design tokens, and applied consistently across all 26 pages. Editors can update the content directly while the underlying structure, accessibility and visual consistency remain intact.">
-<Figures>
-  <Figure src="/img/work/academy/skip-link.webp" w={1600} h={1000} alt="The top of the home page after one press of the Tab key: a Skip to main content link over the logo, inside a blue ring with a white edge." title="Skip link">Press Tab once, and the first thing the keyboard reaches is ‘Skip to main content’.</Figure>
-  <Figure src="/img/work/academy/people-staff.webp" w={1600} h={1000} alt="The Staff tab selected under the heading The people behind Academy, above five portraits with names and roles such as Head of Learning." title="Tabs without a script">The tabs on the About page are ordinary links, so they work without JavaScript.</Figure>
-</Figures>
-<Scorecard
+I didn't want to have the certificate name typed in three different places as inevitably one of them would be wrong. So each certificate has one form in WordPress and everything that certificate appears in pulls its details from that. Articles were the same with the author byline (I pulled the byline from [the list of people](https://github.com/poly-glot/academy/blob/2330926/wp-content/yacf/posts.yml#L11-L16) rather than having it typed each time). I only wrote the [forms](https://github.com/poly-glot/academy/tree/2330926/wp-content/yacf) once all the pages were complete, which meant I knew precisely what was going to change on each one and didn't leave staff with anything they could break the design with.
+
+After that it's just a matter of whether people can actually read what's been typed.
+
+</Scene>
+
+<Scene num="05" label="Accessibility and speed" title="The home page scores 100 for accessibility, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
   runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 88 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.112" },
-        { label: "Page weight", value: "129 KB" },
-      ],
-    },
     {
       label: "Desktop",
       scores: [
@@ -139,58 +231,133 @@ import SiteMap from "@/components/diagrams/SiteMap.tsx";
         { label: "SEO", value: 100 },
       ],
       metrics: [
-        { label: "Largest content shown", value: "0.9 s" },
+        { label: "Largest content shown", value: "0.8 s" },
         { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "180 KB" },
+        { label: "Layout shift", value: "0.001" },
+        { label: "Page weight", value: "174 KiB" },
+      ],
+    },
+    {
+      label: "Mobile",
+      scores: [
+        { label: "Performance", value: 87 },
+        { label: "Accessibility", value: 100 },
+        { label: "Best practices", value: 100 },
+        { label: "SEO", value: 100 },
+      ],
+      metrics: [
+        { label: "Largest content shown", value: "2.9 s" },
+        { label: "Blocking time", value: "0 ms" },
+        { label: "Layout shift", value: "0.118" },
+        { label: "Page weight", value: "124 KiB" },
       ],
     },
   ]}
+  checksLabel="Before a deploy"
   checks={[
-    { label: "Lowest text contrast", value: "4.61 : 1" },
-    { label: "Smallest button", value: "44 px" },
-    { label: "JavaScript files", value: "0" },
-    { label: "Works from a keyboard", value: "Yes" },
+    { label: "Tests in the repo", value: "None" },
+    { label: "Accessibility checks", value: "None in the pipeline" },
+    { label: "Scripts in the theme", value: "0" },
   ]}
-  source="Lighthouse 12.8 on the live home page, 22 November 2026."
-/>
-</Chapter>
+  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
+/>}>
 
-<Chapter label="The build" title="Staff change the content, a developer ships the code, and visitors change nothing." lede="The strategy leaves day-to-day changes to Academy&apos;s staff, so the site has to let them work freely without opening it to anyone else, and the brief asked for it to be secure. So each kind of person has one way to change the site, and the server itself cannot be changed in place.">
-<ChangeRoutes />
-</Chapter>
+I've written the plain HTML pages to meet level AA of the WCAG 2.2 standards and there's a [link at the top of each page](https://github.com/poly-glot/academy/blob/2330926/wp-content/themes/academy/header.php#L13) which allows you to jump straight to the main content via the keyboard. The tabs on the About page are just plain links so they work without any JavaScript at all. The theme itself has no script file. There's not a single test in the repo and there's nothing that checks a page before it goes live, so if a change had broken something I wouldn't know until I looked. The accessibility statement on the site says it hasn't been tested with a full range of screen readers or by people who are disabled yet.
 
-<Chapter label="The limits" title="Where the strategy is not proven yet." lede="The strategy measures success in enquiries and new members. Two of its rules are enforced by the build: code reaches the server only as a new image, and the forms offer staff no formatting. Each gap below is set against the part of the strategy it puts at risk.">
-<List>
-  <Item title="How we'd know: there are no figures yet.">Join now, Buy this certificate and the contact form end at a message saying this is a demonstration. That is deliberate, so the site collects no spam or personal data, and it means no enquiry or new member can be counted.</Item>
-  <Item title="What it takes: the starting content comes back on every deploy.">A script called the seed fills the site on every deploy, which suits a demonstration. On a live site it would undo the staff&apos;s edits, so it would run once, at launch.</Item>
-  <Item title="What it takes: nothing keeps the two sets of stylesheets together.">The static pages and WordPress match today, but no step in the pipeline compares them, so a careless change could separate them unnoticed.</Item>
-  <Item title="The aim: accessibility has no automatic test.">Lighthouse and my own contrast checks pass, but no tool checks a page before a deploy. The site aims for level AA of WCAG 2.2. It has not yet been tested with screen readers or with people who have access needs, and its accessibility statement says so.</Item>
-  <Item title="A secure site, as the brief asked: hardening is unfinished.">The site sends no content security policy, a header that tells the browser which scripts to trust, and WordPress still announces its version.</Item>
-</List>
-</Chapter>
+There's nothing at all to stop a change going live.
 
-<Chapter label="The lessons" title="Three things I would do the same way again." lede="The strategy set out to help professionals choose a certificate, on a site Academy&apos;s own staff can run. These are the choices that made that work.">
-<Split>
-<List>
-  <Item title="Start from the organisation's aim.">Putting certification first, with the same facts on every certificate, decided the site map, the components and the forms. The build followed the strategy, not the other way round.</Item>
-  <Item title="Decide what staff change before WordPress.">The forms came from the finished pages, so staff got a box for each thing that changes and nothing that can break the design.</Item>
-  <Item title="Settle the design while it is cheap to change.">All 26 pages were reviewed as plain web pages first, where a change meant editing one file. WordPress came last.</Item>
-</List>
-<Facts>
-  <Fact k="Pages">26, agreed in plain HTML first</Fact>
-  <Fact k="Components">24, built from 53 design tokens</Fact>
-  <Fact k="Content">125 fields across 18 edit boxes</Fact>
-  <Fact k="Stylesheet">6.9 KB compressed</Fact>
-  <Fact k="Source">[github.com/poly-glot/academy](https://github.com/poly-glot/academy)</Fact>
-</Facts>
-</Split>
+</Scene>
+
+<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the content back the way the code has it, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
+  {
+    "caption": "Staff change a page",
+    "steps": [
+      {
+        "title": "WordPress",
+        "lines": [
+          "Staff edit a page"
+        ]
+      },
+      {
+        "title": "Update",
+        "lines": [
+          "Saved straight to",
+          "the database"
+        ]
+      },
+      {
+        "title": "Visitors",
+        "lines": [
+          "see it straight away"
+        ]
+      }
+    ]
+  },
+  {
+    "caption": "I push a change",
+    "steps": [
+      {
+        "title": "Main branch",
+        "lines": [
+          "I push code"
+        ]
+      },
+      {
+        "title": "Cloud Run",
+        "lines": [
+          "GitHub builds",
+          "the new site"
+        ]
+      },
+      {
+        "title": "Seed job",
+        "lines": [
+          "Puts the content back",
+          "the way the code has it"
+        ],
+        "focal": true
+      }
+    ]
+  }
+]} />}>
+
+There's no page cache in front of WordPress, so when staff go in and press Update, the next person to open that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/academy/blob/2330926/.github/workflows/deploy.yaml#L23-L34), which then builds the site and puts it on Cloud Run whenever I push to main. It then runs a script which I call [the seed](https://github.com/poly-glot/academy/blob/2330926/wp-content/seed/seed.php#L87-L109) and the seed writes all the content back the way it is in the code. So any changes staff have made get reverted again after the next deploy. That's handy while Academy's a demo, as it keeps the site as I wrote it, but on a real site the seed would run once at launch and then never again.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="07" label="What remains open" title="The forms don't send anything, and nothing keeps the two versions in step." side="left">
+
+None of the forms actually send anything and that's on purpose. You can complete the enquiry form and all you get is a message to the effect that it's a demo and nothing has been sent, so the site doesn't collect anyone's details. It does mean you have absolutely no way of measuring the number of enquiries or new members (that's how you'd know if the site was in fact working).
+
+The plain HTML pages match the WordPress ones at the moment, but nothing compares them, so a minor change to one of them could see the two diverge and no one would be the wiser.
+
+</Scene>
+
+<Scene num="08" label="What I learned" title="Getting the pages right in plain HTML first made WordPress the easy part." side="left">
+
+All 26 pages were completed as plain HTML prior to me touching WordPress (back when changing anything just meant editing one file). By the time I built the theme I knew exactly what each page required, so I was able to write the forms from the pages rather than having to work it out as I went. If I did it again I'd probably add a check that would compare the two so they wouldn't drift apart without me knowing.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="Where Academy stands" unnumbered>
+
+<div>
+
+What I'd do next is turn off the seed running on every deploy (so it only runs once, when the site goes live) and any staff change is effectively locked in. Then I'd get the enquiry form linked to something so that there's a real figure of enquiries to work with.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>See the site as a professional would: choose a certificate, then find out what it costs and how to enrol.</ClosingCopy>
+  <ClosingCopy>Go to Certification from the menu and select the FCCP. The price and how it's assessed are in the panel at the top and Buy this certificate is right at the bottom.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://academy.junaid.guru/" external>Open Academy <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/academy" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 
