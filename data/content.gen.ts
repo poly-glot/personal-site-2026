@@ -482,17 +482,21 @@ export const PROJECTS: WorkProject[] = [
   {
     "id": "shorten",
     "order": 7,
-    "name": "shorten",
+    "name": "Shorten",
     "tagline":
-      "A link shortener that routes each visitor by country and device, with no accounts.",
+      "A link shortener where a single short link can send people to different URLs depending on their country and device.",
     "summary":
-      "A link shortener anyone can use without signing up. One short link sends visitors to different places by country, region, platform and device, and a secret shown once is the only key to change it. The decision worth reading about is the redirect, which costs one database read at most and none when CloudFront has the answer cached.",
+      "Shorten is a link shortener with no sign up and no charge. You give it a URL and a few rules and the one short link can then send Androids in one country to one place, iPhones to a second and everyone else to a third. Each click is at most one database read and zero reads if CloudFront (Amazon's network in front of the app) already has the answer in its cache.",
+    "story": {
+      "Audience":
+        "Anyone who shares one link with people on different phones and in different countries and doesn't want to sign up for an account.",
+      "Outcome":
+        "One short link takes each group of visitors to the page that's appropriate for them and you can of course change where that link goes months later should you wish to with the secret you've saved.",
+    },
     "client": "My own product",
-    "delivered":
-      "Web app, Rust Lambda functions, CloudFront edge function, nightly click count, CI and deploy workflows",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Rust",
       "AWS Lambda",
