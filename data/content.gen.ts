@@ -795,21 +795,23 @@ export const PROJECTS: WorkProject[] = [
     "order": 15,
     "name": "Parley",
     "tagline":
-      "A London communications agency's 45-page site, which files its work by region and keeps every enquiry private.",
+      "This is the site I built for Parley (which is a communications agency in London that doesn't actually exist) so that people caught up in an international story can see what it has done before and who would do the work.",
     "summary":
       "Parley is the website of an imaginary London communications agency, for clients caught up in complex international issues and the law firms that refer them. I built it in WordPress, so that each case study is filed under one of five regions and Parley's own staff can keep the site up to date.",
     "story": {
       "Audience":
-        "Foundations, family businesses, campaigners and public figures caught up in international issues, and the law firms and agencies that refer them.",
+        "It's for foundations, family businesses, campaigners and public figures caught up in international issues, and for the law firms and agencies that refer them.",
       "Outcome":
-        "45 pages that work on a phone and from a keyboard, built from 32 reusable components. A client can find Parley's work by region, staff update the content themselves, and every enquiry is saved as a private record inside the site. The site is deployed on secure infrastructure.",
+        "There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page carousel, the Our Work page and the case study itself all take it from there. I moved it into WordPress in one commit, on 27th September. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Parley, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
+      "HTML5",
       "CSS",
       "Cloud Run",
       "Firebase",
