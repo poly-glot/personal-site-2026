@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00.000 --> 00:06.300
+A member of staff opens the Parking page in the Canvas editor, selects the hero banner and retypes its heading. The preview changes as they type, then they drag a Callout from the component library onto the page.
+
+00:06.300 --> 00:11.100
+They type a heading and a short travel notice into the Callout's settings, and the notice appears in the preview.
+
+00:11.100 --> 00:17.000
+They open the page template, which shows the site header and footer around the page content, and change the phone number in the footer.
+
+00:17.000 --> 00:19.600
+They review the two unpublished changes, one to the page and one to the template, and publish both.
+
+00:19.600 --> 00:23.300
+The live Parking page now shows the new heading, the travel notice at the top and the new phone number in the footer.

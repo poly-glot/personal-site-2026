@@ -99,6 +99,8 @@ export default function CaseVideo(
         src={video.src}
         poster={video.poster}
         autoPlay={autoPlay}
+        loop={autoPlay}
+        muted={autoPlay}
         preload="metadata"
         playsInline
         aria-label={label}

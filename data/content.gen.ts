@@ -659,7 +659,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Meridian Airport, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "Drupal",
       "Next.js",
@@ -696,7 +695,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Academy, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
@@ -733,7 +731,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Wealth Asset Management, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
@@ -770,7 +767,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Halveron Consulting, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
@@ -807,7 +803,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Parley, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
@@ -844,7 +839,6 @@ export const PROJECTS: WorkProject[] = [
     "client": "Ferrow & Lisle, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
-    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",

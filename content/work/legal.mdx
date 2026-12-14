@@ -26,14 +26,15 @@ source: "https://github.com/poly-glot/legal"
 abstract: MAP
 tone: "linear-gradient(135deg, #00145e22, #ffffff05)"
 cover: /img/work/legal.webp
-heroTheme: dark
 ---
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import LegalSiteMap from "@/components/diagrams/LegalSiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -49,49 +50,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Someone caught up in a dispute that crosses borders wants a lawyer they can ring at any hour." side="left" visual={<Shot src="/img/work/legal/home.webp" w={1600} h={900} alt="The top of the Ferrow & Lisle home page: the menu with the 24/7 Hotline box above it on the right, and the heading Counsel for disputes that cross borders. over a night view of St Paul's and the Millennium Bridge, with Our Practices and Get in Touch buttons." />}>
+<Scene num="01" label="The brief" title="Someone caught up in a dispute that crosses borders wants a lawyer they can ring at any hour." side="left" bleed enlargeable={false} visual={<LaptopScene address="legal.junaid.guru" label="A laptop showing the Ferrow & Lisle home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Ferrow & Lisle home page", note: "", src: "/img/work/legal/home.webp" }]} />}>
 
 Ferrow & Lisle is all made up. If it were real it would be a London and New York based law firm taking on cross border disputes (arbitration, investigations, getting assets back). The clients would be companies, states and individuals. All the people, the cases and the news are made up.
 
-My first attempt was with a [completely new theme](https://github.com/poly-glot/legal/commit/5ebe39c) and 48 minutes later I had thrown that out and reverted back to the [original theme](https://github.com/poly-glot/legal/commit/7c0cc15) (the one it was meant to replace) with the firm's own name, logo, words and pictures where the old ones had been. All of it took me about two hours on 27th September. The home page is the picture there and the rest of the site is just below that.
+My first attempt was with a [completely new theme](https://github.com/poly-glot/legal/commit/5ebe39c) and 48 minutes later I had thrown that out and reverted back to the [original theme](https://github.com/poly-glot/legal/commit/7c0cc15) (the one it was meant to replace) with the firm's own name, logo, words and pictures where the old ones had been. All of it took me about two hours on 27th September. The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="One of each of the 14 kinds of page." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Ferrow & Lisle site" screens={[
+<Scene num="02" label="Content architecture" title="Each of the six practice areas and four professionals has a page of its own." side="left" wide enlargeable={false} visual={<LegalSiteMap />}>
+
+I drew out all 33 pages on a site map prior to building any of them. There are seven items in the top menu: Home, Practice Areas, Our People, Global Presence, News, Media and Contact. Three of those don't open a page, which are Practice Areas, Our People and Global Presence, and they jump down to a section of the home page instead. The home page is the long one and behind it there's a page for each of the six practice areas and each of the four professionals. The blue line is one route a client could take, from the home page to International Arbitration and then on to Eleanor Lisle.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="One of each of the 14 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Ferrow & Lisle site" screens={[
   {
     "alt": "The Ferrow & Lisle home page: a header with a 24/7 Hotline box, a dark night photograph of a London bridge headed Counsel for disputes that cross borders, three news cards, Our practices as six icon cards, a newsletter band, Our professionals with four portraits, Global presence with a map, Latest news photo tiles, a Contact us form, and the footer.",
     "h": 3814,
@@ -184,7 +198,7 @@ Apart from a small brand stylesheet the CSS is the original theme's own (Bootstr
 
 </Scene>
 
-<Scene num="03" label="Components" title="A practice area and a white paper both open with the header that carries the hotline." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The International Arbitration practice area runs site header, page banner, practice sidebar, professionals sidebar and site footer. The Emergency arbitration white paper runs site header, page banner, media sidebar and site footer. The site header, which carries the 24/7 hotline, is marked in both." heading="Two pages, one header with the hotline" focal="site-header" pages={[
+<Scene num="04" label="Components" title="A practice area and a white paper both open with the header that carries the hotline." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The International Arbitration practice area runs site header, page banner, practice sidebar, professionals sidebar and site footer. The Emergency arbitration white paper runs site header, page banner, media sidebar and site footer. The site header, which carries the 24/7 hotline, is marked in both." heading="Two pages, one header with the hotline" focal="site-header" pages={[
   {
     "name": "International Arbitration",
     "components": [
@@ -210,20 +224,13 @@ The practice area page and the white paper page are both constructed from [templ
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff enter a lawyer once, and the home page, the practice areas and their own page read that record." side="right" visual={<Fanout
-  source={{ src: "/img/work/legal/edit-professional.webp", w: 1600, h: 922, alt: "The WordPress form for the professional Eleanor Lisle, with her name as the title. Under it is the Details box: Job title Senior Partner and Email eleanor.lisle@legal.junaid.guru, then the start of her biography.", label: "One form: Eleanor Lisle" }}
-  targets={[
-    { src: "/img/work/legal/fan-home-people.webp", w: 1600, h: 900, alt: "The Our Professionals list on the home page, as a narrow screen shows it. Her card is first: her portrait, with the name Eleanor Lisle and the words Senior Partner beside it. Marcus Ferrow, Managing Partner, is next.", label: "Her card on the home page" },
-    { src: "/img/work/legal/fan-practice-specialists.webp", w: 1600, h: 900, alt: "The Our Specialists list in the side column of the International Arbitration page: Eleanor Lisle first, then Marcus Ferrow and Priya Raman, each with a small portrait.", label: "Our Specialists, on a practice page" },
-    { src: "/img/work/legal/fan-profile.webp", w: 1600, h: 900, alt: "The top of her own page: on a dark banner the name Eleanor Lisle with Senior Partner under it, then the start of her biography and her portrait on the right.", label: "Her own page" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff enter a lawyer once, and the home page, the practice areas and their own page read that record." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Ferrow & Lisle site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/legal-editing.mp4", poster: "/video/legal-editing.webp", captions: "/video/legal-editing.vtt" }} />}>
 
 I didn't want lawyers' details typed out on every page they appear on so each professional is [one record](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/yacf/professionals.yml#L15-L34) containing their job title, email, biography and the matters they've worked on. The home page has them listed under Our Professionals, each practice area has Our Specialists down the side and of course each individual has their own page all from that one record. The hotline is the same really: it's typed in once in [Site settings](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/yacf/settings.yml#L11-L19) and then appears on every page.
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="The home page video is most of the weight, and nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="The home page video is most of the weight, and nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -269,7 +276,7 @@ The top video on the home page is 1,873 KiB of the 2,595 KiB that the page weigh
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words and menus back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the practice areas, people, white papers, engagements, news and settings back the way the code has them and rebuilds the menus." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words and menus back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the practice areas, people, white papers, engagements, news and settings back the way the code has them and rebuilds the menus." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -328,13 +335,13 @@ There's no page cache in front of WordPress so when staff go and press Update th
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="The enquiry form says saved even when nothing was saved." side="left">
+<Scene num="08" label="What remains open" title="The enquiry form says saved even when nothing was saved." side="left">
 
 An enquiry is saved as a private record and no one is informed, as the form states. Only the browser asks for a name and an email though. The server [doesn't check any of it](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/functions.php#L123-L156) so it would save a record with every field empty, and it will tell you your details have been saved even if the save has failed. The newsletter box does absolutely nothing and unlike Parley's it doesn't tell you that. Our Specialists shows the [same first three people](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/professionals-sidebar.php#L2-L8) on every practice area regardless of who in fact is working on it. And the share counts on a news article are just numbers that someone has typed in.
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="Keeping an old theme means keeping its faults." side="left">
+<Scene num="09" label="What I learned" title="Keeping an old theme means keeping its faults." side="left">
 
 When I brought the old theme back I got all its faults with it and didn't actually go through and note the problems until I wrote this. The home page has seven main headings for starters and the share buttons on an article do nothing at all, they just display a number. It was still faster than building a theme from scratch. The next time though I would go through an old theme and make a list of its problems before I would agree to keep it.
 

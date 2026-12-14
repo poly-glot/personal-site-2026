@@ -26,14 +26,15 @@ source: "https://github.com/poly-glot/academy"
 abstract: BLOCKS
 tone: "linear-gradient(135deg, #0a5fa322, #ffffff05)"
 cover: /img/work/academy.webp
-heroTheme: dark
 ---
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import SiteMap from "@/components/diagrams/SiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -49,49 +50,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="People compare certificates before they spend money and time on one." side="left" visual={<Shot src="/img/work/academy/home.webp" w={1600} h={900} alt="The Academy home page on a desktop: the heading The practical standard in business education, the buttons Explore certification and Browse courses, and a photograph of a woman at a laptop in a bright office." />}>
+<Scene num="01" label="The brief" title="People compare certificates before they spend money and time on one." side="left" bleed enlargeable={false} visual={<LaptopScene address="academy.junaid.guru" label="A laptop showing the Academy home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Academy home page", note: "", src: "/img/work/academy/home.webp" }]} />}>
 
 Academy is made up of course, but if it were real it would be in Birmingham somewhere you'd go to get trained in writing contracts and selecting suppliers. There are five certificates in total, starting with one for someone who's completely new to the job and finishing with an advanced one. You can also book on to short courses or just join as a member for £120 a year. The site doesn't take any money at all, so if you click on Buy this certificate you just end up on the enquiry form. The people in the photos are all made up.
 
-I built the whole site in [plain HTML](https://github.com/poly-glot/academy/tree/2330926/static) first (all 26 pages of it) and then ported it over to [WordPress](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy). The home page is the one in the picture and the rest of the site is just below that.
+I built the whole site in [plain HTML](https://github.com/poly-glot/academy/tree/2330926/static) first (all 26 pages of it) and then ported it over to [WordPress](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy). The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="Thirteen of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Academy site" screens={[
+<Scene num="02" label="Content architecture" title="Certification gets the most room, with a page for each of the five certificates." side="left" wide enlargeable={false} visual={<SiteMap />}>
+
+I drew up the site map for every page prior to building any of them. Academy has 26 pages and there are five links in the menu: About, Membership, Certification, Courses and Community. Certification is the only section to have a page for each item, so there's one page for each of the five certificates and one page each for Courses, Membership and Community. I put certification first on the map as that's what people come to compare.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="Thirteen of the 26 pages, one of each kind." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Academy site" screens={[
   {
     "alt": "The Home page: the menu above the heading The practical standard in business education with Explore certification and Browse courses beside a photograph of a woman at a laptop, a Training that stands up at work section with three reasons, a dark blue Our mission band, a Join Academy strip with the £120 membership, three news cards under What we have been working on, and the dark blue footer.",
     "h": 2360,
@@ -178,7 +192,7 @@ They're all built from the same stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="The plain HTML page and the WordPress one are made of the same parts." side="left" visual={<PageStacks title="Shared stylesheets" description="Two stacks of parts, one for the plain HTML certificate page and one for the same page in WordPress. Both have a site header, diagonal hero, facts, prose, subnav, award strip and site footer, in the same order. The facts panel, highlighted, is the one staff fill in for each certificate." heading="One certificate page, built twice" focal="facts" pages={[
+<Scene num="04" label="Components" title="The plain HTML page and the WordPress one are made of the same parts." side="left" visual={<PageStacks title="Shared stylesheets" description="Two stacks of parts, one for the plain HTML certificate page and one for the same page in WordPress. Both have a site header, diagonal hero, facts, prose, subnav, award strip and site footer, in the same order. The facts panel, highlighted, is the one staff fill in for each certificate." heading="One certificate page, built twice" focal="facts" pages={[
   {
     "name": "fccp.html",
     "components": [
@@ -211,14 +225,7 @@ The boxes in the facts panel are filled in on the WordPress edit screen.
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff fill in one form for a certificate and it shows up in three places." side="right" visual={<Fanout
-  source={{ src: "/img/work/academy/edit-certificate.webp", w: 1600, h: 962, alt: "The WordPress form for the Foundation Certificate in Commercial Practice: labelled boxes for the abbreviation FCCP, the overview placement, the overview kicker Entry level, the overview summary, course code, level, category, duration, assessment and price, each with its value filled in.", label: "One form: the FCCP certificate" }}
-  targets={[
-    { src: "/img/work/academy/fccp.webp", w: 1600, h: 900, alt: "The FCCP page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen.", label: "Its own page" },
-    { src: "/img/work/academy/certification-cards.webp", w: 1600, h: 900, alt: "The Certification page: two cards, Entry level for the Foundation Certificate in Commercial Practice and Advanced for the Certified Commercial Practice Professional, each with a summary and Learn more.", label: "Its card on the Certification page" },
-    { src: "/img/work/academy/other-certificates.webp", w: 1600, h: 900, alt: "The Other certificates list on a certificate page: buttons for FCCP, CCPP, CCM, CSA and CCR.", label: "The list on every other certificate page" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff fill in one form for a certificate and it shows up in three places." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Academy site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/academy-editing.mp4", poster: "/video/academy-editing.webp", captions: "/video/academy-editing.vtt" }} />}>
 
 I didn't want to have the certificate name typed in three different places as inevitably one of them would be wrong. So each certificate has one form in WordPress, and its own page, its card and the list on the other certificate pages all pull its details from that. Articles were the same with the author byline (I pulled the byline from [the list of people](https://github.com/poly-glot/academy/blob/2330926/wp-content/yacf/posts.yml#L11-L16) rather than having it typed each time). I only wrote the [forms](https://github.com/poly-glot/academy/tree/2330926/wp-content/yacf) once all the pages were complete, which meant I knew precisely what was going to change on each one and didn't leave staff with anything they could break the design with.
 
@@ -226,7 +233,7 @@ After that it's just a matter of whether people can actually read what's been ty
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="The home page scores 100 for accessibility, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="The home page scores 100 for accessibility, but nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -274,7 +281,7 @@ There's nothing at all to stop a change going live.
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the content back the way the code has it, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the content back the way the code has it, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -333,7 +340,7 @@ There's no page cache in front of WordPress, so when staff go in and press Updat
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="The forms don't send anything, and nothing keeps the two versions in step." side="left">
+<Scene num="08" label="What remains open" title="The forms don't send anything, and nothing keeps the two versions in step." side="left">
 
 None of the forms actually send anything and that's on purpose. You can complete the enquiry form and all you get is a message to the effect that it's a demo and nothing has been sent, so the site doesn't store anyone's details. It does mean you have absolutely no way of measuring the number of enquiries or new members (that's how you'd know if the site was in fact working).
 
@@ -341,7 +348,7 @@ The plain HTML pages match the WordPress ones at the moment, but nothing compare
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="Getting the pages right in plain HTML first made WordPress the easy part." side="left">
+<Scene num="09" label="What I learned" title="Getting the pages right in plain HTML first made WordPress the easy part." side="left">
 
 All 26 pages were completed as plain HTML prior to me touching WordPress (back when changing anything just meant editing one file). By the time I built the theme I knew exactly what each page required, so I was able to write the forms from the pages rather than having to work it out as I went. If I did it again I'd probably add a check that would compare the two so they wouldn't drift apart without me knowing.
 

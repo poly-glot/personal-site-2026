@@ -115,6 +115,13 @@ export interface WorkVocab {
 
 export type Tone = "focal" | "ghost";
 
+export type SketchLayout = "banner" | "form" | "grid" | "hero" | "list";
+
+export interface SketchPage {
+  layout: SketchLayout;
+  name: string;
+}
+
 export interface Picture {
   alt: string;
   h: number;

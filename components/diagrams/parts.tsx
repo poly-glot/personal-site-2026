@@ -445,6 +445,34 @@ export function Boundary(
   );
 }
 
+export function Sticker(
+  { lines, r = S4 + S2, x, y }: {
+    lines: readonly string[];
+    r?: number;
+    x: number;
+    y: number;
+  },
+) {
+  const { leading } = useContext(ScaleContext);
+  const firstLine = y - ((lines.length - 1) * leading) / 2;
+
+  return (
+    <g transform={`rotate(-12 ${x} ${y})`}>
+      <circle class={styles.sticker} cx={x} cy={y} r={r} />
+      {lines.map((line, index) => (
+        <text
+          class={`${styles.stickerText} ${styles.centred}`}
+          key={line}
+          x={x}
+          y={firstLine + index * leading}
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+
 export function Spotlight(
   { h, w, x, y }: { h: number; w: number; x: number; y: number },
 ) {

@@ -26,14 +26,15 @@ source: "https://github.com/poly-glot/parley"
 abstract: MAP
 tone: "linear-gradient(135deg, #16299c22, #ffffff05)"
 cover: /img/work/parley.webp
-heroTheme: dark
 ---
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import ParleySiteMap from "@/components/diagrams/ParleySiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -49,49 +50,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="People caught up in an international story want to see what an agency has done before." side="left" visual={<Shot src="/img/work/parley/home.webp" w={1600} h={900} alt="The top of the Parley home page: a night photograph of the Houses of Parliament with the heading Earn trust. Win the argument. and two buttons." />}>
+<Scene num="01" label="The brief" title="People caught up in an international story want to see what an agency has done before." side="left" bleed enlargeable={false} visual={<LaptopScene address="parley.junaid.guru" label="A laptop showing the Parley home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Parley home page", note: "", src: "/img/work/parley/home.webp" }]} />}>
 
 Parley is all invented, though if it were real it would be a very small agency in London that foundations, family businesses and campaigners would go to when there was an international story about them and that law firms would send their clients to. Eleanor Marsh started it in 2019 (she's also made up) and there are six of them. The work is all filed under one of five regions. All the people and all the clients are made up.
 
-I built it from a static site that I'd already made. The [entire theme](https://github.com/poly-glot/parley/tree/ac98229/wp-content/themes/parley) went into WordPress in [one commit](https://github.com/poly-glot/parley/commit/8dd2804) on 27th September. The home page is the picture shown there and the rest of the site is just below it.
+I built it from a static site that I'd already made. The [entire theme](https://github.com/poly-glot/parley/tree/ac98229/wp-content/themes/parley) went into WordPress in [one commit](https://github.com/poly-glot/parley/commit/8dd2804) on 27th September. The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="One of each of the 15 kinds of page." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Parley site" screens={[
+<Scene num="02" label="Content architecture" title="Our Work has one case study for each of the five regions Parley covers." side="left" wide enlargeable={false} visual={<ParleySiteMap />}>
+
+I pulled all 45 pages out onto a site map before I built any of them. The top menu has six links: About, Services, Our Work, Team, Dispatches and Contact. Dispatches is what Parley refers to as their articles. Our Work is the largest section of the map and contains the five regions (Latin America, Africa, Europe, the Middle East and Asia) with a case study for each region, the case study being led by the coordinates of a city in that region. The blue line is one route a client could take from Our Work through to the Latin America case study and then on to Contact.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="One of each of the 15 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Parley site" screens={[
   {
     "alt": "The Parley home page: a night photograph of the Houses of Parliament with the heading Earn trust. Win the argument. and two buttons, a blue A different kind of agency panel, an Our work carousel opening on Latin America, a Services carousel of icons with View details buttons, Latest thinking with four dispatches, a blue Something brewing band, and the footer.",
     "h": 2756,
@@ -190,7 +204,7 @@ They're all built from 32 component stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="A service page and a case study end on the same closing band." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Media relations service runs site header, page hero, introduction, panel, what is included, steps, questions, call to action band and site footer. The Land reform case study runs site header, page hero, case study body, call to action band and site footer. The call to action band is marked in both." heading="Two pages, one closing band" focal="cta-band" pages={[
+<Scene num="04" label="Components" title="A service page and a case study end on the same closing band." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Media relations service runs site header, page hero, introduction, panel, what is included, steps, questions, call to action band and site footer. The Land reform case study runs site header, page hero, case study body, call to action band and site footer. The call to action band is marked in both." heading="Two pages, one closing band" focal="cta-band" pages={[
   {
     "name": "Media relations",
     "components": [
@@ -221,20 +235,13 @@ The case study page and the service page are both constructed from the [template
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff pick a region once, and the home page, Our Work and the case study all show it." side="right" visual={<Fanout
-  source={{ src: "/img/work/parley/edit-case-study.webp", w: 1600, h: 1000, alt: "The WordPress form for the case study Setting the record straight on land reform. Under the title is the Case study box: Region Latin America, Coordinates 4.71° N · 74.07° W and Client line A regional think tank, Bogotá, then the start of the Region summary.", label: "One form: the Colombia land reform case study" }}
-  targets={[
-    { src: "/img/work/parley/fan-home-carousel.webp", w: 1600, h: 900, alt: "The first slide of the Our work carousel on the home page: the coordinates 4.71° N · 74.07° W above the large heading Latin America, the line A regional think tank, Bogotá beside it, a four-line teaser about a Colombian policy institute, a Read the case study link and four dots for the slides.", label: "Its slide on the home page" },
-    { src: "/img/work/parley/fan-our-work.webp", w: 1600, h: 900, alt: "The Latin America band on the Our Work page: the coordinates 4.71° N · 74.07° W, the heading Latin America with the line A regional think tank, Bogotá beside it, a paragraph that begins Latin America is where Parley began, and a Read the case study link, over a faded black and white photograph of a square with a long colonnaded building.", label: "Its band on the Our Work page" },
-    { src: "/img/work/parley/fan-case-study.webp", w: 1600, h: 900, alt: "The top of the case study's own page: over a dark photograph of a square, the label Latin America, the title Setting the record straight on land reform and the line A regional think tank, Bogotá, all in capitals. Below it are the facts Region Latin America, Services Media Relations, Digital & Social, Film & Explainers and Duration 6 months.", label: "Its own page" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff pick a region once, and the home page, Our Work and the case study all show it." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Parley site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/parley-editing.mp4", poster: "/video/parley-editing.webp", captions: "/video/parley-editing.vtt" }} />}>
 
 If I'd typed Latin America in four places then inevitably one of them would have been wrong. So it's a [single box](https://github.com/poly-glot/parley/blob/ac98229/wp-content/yacf/work.yml#L15-L20) in the case study, and the label at the top of the case study, the band on Our Work, the slide on the home page and the dot under that slide all read it. Each region's name is only ever [written once in the theme](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L3-L9). I've done the same with services (a case study links to the ones it's used and displays their names) and with authors (the byline and role on a dispatch come from that author's record on the team).
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="One stylesheet of its own and two scripts, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="One stylesheet of its own and two scripts, but nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -280,7 +287,7 @@ The CSS used to be 41 separate files and the page would have to wait for each on
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the pages, services, case studies, team, dispatches and settings back the way the code has them." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the pages, services, case studies, team, dispatches and settings back the way the code has them." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -339,13 +346,13 @@ There's no page cache in front of WordPress so when staff press Update the next 
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="Every enquiry is kept, but nobody is told one has arrived." side="left">
+<Scene num="08" label="What remains open" title="Every enquiry is kept, but nobody is told one has arrived." side="left">
 
 No-one is ever told when a message comes in. Anything you send via the contact form gets stored in WordPress as a [private record](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L231-L236) and just sits there. The contact page makes that clear before you hit send. The newsletter box keeps nothing at all and that's explicitly stated. I only check the topic and the consent box in your browser so the server will take the message without those. I've never got round to the service pages (they don't actually list the case studies that used them, even though the case studies themselves know which services they used).
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="A list staff pick from should live in one place." side="left">
+<Scene num="09" label="What I learned" title="A list staff pick from should live in one place." side="left">
 
 The five regions are listed twice actually: once [in the theme](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L3-L9) as the names you see on the page, and once in the [case study form](https://github.com/poly-glot/parley/blob/ac98229/wp-content/yacf/work.yml#L16) as the list staff pick from. Adding a sixth would mean changing both and doing a deploy and if I missed one the two wouldn't agree. I only picked it up as I was going through the fields one at a time for this bit. Next time I'd have a list like that in one place.
 
