@@ -180,7 +180,7 @@ My first attempt was with a [completely new theme](https://github.com/poly-glot/
 
 The main menu has seven links: Home, Practice Areas (all six in a dropdown), Our People, Global Presence, News, Media and Contact. Our People and Global Presence are sections of the home page and Media takes you to White Papers and Engagements. I've shown one of each type of page (14 in total including search and the 404 page). If you click on any one you'll see the full page.
 
-The CSS is the original theme's own (Bootstrap 3 and all).
+Apart from a small brand stylesheet the CSS is the original theme's own (Bootstrap 3 and all).
 
 </Scene>
 
@@ -206,7 +206,7 @@ The CSS is the original theme's own (Bootstrap 3 and all).
   }
 ]} />}>
 
-The practice area page and the white paper page are both constructed from [template parts](https://github.com/poly-glot/legal/tree/2aea4e0/wp-content/themes/legal/template-parts). The practice area page has an intro and recent highlights, with the other practice areas and Our Specialists on the side. The white paper page has its text and a side column with links to News, White Papers and Engagements. They both start with the same header and the 24/7 hotline [appears in it twice](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/site-header.php#L5-L57) (once in the bar you see on desktop, once in the menu on mobile).
+The practice area page and the white paper page are both constructed from [template parts](https://github.com/poly-glot/legal/tree/2aea4e0/wp-content/themes/legal/template-parts). The practice area page has an intro and recent highlights, with all six practice areas and Our Specialists on the side. The white paper page has its text and a side column with links to News, White Papers and Engagements. They both start with the same header and the 24/7 hotline [appears in it twice](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/site-header.php#L5-L57) (once in the bar you see on desktop, once in the bar at the top of the phone header).
 
 </Scene>
 
@@ -328,9 +328,9 @@ There's no page cache in front of WordPress so when staff go and press Update th
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="The enquiry form says sent even when nothing was saved." side="left">
+<Scene num="07" label="What remains open" title="The enquiry form says saved even when nothing was saved." side="left">
 
-An enquiry is saved as a private record and no one is informed, as the form states. The server [doesn't check any of it](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/functions.php#L123-L156) though so an empty form will still create a record and it will tell you your message has been sent even if the save has failed. The newsletter box does absolutely nothing and unlike Parley's it doesn't tell you that. Our Specialists shows the [same first three people](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/professionals-sidebar.php#L2-L8) on every practice area regardless of who in fact is working on it. And the share counts on a news article are just numbers that someone has typed in.
+An enquiry is saved as a private record and no one is informed, as the form states. Only the browser asks for a name and an email though. The server [doesn't check any of it](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/functions.php#L123-L156) so it would save a record with every field empty, and it will tell you your details have been saved even if the save has failed. The newsletter box does absolutely nothing and unlike Parley's it doesn't tell you that. Our Specialists shows the [same first three people](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/professionals-sidebar.php#L2-L8) on every practice area regardless of who in fact is working on it. And the share counts on a news article are just numbers that someone has typed in.
 
 </Scene>
 
@@ -353,7 +353,7 @@ What I'd do is have the server check the form and only say sent once it's saved,
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Open any page and look at the top right: the 24/7 hotline is there, from the one setting. Then open Eleanor Lisle under Our People, and go to International Arbitration, where she's first in Our Specialists.</ClosingCopy>
+  <ClosingCopy>Open any page and look at the top: the 24/7 hotline is there (top right on a desktop), from the one setting. Then open Eleanor Lisle under Our People, and go to International Arbitration, where she's first in Our Specialists.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://legal.junaid.guru/" external>Open Ferrow & Lisle <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/legal" external>Source on GitHub</ClosingLink>
