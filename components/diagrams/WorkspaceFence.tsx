@@ -1,167 +1,127 @@
 import {
-  Canvas,
+  Chip,
   Label,
   Line,
   Node,
+  nodeHeight,
+  Panel,
+  PANEL_W,
   S2,
   S3,
   S4,
   S5,
-  sheetNodeHeight,
   Wire,
-  Zone,
 } from "./parts.tsx";
 
-const SHEET_ZONE_PAD = 24;
+const DESCRIPTION =
+  "Three things set the workspace: a web request, the GraphQL API, and the import and export commands. All three join one line into TenantBehavior, which adds the workspace to every find and stamps it on every new row. That reaches 19 tables that hold every shop's rows side by side. Two cases do not get through, drawn as dashed outlines. With no workspace picked, the query stops with an error. A row from another workspace is refused on save.";
 
-const SOURCE_X = 40;
-const SOURCE_W = 320;
-const SOURCE_TOP = 80;
-const SOURCE_RIGHT = SOURCE_X + SOURCE_W;
-const BUS_X = SOURCE_RIGHT + S3;
+const ARROW_GAP = 2;
+const X = S3;
+const BUS_X = X + S3;
+const CHILD_X = BUS_X + S4;
+const CHILD_W = PANEL_W - S3 - CHILD_X;
+const FILTER_W = PANEL_W - 2 * S3;
+const SOURCE_W = 240;
+const SOURCE_H = S4;
 
-const ZONE_X = 560;
-const FILTER_X = ZONE_X + S4;
-const FILTER_W = 440;
-const FILTER_RIGHT = FILTER_X + FILTER_W;
-const FILTER_CENTRE = FILTER_X + FILTER_W / 2;
-const ZONE_W = FILTER_W + 2 * S4;
-
-const TABLES_X = 1240;
-const TABLES_W = 320;
-
-const SOURCES = [
-  {
-    lines: ["The first part of the URL", "sets the workspace."],
-    title: "Web request",
-  },
-  {
-    lines: ["Each workspace has its", "own endpoint."],
-    title: "GraphQL API",
-  },
-  {
-    lines: ["Sets it for one job, then", "puts the previous value back."],
-    title: "Import and export",
-  },
-];
-
-const FILTER_LINES = [
-  "Adds the active workspace to every",
-  "find on 19 tables. A new row takes",
-  "it, and saving another workspace's",
-  "row stops with an error.",
-];
-
-const REFUSED_LINES = [
-  "Instead of returning every",
-  "shop's rows, so a mistake",
-  "fails closed.",
-];
-
-const TABLES_LINES = ["Every workspace's rows sit", "in the same tables."];
-
-const SOURCE_H = sheetNodeHeight(SOURCES[0].lines);
+const CAPTION_Y = S5 + S2;
+const SOURCES = ["Web request", "GraphQL API", "Import and export"];
 const SOURCE_TOPS = SOURCES.map((_, index) =>
-  SOURCE_TOP + index * (SOURCE_H + S3)
+  CAPTION_Y + S2 + index * (SOURCE_H + S2)
 );
 const SOURCE_MIDDLES = SOURCE_TOPS.map((top) => top + SOURCE_H / 2);
-const MIDDLE = SOURCE_MIDDLES[1];
+const SOURCES_BOTTOM = SOURCE_TOPS[SOURCES.length - 1] + SOURCE_H;
 
-const FILTER_TOP = MIDDLE - sheetNodeHeight(FILTER_LINES) / 2;
-const FILTER_BOTTOM = FILTER_TOP + sheetNodeHeight(FILTER_LINES);
-const REFUSED_TOP = FILTER_BOTTOM + S5;
-const ZONE_TOP = FILTER_TOP - S5 - S3;
-const ZONE_BOTTOM = REFUSED_TOP + sheetNodeHeight(REFUSED_LINES) + S4;
-const HEIGHT = ZONE_BOTTOM + S5;
+const FILTER_LINES = [
+  "Adds the workspace to every find",
+  "Stamps it on every new row",
+];
+const FILTER_Y = SOURCES_BOTTOM + S4;
+const FILTER_BOTTOM = FILTER_Y + nodeHeight(FILTER_LINES);
 
-const BUS = [
-  ...SOURCE_MIDDLES.map((y) => `M${SOURCE_RIGHT} ${y} L${BUS_X} ${y}`),
-  `M${BUS_X} ${SOURCE_MIDDLES[0]} L${BUS_X} ${SOURCE_MIDDLES[2]}`,
-].join(" ");
+const CHILDREN = [
+  { lines: ["Every shop's rows, side by side"], title: "19 tables" },
+  {
+    lines: ["Stops with an error"],
+    title: "No workspace picked",
+    tone: "ghost",
+  },
+  {
+    lines: ["Refused on save"],
+    title: "Another workspace's row",
+    tone: "ghost",
+  },
+] as const;
 
-const DESCRIPTION =
-  "Three things set the active workspace. A web request sets it from the first part of its URL. The GraphQL API gives each workspace its own endpoint. The import and export commands set it for one job, then put the previous value back. All three join one line into the model layer, where TenantBehavior adds the active workspace to every find on 19 tables, gives a new row the active workspace, and stops with an error when a save touches another workspace's row. Finds and saves then reach the MySQL tables, where every workspace's rows sit in the same tables. When no workspace is set, the path drops to a dashed, refused outcome: the query stops with an error instead of returning every shop's rows, so a mistake fails closed.";
+const CHILD_H = nodeHeight(CHILDREN[0].lines);
+const CHILDREN_Y = FILTER_BOTTOM + S4;
+const CHILD_TOPS = CHILDREN.map((_, index) =>
+  CHILDREN_Y + index * (CHILD_H + S2)
+);
+const CHILD_MIDDLES = CHILD_TOPS.map((top) => top + CHILD_H / 2);
+const HEIGHT = CHILD_TOPS[CHILDREN.length - 1] + CHILD_H + S3;
+
+const SOURCE_STUBS = SOURCE_MIDDLES.map(
+  (middle) => `M${CHILD_X} ${middle} L${BUS_X} ${middle}`,
+).join(" ");
+const INTO_FILTER = `M${BUS_X} ${SOURCE_MIDDLES[0]} L${BUS_X} ${
+  FILTER_Y - ARROW_GAP
+}`;
+const FROM_FILTER = `M${BUS_X} ${FILTER_BOTTOM} L${BUS_X} ${
+  CHILD_MIDDLES[CHILDREN.length - 1]
+}`;
+
+function stub(middle: number): string {
+  return `M${BUS_X} ${middle} L${CHILD_X - ARROW_GAP} ${middle}`;
+}
 
 export default function WorkspaceFence() {
   return (
-    <Canvas
+    <Panel
       description={DESCRIPTION}
+      heading="One filter on 19 tables"
+      height={HEIGHT}
       title="How Cabinet keeps each workspace's content to itself"
-      viewBox={`0 0 1600 ${HEIGHT}`}
     >
-      <Zone
-        h={ZONE_BOTTOM - ZONE_TOP}
-        label="Model layer"
-        w={ZONE_W}
-        x={ZONE_X}
-        y={ZONE_TOP}
-      />
-      <Label
-        anchor="end"
-        kind="data"
-        text="TenantBehavior"
-        x={ZONE_X + ZONE_W - SHEET_ZONE_PAD}
-        y={ZONE_TOP + S4}
-      />
+      <Label kind="caption" text="Who sets the workspace" x={X} y={CAPTION_Y} />
 
-      <Label
-        kind="caption"
-        text="Who sets it"
-        x={SOURCE_X}
-        y={SOURCE_TOP - S2}
-      />
-
-      <Line d={BUS} />
-      <Wire d={`M${BUS_X} ${MIDDLE} L${FILTER_X - 2} ${MIDDLE}`} />
-      <Wire d={`M${FILTER_RIGHT} ${MIDDLE} L${TABLES_X - 2} ${MIDDLE}`} />
-      <Wire
-        d={`M${FILTER_CENTRE} ${FILTER_BOTTOM} L${FILTER_CENTRE} ${
-          REFUSED_TOP - 2
-        }`}
-      />
+      <Line d={SOURCE_STUBS} />
+      <Wire d={INTO_FILTER} />
+      <Line d={FROM_FILTER} />
+      {CHILD_MIDDLES.map((middle) => <Wire d={stub(middle)} key={middle} />)}
 
       {SOURCES.map((source, index) => (
-        <Node
-          key={source.title}
-          lines={source.lines}
-          title={source.title}
+        <Chip
+          h={SOURCE_H}
+          key={source}
+          strong
+          text={source}
           w={SOURCE_W}
-          x={SOURCE_X}
+          x={CHILD_X}
           y={SOURCE_TOPS[index]}
         />
       ))}
 
       <Node
         lines={FILTER_LINES}
-        title="Workspace filter"
+        title="TenantBehavior"
         tone="focal"
         w={FILTER_W}
-        x={FILTER_X}
-        y={FILTER_TOP}
+        x={X}
+        y={FILTER_Y}
       />
-      <Node
-        lines={REFUSED_LINES}
-        title="Stops with an error"
-        tone="ghost"
-        w={FILTER_W}
-        x={FILTER_X}
-        y={REFUSED_TOP}
-      />
-      <Node
-        lines={TABLES_LINES}
-        title="MySQL tables"
-        w={TABLES_W}
-        x={TABLES_X}
-        y={MIDDLE - sheetNodeHeight(TABLES_LINES) / 2}
-      />
-
-      <Label text="Active workspace" x={BUS_X + S2} y={MIDDLE - S2} />
-      <Label text="Find and save" x={ZONE_X + ZONE_W + S2} y={MIDDLE - S2} />
-      <Label
-        text="No workspace set"
-        x={FILTER_CENTRE + S2}
-        y={FILTER_BOTTOM + S4}
-      />
-    </Canvas>
+      {CHILDREN.map((child, index) => (
+        <Node
+          key={child.title}
+          lines={child.lines}
+          title={child.title}
+          tone={"tone" in child ? child.tone : undefined}
+          w={CHILD_W}
+          x={CHILD_X}
+          y={CHILD_TOPS[index]}
+        />
+      ))}
+    </Panel>
   );
 }
