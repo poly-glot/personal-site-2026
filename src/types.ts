@@ -134,6 +134,12 @@ export interface Box {
   top: number;
 }
 
+export interface ChangeStep {
+  lines: readonly string[];
+  title: string;
+  tone?: Tone;
+}
+
 export type Shade = (u: number, v: number) => number;
 
 export interface LaptopScreen {
