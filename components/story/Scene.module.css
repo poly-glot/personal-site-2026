@@ -154,6 +154,16 @@
   grid-row: 1;
 }
 
+.wide .text {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.wide .stageSlot {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 .text {
   display: flex;
   flex-direction: column;
@@ -194,6 +204,16 @@
 @media (min-width: 1080px) {
   .scene:has([data-cue], [data-pin="true"]) {
     min-height: 170svh;
+  }
+
+  .scene:has([data-pin="grid"]) .stageSlot {
+    min-height: 360svh;
+    view-timeline-name: --screens;
+  }
+
+  .wide .stageSlot {
+    margin-left: calc(-1 * var(--bleed-left));
+    margin-right: calc(-1 * var(--bleed-right));
   }
 
   .textLeft .stageSlot {

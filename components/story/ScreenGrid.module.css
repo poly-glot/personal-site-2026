@@ -1,0 +1,91 @@
+.grid {
+  --grid-gap: var(--s-3);
+  box-sizing: border-box;
+  column-gap: var(--grid-gap);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 80svh;
+  overflow: hidden;
+  padding-inline: var(--grid-gap);
+  view-timeline-name: --screen-pass;
+  width: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--grid-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tile {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rule-2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.image {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  width: 100%;
+}
+
+@media (min-width: 1080px) {
+  .grid {
+    --grid-gap: var(--s-4);
+    --grid-window: calc(100svh - var(--header-h));
+    height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .column {
+      animation: drift-down linear both;
+      animation-range: cover 0% cover 100%;
+      animation-timeline: --screen-pass;
+    }
+
+    .column[data-drift="up"] {
+      animation-name: drift-up;
+    }
+
+    @media (min-width: 1080px) {
+      .column {
+        animation-range: contain 0% contain 100%;
+        animation-timeline: --screens;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid {
+    height: auto;
+  }
+}
+
+@keyframes drift-down {
+  from {
+    transform: translateY(calc(-100% + var(--grid-window, 80svh)));
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift-up {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-100% + var(--grid-window, 80svh)));
+  }
+}

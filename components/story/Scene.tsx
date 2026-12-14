@@ -13,6 +13,7 @@ interface SceneProps {
   steps?: string[];
   title: string;
   visual?: ComponentChildren;
+  wide?: boolean;
 }
 
 export default function Scene(
@@ -26,9 +27,14 @@ export default function Scene(
     steps,
     title,
     visual,
+    wide,
   }: SceneProps,
 ) {
-  const sideClass = side === "left" ? styles.textLeft : styles.textRight;
+  const sideClass = wide
+    ? styles.wide
+    : side === "left"
+    ? styles.textLeft
+    : styles.textRight;
   const tone = Number(num) % 2 === 1 ? "black" : "graphite";
   const canEnlarge = enlargeable && visual !== undefined;
 
@@ -51,7 +57,7 @@ export default function Scene(
         <div class={styles.body}>{children}</div>
       </div>
       {(steps !== undefined || visual !== undefined) && (
-        <div class={styles.stageSlot}>
+        <div class={styles.stageSlot} data-stage-slot>
           <div class={styles.stageSticky}>
             <StoryStage
               bleed={bleed}
