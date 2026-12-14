@@ -3,7 +3,7 @@ import { balanceColumns } from "./columns.ts";
 
 const page = (src: string, h: number) => ({ alt: src, h, src, w: 1000 });
 
-Deno.test("each page goes to the shortest column, in menu order", () => {
+Deno.test("the first page leads the centre column, the rest fill the shortest", () => {
   const columns = balanceColumns([
     page("home", 4000),
     page("flights", 2000),
@@ -13,8 +13,8 @@ Deno.test("each page goes to the shortest column, in menu order", () => {
   ], 3);
 
   assertEquals(columns.map((column) => column.map((screen) => screen.src)), [
-    ["home"],
     ["flights", "help"],
+    ["home"],
     ["parking", "about"],
   ]);
 });

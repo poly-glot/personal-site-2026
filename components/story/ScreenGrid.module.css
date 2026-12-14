@@ -54,7 +54,7 @@
 
     @media (min-width: 1080px) {
       .column {
-        animation-range: contain 0% contain 100%;
+        animation-range: contain 12% contain 100%;
         animation-timeline: --screens;
       }
     }
