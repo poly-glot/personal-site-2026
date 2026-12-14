@@ -867,14 +867,14 @@ export const PROJECTS: WorkProject[] = [
     "order": 17,
     "name": "Boxes",
     "tagline":
-      "This is the website I built for Boxes, a packaging shop in Northampton that doesn't actually exist, so a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.",
+      "This is the site I built for Boxes (which is a packaging shop in Northampton that doesn't actually exist) so that a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.",
     "summary":
-      "Boxes is the website of an imaginary packaging shop that sells boxes, mailers, bags and tape to small businesses by the pack. I built it in WordPress without a shop plugin so the basket lives in the browser and the server works out the price again when an order comes in.",
+      "Boxes isn't a real shop. It's a made-up packaging supplier that sells boxes, mailers, bags and tape to small businesses by the pack, and the price per pack drops the more a buyer orders. I built the website in WordPress with no shop plugin, so the basket lives in the browser and the server works the price out again when an order lands.",
     "story": {
       "Audience":
-        "It's for small businesses on the high street and online that buy packaging by the pack and order it again every few weeks.",
+        "Small businesses, mostly. The kind that buy their packaging by the pack, on the high street or online, and come back for more every few weeks.",
       "Outcome":
-        "The price per pack decreases as you go up in quantity and the basket reflects that as you type. There are 63 pages constructed from 34 template parts and a product is entered once and appears on all the pages which have it. A trade order can be submitted by the buyer without having to pay by card. Axe finds no accessibility violations on the 12 pages I checked and the site doesn't set a cookie. It's on Cloud Run and GitHub deploys it.",
+        "Put 12 packs in the basket and the price per pack drops, and it updates while you type. A trade order goes through without a card. Behind that there are 63 pages cut from 34 template parts, and a product only gets entered once. Axe finds nothing on the 12 pages I checked and the site doesn't set a single cookie, but nothing checks the delivery figures in the basket against Shop settings. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Boxes, an imaginary brand",
     "kind": "study",
@@ -936,9 +936,9 @@ export const PROJECTS: WorkProject[] = [
     "order": 19,
     "name": "BHX Travel",
     "tagline":
-      "This is the website I built for BHX Travel, a minibus hire firm in Birmingham, so a group can ask for a quote and the owners can change their own pages.",
+      "I built the website for BHX Travel, a minibus hire firm in Birmingham, where groups ask for a quote and the owners edit their own pages.",
     "summary":
-      "The owners edit the site's four pages themselves in Builder.io and every request from the quote form gets emailed to them.",
+      "BHX Travel hires out minibuses and coaches with a driver. The owners change the site's four pages themselves in Builder.io, and each request from the quote form lands in their inbox.",
     "story": {
       "Audience":
         "It's for groups in and around Birmingham planning a day trip, a night out, a match or a run to the airport, and for the owners who price every job by hand.",
