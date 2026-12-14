@@ -19,6 +19,15 @@ Deno.test("the first page leads the centre column, the rest fill the shortest", 
   ]);
 });
 
+Deno.test("with four columns the first page leads the second, which drifts up", () => {
+  const columns = balanceColumns(
+    [page("home", 4000), page("flights", 2000)],
+    4,
+  );
+
+  assertEquals(columns[1][0].src, "home");
+});
+
 Deno.test("no pages leaves every column empty", () => {
   assertEquals(balanceColumns([], 3), [[], [], []]);
 });

@@ -3,7 +3,7 @@
   box-sizing: border-box;
   column-gap: var(--grid-gap);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 80svh;
   overflow: hidden;
   padding-inline: var(--grid-gap);
@@ -24,6 +24,16 @@
   border: 1px solid var(--rule-2);
   border-radius: 6px;
   overflow: hidden;
+}
+
+.open {
+  cursor: zoom-in;
+  display: block;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
 }
 
 .image {

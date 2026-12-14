@@ -9,7 +9,7 @@ export function balanceColumns(
   const [first, ...rest] = screens;
   if (!first) return columns;
 
-  const centre = Math.floor(count / 2);
+  const centre = Math.floor((count - 1) / 2);
   columns[centre].push(first);
   heights[centre] = first.h / first.w;
 

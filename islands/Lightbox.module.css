@@ -18,6 +18,21 @@ html:has(.lightbox[open]) {
   justify-content: center;
 }
 
+.lightbox[data-page="true"][open] {
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+.lightbox[data-page="true"] .image {
+  height: auto;
+  max-height: none;
+  width: min(100%, 960px);
+}
+
+.lightbox[data-page="true"] .close {
+  position: fixed;
+}
+
 .lightbox::backdrop {
   background: rgba(0, 0, 0, 0.85);
 }
