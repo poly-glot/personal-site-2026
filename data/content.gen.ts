@@ -802,7 +802,7 @@ export const PROJECTS: WorkProject[] = [
       "Audience":
         "It's for foundations, family businesses, campaigners and public figures caught up in international issues, and for the law firms and agencies that refer them.",
       "Outcome":
-        "There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page, the Our Work page and the case study itself all take it from there. I built it in WordPress in one go. It's on Cloud Run and GitHub deploys it.",
+        "There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page carousel, the Our Work page and the case study itself all take it from there. I moved it into WordPress in one commit, on 27th September. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Parley, an imaginary brand",
     "kind": "study",

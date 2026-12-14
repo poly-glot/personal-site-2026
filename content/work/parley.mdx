@@ -6,7 +6,7 @@ tagline: This is the site I built for Parley (which is a communications agency i
 summary: Parley is the website of an imaginary London communications agency, for clients caught up in complex international issues and the law firms that refer them. I built it in WordPress, so that each case study is filed under one of five regions and Parley's own staff can keep the site up to date.
 story:
   Audience: It's for foundations, family businesses, campaigners and public figures caught up in international issues, and for the law firms and agencies that refer them.
-  Outcome: There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page, the Our Work page and the case study itself all take it from there. I built it in WordPress in one go. It's on Cloud Run and GitHub deploys it.
+  Outcome: There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page carousel, the Our Work page and the case study itself all take it from there. I moved it into WordPress in one commit, on 27th September. It's on Cloud Run and GitHub deploys it.
 client: Parley, an imaginary brand
 kind: study
 layout: chapters
@@ -165,7 +165,7 @@ I built it from a static site that I'd already made. The [entire theme](https://
     "w": 960
   },
   {
-    "alt": "The Privacy policy page: a pale header with the heading, one short paragraph saying this is a demonstration site and the form keeps nothing, and the footer.",
+    "alt": "The Privacy policy page: a pale header with the heading, one short paragraph saying this is a demonstration site, that the enquiry form keeps messages privately and emails no one and that the newsletter box keeps nothing, and the footer.",
     "h": 713,
     "src": "/img/work/parley/pages/legal.webp",
     "w": 960
@@ -190,7 +190,7 @@ They're all built from 32 component stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="A service page and a case study end on the same call to action." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Media relations service runs site header, page hero, introduction, panel, what is included, steps, questions, call to action band and site footer. The Land reform case study runs site header, page hero, case study body, call to action band and site footer. The call to action band is marked in both." heading="Two pages, one closing band" focal="cta-band" pages={[
+<Scene num="03" label="Components" title="A service page and a case study end on the same closing band." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Media relations service runs site header, page hero, introduction, panel, what is included, steps, questions, call to action band and site footer. The Land reform case study runs site header, page hero, case study body, call to action band and site footer. The call to action band is marked in both." heading="Two pages, one closing band" focal="cta-band" pages={[
   {
     "name": "Media relations",
     "components": [
@@ -234,7 +234,7 @@ If I'd typed Latin America in four places then inevitably one of them would have
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="One stylesheet and two scripts, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="05" label="Accessibility and speed" title="One stylesheet of its own and two scripts, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
   runs={[
     {
       label: "Desktop",
@@ -276,7 +276,7 @@ If I'd typed Latin America in four places then inevitably one of them would have
   source="Lighthouse 12.8 on the live home page, 14 December 2026: the median of three desktop runs and of five mobile runs."
 />}>
 
-The CSS used to be 41 separate files and the page would have to wait for each one individually. The build now [combines them into one stylesheet](https://github.com/poly-glot/parley/blob/ac98229/Dockerfile#L5-L6) so the page just has to wait for one. There are only two scripts (the menu and the carousel on the home page). On a phone the biggest thing on the page appears at 3.3 seconds. There's no test in the repo and nothing checks a page prior to a deploy. The site's own accessibility page states this quite clearly.
+The CSS used to be 41 separate files and the page would have to wait for each one individually. The build now [combines them into one stylesheet](https://github.com/poly-glot/parley/blob/ac98229/Dockerfile#L5-L6) so the page just has to wait for that one and the fonts. There are only two scripts (the menu and the one that runs the two carousels on the home page). On a phone the biggest thing on the page appears at 3.3 seconds. There's no test in the repo and nothing checks a page prior to a deploy. The site's own accessibility page says no automatic check runs when the site is updated.
 
 </Scene>
 
@@ -333,7 +333,7 @@ The CSS used to be 41 separate files and the page would have to wait for each on
   }
 ]} />}>
 
-There's no page cache in front of WordPress so when staff press Update the next person to open that page sees the change. My changes go through [GitHub](https://github.com/poly-glot/parley/blob/ac98229/.github/workflows/deploy.yaml#L23-L34), which builds the site and deploys it to Cloud Run when I push to main, and then runs the bootstrap job. I added that job so the seed would [run on every deploy](https://github.com/poly-glot/parley/commit/b21a584). [The seed](https://github.com/poly-glot/parley/blob/ac98229/wp-content/seed/seed.php#L42-L57) writes back the pages, the services, the case studies, the team, the dispatches and the settings the way the code has them, so anything staff changed in those is undone by the next deploy. The enquiries are left alone.
+There's no page cache in front of WordPress so when staff press Update the next person to open that page sees the change. My changes go through [GitHub](https://github.com/poly-glot/parley/blob/ac98229/.github/workflows/deploy.yaml#L15-L34), which builds the site and deploys it to Cloud Run when I push to main, and then runs the bootstrap job. I added the step for that job so the seed would [run on every deploy](https://github.com/poly-glot/parley/commit/b21a584). [The seed](https://github.com/poly-glot/parley/blob/ac98229/wp-content/seed/seed.php#L42-L57) writes back the pages, the services, the case studies, the team, the dispatches and the settings the way the code has them, so anything staff changed in those is undone by the next deploy. The enquiries are left alone.
 
 </Scene>
 
