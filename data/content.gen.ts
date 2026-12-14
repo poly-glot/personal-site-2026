@@ -684,17 +684,19 @@ export const PROJECTS: WorkProject[] = [
     "order": 12,
     "name": "Academy",
     "tagline":
-      "A 26-page brochure site its own staff can update without a developer.",
+      "This is the site I built for Academy (a training body in Birmingham that doesn't actually exist) so people working on contracts and suppliers can work out which of its certificates they might want.",
     "summary":
-      "Academy is the website of an imaginary business-education body. I settled its content, components, accessibility and speed in plain HTML, then built it in WordPress.",
+      "Academy is the website of an imaginary business-education body. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
     "story": {
-      "Audience": "Professionals and the organisations that train them.",
+      "Audience":
+        "It's aimed at the people who actually do the contracts and suppliers work, and at the managers who decide where to send them for training.",
       "Outcome":
-        "26 accessible, fast-loading pages built from 24 reusable components. Staff update the content themselves while the design stays consistent, and the site is deployed on secure infrastructure.",
+        "There are five certificates and each one has its own page. The information you'd want to compare them on is in the exact same place on each page. I built all 26 pages in plain HTML first and then rebuilt them in WordPress with the identical stylesheets, so the staff can change the copy and images without having to touch the design at all. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Academy, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
