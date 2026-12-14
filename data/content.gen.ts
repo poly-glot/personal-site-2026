@@ -450,15 +450,19 @@ export const PROJECTS: WorkProject[] = [
     "order": 6,
     "name": "txtlocal",
     "tagline":
-      "Business texting on AWS Lambda, with a fake carrier so the demo costs nothing.",
+      "Business texting on AWS for small teams who pay per text in pounds, built so that a text goes out once and the balance is correct.",
     "summary":
-      "A business texting platform for a small team that sends texts to its customers and pays for each one in pounds. It has a console, a developer API and Stripe billing, and every message passes one send policy and one gateway, which runs a fake carrier on the live site. The worker claims each text before it calls AWS, so a retried job never sends it twice.",
+      "txtlocal is a texting platform for small teams. You send a text or a campaign, you answer the replies from a shared inbox and you pay per text from a balance in pounds. You can also send from your own code. It's on AWS Lambda and DynamoDB. The bulk of my work was around ensuring that a retried job would never send a text twice and that every change to the balance was counted exactly once.",
+    "story": {
+      "Audience":
+        "Made for small teams (a shop, a clinic front desk etc) who text their customers and pay per message.",
+      "Outcome":
+        "A shop signs up, gets £2 to try it with and sends its first texts out from the console. Later on their developer will then link that same account up to their own code via the API. Regardless of how it's sent out, a retried text only ever gets sent once and the balance is in whole micro-pounds.",
+    },
     "client": "My own product",
-    "delivered":
-      "Web console, developer API, signed webhooks, Stripe billing, four SMS modes, landing page",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Python",
       "FastAPI",
