@@ -35,12 +35,11 @@ const ON_SAVE_X = X + PAGE_W + ON_SAVE_GAP / 2;
 
 const REFUSAL_LINES = ["while a page uses it"];
 const REFUSAL_H = nodeHeight(REFUSAL_LINES);
-const DELETE_W = 164;
-const REFUSAL_W = 164;
-const REFUSAL_X = X + DELETE_W + S4;
+const OUTCOME_W = 173;
+const REFUSAL_X = BLOCK_X + BLOCK_W - OUTCOME_W;
+const RULE_X = (X + OUTCOME_W + REFUSAL_X) / 2;
 
-const CAPTION_Y = TOP + ROW_H + S4;
-const REFUSAL_TOP = CAPTION_Y + S2;
+const REFUSAL_TOP = TOP + ROW_H + S4;
 const REFUSAL_MIDDLE = REFUSAL_TOP + REFUSAL_H / 2;
 const HEIGHT = REFUSAL_TOP + REFUSAL_H + S3;
 
@@ -58,7 +57,7 @@ export default function BlockUsage() {
     >
       <Wire d={arrow(X + PAGE_W, INDEX_X, ROW_MIDDLE)} />
       <Wire d={arrow(INDEX_X + INDEX_W, BLOCK_X, ROW_MIDDLE)} />
-      <Wire d={arrow(X + DELETE_W, REFUSAL_X, REFUSAL_MIDDLE)} />
+      <Wire d={arrow(X + OUTCOME_W, REFUSAL_X, REFUSAL_MIDDLE)} />
 
       <Node
         h={ROW_H}
@@ -94,17 +93,17 @@ export default function BlockUsage() {
       />
 
       <Label
-        kind="caption"
+        anchor="middle"
         text="Rule and foreign key"
-        x={REFUSAL_X}
-        y={CAPTION_Y}
+        x={RULE_X}
+        y={REFUSAL_MIDDLE - S1}
       />
 
       <Node
         h={REFUSAL_H}
         lines={[]}
         title="Delete block 1"
-        w={DELETE_W}
+        w={OUTCOME_W}
         x={X}
         y={REFUSAL_TOP}
       />
@@ -112,7 +111,8 @@ export default function BlockUsage() {
         h={REFUSAL_H}
         lines={REFUSAL_LINES}
         title="Refused"
-        w={REFUSAL_W}
+        tone="ghost"
+        w={OUTCOME_W}
         x={REFUSAL_X}
         y={REFUSAL_TOP}
       />

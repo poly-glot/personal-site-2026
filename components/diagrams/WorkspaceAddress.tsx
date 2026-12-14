@@ -1,3 +1,4 @@
+import type { ChangeStep } from "@/src/types.ts";
 import {
   Label,
   Line,
@@ -30,15 +31,15 @@ const MIDDLEWARE_Y = REQUEST_Y + S4;
 const MIDDLEWARE_LINES = ["Reads the first part of the path"];
 const MIDDLEWARE_BOTTOM = MIDDLEWARE_Y + nodeHeight(MIDDLEWARE_LINES);
 
-const OUTCOMES = [
+const OUTCOMES: readonly ChangeStep[] = [
   { lines: ["404"], title: "No such shop" },
   { lines: ["403 on admin pages"], title: "Signed in, not a member" },
   {
-    lines: ["Every query in this request uses it"],
+    lines: ["Every query on the 19 tables uses it"],
     title: "Workspace set",
     tone: "focal",
   },
-] as const;
+];
 
 const OUTCOME_H = nodeHeight(OUTCOMES[0].lines);
 const OUTCOMES_Y = MIDDLEWARE_BOTTOM + S4;
@@ -90,7 +91,7 @@ export default function WorkspaceAddress() {
           key={outcome.title}
           lines={outcome.lines}
           title={outcome.title}
-          tone={"tone" in outcome ? outcome.tone : undefined}
+          tone={outcome.tone}
           w={OUTCOME_W}
           x={OUTCOME_X}
           y={OUTCOME_TOPS[index]}

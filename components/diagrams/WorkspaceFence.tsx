@@ -1,3 +1,4 @@
+import type { ChangeStep } from "@/src/types.ts";
 import {
   Chip,
   Label,
@@ -40,7 +41,7 @@ const FILTER_LINES = [
 const FILTER_Y = SOURCES_BOTTOM + S4;
 const FILTER_BOTTOM = FILTER_Y + nodeHeight(FILTER_LINES);
 
-const CHILDREN = [
+const CHILDREN: readonly ChangeStep[] = [
   { lines: ["Every shop's rows, side by side"], title: "19 tables" },
   {
     lines: ["Stops with an error"],
@@ -52,7 +53,7 @@ const CHILDREN = [
     title: "Another workspace's row",
     tone: "ghost",
   },
-] as const;
+];
 
 const CHILD_H = nodeHeight(CHILDREN[0].lines);
 const CHILDREN_Y = FILTER_BOTTOM + S4;
@@ -116,7 +117,7 @@ export default function WorkspaceFence() {
           key={child.title}
           lines={child.lines}
           title={child.title}
-          tone={"tone" in child ? child.tone : undefined}
+          tone={child.tone}
           w={CHILD_W}
           x={CHILD_X}
           y={CHILD_TOPS[index]}

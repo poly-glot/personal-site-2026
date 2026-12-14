@@ -3,6 +3,7 @@ import {
   Node,
   nodeHeight,
   Panel,
+  PANEL_W,
   S2,
   S3,
   S4,
@@ -15,20 +16,25 @@ const DESCRIPTION =
 
 const ARROW_GAP = 2;
 const X = S3;
-const FIRST_W = 131;
-const SECOND_W = 169;
-const THIRD_W = 112;
+const AVAILABLE_W = PANEL_W - S3 - X;
+const TEXT_WIDTHS = [100, 138, 79];
+const SLACK = (AVAILABLE_W - 2 * S4 - TEXT_WIDTHS.reduce((a, b) => a + b) -
+  TEXT_WIDTHS.length * S3) / TEXT_WIDTHS.length;
+const [FIRST_W, SECOND_W, THIRD_W] = TEXT_WIDTHS.map((text) =>
+  text + S3 + SLACK
+);
 const SECOND_X = X + FIRST_W + S4;
 const THIRD_X = SECOND_X + SECOND_W + S4;
 
 const CREATED_LINES = ["or updated"];
-const ROW_H = nodeHeight(CREATED_LINES);
+const NODE_H = nodeHeight([]);
+const CREATED_H = nodeHeight(CREATED_LINES);
 
 const FIRST_CAPTION_Y = S5 + S2;
 const FIRST_ROW = FIRST_CAPTION_Y + S2;
-const SECOND_CAPTION_Y = FIRST_ROW + ROW_H + S4;
+const SECOND_CAPTION_Y = FIRST_ROW + CREATED_H + S4;
 const SECOND_ROW = SECOND_CAPTION_Y + S2;
-const RESULT_Y = SECOND_ROW + ROW_H + S4;
+const RESULT_Y = SECOND_ROW + NODE_H + S4;
 const ASIDE_Y = RESULT_Y + S3;
 const HEIGHT = ASIDE_Y + S3;
 
@@ -38,13 +44,13 @@ function arrow(fromX: number, toX: number, y: number): string {
   return `M${fromX} ${y} L${toX - ARROW_GAP} ${y}`;
 }
 
-function wires(rowTop: number): string {
-  const middle = rowTop + ROW_H / 2;
+function arrows(rowTop: number): string[] {
+  const middle = rowTop + NODE_H / 2;
 
   return [
     arrow(X + FIRST_W, SECOND_X, middle),
     arrow(SECOND_X + SECOND_W, THIRD_X, middle),
-  ].join(" ");
+  ];
 }
 
 export default function ImportTwice() {
@@ -58,11 +64,15 @@ export default function ImportTwice() {
       <Label kind="caption" text="First import" x={X} y={FIRST_CAPTION_Y} />
       <Label kind="caption" text="Second import" x={X} y={SECOND_CAPTION_Y} />
 
-      <Wire d={wires(FIRST_ROW)} />
-      <Wire d={wires(SECOND_ROW)} />
+      {[FIRST_ROW, SECOND_ROW].flatMap(arrows).map((d) => (
+        <Wire
+          d={d}
+          key={d}
+        />
+      ))}
 
       <Node
-        h={ROW_H}
+        h={NODE_H}
         lines={[]}
         title="YAML files"
         w={FIRST_W}
@@ -70,7 +80,7 @@ export default function ImportTwice() {
         y={FIRST_ROW}
       />
       <Node
-        h={ROW_H}
+        h={NODE_H}
         lines={[]}
         title="Hash is new"
         w={SECOND_W}
@@ -78,7 +88,7 @@ export default function ImportTwice() {
         y={FIRST_ROW}
       />
       <Node
-        h={ROW_H}
+        h={CREATED_H}
         lines={CREATED_LINES}
         title="Created"
         w={THIRD_W}
@@ -87,7 +97,7 @@ export default function ImportTwice() {
       />
 
       <Node
-        h={ROW_H}
+        h={NODE_H}
         lines={[]}
         title="Same files"
         w={FIRST_W}
@@ -95,7 +105,7 @@ export default function ImportTwice() {
         y={SECOND_ROW}
       />
       <Node
-        h={ROW_H}
+        h={NODE_H}
         lines={[]}
         title="Hash matches"
         w={SECOND_W}
@@ -103,7 +113,7 @@ export default function ImportTwice() {
         y={SECOND_ROW}
       />
       <Node
-        h={ROW_H}
+        h={NODE_H}
         lines={[]}
         title="Skipped"
         tone="focal"
