@@ -578,7 +578,13 @@ export const PROJECTS: WorkProject[] = [
     "tagline":
       "A charity raffle where every ticket number is accounted for, even under a rush.",
     "summary":
-      "A raffle site for an imaginary UK charity, running in Stripe's test mode. Supporters pick £1 tickets, can add a donation with Gift Aid and pay by debit card, and the charity's staff run a recorded draw from a signed-in console. The decision worth reading is how it hands out each ticket number once, with no gaps, when payments arrive together.",
+      "A raffle site for an imaginary UK charity, running in Stripe's test mode. Supporters pick £1 tickets and pay by debit card, and the charity's staff run a recorded draw from a signed-in console.",
+    "story": {
+      "Audience":
+        "Supporters of a UK charity who buy £1 raffle tickets, and the staff who run the draw.",
+      "Outcome":
+        "Supporters pick up to 20 tickets, add a donation with Gift Aid and pay by debit card. Every ticket number goes out once with no gaps, even when payments land together, and the staff run a recorded draw from a signed-in console.",
+    },
     "client": "An imaginary charity",
     "delivered":
       "Supporter checkout, ticket ledger, recorded draw, admin console, scheduled checks, stress test",
@@ -902,13 +908,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 18,
     "name": "Outrun Extinction",
     "tagline":
-      "An imaginary charity run page that asks five questions, then shows your way in.",
+      "This is the charity run page I built for Outrun Extinction (a run that doesn't actually exist) so a visitor can answer five questions and be shown the way in that suits them.",
     "summary":
-      "Outrun Extinction 2027 is an imaginary charity run, 12 Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and rearranges itself around the answer, in the browser with no server behind it. The same build now hosts a second campaign, and automated accessibility checks have to pass before each deploy.",
+      "Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs from the same build.",
+    "story": {
+      "Audience":
+        "It's for people deciding whether to run, bring a team or just give, and for whoever sets up the next campaign.",
+      "Outcome":
+        "Five questions lead a visitor to one of three ways in, and nothing they answer is kept. It's in English and German, and a second campaign runs from the same build. Lighthouse gives it 96 on a phone and 100 on a desktop, and 16 accessibility audits and 12 journeys run before every deploy. It's a static site on Firebase Hosting and GitHub deploys it.",
+    },
     "client": "Outrun Extinction, an imaginary brand",
-    "delivered":
-      "Campaign site in English and German, five-question quiz, second campaign on the same build, accessibility checks in CI",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
     "stack": [
@@ -972,14 +981,14 @@ export const PROJECTS: WorkProject[] = [
     "order": 20,
     "name": "Crea8ive Design",
     "tagline":
-      "A logo studio from 2007, with a website that sold online and eight remote designers behind it.",
+      "This is the website I built in 2007 for Crea8ive Design, a logo studio that sold logos online to small businesses with eight designers working remotely behind it, and it's still online today.",
     "summary":
-      "Crea8ive Design was a logo studio, run as a partnership from 2007, that sold logos online to small businesses. I built its website and hired and ran a team of eight designers, who delivered more than 10,000 projects by 2011, and the site is still online as it was.",
+      "Crea8ive Design was a logo studio, run as a partnership from 2007, that sold logos online to small businesses. I built its website and hired and ran a team of eight designers, and the site is still online as it was.",
     "story": {
       "Audience":
-        "Small businesses around the world, buying a logo online from designers they had never met.",
+        "It's for small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.",
       "Outcome":
-        "Packages with the price shown up front, from $99, sold by a 52-page site that showed the work, set out every step of an order and had a page written for each of 23 search phrases. Eight designers working remotely delivered more than 10,000 projects from 2007 to 2011, and a lead designer reviewed the concepts before any customer saw them. The site is still online with its original code, now saved as plain pages.",
+        "Packages with the price shown up front, from $99, on a 52-page site that showed the work and set out every step of an order. 23 of the pages were each written for one search phrase. Eight designers working remotely delivered more than 10,000 projects from 2007 to 2011, and the site is still online with its original code, now saved as plain pages on Firebase.",
     },
     "client": "Crea8ive Design, a partnership",
     "layout": "chapters",
@@ -1007,12 +1016,17 @@ export const PROJECTS: WorkProject[] = [
     "order": 21,
     "name": "Elite Care Homes",
     "tagline":
-      "A care home's website for families choosing care, built for phones in 2014.",
+      "I built the website for Elite Care Homes, a care home in Birmingham, in 2014 so that a family choosing care for someone they love could read about it on a phone.",
     "summary":
-      "Elite Care Homes runs residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website was for families making one of the hardest decisions they face. It explained the care in plain words, showed the home, turned the company's values into its colours, and worked on any screen when responsive design was still new.",
+      "Elite Care Homes runs residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website is 12 plain HTML pages with no CMS that rearrange themselves for a phone.",
+    "story": {
+      "Audience":
+        "It's for the parents and relatives choosing a care home, and for the social workers and local authorities who help them.",
+      "Outcome":
+        "There are 12 pages that explain the care, show the home and say what the company believes in. On a phone the menu folds into one button and the phone number is a link you can tap to call. There's no CMS and no library, and the files are on Firebase Hosting.",
+    },
     "client": "Elite Care Homes Ltd",
-    "delivered": "Website, 13 pages, responsive layout, cookie policy",
-    "role": "Lead developer",
+    "kind": "study",
     "layout": "chapters",
     "stack": [
       "HTML5",

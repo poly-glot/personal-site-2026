@@ -2,11 +2,12 @@
 id: outrun
 order: 18
 name: Outrun Extinction
-tagline: An imaginary charity run page that asks five questions, then shows your way in.
-summary: Outrun Extinction 2027 is an imaginary charity run, 12 Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and rearranges itself around the answer, in the browser with no server behind it. The same build now hosts a second campaign, and automated accessibility checks have to pass before each deploy.
+tagline: This is the charity run page I built for Outrun Extinction (a run that doesn't actually exist) so a visitor can answer five questions and be shown the way in that suits them.
+summary: Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs from the same build.
+story:
+  Audience: It's for people deciding whether to run, bring a team or just give, and for whoever sets up the next campaign.
+  Outcome: "Five questions lead a visitor to one of three ways in, and nothing they answer is kept. It's in English and German, and a second campaign runs from the same build. Lighthouse gives it 96 on a phone and 100 on a desktop, and 16 accessibility audits and 12 journeys run before every deploy. It's a static site on Firebase Hosting and GitHub deploys it."
 client: Outrun Extinction, an imaginary brand
-delivered: Campaign site in English and German, five-question quiz, second campaign on the same build, accessibility checks in CI
-role: System author
 kind: study
 layout: chapters
 stack:
@@ -28,102 +29,308 @@ tone: "linear-gradient(135deg, #ffcd1122, #ffffff05)"
 cover: /img/work/outrun.webp
 ---
 
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import ScreenGrid from "@/components/story/ScreenGrid.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import GoLive from "@/components/diagrams/GoLive.tsx";
+import OutrunSiteMap from "@/components/diagrams/OutrunSiteMap.tsx";
+import PageStacks from "@/components/diagrams/PageStacks.tsx";
+import Scorecard from "@/components/diagrams/Scorecard.tsx";
 import VisitorPath from "@/components/diagrams/VisitorPath.tsx";
 
 <Study>
 
-<Chapter label="The visitor" title="One page for three kinds of supporter." lede="Outrun Extinction 2027 is an imaginary charity run: 12 Sunday mornings across the UK, raising money for cheetahs. There is no real charity behind it, and no money changes hands. Some visitors want to run, some will bring a team and some would rather give, so the page had to find the right way in for each of them.">
-<Rows>
-  <Row title="Run on my own">Solo is 'one entry, one distance, your own pace': a 5K or a 10K on one morning, £20 to enter.</Row>
-  <Row title="Bring my team">Coalition is a team of three or more, 'a workplace, a club, a classroom, a family', at £15 each.</Row>
-  <Row title="Back a runner instead">Guardian is for people who would rather back a runner, sponsor a dog, give monthly or marshal on the day, from £5 a month.</Row>
-  <Row title="Use it however I browse">By keyboard, with a screen reader, on a phone, or with motion turned off. The page asks the public to register and give, so the README counts it as a service under the Equality Act 2010, the UK law on disabled people's access to services.</Row>
-</Rows>
-</Chapter>
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "Content architecture"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "The site"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "Components"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "The quiz"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "Accessibility and speed"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "Going live"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The page" title="One long page in two languages." lede="Every visitor starts on the same long page, in English or German, with a separate page of cities and dates. The prices, dates and cities belong to the mock campaign, and the photos and clips are Pixabay stock.">
-<Figures numbered bleed>
-  <Figure src="/img/work/outrun/welcome.webp" w={1600} h={1000} alt="A seated cheetah on a mound in long grass beside the heading SPEED WON'T SAVE THEM and body text beginning Nought to sixty in three seconds." title="Welcome">The case for the run in one paragraph, ending 'Come and run with them.' The word 'more' appears three times, and its underline draws as you scroll.</Figure>
-  <Figure src="/img/work/outrun/strength.webp" w={1600} h={1000} alt="Three yellow rings reading -91%, -85% and -80%, and the counters 7100, 50 and 300 under the caption COUNTING DOWN." title="Strength in numbers">The rings and counters fill as you scroll, with the figures the page cites. A screen reader hears the final value, never the digits on their way up.</Figure>
-  <Figure src="/img/work/outrun/miles.webp" w={1600} h={1000} alt="Two cheetah cubs and an adult on a mound beside the heading WHERE YOUR MILES GO and four facts: guardian dogs, GPS collars, community scouts and the cub safe house." title="Where your miles go">Scrolling plays a clip of the cubs while four facts say where the money would go.</Figure>
-  <Figure src="/img/work/outrun/roadshow.webp" w={1600} h={1000} alt="The heading Outrun Extinction 2027 beside a list of cities and dates grouped under England, Scotland, Wales and Northern Ireland." title="Cities and dates">Register in the header opens this list over the page: 12 cities in 4 nations. Each city links to a placeholder address, so there is no real sign-up.</Figure>
-</Figures>
-</Chapter>
+<Scene num="01" label="The brief" title="A visitor answers five questions and the page shows the way in that suits them." side="right" bleed enlargeable={false} visual={<LaptopScene address="outrun.junaid.guru" label="A laptop showing the Outrun Extinction home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Outrun Extinction home page", note: "", src: "/img/work/outrun/board/home.webp" }]} />}>
 
-<Chapter label="The quiz" title="Five answers decide what the page shows." lede="Before picking a city, a visitor needs a way in, and Solo, Coalition and Guardian differ in distance, cost and where the money goes. Rather than ask them to compare all three, the page asks five short questions, picks one and rearranges the sections below around it, in the browser with nothing saved.">
-<VisitorPath />
-<Figures>
-  <Figure src="/img/work/outrun/quiz.webp" phone="/img/work/outrun/quiz-phone.webp" phoneAlt="The quiz on a phone, with the first question's three options in a grid and the second question greyed out." w={1600} h={1000} alt="Five answered questions beside a panel reading WE RECOMMEND, with a COALITION ribbon over a photograph of two cheetahs." title="Which works best for you?">Each question opens once you answer the one before. A runner who brings their club and wants a team total gets Coalition.</Figure>
-  <Figure src="/img/work/outrun/ways.webp" w={1600} h={1000} alt="A bar of three options with COALITION selected, and AT A GLANCE rows for distance, time, entry, target and where the money goes." title="Three ways in">The bar follows the quiz, and a visitor can still press another option. The rows and the cards below change with it.</Figure>
-</Figures>
-<Facts>
-  <Fact k="The rule">A 19-line file in the campaign's own folder. Guardian if any answer points to giving instead of running ('I'd rather cheer than run', 'Money' or 'Five minutes a month'), then Coalition if the visitor brings others or wants a team total, then Solo. Three tests pin that order.</Fact>
-  <Fact k="One value">Each click works out the recommendation again and selects it.</Fact>
-  <Fact k="Screen readers">Each answer is a toggle button that reports whether it is pressed. The page announces the recommendation to screen readers when it changes, without cutting in on what they are reading.</Fact>
-  <Fact k="Nothing kept">The answers live in the page's memory. There is no cookie, no analytics and no server to send them to, so a reload starts the quiz again.</Fact>
-</Facts>
-</Chapter>
+Outrun Extinction isn't a real charity. I made it up, though a real one could use a page like this. The run is twelve Sunday mornings across the UK, raising money for cheetahs, and there are three ways in. Run alone. Bring a team of three or more. Or back a runner and not run at all. The page asks five questions and tells you which one fits you, and it doesn't keep your answers. The cities, the dates and the prices are all invented, and the photos and clips come from Pixabay.
 
-<Chapter label="Many campaigns" title="One build, ready for the next campaign." lede="The quiz rule sits in a campaign folder because the build holds more than one campaign. The first commit was a single site. Eleven hours later each address named a campaign, then a language, then a page (/outrun/en/roadshow), and a second campaign, Paws & Pace, went in with the same commit to prove the split.">
-<Figures>
-  <Figure src="/img/work/outrun.webp" w={1600} h={988} alt="The heading OUTRUN EXTINCTION over a running cheetah, with a black header holding PLAY MOTION, DE | EN and a yellow REGISTER button." title="Outrun Extinction">The founding campaign, in English and German, with the cities behind Register.</Figure>
-  <Figure src="/img/work/outrun/pace.webp" w={1600} h={1000} alt="The heading PAWS & PACE over a running cheetah, with a paw-print logo in the header and no language switcher or Register button." title="Paws & Pace">The second campaign. It has one language, so the switcher hides, and no cities page, so Register doesn't render.</Figure>
-</Figures>
-<Facts>
-  <Fact k="A campaign">A folder of copy, settings and a media list, plus an optional folder for the code it owns: a logo, a font, a quiz rule and a theme.</Fact>
-  <Fact k="Languages">Each language is a folder. A new one brings its own routes, hreflang links (the tags that point search engines at a translation) and pages in the accessibility checks, with no code change.</Fact>
-  <Fact k="Registry">Each campaign's settings sit in a registry, a short list in the code. A campaign folder missing from it fails the build, and the error says where to add it.</Fact>
-  <Fact k="Parallel builds">Next.js builds the pages in parallel, so each page keeps its own record of its campaign in React's `cache()`. One shared variable would let one page pick up another's campaign.</Fact>
-  <Fact k="Boundaries">A lint rule stops campaign code importing the app's internals, so a campaign plugs in through the registry alone.</Fact>
-  <Fact k="Paws & Pace">10 files of its own, plus its registry entries. Its brand colour is two CSS custom properties, and it brings its own font and quiz rule and renames the options Stride, Pack and Patron.</Fact>
-</Facts>
-</Chapter>
+I built it in September 2026 with [Next.js](https://github.com/poly-glot/outrun/tree/3732e4d/src). Every page is MDX, and the [code's on GitHub](https://github.com/poly-glot/outrun/tree/3732e4d). That's the home page in the picture, and the plan of the whole site is just below.
 
-<Chapter label="The checks" title="Each rule names the check that catches it." lede="Each new campaign or language adds pages that must meet WCAG 2.2 AA, the web's accessibility guidelines: 8 pages so far. The rulebook, CLAUDE.md, written for people and for coding agents, names the check that catches each rule. The build server runs the automated ones and won't deploy past a failure.">
-<List>
-  <Item title="Types, lint and tests on each commit.">`npm run check` runs in the repository's pre-commit hook and again on the build server. Lint, an automatic code checker, treats its accessibility rules as errors. Tests fail on a screen-reader label typed into the code instead of taken from the translations, a stylesheet that hides the focus outline, a font size in pixels, a skipped heading level, or section ids that differ between languages.</Item>
-  <Item title="16 browser audits.">axe-core, an automated accessibility scanner, opens each of the 8 pages at a desktop and a phone width, scrolls through it, and fails the run on any serious or critical problem. A scanner finds only what a machine can measure, which is part of WCAG.</Item>
-  <Item title="12 journeys.">Scripted visits click, press keys and measure the page, most of them on the two English home pages: text spacing raised to the WCAG overrides with no text spilling out of its section, contrast read from the pixels behind the hero heading, and no control hidden under another. That last one exists because the logo once covered the motion button at 390px, and axe missed it.</Item>
-  <Item title="One check stays manual.">The rulebook's definition of done includes a five-minute pass by keyboard and with VoiceOver, Apple's screen reader, with no script behind it.</Item>
-</List>
-<Facts>
-  <Fact k="One switch">Motion is one of those rules. Every animation and scroll effect reads one flag, `motionPaused`, so one setting stops them all.</Fact>
-  <Fact k="System first">The flag follows the reduce-motion setting in the visitor's operating system, live. The Play motion and Stop motion button in the header overrides it until that setting changes.</Fact>
-  <Fact k="Paused">Counters and reveals show their finished state, and on a desktop the sticky cub scene shrinks from three screens of scrolling to one still screen.</Fact>
-  <Fact k="Tested">4 unit tests cover the switch, including a stored choice that expires when the system setting changes. The `motionControl` journey presses the header button and checks the page pauses and resumes.</Fact>
-</Facts>
-</Chapter>
+</Scene>
 
-<Chapter label="The limits" title="Where it stops today." lede="The checks cover the page a visitor sees. The campaign behind it stops at the sign-up, and the README, the rulebook and the published accessibility statement list most of these gaps themselves.">
-<List>
-  <Item title="It stops at the sign-up.">Each city links to a placeholder address, and Privacy, Terms and Contact in the footer are plain text. There is no registration, payment or fundraising page, although the copy describes them. To run it for real, I would put a sign-up service behind the city links.</Item>
-  <Item title="The opening video is heavy.">The desktop hero clip in AV1, a newer video format, is more than 9 MB. A phone that can't play AV1 downloads a portrait file of more than 7 MB. Each image slot holds one file, sized for the largest screen that shows it, so a phone downloads the desktop picture. The rulebook names the fix for images, a build step that writes smaller sizes, and I would encode smaller clips.</Item>
-  <Item title="The statement lists its own gaps.">Gallery photos have no descriptions, copy over the hero photo may fall short of 4.5:1 contrast in some viewports, and the feature videos rely on YouTube's captions. I haven't yet checked the 320px width that 400% zoom produces.</Item>
-</List>
-</Chapter>
+<Scene num="02" label="Content architecture" title="Eight pages in two campaigns, and each home page is one long scroll." side="left" visual={<OutrunSiteMap />}>
 
-<Chapter label="The outcome" title="What carried forward." lede="Three lessons from the build, and figures you can check in the repository.">
-<Split>
-<List>
-  <Item title="Let one answer drive the page.">Five questions reduce to one value, and the sections below the quiz read it, so a visitor reads about one way in rather than comparing three.</Item>
-  <Item title="Add the second campaign early.">Building Paws & Pace on the first day showed which parts belong to a campaign and which to the platform. The campaign's share came to 10 files.</Item>
-  <Item title="Tie each rule to a check.">When a rule names an automated check, breaking it stops the deploy, so the rulebook stays true as the page changes.</Item>
-</List>
-<Facts>
-  <Fact k="Campaigns">2, on one build</Fact>
-  <Fact k="Second campaign">10 files</Fact>
-  <Fact k="Before each deploy">16 axe audits and 12 journeys</Fact>
-  <Fact k="Back end">None</Fact>
-  <Fact k="Source">[github.com/poly-glot/outrun](https://github.com/poly-glot/outrun)</Fact>
-</Facts>
-</Split>
+Eight pages, all told. The Outrun Extinction home page is one long scroll, eleven sections, and the Menu button in the header lists them. It links to two others. Press Register and the cities list opens, and the footer has the accessibility statement. German is a copy of those three, with a DE and EN switch in the header to hop between them. Paws & Pace is the odd one out. It's a second campaign on the same build, with its own home page and accessibility statement but no cities page, so no Register button.
+
+Follow the blue line and you've got one route down the page, with stickers saying what's happening at each stop. The pages come next.
+
+</Scene>
+
+<Scene num="03" label="The site" title="Four pages, because the German ones look the same as the English." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Outrun Extinction site" screens={[
+  {
+    "alt": "The Outrun Extinction home page from top to bottom: a cheetah running through long grass under the heading Outrun Extinction, Speed won't save them on black, three yellow rings of figures, a close portrait of a cheetah beside Get on the start line, cubs beside Where your miles go, the five questions, the three ways in, three rows of cheetah cards, a photo gallery and the footer.",
+    "h": 6845,
+    "src": "/img/work/outrun/pages/home.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Paws & Pace home page from top to bottom: a cheetah running under the heading Paws & Pace, The slowest way to save the fastest on black, three teal rings of figures, First Saturday, nine sharp, the three questions of Find your fit, the three fits, On the morning, a photo gallery and the footer.",
+    "h": 5015,
+    "src": "/img/work/outrun/pages/pace.webp",
+    "w": 960
+  },
+  {
+    "alt": "The cities list: Outrun Extinction 2027 in yellow on black beside twelve cities and their dates, grouped under England, Scotland, Wales and Northern Ireland, above the footer.",
+    "h": 811,
+    "src": "/img/work/outrun/pages/cities.webp",
+    "w": 960
+  },
+  {
+    "alt": "The accessibility statement: headings for how accessible the site is, its known limitations, feedback, enforcement and technical information, above the footer.",
+    "h": 1338,
+    "src": "/img/work/outrun/pages/accessibility.webp",
+    "w": 960
+  }
+]} />}>
+
+Four of them, then. First, the Outrun Extinction home page from top to bottom. Next to it, the Paws & Pace home page, which is the same layout in teal with different words. Then the cities list, which opens over the page when you press Register, and the accessibility statement. I turned motion off for the pictures, so the counters and the cub scene sit where they finish. Click any of them for the whole page.
+
+</Scene>
+
+<Scene num="04" label="Components" title="The two home pages are built from the same nine components." side="left" visual={<PageStacks title="Home page sections" description="Two stacks of sections. The Outrun Extinction home page runs hero, welcome, strength, roadshow, raising, decision, technical, features three times and media. The Paws and Pace home page runs the same nine, with features once. The decision section, which is the quiz, is marked in both." heading="Two home pages, one set of sections" focal="decision" pages={[
+  {
+    "name": "Outrun Extinction",
+    "components": [
+      "hero",
+      "welcome",
+      "strength",
+      "roadshow",
+      "raising",
+      "decision",
+      "technical",
+      "features x3",
+      "media"
+    ]
+  },
+  {
+    "name": "Paws & Pace",
+    "components": [
+      "hero",
+      "welcome",
+      "strength",
+      "roadshow",
+      "raising",
+      "decision",
+      "technical",
+      "features",
+      "media"
+    ]
+  }
+]} />}>
+
+A home page is a stack of components, and its MDX file just names them. The [Outrun Extinction page](https://github.com/poly-glot/outrun/blob/3732e4d/content/outrun/en/index.mdx) starts with Hero, Welcome and Strength. The [Paws & Pace page](https://github.com/poly-glot/outrun/blob/3732e4d/content/pace/en/index.mdx) uses the same nine [components](https://github.com/poly-glot/outrun/blob/3732e4d/src/mdx-components.tsx) and fills them with its own words. Features turns up three times on the Outrun page, as On the day, In your kit bag and Know your cheetah, and once on Pace. Decision is the quiz, and each campaign brings its own rule.
+
+The rule is the interesting bit, so that's next.
+
+</Scene>
+
+<Scene num="05" label="The quiz" title="Five answers turn into one value and the rest of the page reads it." side="right" visual={<VisitorPath />}>
+
+A question stays shut until you've answered the one before it. Every press re-works the recommendation from everything you've picked so far, which means it can change after the very first click. The rule itself is [19 lines](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/outrun/recommendation.ts) in the campaign's own folder. Would you rather cheer than run, give money, or only spare five minutes a month? Guardian. Bringing mates, a club or the family, or after a team total to watch climb? Coalition. Everybody else is Solo. [Three tests](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/outrun/recommendation.test.ts) hold that order in place.
+
+That one value picks the photo in the We recommend panel, the rows under Three ways in and the cards in each feature section. Nothing is saved. No cookie, no analytics, no server, so reloading starts you over. Each answer is [a button that says whether it's pressed](https://github.com/poly-glot/outrun/blob/3732e4d/src/sections/Decision/QuestionRow.tsx#L33), and a screen reader [hears the new recommendation](https://github.com/poly-glot/outrun/blob/3732e4d/src/sections/Decision/RecommendInfo.tsx#L14). I answered all five questions with Tab and Enter alone and it worked.
+
+It all happens in the browser, so speed is next.
+
+</Scene>
+
+<Scene num="06" label="Accessibility and speed" title="A phone shows the page in 2.6 seconds, and axe finds nothing on any of the eight pages." side="left" enlargeable={false} visual={<Scorecard compact
+  runs={[
+    {
+      label: "Mobile",
+      scores: [
+        { label: "Performance", value: 96 },
+        { label: "Accessibility", value: 96 },
+        { label: "Best practices", value: 96 },
+        { label: "SEO", value: 100 },
+      ],
+      metrics: [
+        { label: "Largest content shown", value: "2.6 s" },
+        { label: "Blocking time", value: "110 ms" },
+        { label: "Layout shift", value: "0" },
+        { label: "Page weight", value: "3921 KiB" },
+      ],
+    },
+    {
+      label: "Desktop",
+      scores: [
+        { label: "Performance", value: 100 },
+        { label: "Accessibility", value: 96 },
+        { label: "Best practices", value: 96 },
+        { label: "SEO", value: 100 },
+      ],
+      metrics: [
+        { label: "Largest content shown", value: "0.7 s" },
+        { label: "Blocking time", value: "0 ms" },
+        { label: "Layout shift", value: "0" },
+        { label: "Page weight", value: "8816 KiB" },
+      ],
+    },
+  ]}
+  checksLabel="Checked by hand"
+  checks={[
+    { label: "axe, 8 pages, 2 widths", value: "Nothing found" },
+    { label: "Answers from a keyboard", value: "Yes" },
+    { label: "Cookies set", value: "None" },
+  ]}
+  source="Lighthouse 12.8 on the live Outrun Extinction home page, 14 December 2026: the middle of three runs."
+/>}>
+
+On a desktop the biggest thing on screen shows after 0.7 seconds. On a phone it takes 2.6. The page is about 3,900 KiB on a phone and 8,800 KiB on a desktop, and most of that is video.
+
+Lighthouse gives accessibility 96 on both, and the culprit is the labels and figures under At a glance. It looks at them mid-fade, at a tenth of their final strength, and pale grey on white fails. Scroll to them first and [axe](https://github.com/dequelabs/axe-core) finds nothing on any of the eight pages, desktop or phone. Those audits run before every deploy.
+
+</Scene>
+
+<Scene num="07" label="Going live" title="Changing the words means changing an MDX file, and GitHub audits it before it goes live." side="right" visual={<GoLive title="Going live" description="Two columns. When I change the words, I edit an MDX file in the repository, GitHub runs the checks, builds the site and runs the accessibility audits against it, and then Firebase Hosting serves the new pages. When I add a photo or a clip, one script copies the files to a storage bucket, a second script lists each folder's images in the repository, and the pages load the files from the bucket." heading="Two ways a change goes live" columns={[
+  {
+    "caption": "I change the words",
+    "steps": [
+      {
+        "title": "MDX file",
+        "lines": [
+          "I edit the page's text",
+          "in the repository"
+        ]
+      },
+      {
+        "title": "GitHub",
+        "lines": [
+          "Checks and builds it,",
+          "then audits the pages"
+        ],
+        "focal": true
+      },
+      {
+        "title": "Hosting",
+        "lines": [
+          "The new pages",
+          "go live"
+        ]
+      }
+    ]
+  },
+  {
+    "caption": "I add a photo or a clip",
+    "steps": [
+      {
+        "title": "Upload",
+        "lines": [
+          "One script copies the",
+          "files to a bucket"
+        ]
+      },
+      {
+        "title": "Manifest",
+        "lines": [
+          "A second script lists",
+          "each folder's images"
+        ]
+      },
+      {
+        "title": "Pages",
+        "lines": [
+          "They load the files",
+          "from the bucket"
+        ],
+        "focal": true
+      }
+    ]
+  }
+]} />}>
+
+Every page is a plain file that Next.js builds ahead of time, so changing the words means editing an MDX file and deploying. The [pre-commit hook](https://github.com/poly-glot/outrun/blob/3732e4d/.githooks/pre-commit#L5-L7) runs the checks before I can commit. On a push GitHub [runs them again and builds the site](https://github.com/poly-glot/outrun/blob/3732e4d/.github/workflows/deploy.yml#L18-L20), [serves it and runs the accessibility audits](https://github.com/poly-glot/outrun/blob/3732e4d/.github/workflows/deploy.yml#L22-L27) against it. If one fails, nothing deploys. On the main branch the [last step sends the build to Firebase Hosting](https://github.com/poly-glot/outrun/blob/3732e4d/.github/workflows/deploy.yml#L35-L39). The one check without a script is a five minute pass with the keyboard and VoiceOver.
+
+Photos and clips take a different route. They sit in [a storage bucket](https://github.com/poly-glot/outrun/blob/3732e4d/content/outrun/campaign.config.ts#L7) the pages load from, and Hosting [ignores the media folder](https://github.com/poly-glot/outrun/blob/3732e4d/firebase.json#L22), so a deploy only carries pages. I've listed the gaps I left at the end.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="08" label="What remains open" title="On Paws & Pace the Find your Saturday button opens an empty window, and the sign-up goes nowhere." side="left">
+
+On Paws & Pace the Find your Saturday button opens an empty window. It runs the same code as Register on Outrun Extinction, which fills that window with the cities list. Pace has no cities page, so there's nothing to fill it with. Either the button goes or it gets a page to open.
+
+There's no real sign-up either. Every city links to a placeholder on example.com, and Privacy, Terms and Contact in the footer are plain text. Nothing exists for registration, payment or fundraising, even though the copy mentions them. To run this properly I'd put a sign-up service behind the city links.
+
+The hero video is heavy too. It's 9.2 MB on a desktop, and a phone that can't play AV1 (a newer video format) gets a 7.3 MB portrait clip. The README says how to [re-encode a clip](https://github.com/poly-glot/outrun/blob/3732e4d/README.MD#L92), so I'd make them smaller. The accessibility statement owns up to more gaps. The gallery photos have no descriptions, the text over the hero photo may fall short of 4.5:1 contrast in some windows, and the feature videos lean on YouTube's captions.
+
+</Scene>
+
+<Scene num="09" label="What I learned" title="Adding a second campaign on the first day showed me what belonged to a campaign." side="left">
+
+I built Outrun Extinction as one site. About eleven hours after the first commit I [split it so each address names a campaign](https://github.com/poly-glot/outrun/commit/8029346), and added Paws & Pace in the same commit. That showed me what belonged to a campaign and what belonged to the site. Paws & Pace came to 10 files of its own, and a lint rule stops campaign code reaching into the site's internals. Had I waited for a third campaign, I'd have been pulling the first apart to find the boundary.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="Where Outrun Extinction stands" unnumbered>
+
+<div>
+
+What I'd do is take the empty button off Paws & Pace, put a sign-up service behind the city links and encode smaller clips for the hero.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>Answer the five questions and see which way in the page picks for you.</ClosingCopy>
+  <ClosingCopy>Answer the five questions and see which way in the page picks for you. Then open Paws & Pace, which asks three questions of its own.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://outrun.junaid.guru/outrun/en" external>Open Outrun Extinction <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://outrun.junaid.guru/pace/en" external>Open Paws & Pace <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/outrun" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 
