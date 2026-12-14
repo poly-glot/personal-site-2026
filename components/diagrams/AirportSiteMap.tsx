@@ -86,7 +86,7 @@ const BAND_INSET = 22;
 const BAND_X = HOME_X + BAND_INSET;
 const BAND_W = HOME_W - 2 * BAND_INSET;
 const BAND_R = BAND_X + BAND_W;
-const BANDS_TOP = 78;
+const BANDS_TOP = 90;
 const BAND_LABEL = 27;
 const SECTION_H = S4 + S1;
 const ROW = TOKEN + S1;
@@ -119,7 +119,7 @@ const SECTIONS: readonly HomeSection[] = [
   },
   {
     busX: BUS_NEAR,
-    gap: S4,
+    gap: S5,
     links: [LIVE_FLIGHTS],
     name: "Live flights",
     owned: [LIVE_FLIGHTS],
@@ -133,7 +133,7 @@ const SECTIONS: readonly HomeSection[] = [
   },
   {
     busX: BUS_MID,
-    gap: S3,
+    gap: S4,
     links: [AIRLINES, DESTINATION_GUIDES],
     name: "Where we fly",
     owned: [AIRLINES, DESTINATION_GUIDES],
@@ -162,7 +162,7 @@ const SECTIONS: readonly HomeSection[] = [
   },
   {
     busX: BUS_FAR,
-    gap: S4,
+    gap: S5,
     links: [AT_THE_AIRPORT, SECURITY, EAT_AND_DRINK, BAGGAGE],
     name: "At the airport",
     owned: [AT_THE_AIRPORT, SECURITY, EAT_AND_DRINK],
@@ -242,12 +242,10 @@ const PAGE_Y: Record<string, number> = Object.fromEntries(
   ),
 );
 
-const BOTTOM_TOP = HOME_BOTTOM + S3;
+const BOTTOM_TOP = HOME_BOTTOM + S4;
 const LEGAL_X = HOME_X;
-const LEGAL_PER_ROW = 2;
-const LEGAL_W = (HOME_W - S1) / LEGAL_PER_ROW;
-const LEGAL_ROWS = Math.ceil(LEGAL_PAGES.length / LEGAL_PER_ROW);
-const BOTTOM_CAPTION = BOTTOM_TOP + listHeight(LEGAL_ROWS) + CAPTION_DROP;
+const BOTTOM_CAPTION = BOTTOM_TOP + listHeight(LEGAL_PAGES.length) +
+  CAPTION_DROP;
 const HEIGHT = BOTTOM_CAPTION + S3;
 
 const ABOUT_CLUSTER: Cluster = {
@@ -500,9 +498,9 @@ function LegalPages() {
           key={name}
           plain
           text={name}
-          w={LEGAL_W}
-          x={LEGAL_X + (index % LEGAL_PER_ROW) * (LEGAL_W + S1)}
-          y={rowY(BOTTOM_TOP, Math.floor(index / LEGAL_PER_ROW))}
+          w={CHIP_W}
+          x={LEGAL_X}
+          y={rowY(BOTTOM_TOP, index)}
         />
       ))}
       <Label

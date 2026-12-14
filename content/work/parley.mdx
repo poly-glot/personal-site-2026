@@ -89,7 +89,7 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   }
 ]} />
 
-<Scene num="01" label="The brief" title="People caught up in an international story want to see what an agency has done before." side="left" bleed enlargeable={false} visual={<LaptopScene address="parley.junaid.guru" label="A laptop showing the Parley home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Parley home page", note: "", src: "/img/work/parley/home.webp" }]} />}>
+<Scene num="01" label="The brief" title="People caught up in an international story want to see what an agency has done before." side="right" bleed enlargeable={false} visual={<LaptopScene address="parley.junaid.guru" label="A laptop showing the Parley home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Parley home page", note: "", src: "/img/work/parley/home.webp" }]} />}>
 
 Parley is all invented, though if it were real it would be a very small agency in London that foundations, family businesses and campaigners would go to when there was an international story about them and that law firms would send their clients to. Eleanor Marsh started it in 2019 (she's also made up) and there are six of them. The work is all filed under one of five regions. All the people and all the clients are made up.
 
@@ -97,7 +97,7 @@ I built it from a static site that I'd already made. The [entire theme](https://
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Our Work has one case study for each of the five regions Parley covers." side="left" wide enlargeable={false} visual={<ParleySiteMap />}>
+<Scene num="02" label="Content architecture" title="Our Work has one case study for each of the five regions Parley covers." side="left" visual={<ParleySiteMap />}>
 
 I pulled all 45 pages out onto a site map before I built any of them. The top menu has six links: About, Services, Our Work, Team, Dispatches and Contact. Dispatches is what Parley refers to as their articles. Our Work is the largest section of the map and contains the five regions (Latin America, Africa, Europe, the Middle East and Asia) with a case study for each region, the case study being led by the coordinates of a city in that region. The blue line is one route a client could take from Our Work through to the Latin America case study and then on to Contact.
 

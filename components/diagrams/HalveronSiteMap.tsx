@@ -8,6 +8,7 @@ import {
   S2,
   S3,
   S4,
+  S5,
   Sticker,
   Wire,
   Zone,
@@ -121,19 +122,19 @@ const ZONE_H = 2 * ZONE_PAD + ARTICLE_ROWS * TOKEN + (ARTICLE_ROWS - 1) * S1;
 const OTHER_PER_ROW = 3;
 const OTHER_W = (2 * PAGE_W + S3 - (OTHER_PER_ROW - 1) * S1) / OTHER_PER_ROW;
 
-const HOME_Y = S2;
+const HOME_Y = S3;
 const HOME_BOTTOM = HOME_Y + PAGE_H;
-const FIRST_BUS = HOME_BOTTOM + S2;
-const FIRST_Y = FIRST_BUS + S4;
+const FIRST_BUS = HOME_BOTTOM + S3;
+const FIRST_Y = FIRST_BUS + S5;
 const FIRST_BOTTOM = FIRST_Y + PAGE_H;
-const FIRST_LISTS = FIRST_BOTTOM + S2;
-const FIRST_CAPTION = rowBottom(FIRST_LISTS, CAPABILITY_NAMES.length) + S3;
-const SECOND_BUS = FIRST_CAPTION + S2;
-const SECOND_Y = SECOND_BUS + S4;
+const FIRST_LISTS = FIRST_BOTTOM + S3;
+const FIRST_CAPTION = rowBottom(FIRST_LISTS, CAPABILITY_NAMES.length) + S4;
+const SECOND_BUS = FIRST_CAPTION + S3;
+const SECOND_Y = SECOND_BUS + S5;
 const SECOND_BOTTOM = SECOND_Y + PAGE_H;
-const SECOND_LISTS = SECOND_BOTTOM + S2;
-const SECOND_CAPTION = rowBottom(SECOND_LISTS, COURSE_NAMES.length + 1) + S3;
-const HEIGHT = SECOND_CAPTION + S2;
+const SECOND_LISTS = SECOND_BOTTOM + S3;
+const SECOND_CAPTION = rowBottom(SECOND_LISTS, COURSE_NAMES.length + 1) + S4;
+const HEIGHT = SECOND_CAPTION + S3;
 
 const ZONE_Y = FIRST_BOTTOM + S4;
 const ZONE_BOTTOM = ZONE_Y + ZONE_H;
@@ -416,7 +417,7 @@ export default function HalveronSiteMap() {
       <Screen page={HOME} x={column(THINKING)} y={HOME_Y} />
       <MenuBuses />
 
-      <Label kind="caption" text="In the menu" x={LEFT} y={FIRST_Y - S2} />
+      <Label kind="caption" text="In the menu" x={LEFT} y={FIRST_Y - S3} />
       {FIRST_ROW.map((page, index) => (
         <Screen key={page.name} page={page} x={column(index)} y={FIRST_Y} />
       ))}
@@ -424,7 +425,7 @@ export default function HalveronSiteMap() {
         kind="caption"
         text="Linked from every page"
         x={column(CONTACT)}
-        y={FIRST_Y - S2}
+        y={FIRST_Y - S3}
       />
       <Screen
         page={CONTACT_PAGE}
@@ -465,7 +466,7 @@ export default function HalveronSiteMap() {
         kind="caption"
         text="Also in the menu"
         x={LEFT}
-        y={SECOND_Y - S2}
+        y={SECOND_Y - S3}
       />
       {SECOND_ROW.map((page, index) => (
         <Screen key={page.name} page={page} x={column(index)} y={SECOND_Y} />

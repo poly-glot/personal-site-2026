@@ -1,16 +1,15 @@
 import type { SketchLayout, SketchPage } from "../../src/types.ts";
-import { Chip, Line, Node, S1, Sketch, type Tone, Wire } from "./parts.tsx";
+import { Chip, Line, Node, S1, S4, Sketch, type Tone, Wire } from "./parts.tsx";
 
 type Box = readonly [x: number, y: number, w: number, h: number];
 
 export const PAGE_W = 280;
-export const PAGE_H = 124;
-export const TOKEN = 26;
+export const PAGE_H = 190;
+export const TOKEN = S4;
 export const ARROW_GAP = 2;
 
 const PAD = 22;
-const SKETCH_TOP = 62;
-const SKETCH_SQUASH = 0.45;
+const SKETCH_TOP = 66;
 
 const SKETCHES: Record<SketchLayout, readonly Box[]> = {
   banner: [[0, 0, 236, 8], [0, 18, 236, 40], [0, 68, 236, 8], [0, 82, 180, 8]],
@@ -80,11 +79,11 @@ export function Screen(
       />
       {SKETCHES[page.layout].map(([dx, dy, w, h]) => (
         <Sketch
-          h={Math.max(4, Math.round(h * SKETCH_SQUASH))}
+          h={h}
           key={`${dx}-${dy}`}
           w={w}
           x={x + PAD + dx}
-          y={y + SKETCH_TOP + Math.round(dy * SKETCH_SQUASH)}
+          y={y + SKETCH_TOP + dy}
         />
       ))}
     </g>
