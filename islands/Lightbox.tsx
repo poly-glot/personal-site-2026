@@ -5,7 +5,7 @@ import CaseVideo from "@/islands/CaseVideo.tsx";
 import styles from "./Lightbox.module.css";
 
 type Enlarged =
-  | { kind: "image"; label: string; src: string }
+  | { kind: "image"; label: string; page: boolean; src: string }
   | { kind: "video"; label: string; video: WorkVideo };
 
 const OPENER = "a[data-zoom], a[data-video]";
@@ -20,6 +20,7 @@ function readOpener(link: HTMLAnchorElement): Enlarged {
     return {
       kind: "image",
       label: link.querySelector("img")?.alt ?? "",
+      page: link.dataset.zoom === "page",
       src: link.href,
     };
   }
@@ -66,6 +67,7 @@ export default function Lightbox() {
     <dialog
       aria-label={enlarged?.label}
       class={styles.lightbox}
+      data-page={enlarged?.kind === "image" && enlarged.page}
       onClick={closeOnBackdrop}
       onClose={() => setEnlarged(null)}
       ref={dialog}

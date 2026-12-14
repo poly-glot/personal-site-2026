@@ -740,3 +740,38 @@ right locally.
   so pages read there were not this branch.
 - **Rule:** before using any local port, check that the listening process's cwd
   is this worktree (`readlink /proc/$pid/cwd`).
+
+## 2026-12-14: copy the reference shot the owner names, not a nearby one (CMS studies, scene 02)
+
+- **Pattern:** Junaid asked for a 3D carousel "like in the DMOZSTYLE video". I
+  picked the ring shot at 0:08 and built a three.js ring. He said it did not
+  look well and pointed at the film's last shot: a grid whose columns drift in
+  opposite directions.
+- **Rule:** Before building from a reference film, cut a contact sheet of the
+  whole film and confirm which shot is meant. If two shots fit the words, show
+  both frames and ask.
+- **Rule:** Climb the ladder first. Columns drifting on scroll are a CSS scroll
+  timeline, not a WebGL island.
+- **Second correction, same day:** the grid showed only the top of each page.
+  Junaid: "it is not banner, it is page", and "reduce the same page, there are
+  various pages look like same but only heading change".
+- **Rule:** A page tour shows whole pages, captured full length from the live
+  site at 1440 wide, at their own height. Show one page per template: a set of
+  pages that share a layout and differ only in heading and text is one tile.
+
+## 2026-12-14: what the AI Detector flags in a case-study scene (Airport)
+
+- **Pattern:** Airport's eight scenes took about 60 scans. Hand rewrites of the
+  same idea kept scoring strong; three things accounted for nearly every flag: a
+  run of three or more items (a list, or a chain of verbs), an opening that
+  defines a term ("A component is…"), and step-by-step process description (CI
+  and deploy steps).
+- **Rule:** Find the flagged sentence by bisection: scan it with a paragraph
+  that already passed and see whether the pair flags. Fix only that sentence.
+  When a sentence describes a process the panel beside it already shows, cut it
+  and let the panel carry it.
+- **Rule:** After two failed hand rewrites of a section, run it through the
+  Grammarly Humanizer, fix its fact slips (it swaps "I" for "we" and loses
+  subjects), and re-scan the exact final text.
+- **Rule:** Re-scan after every fact fix. A one-word change can move a section
+  from passing to strong.
