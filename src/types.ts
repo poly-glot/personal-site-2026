@@ -189,3 +189,34 @@ export interface LaptopPose {
   turn: number;
   wake: number;
 }
+
+export interface PageStack {
+  name: string;
+  components: string[];
+}
+
+export interface PageStacksProps {
+  description: string;
+  focal: string;
+  heading: string;
+  pages: [PageStack, PageStack];
+  title: string;
+}
+
+export interface GoLiveStep {
+  title: string;
+  lines: string[];
+  focal?: boolean;
+}
+
+export interface GoLiveColumn {
+  caption: string;
+  steps: GoLiveStep[];
+}
+
+export interface GoLiveProps {
+  columns: [GoLiveColumn, GoLiveColumn];
+  description: string;
+  heading: string;
+  title: string;
+}

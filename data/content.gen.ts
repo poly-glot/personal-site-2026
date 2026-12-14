@@ -647,18 +647,19 @@ export const PROJECTS: WorkProject[] = [
     "order": 11,
     "name": "Meridian Airport",
     "tagline":
-      "An imaginary Birmingham airport's 29-page site, put together by staff in Drupal and drawn for travellers by Next.js.",
+      "This is the website I made for Meridian, an airport in Birmingham that doesn't actually exist, so people can check their flight's on time before they've even left home.",
     "summary":
-      "Meridian Airport is the website of an imaginary airport with two terminals in Birmingham. I built it in two parts, with Drupal holding the pages and the editor the airport's staff use, and Next.js drawing the pages travellers see and keeping them ready in a cache.",
+      "Meridian Airport is the website of an imaginary airport with two terminals in Birmingham. Its staff build the pages in Drupal and travellers get them from a Next.js app.",
     "story": {
       "Audience":
-        "Travellers flying from Birmingham, and the people dropping them off or meeting them.",
+        "It's for anyone flying out of Birmingham, and for whoever's giving them a lift to the airport.",
       "Outcome":
-        "29 pages built from 48 reusable components, quick on a desktop, slower on a phone, and passing the automated accessibility checks at two widths. From the home page a traveller reaches flights, travel notices, security waits, parking and the way in; the flights and waits are sample data typed in for the demonstration. Staff build and change pages themselves, though a change to the menu, the footer or a travel notice lasts only until the next code update. Both services run on Cloud Run, deployed without a stored key.",
+        "You can get to the flights, the travel notices, the security queues, parking and directions straight from the home page on your phone or on a desktop. There are 29 pages which are put together from a set of 48 components I wrote and every pull request checks them all for accessibility at two different widths. The staff build and edit the pages themselves and anything they save is live straight away. Both halves are hosted on Cloud Run and GitHub deploys them.",
     },
     "client": "Meridian Airport, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "Drupal",
       "Next.js",
