@@ -407,15 +407,19 @@ export const PROJECTS: WorkProject[] = [
     "order": 5,
     "name": "Cabinet",
     "tagline":
-      "One content system for many shops, with each shop's content kept to itself.",
+      "A CMS that gives each individual small shop its own site, its own admin and its own API, all from one shared database.",
     "summary":
-      "Cabinet is a content management system for small shops and studios. Each workspace gets its own public site, admin area and GraphQL API, and every workspace shares one database. I wrote the rule that keeps one shop's content out of another's once, in the code every database read and save goes through, and it refuses to run when no workspace is set.",
+      "Cabinet is a free, open source CMS for small shops and studios. You sign up for a workspace and you get a website, an admin area to write in and a GraphQL API that your other apps can read from. All the workspaces live in the same MySQL database so the majority of my work was around ensuring one shop's pages didn't end up in another shop's.",
+    "story": {
+      "Audience":
+        "Built for small shops and studios who want a website they can write themselves without having to run their own server.",
+      "Outcome":
+        "A shop signs up with a name and an address and gets a site at /its-name/. They get an admin area for pages, posts, collections and reusable blocks and a GraphQL API. All finds and saves on the 19 tables are limited to that shop.",
+    },
     "client": "My own product, open source",
-    "delivered":
-      "Multi-workspace CMS, Page and post editor, Reusable blocks, GraphQL API, Content as code, Cloud Run deployment",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "CakePHP",
       "PHP",
