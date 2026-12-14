@@ -534,13 +534,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 8,
     "name": "FlyVIP",
     "tagline":
-      "A private-jet club's points and bookings, written once in PHP and again in .NET.",
+      "This is the membership system I built for a private-jet club so that members can turn their fees into points and spend them on seats, and I wrote it twice, once in PHP and once in .NET.",
     "summary":
-      "A membership system for a private-jet club. Members turn their fees into points and spend them on seats or whole aircraft, and staff run the club from a back office. I rebuilt a 2015 app in PHP, then wrote it again in .NET with the same pages, and kept the points and refund rules identical in both.",
-    "client": "My own product",
-    "delivered":
-      "Member portal, admin back office, points ledger, shared-flight booking, PHP and .NET builds, Cloud Run pipelines",
-    "role": "System author",
+      "FlyVIP is a membership system for a private-jet club. Members put their fees into points which they then spend on seats. The club is run from a back office by staff. I rebuilt a 2015 app in PHP and then rewrote it in .NET with the same pages.",
+    "story": {
+      "Audience":
+        "It's for the members of the private-jet club and the staff who run the club for them.",
+      "Outcome":
+        "A member can see their points, their next payment and their flights all on one page and book a seat from a cabin map. The club is run from 31 pages in a back office and every payment, booking and refund is a row in one ledger so any balance can be explained. There are 40 pages in total. The gate scores 100 on Lighthouse for performance and accessibility. Every pull request is checked with axe. It's on Cloud Run and GitHub deploys it.",
+    },
+    "client": "FlyVIP, a private-jet club, rebuilt as my own product",
     "kind": "study",
     "layout": "chapters",
     "stack": [
@@ -606,16 +609,17 @@ export const PROJECTS: WorkProject[] = [
     "order": 10,
     "name": "Amazing Landing",
     "tagline":
-      "A skincare quiz that sends women to their nearest boutique for a free trial, built in 2015 and rebuilt in 2026.",
+      "This is the skincare quiz I built for Azadi (a brand that doesn't actually exist) so a woman can answer three questions and walk into her nearest boutique with a voucher for a free trial.",
     "summary":
-      "Amazing Landing is an in-store promotion for an imaginary skincare brand. Three questions recommend one product, and the voucher names the nearest boutique to collect a free trial. I built it in 2015 and rebuilt it in 2026 beside the original, with an admin where staff run the promotion.",
+      "Amazing Landing is a promotion for a skincare brand that doesn't exist. A woman answers three questions, gets one product recommended and a voucher naming the nearest of eight boutiques, where she can collect a free trial. I first built it in 2015, then rebuilt it in 2026 next to the original and gave the staff an admin to run it.",
     "story": {
       "Audience":
-        "Women of all ages shopping for skincare, and the Azadi staff who run the promotion.",
+        "It's for women of all ages who are shopping for skincare, and also for the staff who run the promotion.",
       "Outcome":
-        "A quiz on desktop and phone that recommends one of four ranges from three questions and names the nearest of eight boutiques on her voucher. Staff change the boutiques, products and questions in an admin and export every entry. It loads quickly on a desktop and more slowly on a phone, and a keyboard cannot answer the desktop questions yet. The 2015 original still runs beside it.",
+        "There are three questions and they lead her to one of four ranges, and the voucher says which of the eight boutiques is nearest to her. Staff can change the boutiques, the products and the questions in an admin and they can export every entry. It shows in about a second on a desktop and five seconds on a phone, though a keyboard can't answer the desktop questions yet. It's on Cloud Run and Firebase Hosting and GitHub deploys it.",
     },
     "client": "Azadi Cosmetics, an imaginary brand",
+    "kind": "study",
     "layout": "chapters",
     "stack": [
       "Vite",
@@ -863,13 +867,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 17,
     "name": "Boxes",
     "tagline":
-      "A trade packaging shop where the price per pack drops as you order more.",
+      "This is the website I built for Boxes, a packaging shop in Northampton that doesn't actually exist, so a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.",
     "summary":
-      "Boxes is the online shop of an imaginary packaging supplier, where small businesses buy boxes, mailers, bags and tape in packs and pay less per pack as they order more. I built it on WordPress with no shop plugin. The basket lives in the browser, and the server works out every price again before it stores an order request.",
+      "Boxes is the website of an imaginary packaging shop that sells boxes, mailers, bags and tape to small businesses by the pack. I built it in WordPress without a shop plugin so the basket lives in the browser and the server works out the price again when an order comes in.",
+    "story": {
+      "Audience":
+        "It's for small businesses on the high street and online that buy packaging by the pack and order it again every few weeks.",
+      "Outcome":
+        "The price per pack decreases as you go up in quantity and the basket reflects that as you type. There are 63 pages constructed from 34 template parts and a product is entered once and appears on all the pages which have it. A trade order can be submitted by the buyer without having to pay by card. Axe finds no accessibility violations on the 12 pages I checked and the site doesn't set a cookie. It's on Cloud Run and GitHub deploys it.",
+    },
     "client": "Boxes, an imaginary brand",
-    "delivered":
-      "Static prototype, WordPress theme and content model, browser basket, trade order form, content seed, Cloud Run deployment",
-    "role": "System author",
     "kind": "study",
     "layout": "chapters",
     "stack": [
@@ -929,13 +936,17 @@ export const PROJECTS: WorkProject[] = [
     "order": 19,
     "name": "BHX Travel",
     "tagline":
-      "A minibus hire website the owners edit themselves, built to bring in quotes.",
+      "This is the website I built for BHX Travel, a minibus hire firm in Birmingham, so a group can ask for a quote and the owners can change their own pages.",
     "summary":
-      "BHX Travel hires out minibuses and coaches with drivers from Birmingham. Every job is priced by hand, so the website had one real job, to get a group to ask for a quote. The owners also wanted to change their own pages without calling a developer. The site is built in Next.js on Vercel, edited visually in Builder.io, and sends every quote request straight to the owners' inbox.",
-    "client": "BHX Travel",
-    "delivered":
-      "Website, visual page editor, quote form and enquiry email, weekly content backup",
-    "role": "Lead developer",
+      "The owners edit the site's four pages themselves in Builder.io and every request from the quote form gets emailed to them.",
+    "story": {
+      "Audience":
+        "It's for groups in and around Birmingham planning a day trip, a night out, a match or a run to the airport, and for the owners who price every job by hand.",
+      "Outcome":
+        "A group can request a quote from either the home page or the contact page and that request ends up in the owners' inbox. The owners edit all four pages themselves via Builder.io (from eight components that I created) and a change is live within 15 seconds. It's on Vercel (every push to main gets deployed) and I wrote a weekly backup of the content.",
+    },
+    "client": "BHX Travel, minibus hire in Birmingham",
+    "kind": "study",
     "layout": "chapters",
     "stack": [
       "Next.js",
