@@ -136,7 +136,7 @@ const SECTION_H = S4 + S1;
 const CARDS_TOP = SECTION_H;
 
 const ZONE_PAD = S2;
-const PIN_ROW = 26;
+const PIN_ROW = 30;
 const PINS_H = 2 * ZONE_PAD + PIN_CITIES.length * PIN_ROW;
 
 const SECTIONS: readonly HomeSection[] = [
@@ -201,8 +201,8 @@ const MENU_NOTE = [
   "Engagements.",
 ];
 
-const LOW_XS = [60, 600, 920, 1240];
-const TAG_W = 180;
+const LOW_LEFT = 80;
+const LOW_GAP = 120;
 const BUS_INSET = S2;
 const LIST_INDENT = S4;
 const LOW_CHIP_W = PAGE_W - S4;
@@ -211,17 +211,17 @@ const NUMBERS_PER_ROW = 3;
 const NUMBER_W = (LOW_CHIP_W - 2 * ZONE_PAD - (NUMBERS_PER_ROW - 1) * S1) /
   NUMBERS_PER_ROW;
 
-const LOW_BUS = HOME_BOTTOM + S2;
-const LOW_TOP = LOW_BUS + S4;
+const LOW_BUS = HOME_BOTTOM + S3;
+const LOW_TOP = LOW_BUS + S5;
 const LOW_BOTTOM = LOW_TOP + PAGE_H;
-const LOW_LISTS = LOW_BOTTOM + S2;
+const LOW_LISTS = LOW_BOTTOM + S3;
 const ARTICLES_H = numberedHeight(ARTICLE_COUNT);
-const ARTICLES_CAPTION = LOW_LISTS + ARTICLES_H + S3;
-const TAGS_Y = LOW_LISTS;
-const TAGS_CAPTION = rowBottom(TAGS_Y, TAG_NAMES.length) + S3;
-const OTHER_CAPTION = LOW_BOTTOM + S3;
+const ARTICLES_CAPTION = LOW_LISTS + ARTICLES_H + S4;
+const TAGS_Y = ARTICLES_CAPTION + S3;
+const TAGS_CAPTION = rowBottom(TAGS_Y, TAG_NAMES.length) + S4;
+const OTHER_CAPTION = LOW_BOTTOM + S4;
 const OTHER_Y = OTHER_CAPTION + S2;
-const HEIGHT = Math.max(ARTICLES_CAPTION, TAGS_CAPTION) + S2;
+const HEIGHT = TAGS_CAPTION + S3;
 
 const CONTACT_DROP_X = lowX(CONTACT) + S5 + S3 + S2;
 const CONTACT_PIN_X = lowX(CONTACT) + 170;
@@ -290,7 +290,7 @@ function groupMiddle(index: number): number {
 }
 
 function lowX(index: number): number {
-  return LOW_XS[index];
+  return LOW_LEFT + index * (PAGE_W + LOW_GAP);
 }
 
 function lowCentre(index: number): number {
@@ -596,7 +596,7 @@ function NumberedList(
         kind="caption"
         text={`${count} ${noun}`}
         x={chipX}
-        y={LOW_LISTS + height + S3}
+        y={LOW_LISTS + height + S4}
       />
     </g>
   );
@@ -604,25 +604,18 @@ function NumberedList(
 
 function NewsColumn() {
   const left = lowX(NEWS);
-  const busX = left + PAGE_W + S2;
-  const chipX = left + PAGE_W + S4;
-  const pageMiddle = LOW_TOP + PAGE_H / 2;
+  const busX = left + BUS_INSET;
+  const chipX = left + LIST_INDENT;
 
   return (
     <g>
       <Line
-        d={`M${left + BUS_INSET} ${LOW_BOTTOM} L${left + BUS_INSET} ${
-          LOW_LISTS + numberedHeight(ARTICLE_COUNT) / 2
-        }`}
-        from="dot"
-      />
-      <NumberedList count={ARTICLE_COUNT} left={left} noun="articles" />
-      <Line
-        d={`M${left + PAGE_W} ${pageMiddle} L${busX} ${pageMiddle} L${busX} ${
+        d={`M${busX} ${LOW_BOTTOM} L${busX} ${
           rowMiddle(TAGS_Y, TAG_NAMES.length - 1)
         }`}
         from="dot"
       />
+      <NumberedList count={ARTICLE_COUNT} left={left} noun="articles" />
       {TAG_NAMES.map((name, index) => (
         <g key={name}>
           <Wire d={stub(busX, rowMiddle(TAGS_Y, index), chipX)} />
@@ -630,7 +623,7 @@ function NewsColumn() {
             h={TOKEN}
             plain
             text={name}
-            w={TAG_W}
+            w={LOW_CHIP_W}
             x={chipX}
             y={rowY(TAGS_Y, index)}
           />

@@ -179,7 +179,7 @@ function StudyHero({ project }: ProjectSlot) {
   }
 
   return (
-    <header class={styles.hero}>
+    <header class={`${styles.hero} bleed-divider`}>
       {intro}
       {film}
       {facts}

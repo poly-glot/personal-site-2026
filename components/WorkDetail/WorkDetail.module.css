@@ -99,21 +99,21 @@
   .hero {
     column-gap: var(--s-6);
     grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr auto auto 1fr;
     min-height: calc(100svh - var(--header-h));
   }
 
   .heroIntro {
-    align-self: center;
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
     padding: var(--s-5) 0;
   }
 
   .heroFacts {
     --bleed-divider-right: var(--s-4);
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
+    padding-bottom: var(--s-5);
   }
 
   .heroFilm {
@@ -436,5 +436,6 @@
     --bleed-divider-right: var(--bleed-right);
     grid-column: 2;
     grid-row: 1;
+    padding-bottom: 0;
   }
 }

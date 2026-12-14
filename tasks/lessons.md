@@ -775,3 +775,20 @@ right locally.
   subjects), and re-scan the exact final text.
 - **Rule:** Re-scan after every fact fix. A one-word change can move a section
   from passing to strong.
+
+## 2026-12-14: restore means restore (CMS studies, `feedback/airport-drupal/changes/`)
+
+- **Pattern:** Asked to bring back the content architecture, I let an agent
+  restore the old site maps and then re-lay them out (shorter pages, squashed
+  sketches, moved columns) so they fitted a full-width scene. I accepted the
+  report without comparing it to the original. Junaid: "the diagram used to be
+  better in previous version, I am not sure why you changed, use svg if you
+  think it wont fit".
+- **Rule:** A restored diagram keeps its original geometry. When it doesn't fit,
+  scale the SVG and offer Enlarge; never redraw it to fit.
+- **Rule:** A scene with a picture is a split scene, text beside the visual, and
+  the sides alternate down the page. A new scene can flip its neighbour, never
+  break the alternation.
+- **Check before handing over:** put the restored diagram beside its original
+  render from the commit it came from; any difference needs a reason the owner
+  asked for.

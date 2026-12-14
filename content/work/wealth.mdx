@@ -89,7 +89,7 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="left" bleed enlargeable={false} visual={<LaptopScene address="wealth.junaid.guru" label="A laptop showing the Wealth home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Wealth home page", note: "", src: "/img/work/wealth/home.webp" }]} />}>
+<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="right" bleed enlargeable={false} visual={<LaptopScene address="wealth.junaid.guru" label="A laptop showing the Wealth home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Wealth home page", note: "", src: "/img/work/wealth/home.webp" }]} />}>
 
 Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people on the site are all made up.
 
@@ -97,7 +97,7 @@ I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/ed
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Every strategy and every person has a page, and the two link to each other." side="left" wide enlargeable={false} visual={<WealthSiteMap />}>
+<Scene num="02" label="Content architecture" title="Every strategy and every person has a page, and the two link to each other." side="left" visual={<WealthSiteMap />}>
 
 The site map came first with all 26 pages mapped out prior to any of them being actually built. The menu has five links: Strategy, People, News, Contact and Legal. About is in the menu too but it's just a section of the home page. The Strategy section has a page for each of the four strategies, People has a page for each of the six people and News has a page for each of the six insights (the articles the team writes). Each strategy page has a link to the people who run that strategy and the people's pages have a link back so you can go from a strategy to its managers and back again.
 

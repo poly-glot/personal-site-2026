@@ -217,7 +217,7 @@
   }
 
   .scene:has([data-pin="grid"]) .stageSlot {
-    min-height: 420svh;
+    min-height: 260svh;
     view-timeline-name: --screens;
   }
 

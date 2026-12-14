@@ -11,6 +11,7 @@ import {
   S3,
   S4,
   S5,
+  sheetNodeHeight,
   Sticker,
   Wire,
   Zone,
@@ -30,17 +31,15 @@ interface MenuSticker {
 
 const SHEET_W = 1600;
 const SHEET_LEADING = 24;
-const COLUMN_GAP = S5;
+const COLUMN_GAP = S5 + S4;
 const COLUMN = PAGE_W + COLUMN_GAP;
 
 const ABOUT = 0;
 const SERVICES = 1;
-const OUR_WORK = 3;
+const OUR_WORK = 2;
 const TEAM = 0;
 const DISPATCHES = 1;
-const CONTACT = 3;
-const CATEGORIES = 2;
-const FIRST_COLUMNS = [ABOUT, SERVICES, OUR_WORK];
+const CONTACT = 2;
 
 const HOME: SketchPage = { layout: "hero", name: "Home" };
 const FIRST_ROW: readonly SketchPage[] = [
@@ -131,7 +130,7 @@ const DESCRIPTION =
 const CHIP_W = PAGE_W - S4;
 const OTHER_W = (PAGE_W - S1) / 2;
 const REGION_W = 480;
-const REGION_H = 112;
+const REGION_H = sheetNodeHeight(REGIONS[FIRST_REGION].lines);
 const BUS_INSET = S2;
 const LIST_INDENT = S4;
 const ZONE_PAD = S2;
@@ -141,48 +140,43 @@ const ARTICLE_W = (CHIP_W - 2 * ZONE_PAD - (ARTICLES_PER_ROW - 1) * S1) /
   ARTICLES_PER_ROW;
 const ZONE_H = 2 * ZONE_PAD + ARTICLE_ROWS * TOKEN + (ARTICLE_ROWS - 1) * S1;
 
-const SPAN = OUR_WORK * COLUMN + LIST_INDENT + REGION_W + S3;
+const SPAN = 2 * COLUMN + LIST_INDENT + REGION_W + S3;
 const LEFT = (SHEET_W - SPAN) / 2;
 const TRUNK_X = LEFT - S3;
 const PATH_X = column(OUR_WORK) + LIST_INDENT + REGION_W + S3;
-const CONTACT_GAP_X = column(CATEGORIES) + PAGE_W + COLUMN_GAP / 2;
+const CONTACT_GAP_X = column(SERVICES) + PAGE_W + COLUMN_GAP / 2;
 
-const HOME_Y = S2;
+const HOME_Y = S3;
 const HOME_BOTTOM = HOME_Y + PAGE_H;
-const FIRST_BUS = HOME_BOTTOM + S2;
-const FIRST_Y = FIRST_BUS + S4;
+const FIRST_BUS = HOME_BOTTOM + S3;
+const FIRST_Y = FIRST_BUS + S5;
 const FIRST_BOTTOM = FIRST_Y + PAGE_H;
-const LISTS_Y = FIRST_BOTTOM + S2;
+const LISTS_Y = FIRST_BOTTOM + S3;
 
 const REGIONS_BOTTOM = regionY(REGIONS.length - 1) + REGION_H;
-const REGIONS_CAPTION = REGIONS_BOTTOM + S3;
-const SERVICES_CAPTION = rowBottom(LISTS_Y, SERVICE_NAMES.length) + S3;
-const OTHER_CAPTION = FIRST_BOTTOM + S3;
+const REGIONS_CAPTION = REGIONS_BOTTOM + S4;
+const SERVICES_CAPTION = rowBottom(LISTS_Y, SERVICE_NAMES.length) + S4;
+const OTHER_CAPTION = FIRST_BOTTOM + S4;
 const OTHER_Y = OTHER_CAPTION + S2;
 const OTHER_BOTTOM = rowBottom(OTHER_Y, Math.ceil(OTHER_PAGES.length / 2));
 
-const SECOND_BUS = Math.max(SERVICES_CAPTION, OTHER_BOTTOM) + S2;
-const SECOND_Y = SECOND_BUS + S4;
+const SECOND_BUS = Math.max(SERVICES_CAPTION, OTHER_BOTTOM) + S3;
+const SECOND_Y = SECOND_BUS + S5;
 const SECOND_BOTTOM = SECOND_Y + PAGE_H;
-const SECOND_LISTS = SECOND_BOTTOM + S2;
-const PROFILES_CAPTION = rowBottom(SECOND_LISTS, PROFILE_NAMES.length) + S3;
+const SECOND_LISTS = SECOND_BOTTOM + S3;
+const PROFILES_CAPTION = rowBottom(SECOND_LISTS, PROFILE_NAMES.length) + S4;
 
 const ARTICLES_BOTTOM = SECOND_LISTS + ZONE_H;
-const ARTICLES_CAPTION = ARTICLES_BOTTOM + S3;
-const CATEGORIES_Y = SECOND_Y + PAGE_H / 2 + S2;
-const CATEGORIES_CAPTION = rowBottom(CATEGORIES_Y, CATEGORY_NAMES.length) + S3;
-const SEARCH_Y = CATEGORIES_CAPTION + S2;
+const ARTICLES_CAPTION = ARTICLES_BOTTOM + S4;
+const CATEGORIES_Y = ARTICLES_CAPTION + S3;
+const CATEGORIES_CAPTION = rowBottom(CATEGORIES_Y, CATEGORY_NAMES.length) + S4;
+const SEARCH_Y = CATEGORIES_CAPTION + S3;
 const SEARCH_BOTTOM = SEARCH_Y + TOKEN;
 
-const CONTACT_Y = REGIONS_CAPTION + S4;
+const CONTACT_Y = REGIONS_CAPTION + S5;
 const CONTACT_MIDDLE = CONTACT_Y + PAGE_H / 2;
-const HEIGHT = Math.max(
-  SEARCH_BOTTOM,
-  CONTACT_Y + PAGE_H,
-  PROFILES_CAPTION,
-  ARTICLES_CAPTION,
-) +
-  S2 + S2;
+const HEIGHT = Math.max(SEARCH_BOTTOM, CONTACT_Y + PAGE_H, PROFILES_CAPTION) +
+  S3 + S3;
 
 const STICKERS: readonly MenuSticker[] = [
   { column: OUR_WORK, lines: ["Check the", "region"], y: FIRST_Y },
@@ -311,7 +305,7 @@ function Dispatches() {
   return (
     <g>
       <Line
-        d={`M${busX} ${SECOND_BOTTOM} L${busX} ${SECOND_LISTS + ZONE_H / 2}`}
+        d={`M${busX} ${SECOND_BOTTOM} L${busX} ${SEARCH_Y + TOKEN / 2}`}
         from="dot"
       />
 
@@ -334,26 +328,6 @@ function Dispatches() {
         text={`${ARTICLE_COUNT} articles`}
         x={chipX}
         y={ARTICLES_CAPTION}
-      />
-    </g>
-  );
-}
-
-function Categories() {
-  const left = column(CATEGORIES);
-  const busX = left + BUS_INSET;
-  const chipX = left + LIST_INDENT;
-  const pageMiddle = SECOND_Y + PAGE_H / 2;
-
-  return (
-    <g>
-      <Line
-        d={`M${
-          column(DISPATCHES) + PAGE_W
-        } ${pageMiddle} L${busX} ${pageMiddle} L${busX} ${
-          SEARCH_Y + TOKEN / 2
-        }`}
-        from="dot"
       />
 
       {CATEGORY_NAMES.map((name, index) => (
@@ -430,9 +404,9 @@ function MenuBuses() {
       />
       {FIRST_ROW.map((page, index) => (
         <Wire
-          d={`M${centre(FIRST_COLUMNS[index])} ${FIRST_BUS} L${
-            centre(FIRST_COLUMNS[index])
-          } ${FIRST_Y - ARROW_GAP}`}
+          d={`M${centre(index)} ${FIRST_BUS} L${centre(index)} ${
+            FIRST_Y - ARROW_GAP
+          }`}
           key={page.name}
         />
       ))}
@@ -515,13 +489,13 @@ export default function ParleySiteMap() {
       <Screen page={HOME} x={column(SERVICES)} y={HOME_Y} />
       <MenuBuses />
 
-      <Label kind="caption" text="In the menu" x={LEFT} y={FIRST_Y - S2} />
+      <Label kind="caption" text="In the menu" x={LEFT} y={FIRST_Y - S3} />
       {FIRST_ROW.map((page, index) => (
         <Screen
           key={page.name}
           page={page}
-          tone={page.name === "Our Work" ? "focal" : undefined}
-          x={column(FIRST_COLUMNS[index])}
+          tone={index === OUR_WORK ? "focal" : undefined}
+          x={column(index)}
           y={FIRST_Y}
         />
       ))}
@@ -544,7 +518,7 @@ export default function ParleySiteMap() {
         kind="caption"
         text="Also in the menu"
         x={LEFT}
-        y={SECOND_Y - S2}
+        y={SECOND_Y - S3}
       />
       {SECOND_ROW.map((page, index) => (
         <Screen key={page.name} page={page} x={column(index)} y={SECOND_Y} />
@@ -568,7 +542,6 @@ export default function ParleySiteMap() {
         y={PROFILES_CAPTION}
       />
       <Dispatches />
-      <Categories />
 
       <ClientPath />
 
