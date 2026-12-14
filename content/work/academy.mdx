@@ -111,13 +111,13 @@ I built the whole site in [plain HTML](https://github.com/poly-glot/academy/tree
     "w": 960
   },
   {
-    "alt": "The Community page: a banner with a photograph, then a two-column list of short sections on events, research, publications, sponsorship, training, webinars, forums and regional networks, each with a link, and the footer.",
+    "alt": "The Community page: a plain heading and a row of jump links, then a two-column list of short sections on events, research, publications, sponsorship, training, webinars, forums and regional networks, each with a link, and the footer.",
     "h": 1543,
     "src": "/img/work/academy/pages/community.webp",
     "w": 960
   },
   {
-    "alt": "The About page: a banner with a photograph of a man at a desk, a section on who Academy is, a list of goals beside an office photograph, a blue band, The people behind Academy with tabs for Founding members and Staff over five portrait cards, three news cards, and the footer.",
+    "alt": "The About page: a banner with a photograph of a woman at a laptop, a section on who Academy is, a list of goals beside a video still marked Film coming soon, a blue band, The people behind Academy with tabs for Founding members and Staff over five portrait cards, three news cards, and the footer.",
     "h": 3174,
     "src": "/img/work/academy/pages/about.webp",
     "w": 960
@@ -129,7 +129,7 @@ I built the whole site in [plain HTML](https://github.com/poly-glot/academy/tree
     "w": 960
   },
   {
-    "alt": "The News and media page: a heading, a row of filter links, six article cards with photographs, dates and headlines in two rows, and the footer.",
+    "alt": "The News and media page: a heading, six article cards with photographs, dates and headlines in two rows, a More button, and the footer.",
     "h": 1595,
     "src": "/img/work/academy/pages/news.webp",
     "w": 960
@@ -199,14 +199,14 @@ They're all built from the same stylesheets.
   }
 ]} />}>
 
-I wrote [33 stylesheets](https://github.com/poly-glot/academy/tree/2330926/static/assets/css) for the plain HTML pages, 24 of which are for the various parts (like the facts panel and the list of other certificates). When I built the [WordPress theme](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy) I just copied them over without changing a byte, so a certificate page has the same parts in the same order either way. The facts panel at the top is six boxes that the staff fill in for each certificate, which is why the price is always in the same place. When the site is built the [Dockerfile](https://github.com/poly-glot/academy/blob/2330926/Dockerfile#L6) concatenates all 33 of them into a single file, so your browser only has to download one stylesheet.
+I wrote [33 stylesheets](https://github.com/poly-glot/academy/tree/2330926/static/assets/css) for the plain HTML pages, 24 of which are for the various parts (like the facts panel and the list of other certificates). When I built the [WordPress theme](https://github.com/poly-glot/academy/tree/2330926/wp-content/themes/academy) I just copied them over without changing a byte, so a certificate page has the same parts in the same order either way. The facts panel at the top is six boxes that the staff fill in for each certificate, which is why the price is always in the same place. When the site is built the [Dockerfile](https://github.com/poly-glot/academy/blob/2330926/Dockerfile#L6) concatenates all 33 of them into a single file, so your browser downloads one file instead of 33.
 
 The boxes in the facts panel are filled in on the WordPress edit screen.
 
 </Scene>
 
 <Scene num="04" label="Editing" title="Staff fill in one form for a certificate and it shows up in three places." side="right" visual={<Fanout
-  source={{ src: "/img/work/academy/edit-certificate.webp", w: 1600, h: 1000, alt: "The WordPress form for the Foundation Certificate in Commercial Practice: labelled boxes for the abbreviation FCCP, the overview placement, the overview kicker Entry level, the overview summary, course code, level, category, duration, assessment and price, each with its value filled in.", label: "One form: the FCCP certificate" }}
+  source={{ src: "/img/work/academy/edit-certificate.webp", w: 1600, h: 962, alt: "The WordPress form for the Foundation Certificate in Commercial Practice: labelled boxes for the abbreviation FCCP, the overview placement, the overview kicker Entry level, the overview summary, course code, level, category, duration, assessment and price, each with its value filled in.", label: "One form: the FCCP certificate" }}
   targets={[
     { src: "/img/work/academy/fccp.webp", w: 1600, h: 900, alt: "The FCCP page: a navy panel with the title above its course code, level, category and duration, beside a photograph of a man in glasses holding a pen.", label: "Its own page" },
     { src: "/img/work/academy/certification-cards.webp", w: 1600, h: 900, alt: "The Certification page: two cards, Entry level for the Foundation Certificate in Commercial Practice and Advanced for the Certified Commercial Practice Professional, each with a summary and Learn more.", label: "Its card on the Certification page" },
@@ -214,7 +214,7 @@ The boxes in the facts panel are filled in on the WordPress edit screen.
   ]}
 />}>
 
-I didn't want to have the certificate name typed in three different places as inevitably one of them would be wrong. So each certificate has one form in WordPress and everything that certificate appears in pulls its details from that. Articles were the same with the author byline (I pulled the byline from [the list of people](https://github.com/poly-glot/academy/blob/2330926/wp-content/yacf/posts.yml#L11-L16) rather than having it typed each time). I only wrote the [forms](https://github.com/poly-glot/academy/tree/2330926/wp-content/yacf) once all the pages were complete, which meant I knew precisely what was going to change on each one and didn't leave staff with anything they could break the design with.
+I didn't want to have the certificate name typed in three different places as inevitably one of them would be wrong. So each certificate has one form in WordPress, and its own page, its card and the list on the other certificate pages all pull its details from that. Articles were the same with the author byline (I pulled the byline from [the list of people](https://github.com/poly-glot/academy/blob/2330926/wp-content/yacf/posts.yml#L11-L16) rather than having it typed each time). I only wrote the [forms](https://github.com/poly-glot/academy/tree/2330926/wp-content/yacf) once all the pages were complete, which meant I knew precisely what was going to change on each one and didn't leave staff with anything they could break the design with.
 
 After that it's just a matter of whether people can actually read what's been typed.
 
@@ -321,7 +321,7 @@ There's nothing at all to stop a change going live.
   }
 ]} />}>
 
-There's no page cache in front of WordPress, so when staff go in and press Update, the next person to open that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/academy/blob/2330926/.github/workflows/deploy.yaml#L23-L34), which then builds the site and puts it on Cloud Run whenever I push to main. It then runs a script which I call [the seed](https://github.com/poly-glot/academy/blob/2330926/wp-content/seed/seed.php#L87-L109) and the seed writes all the content back the way it is in the code. So any changes staff have made get reverted again after the next deploy. That's handy while Academy's a demo, as it keeps the site as I wrote it, but on a real site the seed would run once at launch and then never again.
+There's no page cache in front of WordPress, so when staff go in and press Update, the next person to open that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/academy/blob/2330926/.github/workflows/deploy.yaml#L15-L34), which then builds the site and puts it on Cloud Run whenever I push to main. It then runs a script which I call [the seed](https://github.com/poly-glot/academy/blob/2330926/wp-content/seed/seed.php#L87-L109) and the seed writes all the content back the way it is in the code. So any changes staff have made get reverted again after the next deploy. That's handy while Academy's a demo, as it keeps the site as I wrote it, but on a real site the seed would run once at launch and then never again.
 
 </Scene>
 
@@ -329,7 +329,7 @@ There's no page cache in front of WordPress, so when staff go in and press Updat
 
 <Scene num="07" label="What remains open" title="The forms don't send anything, and nothing keeps the two versions in step." side="left">
 
-None of the forms actually send anything and that's on purpose. You can complete the enquiry form and all you get is a message to the effect that it's a demo and nothing has been sent, so the site doesn't collect anyone's details. It does mean you have absolutely no way of measuring the number of enquiries or new members (that's how you'd know if the site was in fact working).
+None of the forms actually send anything and that's on purpose. You can complete the enquiry form and all you get is a message to the effect that it's a demo and nothing has been sent, so the site doesn't store anyone's details. It does mean you have absolutely no way of measuring the number of enquiries or new members (that's how you'd know if the site was in fact working).
 
 The plain HTML pages match the WordPress ones at the moment, but nothing compares them, so a minor change to one of them could see the two diverge and no one would be the wiser.
 
