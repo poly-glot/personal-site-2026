@@ -29,7 +29,6 @@ cover: /img/work/wealth.webp
 heroTheme: dark
 ---
 
-
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
@@ -86,13 +85,13 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
 
 <Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="left" visual={<Shot src="/img/work/wealth/home.webp" w={1600} h={900} alt="The Wealth home page on a desktop: the logo and menu above a photograph with a pale panel reading Wealth is an independent investment manager based in London, and a line about focused equity, credit and multi-asset portfolios." />}>
 
-Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people in the pictures are all made up.
+Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people on the site are all made up.
 
 I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/eda12ae/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth) on the same day. The home page is the picture that's there and the rest of the site is just below that.
 
 </Scene>
 
-<Scene num="02" label="The site" title="Ten of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
+<Scene num="02" label="The site" title="Eleven of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
   {
     "alt": "The Home page: the menu above a photograph of a lit footbridge at dusk with a pale panel reading Wealth is an independent investment manager based in London, About us and Investment opportunities tabs over a short introduction beside a compass drawing, four strategy cards, six black and white portraits under People, a Contact card with the address, phone and email, and the footer.",
     "h": 3148,
@@ -152,6 +151,12 @@ I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/ed
     "h": 2789,
     "src": "/img/work/wealth/pages/legal.webp",
     "w": 960
+  },
+  {
+    "alt": "The Page not found page: a slate banner saying the page has moved or no longer exists, a Go to the home page button and a Contact us button, and the footer.",
+    "h": 600,
+    "src": "/img/work/wealth/pages/not-found.webp",
+    "w": 960
   }
 ]} />}>
 
@@ -195,10 +200,10 @@ That's where the managers come in.
 </Scene>
 
 <Scene num="04" label="Editing" title="Staff name a strategy's managers once, and every page that shows them agrees." side="right" visual={<Fanout
-  source={{ src: "/img/work/wealth/edit-strategy.webp", w: 1600, h: 962, alt: "The WordPress form for the UK Equity Income strategy, scrolled down: the last questions and answers, then the Managed by box holding Eleanor Whitcombe and Daniel Okafor, then the CTA heading and CTA body with their values filled in.", label: "One form: the UK Equity Income strategy" }}
+  source={{ src: "/img/work/wealth/edit-strategy.webp", w: 1600, h: 900, alt: "The WordPress form for the UK Equity Income strategy, scrolled down: the last questions and answers, then the Managed by box holding Eleanor Whitcombe and Daniel Okafor, then the CTA heading and CTA body with their values filled in.", label: "One form: the UK Equity Income strategy" }}
   targets={[
     { src: "/img/work/wealth/fan-strategy-page.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy page below its photograph: the line Managed by Eleanor Whitcombe and Daniel Okafor, with both names underlined as links, above the strategy objective and the first two paragraphs of text.", label: "Its own page" },
-    { src: "/img/work/wealth/fan-strategy-card.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy card on the Strategies page: a blue card with the title, a four-line summary and a Learn more link.", label: "Its card on the Strategies page" },
+    { src: "/img/work/wealth/fan-strategy-card.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy card on the Strategies page: a blue card with the title, a short summary and a Learn more link.", label: "Its card on the Strategies page" },
     { src: "/img/work/wealth/fan-manages.webp", w: 1600, h: 900, alt: "The Manages list on Daniel Okafor's page: two links, European Quality Growth Strategy and UK Equity Income Strategy.", label: "Each manager's page" },
   ]}
 />}>
@@ -223,7 +228,7 @@ It's then down to whether everyone can read it.
         { label: "Largest content shown", value: "0.9 s" },
         { label: "Blocking time", value: "0 ms" },
         { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "490 KiB" },
+        { label: "Page weight", value: "470 KiB" },
       ],
     },
     {
