@@ -414,7 +414,7 @@ export const PROJECTS: WorkProject[] = [
       "Audience":
         "Built for small shops and studios who want a website they can write themselves without having to run their own server.",
       "Outcome":
-        "A shop signs up with a name and an address and gets a site at /its-name/. They get an admin area for pages, posts, collections and reusable blocks and a GraphQL API. All finds and saves on the 19 tables are limited to that shop.",
+        "A shop signs up with a name and an address and gets a site at that address. They get an admin area for pages, posts, collections and reusable blocks and a GraphQL API. All finds and saves on the 19 tables are limited to that shop.",
     },
     "client": "My own product, open source",
     "kind": "study",

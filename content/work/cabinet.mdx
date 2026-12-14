@@ -6,7 +6,7 @@ tagline: A CMS that gives each individual small shop its own site, its own admin
 summary: Cabinet is a free, open source CMS for small shops and studios. You sign up for a workspace and you get a website, an admin area to write in and a GraphQL API that your other apps can read from. All the workspaces live in the same MySQL database so the majority of my work was around ensuring one shop's pages didn't end up in another shop's.
 story:
   Audience: Built for small shops and studios who want a website they can write themselves without having to run their own server.
-  Outcome: A shop signs up with a name and an address and gets a site at /its-name/. They get an admin area for pages, posts, collections and reusable blocks and a GraphQL API. All finds and saves on the 19 tables are limited to that shop.
+  Outcome: A shop signs up with a name and an address and gets a site at that address. They get an admin area for pages, posts, collections and reusable blocks and a GraphQL API. All finds and saves on the 19 tables are limited to that shop.
 client: My own product, open source
 kind: study
 layout: chapters
@@ -108,13 +108,13 @@ Cabinet is a CMS that I built for small shops and studios, [free and open source
 
 Signing up gets you your account and your first workspace in one go and gives you a site at /your-shop/ and an admin area. You're on the Create screen where you can create a page, a post, a collection, a menu, a block or upload some media. Pages live in a tree which you can re-order by dragging. Posts are a dated journal. Collections are your own content types which you set up from 12 field types (a product for instance would have a price and a gallery). The editor saves your changes 3 seconds after you stop typing and keeps a revision every time you save a draft or publish.
 
-There's no shop actually running on it at the moment so these screens are just the sample workshop that comes with the code. Each screen is associated with one shop, but Cabinet wasn't built that way.
+The live site doesn't have any content in it yet so these screens are just the sample workshop that comes with the code. All of these screens are from one shop's workspace, and every other shop is in the same database.
 
 </Scene>
 
 <Scene num="03" label="One database" title="The first part of the path tells Cabinet which shop you're in." side="left" visual={<WorkspaceAddress />}>
 
-For the first couple of weeks Cabinet only ran one site. When I changed it to work for lots of shops I [added a workspace_id column](https://github.com/poly-glot/cms/blob/71f3601/config/Migrations/20260605130001_AddWorkspaceIdToTenantTables.php#L9-L25) to the 15 tables there were at the time, migrated all the existing data into a default workspace and then made the column required. The four tables I've added since have had the column from the outset. Page addresses only need to be unique within a shop so two shops can now both have an /about page. On every request [the middleware](https://github.com/poly-glot/cms/blob/71f3601/src/Middleware/TenantResolutionMiddleware.php#L24-L47) looks at the first bit of the path so /cabinet/blog is the blog of the workspace called cabinet. A shop that doesn't exist gets a 404 and if you're signed in but not a member then your access to the admin pages is denied (403).
+For the first couple of weeks Cabinet only ran one site. When I changed it to work for lots of shops I [added a workspace_id column](https://github.com/poly-glot/cms/blob/71f3601/config/Migrations/20260605130001_AddWorkspaceIdToTenantTables.php#L9-L25) to the 15 content tables there were at the time, migrated all the existing data into a default workspace and then made the column required. The four content tables I've added since have had the column from the outset. Page addresses only need to be unique within a shop so two shops can now both have an /about page. On every request [the middleware](https://github.com/poly-glot/cms/blob/71f3601/src/Middleware/TenantResolutionMiddleware.php#L24-L47) looks at the first bit of the path so /cabinet/blog is the blog of the workspace called cabinet. A shop that doesn't exist gets a 404 and if you're signed in but not a member then your access to the admin pages is denied (403).
 
 That tells Cabinet which shop you're looking at, though every query still had to use it.
 
@@ -130,7 +130,7 @@ The tests set up a second workspace and then [attempt to get into it](https://gi
 
 <Scene num="05" label="The API" title="Each shop's GraphQL API only answers for that shop." side="left" visual={<Shot src="/img/work/cabinet/graphql-playground.webp" w={1600} h={1000} alt="The Cabinet GraphQL playground. On the left, a query asks for the first five posts with their title, slug, status, publish date and tags. On the right, the JSON result shows one live post titled Welcome to the workshop, tagged heritage, with a total of 1 and no next page. Above the editor sit an Examples menu and a Generate temporary token button." />}>
 
-Every workspace has its own GraphQL endpoint at /your-shop/graphql so that shop's other apps can fetch its content. Anyone can read what's published without a token. To view drafts or make changes you need a personal access token from an admin with read, preview or write access (preview lets you see the drafts too). The endpoint runs within the same workspace filter as the admin so [a token from one shop will be rejected](https://github.com/poly-glot/cms/blob/71f3601/tests/TestCase/Controller/GraphqlControllerTest.php#L70-L78) against the endpoint of another shop and [a write token can't change a post in another shop](https://github.com/poly-glot/cms/blob/71f3601/tests/TestCase/Controller/GraphqlControllerTest.php#L254-L287). The playground in the screenshot gives you a temporary token for an hour so you can play with queries.
+Every workspace has its own GraphQL endpoint at /your-shop/graphql so that shop's other apps can fetch its content. Anyone can read what's published without a token. To view drafts or make changes you need a personal access token from an admin with preview or write access (preview lets you see the drafts and write lets you make changes). The endpoint runs within the same workspace filter as the admin so [a token from one shop will be rejected](https://github.com/poly-glot/cms/blob/71f3601/tests/TestCase/Controller/GraphqlControllerTest.php#L70-L78) against the endpoint of another shop and [a write token can't change a post in another shop](https://github.com/poly-glot/cms/blob/71f3601/tests/TestCase/Controller/GraphqlControllerTest.php#L254-L287). The playground in the screenshot gives you a temporary token for an hour so you can play with queries.
 
 That keeps the shops separate. Inside one shop the situation was the reverse with the same text being copied onto page after page.
 
@@ -146,7 +146,7 @@ Some shops would rather just write their pages as files in Git and have them get
 
 <Scene num="07" label="Content as code" title="Pages can be kept as files, and CI imports them twice to check the second run changes nothing." side="left" visual={<ImportTwice />}>
 
-There's a command that will write out a workspace's pages, posts and collection entries as YAML files and another that will read them back in. The import is designed to run in CI on every change so re-running it on the same files has to leave the database untouched. It [takes a SHA-256 hash](https://github.com/poly-glot/cms/blob/71f3601/src/Service/Content/ContentImporter.php#L293-L295) of each file (a fingerprint of the text) and [will skip that file](https://github.com/poly-glot/cms/blob/71f3601/src/Service/Content/ContentImporter.php#L113-L116) if the hash is the same as it was last time. A file that fails its checks is reported as such and the rest of the files continue to be processed. The command will exit with an error at the end. It runs within the one workspace that you name. [On pull requests and pushes to main](https://github.com/poly-glot/cms/blob/71f3601/.github/workflows/content-sync.yml#L102-L111) a fresh MySQL database is created, the files are imported and then imported again and the job will fail unless the second run has skipped every file and created, updated and failed none.
+There's a command that will write out a workspace's pages, posts and collection entries as YAML files and another that will read them back in. The import is designed to run in CI so re-running it on the same files has to leave the database untouched. It [takes a SHA-256 hash](https://github.com/poly-glot/cms/blob/71f3601/src/Service/Content/ContentImporter.php#L293-L295) of each file (a fingerprint of the text) and [will skip that file](https://github.com/poly-glot/cms/blob/71f3601/src/Service/Content/ContentImporter.php#L113-L116) if the hash is the same as it was last time. A file that fails its checks is reported as such and the rest of the files continue to be processed. The command will exit with an error at the end. It runs within the one workspace that you name. [On pull requests and pushes to main](https://github.com/poly-glot/cms/blob/71f3601/.github/workflows/content-sync.yml#L102-L111) a fresh MySQL database is created, the files are imported and then imported again and the job will fail unless the second run has skipped every file and created, updated and failed none.
 
 The import always selects its workspace. Not every job does, which is the first of the things still open.
 
@@ -154,9 +154,9 @@ The import always selects its workspace. Not every job does, which is the first 
 
 <SceneRow>
 
-<Scene num="08" label="What remains open" title="Scheduled pages don't publish yet, and bulk changes and some role checks aren't covered." side="right">
+<Scene num="08" label="What remains open" title="Scheduled pages don't publish yet, and bulk changes and some role checks aren't covered." side="left">
 
-You can schedule a page but [the publish command](https://github.com/poly-glot/cms/blob/71f3601/src/Command/PublishScheduledCommand.php#L15-L35) doesn't pick a workspace, so the filter stops it with an error before it does anything. Nothing in the repo actually runs anything on a schedule. You can schedule posts and collection entries as well, but again nothing publishes those.
+You can schedule a page but [the publish command](https://github.com/poly-glot/cms/blob/71f3601/src/Command/PublishScheduledCommand.php#L15-L35) doesn't pick a workspace, so the filter stops it with an error before it does anything. Nothing in the repo actually runs that command on a schedule. You can schedule posts and collection entries as well, but again nothing publishes those.
 
 The filter doesn't cover bulk updates and deletes. There are nine of them in the code and each one manually adds the workspace into its own conditions so a new one that had forgotten to would end up reaching into other shops and no test would pick it up. Some of the admin actions also don't currently check the person's role.
 
