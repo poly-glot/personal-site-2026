@@ -716,3 +716,27 @@ right locally.
   passes far more often than rewording by hand. Paste text into the detector by
   typing it; `execCommand("insertText")` does not re-run the detector and can
   crash the Coda doc.
+
+## 2026-12-14 — A scene panel taller than the stage renders small
+
+- **Symptom:** the first Shorten panels were 875, 697 and 655 units tall. The
+  story scene stage caps a visual at 573px, so they rendered 340–440px wide and
+  every label fell below the type ramp. Type-checks and curl passed.
+- **Rule:** a `Panel` used as a scene visual stays at or under 560 units tall,
+  so it renders at 520. Cut nodes and one-line the notes before touching the
+  spacing ladder. Measure the rendered svg width, not the viewBox.
+
+## 2026-12-14 — A diagram arrow can state a falsehood the prose avoids
+
+- **Symptom:** the prose said CloudFront logs the query string the visitor sent,
+  but two diagrams drew the access log downstream of the edge function, with
+  `s=…` on the arrow into it.
+- **Rule:** fact-review every diagram's arrows and labels against the code, the
+  same as the copy, and feed each node from what really reaches it.
+
+## 2026-12-14 — A dev port held by another worktree
+
+- **Correction:** the operator found port 5275 was served from another worktree,
+  so pages read there were not this branch.
+- **Rule:** before using any local port, check that the listening process's cwd
+  is this worktree (`readlink /proc/$pid/cwd`).

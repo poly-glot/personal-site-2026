@@ -13,6 +13,9 @@ and never imports `diagram.module.css` or sets a font size.
 - DO: **Put two panels in a `Pair`** for before and after, or step one and step
   two. In a post, wrap the pair in `<Wide>` so both sit side by side. Below a
   900px container they stack.
+- DO: **Keep a scene's panel at or under 560 units tall.** The story stage caps
+  a visual at 573px, so a taller panel shrinks below the ramp; the first Shorten
+  panels (875 units) rendered at 340px wide.
 - DO: **Keep `Canvas` for the 1600-unit sheets on case-study pages.** They
   render at about 0.79, and the sheet ramp is sized so names, notes and labels
   land within a pixel or two of the panel ramp.
