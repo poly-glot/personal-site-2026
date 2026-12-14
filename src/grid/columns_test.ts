@@ -31,3 +31,24 @@ Deno.test("with four columns the first page leads the second, which drifts up", 
 Deno.test("no pages leaves every column empty", () => {
   assertEquals(balanceColumns([], 3), [[], [], []]);
 });
+
+Deno.test("a short set of pages repeats until every column reaches the length", () => {
+  const columns = balanceColumns(
+    [page("home", 2000), page("about", 1000)],
+    4,
+    5,
+  );
+
+  const lengths = columns.map((column) =>
+    column.reduce((sum, screen) => sum + screen.h / screen.w, 0)
+  );
+
+  assertEquals(lengths.every((length) => length >= 5), true);
+  assertEquals(columns[1][0].src, "home");
+});
+
+Deno.test("pages already longer than the length are not repeated", () => {
+  const columns = balanceColumns([page("home", 6000)], 1, 5);
+
+  assertEquals(columns, [[page("home", 6000)]]);
+});

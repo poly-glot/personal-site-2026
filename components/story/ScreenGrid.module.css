@@ -75,6 +75,10 @@
   .grid {
     height: auto;
   }
+
+  .tile[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 @keyframes drift-down {
