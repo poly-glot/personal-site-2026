@@ -721,22 +721,24 @@ export const PROJECTS: WorkProject[] = [
     "order": 13,
     "name": "Wealth",
     "tagline":
-      "An investment manager's 26-page site where every strategy leads to the people who run it.",
+      "This is the site I built for Wealth (an investment manager in London that doesn't actually exist) so that the people who are choosing where to put their pension fund can see who is looking after it.",
     "summary":
-      "Wealth is the website of an imaginary investment manager in London, written for professional investors. I settled its content, components and accessibility in plain HTML, then built it in WordPress.",
+      "Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
     "story": {
       "Audience":
-        "Professional investors, such as pension schemes, insurers, charities and family offices, and the advisers who work with them.",
+        "It's for professional investors (pension funds, charities, family offices etc) and the advisers who work with them.",
       "Outcome":
-        "26 pages built from 20 reusable components, and each strategy names the people who manage it. Staff update the content themselves and enter each strategy's managers just once, so every page agrees. The site is deployed on secure infrastructure.",
+        "There are four strategies and six people. Each strategy page will state who is managing it and each person's page will list what they are managing. Staff only enter that once on the strategy so there's no potential for the two to disagree. I built all 26 pages in plain HTML prior to porting them over to WordPress. It's currently running on Cloud Run and is deployed via GitHub.",
     },
     "client": "Wealth Asset Management, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
-      "Docker",
+      "HTML5",
+      "CSS",
       "Cloud Run",
       "Firebase",
     ],
