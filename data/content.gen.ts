@@ -765,7 +765,7 @@ export const PROJECTS: WorkProject[] = [
       "Audience":
         "It's for operations leaders in UK service businesses, for anyone looking at a training course, the members of the forum and people looking for a job there.",
       "Outcome":
-        "There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every page that references them pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.",
+        "There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every contact box, author box and team card pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Halveron Consulting, an imaginary brand",
     "kind": "study",

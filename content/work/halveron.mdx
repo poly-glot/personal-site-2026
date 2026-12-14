@@ -6,7 +6,7 @@ tagline: This is the site I built for Halveron (which is a consultancy in Oxford
 summary: Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress so its staff can change the content.
 story:
   Audience: It's for operations leaders in UK service businesses, for anyone looking at a training course, the members of the forum and people looking for a job there.
-  Outcome: There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every page that references them pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.
+  Outcome: There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every contact box, author box and team card pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.
 client: Halveron Consulting, an imaginary brand
 kind: study
 layout: chapters
@@ -94,7 +94,7 @@ I built all 57 pages in [plain HTML](https://github.com/poly-glot/halveron/tree/
 
 <Scene num="02" label="The site" title="One of each of the 23 kinds of page." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Halveron site" screens={[
   {
-    "alt": "The Halveron home page: a purple banner with the headline Serve well. Run well. over a photograph of a man in an office, We help service organisations do the right work, three feature cards with photographs, Discover our capabilities with eight tabs, Halveron training courses, Some of the organisations we work with, Halveron Thinking with three articles, the newsletter band, and the footer.",
+    "alt": "The Halveron home page: the headline Serve well. Run well. over a photograph of a man in an office, with a purple panel below it, We help service organisations do the right work, three feature cards with photographs, Discover our capabilities with eight tabs, Halveron training courses, Some of the organisations we work with, Halveron Thinking with three articles, the newsletter band, and the footer.",
     "h": 3742,
     "src": "/img/work/halveron/pages/home.webp",
     "w": 960
@@ -239,7 +239,7 @@ They're all built from 39 component stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="A capability page and a sector page share the box with the person to talk to." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Customer experience capability page has a site header, page header, framework, person aside, approach grid, partner list, related content, newsletter and site footer. The Banking sector page has a site header, page header, framework, person aside, enquiry form, client carousel, insight grid, related content, newsletter and site footer. The person aside, highlighted, is the box with the person to talk to, and both pages have it." heading="A capability and a sector" focal="person-aside" pages={[
+<Scene num="03" label="Components" title="A capability page and a sector page share the box with the person to talk to." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Customer experience capability page has a site header, page header, framework, person aside, approach grid, related content, newsletter and site footer. The Banking sector page has a site header, page header, framework, person aside, enquiry form, client carousel, insight grid, related content, newsletter and site footer. The person aside, highlighted, is the box with the person to talk to, and both pages have it." heading="A capability and a sector" focal="person-aside" pages={[
   {
     "name": "Customer experience",
     "components": [
@@ -248,7 +248,6 @@ They're all built from 39 component stylesheets.
       "framework",
       "person-aside",
       "approach-grid",
-      "partner-list",
       "related",
       "newsletter",
       "site-footer"
@@ -271,18 +270,18 @@ They're all built from 39 component stylesheets.
   }
 ]} />}>
 
-The capability page and the sector page are both constructed from [template parts](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron/template-parts), styled by the 39 component stylesheets. They both have the framework piece in the middle, which contains a box with the person to talk to (their photo, phone number and email). The rest of it is different of course: a capability has its approach and its partners, a sector has its enquiry form, its clients and its case studies.
+The capability page and the sector page are both constructed from [template parts](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron/template-parts), styled by the 39 component stylesheets. They both have the framework piece in the middle, which contains a box with the person to talk to (their photo, phone number and email). The rest of it is different of course: a capability has its approach steps, a sector has its enquiry form, its clients and its case studies.
 
 Neither page has that person actually typed into it.
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff enter a person once, and every page that names them agrees." side="right" visual={<Fanout
+<Scene num="04" label="Editing" title="Staff enter a person once, and every box that shows them agrees." side="right" visual={<Fanout
   source={{ src: "/img/work/halveron/edit-person.webp", w: 1600, h: 962, alt: "The WordPress form for the person Ruth Calloway. Under her name is the Profile box: Role Managing Director, Group Management team, First name Ruth, How I work with her sentence about asking what the customer would say, her biography, Phone (display) +44 (0)1632 960410, Phone (tel link) +441632960410 and Email ruth.calloway@halveron.junaid.guru. Her portrait sits in the Featured image box on the right.", label: "One form: Ruth Calloway" }}
   targets={[
     { src: "/img/work/halveron/fan-article-author.webp", w: 1600, h: 900, alt: "The author box beside an article: Ruth Calloway's portrait, the label Author, her name, Managing Director, her phone number and email address as underlined links, and a Contact button.", label: "An article's author box" },
     { src: "/img/work/halveron/fan-utilities-contact.webp", w: 1600, h: 900, alt: "The Talk to Ruth box on the Utilities sector page: the line Let us help you. Talk to Ruth, her portrait, her name, Managing Director, her phone number and email address as underlined links, and a Contact Ruth button.", label: "Talk to Ruth, on a sector page" },
-    { src: "/img/work/halveron/fan-about-card.webp", w: 1600, h: 900, alt: "Ruth Calloway's card on the About page, with the pointer over it: her portrait is covered by a purple circle holding her sentence, I ask what the customer would say about this before I ask what it costs. Under it are her name, Managing Director and an Email link. Marcus Adeyemi's card sits beside hers.", label: "Her card on the About page" },
+    { src: "/img/work/halveron/fan-about-card.webp", w: 1600, h: 900, alt: "Ruth Calloway's card on the About page, as it looks on hover: her portrait is covered by a purple circle holding her sentence, I ask what the customer would say about this before I ask what it costs. Under it are her name, Managing Director and an Email link. Marcus Adeyemi's card sits beside hers.", label: "Her card on the About page" },
   ]}
 />}>
 
@@ -292,7 +291,7 @@ After that it's just a matter of can people actually use it?
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="Every page has its own meta description, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="05" label="Accessibility and speed" title="Every page has a meta description, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
   runs={[
     {
       label: "Desktop",
@@ -334,7 +333,7 @@ After that it's just a matter of can people actually use it?
   source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
 />}>
 
-The only scripts in the theme are the menu, the search panel and the carousel (three in total) and every page has its own [meta description](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/inc/helpers.php#L314-L349) so SEO is 100. On a phone the page shifts by 0.138 as it loads (just over the 0.1 that's considered good). There's no test in the repo and nothing at all checks a page prior to a deploy. The accessibility statement on the site says screen reader testing has not been done yet.
+The only scripts in the theme are the menu, the search panel and the carousel (three in total) and every page has a [meta description](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/inc/helpers.php#L314-L349), so the home page scores 100 for SEO. On a phone the page shifts by 0.138 as it loads (just over the 0.1 that's considered good). There's no test in the repo and nothing at all checks a page prior to a deploy. The accessibility statement on the site says screen reader testing hasn't been completed yet.
 
 There's absolutely nothing to stop a change going live.
 
