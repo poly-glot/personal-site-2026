@@ -832,22 +832,24 @@ export const PROJECTS: WorkProject[] = [
     "order": 16,
     "name": "Ferrow & Lisle",
     "tagline":
-      "A London and New York law firm's 33-page site, built on an existing theme, with its 24/7 hotline on every page.",
+      "This is the site I built for Ferrow & Lisle (which is a law firm in London and New York that doesn't actually exist) so that someone caught up in a dispute that crosses borders can find the right lawyer and ring the firm at any hour.",
     "summary":
       "Ferrow & Lisle is the website of an imaginary law firm that handles cross-border disputes. I built it in WordPress, kept the layout of an existing theme, and replaced everything in it that identified a real organisation with the firm's own name, words and pictures.",
     "story": {
       "Audience":
-        "Companies, states and individuals caught up in international disputes.",
+        "It's for companies, states and individuals caught up in international disputes.",
       "Outcome":
-        "33 pages that work on a phone and load quickly, put together from the theme's 18 components. A client can read about every practice area, meet the professionals and call the firm from any page, and staff update most of the content themselves. Every enquiry is saved as a private record inside the site, which is deployed on secure infrastructure.",
+        "There are six practice areas, four professionals, four white papers, five engagements and six news articles. The 24/7 hotline is entered once and sits at the top of every page. I didn't build the theme from scratch: I took an existing one and swapped out everything that identified a real firm, all in one evening. It's on Cloud Run and GitHub deploys it.",
     },
     "client": "Ferrow & Lisle, an imaginary brand",
     "kind": "study",
     "layout": "chapters",
+    "heroTheme": "dark",
     "stack": [
       "WordPress",
       "PHP",
-      "Docker",
+      "HTML5",
+      "CSS",
       "Cloud Run",
       "Firebase",
     ],
