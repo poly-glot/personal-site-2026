@@ -2,18 +2,19 @@
 id: wealth
 order: 13
 name: Wealth
-tagline: An investment manager's 26-page site where every strategy leads to the people who run it.
-summary: Wealth is the website of an imaginary investment manager in London, written for professional investors. I settled its content, components and accessibility in plain HTML, then built it in WordPress.
+tagline: This is the site I built for Wealth (an investment manager in London that doesn't actually exist) so that the people who are choosing where to put their pension fund can see who is looking after it.
+summary: Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.
 story:
-  Audience: Professional investors, such as pension schemes, insurers, charities and family offices, and the advisers who work with them.
-  Outcome: 26 pages built from 20 reusable components, and each strategy names the people who manage it. Staff update the content themselves and enter each strategy's managers just once, so every page agrees. The site is deployed on secure infrastructure.
+  Audience: It's for professional investors (pension funds, charities, family offices etc) and the advisers who work with them.
+  Outcome: There are four strategies and six people. Each strategy page will state who is managing it and each person's page will list what they are managing. Staff only enter that once on the strategy so there's no potential for the two to disagree. I built all 26 pages in plain HTML prior to porting them over to WordPress. It's currently running on Cloud Run and is deployed via GitHub.
 client: Wealth Asset Management, an imaginary brand
 kind: study
 layout: chapters
 stack:
   - WordPress
   - PHP
-  - Docker
+  - HTML5
+  - CSS
   - Cloud Run
   - Firebase
 domains:
@@ -25,114 +26,200 @@ source: "https://github.com/poly-glot/wealth"
 abstract: DOTS
 tone: "linear-gradient(135deg, #58727922, #ffffff05)"
 cover: /img/work/wealth.webp
+heroTheme: dark
 ---
 
+import Scene from "@/components/story/Scene.tsx";
+import SceneRow from "@/components/story/SceneRow.tsx";
+import ScreenGrid from "@/components/story/ScreenGrid.tsx";
+import Shot from "@/components/story/Shot.tsx";
+import StoryRail from "@/islands/StoryRail.tsx";
+import GoLive from "@/components/diagrams/GoLive.tsx";
+import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
-import WealthChangeRoutes from "@/components/diagrams/WealthChangeRoutes.tsx";
-import WealthContentModel from "@/components/diagrams/WealthContentModel.tsx";
-import WealthSiteMap from "@/components/diagrams/WealthSiteMap.tsx";
-import WealthWireframes from "@/components/diagrams/WealthWireframes.tsx";
 
 <Study>
 
-<Chapter label="The brief" title="A site for investors who want to know who runs their money." lede="Wealth Asset Management is an imaginary investment manager in St James's, London. Its site is for professional investors, such as pension schemes, insurers, charities and family offices, and the advisers who work with them. It needed to introduce the people behind each of its four strategies, be mobile friendly and accessible, keep investors' enquiries private, and let its own staff update it without a developer. The page layouts follow an existing design, and the Wealth name, its compass logo, its words and its pictures were all made for this build." />
+<StoryRail scenes={[
+  {
+    "id": "scene-01",
+    "num": "01",
+    "label": "The brief"
+  },
+  {
+    "id": "scene-02",
+    "num": "02",
+    "label": "The site"
+  },
+  {
+    "id": "scene-03",
+    "num": "03",
+    "label": "Components"
+  },
+  {
+    "id": "scene-04",
+    "num": "04",
+    "label": "Editing"
+  },
+  {
+    "id": "scene-05",
+    "num": "05",
+    "label": "Accessibility and speed"
+  },
+  {
+    "id": "scene-06",
+    "num": "06",
+    "label": "Going live"
+  },
+  {
+    "id": "scene-07",
+    "num": "07",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-08",
+    "num": "08",
+    "label": "What I learned"
+  }
+]} />
 
-<Chapter label="The outcome" title="An investor can go from any strategy to the people who manage it." dark>
-<Board>
-  <Screen size="lead" src="/img/work/wealth/board/home.webp" w={1600} h={900} alt="The Wealth home page on a desktop: the logo and menu above a photograph of escalators with a pale panel reading Wealth is an independent investment manager based in London, and a line about focused equity, credit and multi-asset portfolios." />
-  <Screen size="lead" src="/img/work/wealth/board/strategies.webp" w={1600} h={900} alt="The Investment strategies page: a tan banner with the heading Investment strategies and a short introduction, above the first two strategy cards, UK Equity Income Strategy and European Quality Growth Strategy." />
-  <Screen size="phone" src="/img/work/wealth/board/home-phone.webp" w={804} h={1880} alt="The home page on a phone: the logo and a menu button above a photograph of escalators with a pale panel reading Wealth is an independent investment manager based in London." />
-  <Screen src="/img/work/wealth/board/strategy-uk-equity-income.webp" w={1600} h={900} alt="The UK Equity Income Strategy page: a blue banner with the heading and the line Dependable income from resilient British businesses, above a photograph of stone and glass office buildings." />
-  <Screen src="/img/work/wealth/board/strategy-european-quality-growth.webp" w={1600} h={900} alt="The European Quality Growth Strategy page: a grey banner with the heading and the line Compounding quality across Europe's quiet leaders, above a blurred photograph of a workshop with tall windows." />
-  <Screen src="/img/work/wealth/board/strategy-short-dated-sterling-credit.webp" w={1600} h={900} alt="The Short-Dated Sterling Credit Strategy page: a grey banner with the heading and the line Capital preservation with a sensible yield, above a photograph of a stone arcade." />
-  <Screen src="/img/work/wealth/board/strategy-global-multi-asset-income.webp" w={1600} h={900} alt="The Global Multi-Asset Income Strategy page: a tan banner with the heading and the line A balanced income across asset classes and regions, above a photograph of harbour cranes at sunset." />
-  <Screen src="/img/work/wealth/board/person-eleanor-whitcombe.webp" w={1600} h={900} alt="Eleanor Whitcombe's page: the name with the roles Chief Investment Officer and Investment Team, the start of her biography, and a portrait of a grey-haired woman." />
-  <Screen size="feature" src="/img/work/wealth/board/people.webp" w={1600} h={900} alt="The People page: a tan banner with the heading People and a short introduction, above a row of black and white portraits." />
-  <Screen src="/img/work/wealth/board/person-daniel-okafor.webp" w={1600} h={900} alt="Daniel Okafor's page: the name with the roles Head of Equities and Investment Team, the start of his biography, and a portrait of a man in a dark jacket." />
-  <Screen src="/img/work/wealth/board/person-sophie-lindqvist.webp" w={1600} h={900} alt="Sophie Lindqvist's page: the name with the roles CFA, Portfolio Manager, Fixed Income and Investment Team, the start of her biography, and a portrait of a fair-haired woman." />
-  <Screen src="/img/work/wealth/board/person-james-hartley.webp" w={1600} h={900} alt="James Hartley's page: the name with the roles Chief Executive and Executive Management, the start of his biography, and a portrait of a grey-haired man in glasses." />
-  <Screen src="/img/work/wealth/board/person-hannah-mercer.webp" w={1600} h={900} alt="Hannah Mercer's page: the name with the roles Chief Operating Officer and Executive Management, the start of her biography, and a portrait of a dark-haired woman." />
-  <Screen src="/img/work/wealth/board/person-tomas-herrera.webp" w={1600} h={900} alt="Tomás Herrera's page: the name with the roles CFA, Portfolio Manager, Multi-Asset and Investment Team, the start of his biography, and a portrait of a bearded man." />
-  <Screen src="/img/work/wealth/board/news.webp" w={1600} h={900} alt="The Insights page: a slate banner with the heading Insights and a short introduction, above a row of article photographs." />
-  <Screen src="/img/work/wealth/board/insight-why-income-still-matters.webp" w={1600} h={900} alt="An insight: the category Markets, a date and author line, and the headline Why income still matters in a higher-rate world above a short summary." />
-  <Screen size="phone" src="/img/work/wealth/board/strategy-uk-equity-income-phone.webp" w={804} h={1880} alt="The UK Equity Income Strategy page on a phone: a blue banner with the heading, a photograph of office buildings, the line Managed by Eleanor Whitcombe and Daniel Okafor, and the opening of the strategy text." />
-  <Screen src="/img/work/wealth/board/insight-case-for-short-dated-sterling-credit.webp" w={1600} h={900} alt="An insight: the category Strategy, a date and author line, and the headline The case for short-dated sterling credit above a short summary." />
-  <Screen src="/img/work/wealth/board/insight-quality-growth-in-europe.webp" w={1600} h={900} alt="An insight: the category Strategy, a date and author line, and the headline Quality growth in Europe: patience as an edge above a short summary." />
-  <Screen src="/img/work/wealth/board/insight-stewardship-review-2026.webp" w={1600} h={900} alt="An insight: the category Stewardship, a date and author line, and the headline Stewardship and voting: our 2026 review above a short summary." />
-  <Screen src="/img/work/wealth/board/insight-multi-asset-income-outlook.webp" w={1600} h={900} alt="An insight: the category Markets, a date and author line, and the headline Multi-asset income: the year ahead above a short summary." />
-  <Screen src="/img/work/wealth/board/insight-reading-the-central-banks.webp" w={1600} h={900} alt="An insight: the category Markets, a date and author line, and the headline Reading the central banks without over-trading above a short summary." />
-  <Screen src="/img/work/wealth/board/category-markets.webp" w={1600} h={900} alt="The Markets category page: a slate banner with the heading Markets, above three insight cards, each with a photograph, a headline, a category and a date." />
-  <Screen src="/img/work/wealth/board/contact.webp" w={1600} h={900} alt="The Contact page: a slate banner with the heading Contact and the line Talk to the people who manage the money, an introduction, an address and phone panel, and the heading What happens next." />
-  <Screen src="/img/work/wealth/board/legal.webp" w={1600} h={900} alt="The Important information page: a pale green banner with the heading, a notice that this is a demonstration website, and an On this page list of links." />
-  <Screen src="/img/work/wealth/board/privacy.webp" w={1600} h={900} alt="The Privacy notice page: a pale green banner with the heading, an introduction, the section heading Who is responsible for your data, and an On this page list of links." />
-  <Screen src="/img/work/wealth/board/cookies.webp" w={1600} h={900} alt="The Cookie notice page: a pale green banner with the heading, the section heading Our cookies with a line saying the site sets no cookies of its own, and an On this page list of links." />
-  <Screen src="/img/work/wealth/board/accessibility.webp" w={1600} h={900} alt="The Accessibility statement page: a pale green banner with the heading, the section heading Our commitment with its first paragraph, and an On this page list of links." />
-  <Screen src="/img/work/wealth/board/not-found.webp" w={1600} h={900} alt="The Page not found page: a slate banner with the heading and a short apology, above the buttons Go to the home page and Contact us." />
-</Board>
-</Chapter>
+<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="left" visual={<Shot src="/img/work/wealth/home.webp" w={1600} h={900} alt="The Wealth home page on a desktop: the logo and menu above a photograph with a pale panel reading Wealth is an independent investment manager based in London, and a line about focused equity, credit and multi-asset portfolios." />}>
 
-<Chapter label="Strategy" title="Introduce investors to the people behind each strategy, so they get in touch." lede="Wealth is a small, partner-owned investment manager in St James's, London. It runs four investment strategies and closes each one to new money when it is full. It also promises investors that there is no sales team between them and the people who manage their money. So the site has two jobs: introduce those people, and stay easy for Wealth's own staff to keep up to date." split>
-<Split reverse>
-<Steps>
-  <Step open name="The aim" hint="investors get in touch with the team">Winning means a professional investor reads about a strategy, sees who manages it and how they think, and then gets in touch. Every strategy, person and insight page ends with a Contact us button, and the contact page promises that a named person will reply, usually the portfolio manager of the strategy the investor asked about.</Step>
-  <Step name="Where to play" hint="professional investors, four strategies">The site is for professional investors and the people who advise them. Its legal page says the strategies are not meant for retail investors, and sends private investors to a regulated financial adviser. Wealth runs four strategies, no more than it can manage well, and each has a page of its own. Nothing can be bought on the site. An investor's next step is a conversation with the firm.</Step>
-  <Step name="How to win" hint="the people behind each strategy">Wealth promises that the people who manage an investor's money are the ones who answer their questions. So the site puts those people first. Every strategy says who manages it, each manager's page lists the strategies they run and the last insight, or article, they wrote, and every insight links to its author. An investor can see how the team thinks before the first meeting.</Step>
-  <Step name="What it takes" hint="staff who keep it current">Who manages what, who works at the firm and what they have written all change over time, and Wealth's staff have to keep up without a developer. So each strategy, person and insight is a form they fill in. Who manages a strategy is entered once, on the strategy, and the author of an insight is entered once, on the insight. Each person's page then finds the strategies and insights that name them.</Step>
-  <Step name="How we'd know" hint="enquiries, by type of investor">Success would show in enquiries, and in who sends them. The contact form asks each visitor what kind of investor they are, and the site keeps every enquiry as a private record that staff can sort by investor type. In this demonstration the form asks visitors not to send real details, so there are no figures. What can be checked today: every strategy names its managers, and every insight links to its author.</Step>
-</Steps>
-<Sites title="Similar strategy">
-  <Site name="Academy" href="/work/academy/" src="/img/work/academy.webp" w={2560} h={1440} />
-  <Site name="Halveron" href="/work/halveron/" src="/img/work/halveron.webp" w={2560} h={1440} />
-</Sites>
-</Split>
-</Chapter>
+Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people on the site are all made up.
 
-<Chapter label="Content architecture" title="Every strategy and every person has a page, and the two link to each other." lede="Choosing professional investors and four strategies decided how the site is organised. Its content architecture, what the site holds and where each thing lives, is 26 pages and three kinds of item that staff fill in: strategies, people and insights, the articles the team writes. Each item has a page of its own. Every strategy page links to the people who run it, and their pages link back.">
-<WealthSiteMap />
-</Chapter>
+I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/eda12ae/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth) on the same day. The home page is the picture that's there and the rest of the site is just below that.
 
-<Chapter label="Components" title="20 components show strategies, people and insights the same way on every page." lede="The aim is that an investor gets in touch, so every strategy, person and insight page ends with the same invitation to contact the firm. That band is one of 20 components, the repeated pieces every page is built from, such as the header. Their colours and sizes come from one shared list, called design tokens. So any page staff add matches the rest.">
-<WealthWireframes />
-</Chapter>
+</Scene>
 
-<Chapter label="Editorial control" title="Staff name a strategy's managers once, and every page that shows them agrees." lede="The site depends on Wealth's staff keeping strategies, people and insights current. Each piece of text that might change is a field: a box staff fill in. The list of those fields is the content model. Who manages a strategy is a field on the strategy, and who wrote an insight is a field on the insight. A person's page then lists the strategies and insights that name them.">
-<WealthContentModel />
-<Fanout
-  source={{ src: "/img/work/wealth/edit-strategy.webp", w: 1600, h: 1000, alt: "The WordPress form for the UK Equity Income strategy, scrolled to the end: the last questions and answers, then the Managed by box holding Eleanor Whitcombe and Daniel Okafor, then the CTA heading and CTA body with their values filled in.", label: "One form: the UK Equity Income strategy" }}
+<Scene num="02" label="The site" title="Eleven of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
+  {
+    "alt": "The Home page: the menu above a photograph of a lit footbridge at dusk with a pale panel reading Wealth is an independent investment manager based in London, About us and Investment opportunities tabs over a short introduction beside a compass drawing, four strategy cards, six black and white portraits under People, a Contact card with the address, phone and email, and the footer.",
+    "h": 3148,
+    "src": "/img/work/wealth/pages/home.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Investment strategies page: a tan banner with a short introduction, four strategy cards in two rows, each with a summary and Learn more, a dark Start a conversation band with a Contact us button, and the footer.",
+    "h": 1288,
+    "src": "/img/work/wealth/pages/strategies.webp",
+    "w": 960
+  },
+  {
+    "alt": "The UK Equity Income Strategy page: a blue banner over a photograph of stone and glass offices, the line Managed by Eleanor Whitcombe and Daniel Okafor, the objective and overview beside an At a glance list and three documents, four numbered steps under How we invest, Key risks, Questions investors ask, a dark Discuss an income mandate band, and the footer.",
+    "h": 2535,
+    "src": "/img/work/wealth/pages/strategy.webp",
+    "w": 960
+  },
+  {
+    "alt": "The People page: a tan banner with a short introduction, six black and white portraits in two rows with each name and role, a dark Start a conversation band, and the footer.",
+    "h": 1455,
+    "src": "/img/work/wealth/pages/people.webp",
+    "w": 960
+  },
+  {
+    "alt": "Eleanor Whitcombe's page: her name and roles over a four-paragraph biography beside a portrait, Connect and Download vCard links, a Manages list with UK Equity Income Strategy, her latest insight, a Back to people button, a dark Start a conversation band, and the footer.",
+    "h": 1323,
+    "src": "/img/work/wealth/pages/person.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Insights page: a slate banner with a short introduction, six article cards with photographs, categories, dates, authors and summaries in two rows, a dark Start a conversation band, and the footer.",
+    "h": 1461,
+    "src": "/img/work/wealth/pages/news.webp",
+    "w": 960
+  },
+  {
+    "alt": "An insight, Why income still matters in a higher-rate world: the category, date, author and reading time over the headline and summary, a photograph of a brass letterbox on a black door, the article in sections with a pull quote, a disclaimer, the author's name and role, an All insights button, a dark Start a conversation band, and the footer.",
+    "h": 4127,
+    "src": "/img/work/wealth/pages/insight.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Markets category page: a slate banner, three article cards with photographs, dates, authors and summaries, a dark Start a conversation band, and the footer.",
+    "h": 1040,
+    "src": "/img/work/wealth/pages/category.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Contact page: a slate banner, a short introduction beside a card with the address, phone and email, What happens next in three steps, Who to contact for investors, press, careers and the office, a Send us a message form with name, organisation, email, phone, investor type and message, a consent box and a Send enquiry button, and the footer.",
+    "h": 2201,
+    "src": "/img/work/wealth/pages/contact.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Important information page: a pale teal banner, a boxed note saying this is a demonstration website, sections from Who we are to Conflicts of interest with an On this page list of links beside them, and the footer.",
+    "h": 2789,
+    "src": "/img/work/wealth/pages/legal.webp",
+    "w": 960
+  },
+  {
+    "alt": "The Page not found page: a slate banner saying the page has moved or no longer exists, a Go to the home page button and a Contact us button, and the footer.",
+    "h": 600,
+    "src": "/img/work/wealth/pages/not-found.webp",
+    "w": 960
+  }
+]} />}>
+
+The homepage is a series of full screen sections. The image at the top is randomly selected from four each time the page loads. Below that there's an About us tab and an Investment opportunities tab, then the four strategies, the six people and a contact card. Each of the strategies has its own full page which contains the details of how it invests, the risks, the questions that investors tend to ask and the documents you can download. There are a lot of pages which are essentially just different wording so I've included one of each type. If you click on one you get the full page.
+
+They're all built from 20 component stylesheets.
+
+</Scene>
+
+<Scene num="03" label="Components" title="A strategy page and a person's page end with the same call to action." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The UK Equity Income strategy page has a site header, page hero, overview, approach, risks, questions, facts, documents, the call-to-action band and the site footer. Eleanor Whitcombe's page has a site header, biography, the same call-to-action band and the site footer. The band, highlighted, is the part both share." heading="A strategy and a person" focal="cta-band" pages={[
+  {
+    "name": "UK Equity Income",
+    "components": [
+      "site-header",
+      "hero-page",
+      "strategy-overview",
+      "strategy-approach",
+      "strategy-risks",
+      "strategy-faqs",
+      "strategy-facts",
+      "strategy-documents",
+      "cta-band",
+      "site-footer"
+    ]
+  },
+  {
+    "name": "Eleanor Whitcombe",
+    "components": [
+      "site-header",
+      "bio",
+      "cta-band",
+      "site-footer"
+    ]
+  }
+]} />}>
+
+Both pages are constructed from [template parts](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth/template-parts), styled by the 20 component stylesheets. The dark strip at the bottom prompting you to start a conversation is the same in every instance and says the same thing (apart from where a strategy has given it its own text). UK Equity Income's says Discuss an income mandate. The person's page is significantly shorter and the list of what they manage is derived from the strategies.
+
+That's where the managers come in.
+
+</Scene>
+
+<Scene num="04" label="Editing" title="Staff name a strategy's managers once, and every page that shows them agrees." side="right" visual={<Fanout
+  source={{ src: "/img/work/wealth/edit-strategy.webp", w: 1600, h: 900, alt: "The WordPress form for the UK Equity Income strategy, scrolled down: the last questions and answers, then the Managed by box holding Eleanor Whitcombe and Daniel Okafor, then the CTA heading and CTA body with their values filled in.", label: "One form: the UK Equity Income strategy" }}
   targets={[
     { src: "/img/work/wealth/fan-strategy-page.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy page below its photograph: the line Managed by Eleanor Whitcombe and Daniel Okafor, with both names underlined as links, above the strategy objective and the first two paragraphs of text.", label: "Its own page" },
-    { src: "/img/work/wealth/fan-strategy-card.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy card on the Strategies page: a blue card with the title, a four-line summary and a Learn more link.", label: "Its card on the Strategies page" },
+    { src: "/img/work/wealth/fan-strategy-card.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy card on the Strategies page: a blue card with the title, a short summary and a Learn more link.", label: "Its card on the Strategies page" },
     { src: "/img/work/wealth/fan-manages.webp", w: 1600, h: 900, alt: "The Manages list on Daniel Okafor's page: two links, European Quality Growth Strategy and UK Equity Income Strategy.", label: "Each manager's page" },
   ]}
-/>
-</Chapter>
+/>}>
 
-<Chapter label="Accessibility and speed" title="Built to be responsive and accessible, and designed for editorial control" lede="I built the site so that strategies are straightforward to compare and the people behind them are easy to find, across screen sizes and interaction methods, including keyboard navigation. These principles are built into shared components and design tokens, and applied across all 26 pages. Staff can update the content while the structure, accessibility and visual consistency stay intact. One fault remains: on a phone, the menu fails on five pages, as The limits explains.">
-<Figures>
-  <Figure src="/img/work/wealth/home-tabs.webp" phone="/img/work/wealth/home-phone.webp" phoneAlt="The home page on a phone: the headline Wealth is an independent investment manager based in London over a photograph of Tower Bridge at night, with the menu button top right." w={1600} h={1000} alt="The home page on a desktop with the Investment opportunities tab selected." title="Tabs without a script">The About us and Investment opportunities tabs on the home page are ordinary links, so they work without JavaScript.</Figure>
-  <Figure src="/img/work/wealth/strategies.webp" phone="/img/work/wealth/strategies-menu-phone.webp" phoneAlt="The phone menu open over the strategies page, listing About, Strategy, People, News, Contact and Legal, with Strategy underlined." w={1600} h={1000} alt="The strategies page on a desktop with four tinted cards." title="The phone menu">On a phone the six menu links fold behind one button, and the section you are in stays underlined.</Figure>
-</Figures>
-<Scorecard
+Each strategy has a Managed by box in WordPress where the staff pick the people from a list, lead manager being first. The strategy page will show those names and each individual's page will [work backwards](https://github.com/poly-glot/wealth/blob/eda12ae/wp-content/themes/wealth/functions.php#L196-L218) to show all the strategies that name them. Initially people had a Manages box of their own as well, so the same fact was in two places. I [got rid of that](https://github.com/poly-glot/wealth/commit/4802e49) so they couldn't disagree. Insights work in the same way as each one picks its author and the author's page will show their latest.
+
+It's then down to whether everyone can read it.
+
+</Scene>
+
+<Scene num="05" label="Accessibility and speed" title="The home page scores 100 for accessibility, but its photo moves as it loads on a phone." side="left" wide enlargeable={false} visual={<Scorecard
   runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 82 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "1.9 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.347" },
-        { label: "Page weight", value: "236 KB" },
-      ],
-    },
     {
       label: "Desktop",
       scores: [
-        { label: "Performance", value: 99 },
+        { label: "Performance", value: 98 },
         { label: "Accessibility", value: 100 },
         { label: "Best practices", value: 100 },
         { label: "SEO", value: 92 },
@@ -141,57 +228,128 @@ import WealthWireframes from "@/components/diagrams/WealthWireframes.tsx";
         { label: "Largest content shown", value: "0.9 s" },
         { label: "Blocking time", value: "0 ms" },
         { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "495 KB" },
+        { label: "Page weight", value: "470 KiB" },
+      ],
+    },
+    {
+      label: "Mobile",
+      scores: [
+        { label: "Performance", value: 74 },
+        { label: "Accessibility", value: 100 },
+        { label: "Best practices", value: 100 },
+        { label: "SEO", value: 92 },
+      ],
+      metrics: [
+        { label: "Largest content shown", value: "2.9 s" },
+        { label: "Blocking time", value: "0 ms" },
+        { label: "Layout shift", value: "0.347" },
+        { label: "Page weight", value: "230 KiB" },
       ],
     },
   ]}
+  checksLabel="Before a deploy"
   checks={[
-    { label: "Works from a keyboard", value: "Yes" },
-    { label: "Focus ring", value: "3 px" },
-    { label: "Theme JavaScript", value: "895 bytes" },
-    { label: "Phone menu", value: "Fails on 5 pages" },
+    { label: "Tests in the repo", value: "None" },
+    { label: "Accessibility checks", value: "None in the pipeline" },
+    { label: "Meta descriptions", value: "None" },
   ]}
-  source="Lighthouse 12.8 on the live home page, 22 November 2026: the middle of three runs."
-/>
-</Chapter>
+  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
+/>}>
 
-<Chapter label="The build" title="Staff edit the content, a developer ships the code, and visitors send enquiries." lede="The site's strategy leaves day-to-day changes to Wealth's staff, and the contact form takes in investors' names and email addresses. So the site has to let staff work freely without opening it to anyone else. Staff change content in WordPress, a developer changes code only through a deploy, and a visitor can only send an enquiry, which is saved as a private record that staff alone can open.">
-<WealthChangeRoutes />
-</Chapter>
+The home page tabs are just plain links so they work without any JavaScript at all. The only script in the theme is for opening and closing the menu on a phone. On a phone the large image at the top causes a layout shift of 0.347 on load (anything under 0.1 is good). SEO loses points for the lack of a meta description on any of the pages. There's no test in the repo and nothing checks a page prior to a deploy.
 
-<Chapter label="The limits" title="Where the site's strategy is not proven yet." lede="The site's strategy measures success in enquiries from professional investors. Two of its rules are built in: new code reaches the server only through a deploy, and who manages a strategy is entered once, on the strategy. Each gap below is set against the part of that strategy it puts at risk.">
-<List>
-  <Item title="How we'd know: there are no real enquiries to count.">The form stores every enquiry, but because Wealth is imaginary the page asks visitors not to send real details. So the records it keeps cannot show which investors the site reaches.</Item>
-  <Item title="The aim: nobody is told when an enquiry arrives.">The thank-you message promises a reply within two working days, but the site sends no email, so an enquiry waits until someone opens WordPress. The privacy notice also names an email service that the code does not use.</Item>
-  <Item title="The aim: on a phone, the home page jumps while it loads.">In two of three Lighthouse phone tests, the home page&apos;s main photograph moved as it loaded, and the web fonts added a little more. That gave a layout shift of 0.347, where 0.1 or less counts as good.</Item>
-  <Item title="Where to play: no page has a description for search engines.">Each of the 26 plain HTML pages has one, but the WordPress theme does not print it, so a search engine picks its own text for the result. That is why Lighthouse scores the site&apos;s search basics, labelled SEO, at 92.</Item>
-  <Item title="How to win: the phone menu fails on five pages.">At 390 pixels wide, the menu on the home page, the three news category pages and Page not found opens behind the content below it, so some of its links cannot be tapped (on the home page, none of them can). No check runs before a deploy, and the accessibility statement still says there are no known barriers.</Item>
-  <Item title="What it takes: the starting content comes back on every deploy.">A script called the seed fills the site on every deploy and rewrites each strategy, person, insight and page it created, which suits a demonstration. On a live site that would undo the staff&apos;s edits, so there the seed would run once, at launch.</Item>
-  <Item title="What it takes: hardening is unfinished.">The site holds investors&apos; enquiries, but it sends no content security policy, a header that tells the browser which scripts to trust, and it still announces its WordPress and PHP versions.</Item>
-</List>
-</Chapter>
+There's nothing at all to stop a change going live.
 
-<Chapter label="The lessons" title="Three things I would do the same way again." lede="The site's strategy set out to introduce professional investors to the people behind each of Wealth's four investment strategies, on a site the firm's own staff keep current without a developer. These are the choices that made both halves of that work.">
-<Split>
-<List>
-  <Item title="Start from what the firm promises investors.">Wealth promises investors that they deal with the people who manage their money, with no sales team in between. That decided the site map, the components and the forms, so every strategy names its managers and every manager&apos;s page shows what they run and write.</Item>
-  <Item title="Store who manages what in one place.">At first a person also had a Manages field, so the same fact lived in two places and could drift apart. I removed it on 2 October 2026, and each person&apos;s page now works the list out from the strategies.</Item>
-  <Item title="Finish every page before WordPress.">All 26 pages were built as plain web pages first, so the fields came from finished pages and staff got a box for each thing that changes. The WordPress theme then reproduced each page as it was.</Item>
-</List>
-<Facts>
-  <Fact k="Pages">26, built in plain HTML first</Fact>
-  <Fact k="Components">20, built from 46 design tokens</Fact>
-  <Fact k="Content">65 fields across 12 edit boxes</Fact>
-  <Fact k="Stylesheet">7.2 KB compressed</Fact>
-  <Fact k="Source">[github.com/poly-glot/wealth](https://github.com/poly-glot/wealth)</Fact>
-</Facts>
-</Split>
+</Scene>
+
+<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the strategies, people, insights and pages back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
+  {
+    "caption": "Staff change a page",
+    "steps": [
+      {
+        "title": "WordPress",
+        "lines": [
+          "Staff edit a page"
+        ]
+      },
+      {
+        "title": "Update",
+        "lines": [
+          "Saved straight to",
+          "the database"
+        ]
+      },
+      {
+        "title": "Visitors",
+        "lines": [
+          "see it straight away"
+        ]
+      }
+    ]
+  },
+  {
+    "caption": "I push a change",
+    "steps": [
+      {
+        "title": "Main branch",
+        "lines": [
+          "I push code"
+        ]
+      },
+      {
+        "title": "Cloud Run",
+        "lines": [
+          "GitHub builds",
+          "the new site"
+        ]
+      },
+      {
+        "title": "Seed job",
+        "lines": [
+          "Puts the pages back",
+          "the way the code has them"
+        ],
+        "focal": true
+      }
+    ]
+  }
+]} />}>
+
+There's no page cache in front of WordPress so when staff go and press Update the very next person to view that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/wealth/blob/eda12ae/.github/workflows/deploy.yaml#L15-L34), which then builds the site and deploys it to Cloud Run whenever I push to main. After that it runs [the seed](https://github.com/poly-glot/wealth/blob/eda12ae/wp-content/seed/seed.php#L68-L90). The seed writes out the strategies, the people, the insights and the pages exactly as the code has them so any changes that staff have made to those get rolled back on the next deploy. The enquiries are not touched as the seed doesn't know about them.
+
+</Scene>
+
+<SceneRow>
+
+<Scene num="07" label="What remains open" title="The contact form keeps every enquiry, but nobody's told one has arrived." side="left">
+
+When someone fills in the contact form it gets saved in WordPress as a private record (with the type of investor they are). No email is sent so it just sits there in the system until someone happens to come along and look at it. The thank you note says they will get a reply within two working days and the privacy page refers to an email service which the code in fact doesn't use.
+
+</Scene>
+
+<Scene num="08" label="What I learned" title="Two boxes for the same fact will end up disagreeing." side="left">
+
+The first content model had a Manages box on the person and a Managed by box on the strategy so staff would have had to keep those two in sync manually. Taking one out and working the other side out in code was a minor change and it means that a new manager only has to be typed in once.
+
+</Scene>
+
+</SceneRow>
+
+<Chapter label="Closing" title="Where Wealth stands" unnumbered>
+
+<div>
+
+What I'd do is have the form send an email when an enquiry comes in and sort the photo on the home page so it doesn't move the page about on a phone.
+
+</div>
+
 </Chapter>
 
 <Closing label="Try it">
-  <ClosingCopy>See the site as an investor would: choose a strategy, meet the people who run it, and read what they last wrote.</ClosingCopy>
+  <ClosingCopy>Open a strategy from the home page and click on a manager's name. Their page will then list all the things they manage and the last insight they've written.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://wealth.junaid.guru/" external>Open Wealth <span aria-hidden="true">→</span></ClosingLink>
+    <ClosingLink href="https://github.com/poly-glot/wealth" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
 
