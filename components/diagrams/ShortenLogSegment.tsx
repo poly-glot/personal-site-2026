@@ -16,7 +16,7 @@ import {
 } from "./parts.tsx";
 
 const BEFORE_TEXT =
-  "Before the fix: a visitor opens /{code} with no query string, or one of their own such as ?foo=bar. The edge function rewrites it to s=IN|MH|android|mobile, but CloudFront's access log keeps what the visitor sent, so the log row's query is a dash. The nightly run keeps only rows with a valid segment, and every row fails that. Every row is discarded, drawn as the subject, and nothing is counted, drawn as absent. The night reports 0 links and 0 clicks, with no alarm.";
+  "Before the fix: a visitor opens /{code} with no query string. The edge function rewrites it to s=IN|MH|android|mobile, but CloudFront's access log keeps what the visitor sent, so the log row's query is a dash. The nightly run keeps only rows with a valid segment, and every row fails that. Every row is discarded, drawn as the subject, and nothing is counted, drawn as absent. The night reports 0 links and 0 clicks, with no alarm.";
 
 const AFTER_TEXT =
   "After the fix of 18 September: the same request and the same log row, with a dash for a query. The nightly run now discards a row only when its path is not a code. A click without a segment is counted under XX|XX|other|other, the unknown segment, drawn as the subject. Discarded rows are reported separately.";
@@ -33,7 +33,7 @@ const RIGHT_X = X + RESULT_W + S2;
 const LEFT_MIDDLE = LEFT_X + RESULT_W / 2;
 const RIGHT_MIDDLE = RIGHT_X + RESULT_W / 2;
 
-const REQUEST_LINES = ["/{code} with no query string, or their own ?foo=bar."];
+const REQUEST_LINES = ["/{code} with no query string."];
 const LOG_LINES = ["Logged before the edge function adds s."];
 const RUN_H = nodeHeight([]) + 2 * S3;
 const RESULT_H = nodeHeight([]) + 3 * S3;
@@ -142,7 +142,7 @@ function Night(
           kind="data"
           text={unknown}
           x={LEFT_X + S3}
-          y={RESULT_Y + S5 + 2 * S3}
+          y={RESULT_Y + nodeHeight(counted.lines)}
         />
       )}
     </Panel>

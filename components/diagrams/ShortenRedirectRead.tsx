@@ -32,8 +32,8 @@ const RULE_LINES = [
   "Country, region, platform,",
   "device. Else default URL.",
 ];
-const ANSWER_LINES = ["A temporary redirect."];
-const NOT_FOUND_LINES = ["Same page, never stored."];
+const ANSWER_LINES = ["Marked to be kept 5 minutes."];
+const NOT_FOUND_LINES = ["Same page, not stored."];
 
 const CHECK_Y = S5;
 const READ_Y = CHECK_Y + nodeHeight(CHECK_LINES) + GAP;
@@ -95,7 +95,7 @@ export default function ShortenRedirectRead() {
       />
       <Node
         lines={ANSWER_LINES}
-        title="302, kept 5 minutes"
+        title="302 response"
         w={MAIN_W}
         x={X}
         y={ANSWER_Y}

@@ -13,7 +13,7 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "One value, the segment, does three jobs. A visitor opens a short link. The edge function reads CloudFront's country, region, platform and device headers and writes them as the whole query string, such as s=IN|MH|android|mobile. CloudFront files each stored answer under the path plus s, drawn as the subject, so a hit returns the stored 302 without going further. On a miss, the redirect function reads the same s to pick the rule. The access log, drawn as absent, was meant to carry s for counting, but it records the request as the visitor sent it, before the edge function rewrites it, so the segment never reaches it.";
+  "One value, the segment, does three jobs. A visitor opens a short link. The edge function reads CloudFront's country, region, platform and device headers and writes them as the whole query string, such as s=IN|MH|android|mobile. CloudFront is set up to file each stored answer under the path plus s, drawn as the subject, so a hit should return the stored 302 without going further. On a miss, the redirect function reads the same s to pick the rule. The access log, drawn as absent, was meant to carry s for counting, but it records the request as the visitor sent it, before the edge function rewrites it, so the segment never reaches it.";
 
 const ARROW_GAP = 2;
 const GAP = S4;
@@ -28,7 +28,10 @@ const LABEL_X = CHAIN_X + S2;
 
 const VISITOR_LINES: readonly string[] = [];
 const EDGE_LINES = ["Turns CloudFront's headers", "into s."];
-const CACHE_LINES = ["Keyed by path plus s.", "A hit returns the stored 302."];
+const CACHE_LINES = [
+  "Set up to key by path plus s.",
+  "A hit should return the stored 302.",
+];
 const REDIRECT_LINES = ["Reads the same s to pick", "the rule."];
 const LOG_LINES = [
   "Logs what the visitor",

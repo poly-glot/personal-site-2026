@@ -13,7 +13,7 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "How the nightly count reaches the shared table. CloudFront's access log holds every request, including the ones it answered from its own stored copy. At 02:15 UTC an Athena query runs SQL over the previous day's log files and groups the clicks by code and segment. The rollup function, drawn as the subject, writes the counts to the shared DynamoDB table at 5 writes a second, a third of the table's 15, which it shares with another app. Running a night again writes the same numbers instead of adding to them.";
+  "How the nightly count reaches the shared table. CloudFront's access log holds every request, including the ones it answered from its own stored copy. At 02:15 UTC an Athena query runs SQL over the previous day's log files and groups the clicks by path and query string. The rollup function, drawn as the subject, writes the counts to the shared DynamoDB table at 5 writes a second, a third of the table's 15, which it shares with another app. Running a night again writes the same numbers instead of adding to them.";
 
 const ARROW_GAP = 2;
 const GAP = S4;
@@ -25,7 +25,7 @@ const SIDE_X = CHAIN_X + S2;
 const LOG_LINES = ["Every request, including those served from cache."];
 const QUERY_LINES = [
   "Nightly at 02:15 UTC: SQL over yesterday's log",
-  "files, grouping clicks by code and segment.",
+  "files, grouping clicks by path and query string.",
 ];
 const ROLLUP_LINES = [
   "Writes at a third of the table's rate.",
@@ -33,7 +33,7 @@ const ROLLUP_LINES = [
 ];
 const TABLE_LINES = [
   "DynamoDB. 15 writes a second for the",
-  "whole table, shared with another app.",
+  "table itself, shared with another app.",
 ];
 
 const LOG_Y = S5;
@@ -61,7 +61,6 @@ export default function ShortenNightlyCount() {
       <Wire d={down(ROLLUP_Y + nodeHeight(ROLLUP_LINES), TABLE_Y)} />
 
       <Label
-        kind="data"
         text="5 writes a second"
         x={SIDE_X}
         y={ROLLUP_TO_TABLE_MIDDLE + S1 / 2}
