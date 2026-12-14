@@ -10,6 +10,16 @@
   min-width: 0;
 }
 
+.visual media-controller {
+  aspect-ratio: 16 / 10;
+  height: auto;
+  position: relative;
+}
+
+.visual media-controller video {
+  object-fit: contain;
+}
+
 .dialog {
   --reveal: 1;
   background: var(--bg);
@@ -209,6 +219,14 @@
   .scene:has([data-pin="grid"]) .stageSlot {
     min-height: 420svh;
     view-timeline-name: --screens;
+  }
+
+  .scene:has([data-pin="grid"]) .text {
+    box-sizing: border-box;
+    justify-content: center;
+    min-height: calc(100svh - var(--header-h));
+    position: sticky;
+    top: var(--header-h);
   }
 
   .wide .stageSlot {

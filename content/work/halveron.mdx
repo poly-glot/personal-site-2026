@@ -26,15 +26,16 @@ source: "https://github.com/poly-glot/halveron"
 abstract: DOTS
 tone: "linear-gradient(135deg, #39207c22, #ffffff05)"
 cover: /img/work/halveron.webp
-heroTheme: dark
 ---
 
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import HalveronSiteMap from "@/components/diagrams/HalveronSiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -50,49 +51,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Operations leaders want to know who they'd be dealing with before they pick up the phone." side="left" visual={<Shot src="/img/work/halveron/home.webp" w={1600} h={900} alt="The Halveron home page on a desktop: the logo, a contact line and a menu above a photograph of a bearded man in a navy jacket in a bright office, with the headline Serve well. Run well. and a purple panel reading At Halveron we start where your customers start: with the reasons they contact you." />}>
+<Scene num="01" label="The brief" title="Operations leaders want to know who they'd be dealing with before they pick up the phone." side="left" bleed enlargeable={false} visual={<LaptopScene address="halveron.junaid.guru" label="A laptop showing the Halveron home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Halveron home page", note: "", src: "/img/work/halveron/home.webp" }]} />}>
 
 Halveron is of course all made up, but if it were real it would be a consultancy in Woodstock helping banks, insurers, utilities and public sector bodies work out how to run their customer service with less waste. They do the consulting, they run the training courses and they have a forum where operations leaders get together three times a year. So the site has four sets of visitors and each set has their own section. All the people and the clients are made up.
 
-I built all 57 pages in [plain HTML](https://github.com/poly-glot/halveron/tree/4a3ecd9/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron) that very same evening. The home page is the picture I've included there and the rest of the site is just below that.
+I built all 57 pages in [plain HTML](https://github.com/poly-glot/halveron/tree/4a3ecd9/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron) that very same evening. The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="One of each of the 23 kinds of page." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Halveron site" screens={[
+<Scene num="02" label="Content architecture" title="Each of the four kinds of visitor has a section of their own." side="left" wide enlargeable={false} visual={<HalveronSiteMap />}>
+
+I drew out all 57 pages on a site map prior to building any of them. There are eight sections in the top menu: Our Capabilities, Our Sectors, Our Thinking, About Us, Training, Careers, Forum and Conference. Four of those are for one type of visitor each and Our Sectors is the one for the leader who's looking for help. The blue line is one route a leader could take, from the Utilities sector to a case study on complaints at a water utility and then on to Contact.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="One of each of the 23 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Halveron site" screens={[
   {
     "alt": "The Halveron home page: the headline Serve well. Run well. over a photograph of a man in an office, with a purple panel below it, We help service organisations do the right work, three feature cards with photographs, Discover our capabilities with eight tabs, Halveron training courses, Some of the organisations we work with, Halveron Thinking with three articles, the newsletter band, and the footer.",
     "h": 3742,
@@ -239,7 +253,7 @@ They're all built from 39 component stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="A capability page and a sector page share the box with the person to talk to." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Customer experience capability page has a site header, page header, framework, person aside, approach grid, related content, newsletter and site footer. The Banking sector page has a site header, page header, framework, person aside, enquiry form, client carousel, insight grid, related content, newsletter and site footer. The person aside, highlighted, is the box with the person to talk to, and both pages have it." heading="A capability and a sector" focal="person-aside" pages={[
+<Scene num="04" label="Components" title="A capability page and a sector page share the box with the person to talk to." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Customer experience capability page has a site header, page header, framework, person aside, approach grid, related content, newsletter and site footer. The Banking sector page has a site header, page header, framework, person aside, enquiry form, client carousel, insight grid, related content, newsletter and site footer. The person aside, highlighted, is the box with the person to talk to, and both pages have it." heading="A capability and a sector" focal="person-aside" pages={[
   {
     "name": "Customer experience",
     "components": [
@@ -276,14 +290,7 @@ Neither page has that person actually typed into it.
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff enter a person once, and every box that shows them agrees." side="right" visual={<Fanout
-  source={{ src: "/img/work/halveron/edit-person.webp", w: 1600, h: 962, alt: "The WordPress form for the person Ruth Calloway. Under her name is the Profile box: Role Managing Director, Group Management team, First name Ruth, How I work with her sentence about asking what the customer would say, her biography, Phone (display) +44 (0)1632 960410, Phone (tel link) +441632960410 and Email ruth.calloway@halveron.junaid.guru. Her portrait sits in the Featured image box on the right.", label: "One form: Ruth Calloway" }}
-  targets={[
-    { src: "/img/work/halveron/fan-article-author.webp", w: 1600, h: 900, alt: "The author box beside an article: Ruth Calloway's portrait, the label Author, her name, Managing Director, her phone number and email address as underlined links, and a Contact button.", label: "An article's author box" },
-    { src: "/img/work/halveron/fan-utilities-contact.webp", w: 1600, h: 900, alt: "The Talk to Ruth box on the Utilities sector page: the line Let us help you. Talk to Ruth, her portrait, her name, Managing Director, her phone number and email address as underlined links, and a Contact Ruth button.", label: "Talk to Ruth, on a sector page" },
-    { src: "/img/work/halveron/fan-about-card.webp", w: 1600, h: 900, alt: "Ruth Calloway's card on the About page, as it looks on hover: her portrait is covered by a purple circle holding her sentence, I ask what the customer would say about this before I ask what it costs. Under it are her name, Managing Director and an Email link. Marcus Adeyemi's card sits beside hers.", label: "Her card on the About page" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff enter a person once, and every box that shows them agrees." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Halveron site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/halveron-editing.mp4", poster: "/video/halveron-editing.webp", captions: "/video/halveron-editing.vtt" }} />}>
 
 I didn't want someone's phone number being typed in over and over on different pages so each individual is one record in WordPress with their role, phone number, email address, photo and a line about how they work. A capability, a sector, a course or an article just pulls someone off that list and the [About page](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/page-about.php#L8) pulls in everyone from the same records. Same with organisations (each one is one record with its logo and what kind of organisation it is) and the client logos on the home and training pages are [all pulled from that](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/inc/helpers.php#L206-L215).
 
@@ -291,7 +298,7 @@ After that it's just a matter of can people actually use it?
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="Every page has a meta description, but nothing checks a page before it goes live." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="Every page has a meta description, but nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -339,7 +346,7 @@ There's absolutely nothing to stop a change going live.
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the pages, capabilities, sectors, articles, people and settings back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the pages, capabilities, sectors, articles, people and settings back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -398,13 +405,13 @@ There's no page cache in front of WordPress so when staff go and press Update th
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="The forms keep enquiries but tell no one, and the white papers have nothing to download." side="left">
+<Scene num="08" label="What remains open" title="The forms keep enquiries but tell no one, and the white papers have nothing to download." side="left">
 
 When someone fills in one of the enquiry forms it gets saved in WordPress as a private record. No email is sent so it just sits there in the system until someone happens to come along and look at it. The newsletter box doesn't keep anything at all. The two white papers ask for your details before the download but there isn't actually a file to download. The Latest related content at the bottom of a page is also picked by hand, so it's only as latest as the last time someone picked it.
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="Every box in a form needs a page that shows it." side="left">
+<Scene num="09" label="What I learned" title="Every box in a form needs a page that shows it." side="left">
 
 Every article has a Sectors box in WordPress and the seed fills that out, but nothing on the site actually reads it. If the staff change the sector of an article then nothing changes anywhere. I only discovered that when I went through the fields one at a time for this piece. Next time I'd make sure that every box in a form has a page that shows it prior to the form going in.
 

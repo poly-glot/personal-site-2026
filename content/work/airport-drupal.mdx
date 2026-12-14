@@ -26,14 +26,15 @@ source: "https://github.com/poly-glot/airport-drupal"
 abstract: PLANE
 tone: "linear-gradient(135deg, #14213d22, #ffffff05)"
 cover: /img/work/airport-drupal.webp
-heroTheme: dark
 ---
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import AirportSiteMap from "@/components/diagrams/AirportSiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -49,49 +50,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Travellers check their flight, the security queue and parking before they leave home." side="left" visual={<Shot src="/img/work/airport-drupal/board/home.webp" w={1600} h={900} alt="The Meridian Airport home page on a desktop: a red travel notice about fog delaying morning departures with a Check my flight link, the menu bar, and a golden sunrise photograph seen through terminal windows with the control tower on the right. The headline Welcome to Meridian Airport sits beside a white flight tracking form with a Search flights button, and a Security wait times strip runs below." />}>
+<Scene num="01" label="The brief" title="Travellers check their flight, the security queue and parking before they leave home." side="left" bleed enlargeable={false} visual={<LaptopScene address="airport.junaid.guru" label="A laptop showing the Meridian Airport home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Meridian Airport home page", note: "", src: "/img/work/airport-drupal/board/home.webp" }]} />}>
 
 Meridian Airport's made up, but if it were real you'd be flying out of one of its two terminals in Birmingham and this is the website you'd check before you left. You can see if your flight's on time and how long the queue for security is, then book a car park or look up the train in. When fog's holding up the morning flights there's a red notice about it right across the top of the home page. The airlines and flights are made up too, and the photos were generated with AI.
 
-The staff build the pages in [Drupal](https://github.com/poly-glot/airport-drupal/tree/866c71c/drupal) but that's not what you're looking at. You're getting them from a separate [Next.js app](https://github.com/poly-glot/airport-drupal/tree/866c71c/next), which I split off from Drupal on the second day of building it in October. The home page is the picture there and the rest of the site's just below.
+The staff build the pages in [Drupal](https://github.com/poly-glot/airport-drupal/tree/866c71c/drupal) but that's not what you're looking at. You're getting them from a separate [Next.js app](https://github.com/poly-glot/airport-drupal/tree/866c71c/next), which I split off from Drupal on the second day of building it in October. The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="Fifteen of the 29 pages, from the home page to the site map." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Meridian Airport site" screens={[
+<Scene num="02" label="Content architecture" title="29 pages behind six menu links, and a home page that leads on to most of them." side="left" wide enlargeable={false} visual={<AirportSiteMap />}>
+
+I drew every page out on a site map prior to building any of them. Meridian has 29 pages and there are six links in the menu at the top: Flights, Shop, Parking, Lounges, Getting here and Assistance. The home page is a fairly long one with nine sections and pretty much every one of them links to another page. The blue line is one route you could take from the departures board to Live flights and then to Parking.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="Fifteen of the 29 pages, from the home page to the site map." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Meridian Airport site" screens={[
   {
     "alt": "The Home page: a red travel notice and the menu above a dark photograph with the heading Welcome to Meridian Airport and a white flight tracking form, a security wait strip for both terminals, the dark Live flights departures board, a Park at the terminal band with a booking form, a row of destination cards, Help for the day you fly, four At the airport cards, Getting here beside a map, and the footer.",
     "h": 4032,
@@ -190,7 +204,7 @@ They're all made from the same set of components.
 
 </Scene>
 
-<Scene num="03" label="Components" title="The departures board is one component, on the home page and Live flights." side="left" visual={<PageStacks title="Shared components" description="Two stacks of components, one for the home page and one for Live flights. The home page has a notice bar, site header, hero, wait panel, flight board, photo band, city rail, help list, tower grid, getting here and site footer. Live flights has a site header, page hero, breadcrumb, flight board, section, prose and site footer. The flight board, highlighted, is in both." heading="Two pages, built from the same components" focal="flight-board" pages={[
+<Scene num="04" label="Components" title="The departures board is one component, on the home page and Live flights." side="left" visual={<PageStacks title="Shared components" description="Two stacks of components, one for the home page and one for Live flights. The home page has a notice bar, site header, hero, wait panel, flight board, photo band, city rail, help list, tower grid, getting here and site footer. Live flights has a site header, page hero, breadcrumb, flight board, section, prose and site footer. The flight board, highlighted, is in both." heading="Two pages, built from the same components" focal="flight-board" pages={[
   {
     "name": "Home",
     "components": ["notice-bar", "site-header", "hero", "wait-panel", "flight-board", "photo-band", "city-rail", "help-list", "tower-grid", "getting-here", "site-footer"]
@@ -207,14 +221,7 @@ Staff fill those settings in on Drupal's page builder.
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff build the pages in Drupal, and a page template puts the header, menu and footer round them." side="right" visual={<Fanout
-  source={{ src: "/img/work/airport-drupal/edit-template.webp", w: 1600, h: 1000, alt: "The Canvas editor with the page template called 'meridian' open. The preview shows the site header, a green 'Page content' placeholder and the dark site footer, outlined and labelled 'Site footer'. On the right the Settings panel lists the footer's fields: the enquiries text 'Open 24 hours. Passenger enquiries', the phone number 0121 496 0123, the phone link, the text after the number and the legal line.", label: "One template: meridian" }}
-  targets={[
-    { src: "/img/work/airport-drupal/fan-about.webp", w: 1600, h: 900, alt: "The bottom of the About Meridian page: a 'Work with us' heading with links to Careers and Media centre, a 'Contact' heading with the address and phone number, then the dark footer. It reads 'Open 24 hours. Passenger enquiries 0121 496 0123, every day 05:00–23:00. Live chat in the app.' and ends with '© 2026 Meridian Airport Ltd. A fictional airport.'", label: "About Meridian" },
-    { src: "/img/work/airport-drupal/fan-destinations.webp", w: 1600, h: 900, alt: "The bottom of the Destination guides page: a 'More places to go' heading, a 'Before you go' heading with a short list and a pale note, then the same dark footer with the phone number 0121 496 0123 and the legal line.", label: "Destination guides" },
-    { src: "/img/work/airport-drupal/fan-cookies.webp", w: 1600, h: 900, alt: "The bottom of the Cookies page: 'Managing cookies', 'Changes' and 'Contact' headings with a few lines under each, then the same dark footer with the phone number 0121 496 0123 and the legal line.", label: "Cookies" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff build the pages in Drupal, and a page template puts the header, menu and footer round them." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Meridian Airport site in Drupal's Canvas editor, then opens the pages the change reaches, played at double speed" video={{ src: "/video/airport-drupal-editing.mp4", poster: "/video/airport-drupal-editing.webp", captions: "/video/airport-drupal-editing.vtt" }} />}>
 
 In Drupal there's an editor called Canvas, and staff drop components onto a page in it. If you click on one its settings come up in a panel on the right. The header and footer aren't on the page itself, they're in a [page template](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/config/sync/canvas.page_variant.meridian.yml) round it, and on the home page the template's got the travel notices in it as well. One template covers 16 pages, so the enquiries number in its footer only gets typed in once for all of them. There are [10 templates](https://github.com/poly-glot/airport-drupal/tree/866c71c/drupal/config/sync) altogether, mostly because the menu underlines whichever section you're in and each section needed its own. So each of them has its own copy of the menu and the footer too, and a new phone number would have to go in ten times. Nearly everything else gets typed in by hand, and that's true of the flights on the board as there isn't a flight feed.
 
@@ -222,7 +229,7 @@ Then it comes down to whether people can read all that on their phone.
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="Every pull request checks every page for accessibility at two widths." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="Every pull request checks every page for accessibility at two widths." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -270,7 +277,7 @@ None of that happens when a change goes live, though.
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and a deploy loads the templates from the code again." side="right" visual={<GoLive title="Going live" description="Two columns. When staff save a page in the Canvas editor, Drupal tells Next.js and travellers see the new page straight away. When I push code to the main branch, GitHub builds both halves for Cloud Run and the templates load from the code again, which is the step that touches what staff changed." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and a deploy loads the templates from the code again." side="right" visual={<GoLive title="Going live" description="Two columns. When staff save a page in the Canvas editor, Drupal tells Next.js and travellers see the new page straight away. When I push code to the main branch, GitHub builds both halves for Cloud Run and the templates load from the code again, which is the step that touches what staff changed." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -297,7 +304,7 @@ That leaves a couple of gaps, which I've put at the end.
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="A deploy undoes changes to the templates, and some of the airport's answers are fixed text." side="left">
+<Scene num="08" label="What remains open" title="A deploy undoes changes to the templates, and some of the airport's answers are fixed text." side="left">
 
 I never got around to moving the menu and the travel notices out of the templates so if the staff change one of them on the live site my next deploy will simply revert it back to the version in the code. I also left the pull request checks off the deploy so a push directly to main would go out without any tests. Drupal only gets one chance to let Next.js know about a save and there can be two instances of the app running so I suspect one of them could be holding on to an old page for an hour (though I haven't actually tested that).
 
@@ -305,7 +312,7 @@ The board's completely artificial. It starts at 09:42 every time and runs the [s
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="The install on the new two-half setup stopped half way, though the same steps had passed in CI." side="left">
+<Scene num="09" label="What I learned" title="The install on the new two-half setup stopped half way, though the same steps had passed in CI." side="left">
 
 When I moved the live site over to the two halves the database got wiped and Drupal was re-installed from the code. The install halted part way through (during the 29 pages) as Drupal's cache hadn't yet picked up the module that writes the page titles and descriptions. The same steps had passed in CI and my notes from that time don't explain why it was different in production. The site remained down until I ran the rest by hand and redeployed. [Rebuilding the cache](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/docker/bootstrap.sh#L9) between the install and the pages sorted it and both CI and the live job now do that step.
 

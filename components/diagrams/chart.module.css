@@ -235,7 +235,9 @@
 }
 
 .compact.scorecard .gauges {
-  grid-template-columns: repeat(3, 9.5rem);
+  grid-auto-columns: minmax(0, 9.5rem);
+  grid-auto-flow: column;
+  grid-template-columns: none;
   justify-content: start;
 }
 
@@ -253,9 +255,27 @@
   font-size: 0.9375rem;
 }
 
-@media (min-width: 1080px) and (max-height: 780px) {
+@media (max-width: 479px) {
+  .compact.scorecard .gauges {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 480px) {
+  .compact.scorecard .run:not(:last-child) .metrics {
+    column-gap: var(--s-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 860px) {
   .compact.scorecard {
     gap: var(--s-1);
+  }
+
+  .compact.scorecard .dial {
+    width: 3.5rem;
   }
 
   .compact.scorecard .runs {
@@ -265,5 +285,9 @@
   .compact.scorecard .run {
     gap: var(--s-1);
     padding: var(--s-1) 0;
+  }
+
+  .compact.scorecard .metric {
+    line-height: 1.3;
   }
 }

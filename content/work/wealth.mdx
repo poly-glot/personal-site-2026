@@ -26,14 +26,15 @@ source: "https://github.com/poly-glot/wealth"
 abstract: DOTS
 tone: "linear-gradient(135deg, #58727922, #ffffff05)"
 cover: /img/work/wealth.webp
-heroTheme: dark
 ---
 
 import Scene from "@/components/story/Scene.tsx";
 import SceneRow from "@/components/story/SceneRow.tsx";
 import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import Shot from "@/components/story/Shot.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
 import StoryRail from "@/islands/StoryRail.tsx";
+import WealthSiteMap from "@/components/diagrams/WealthSiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
 import Scorecard from "@/components/diagrams/Scorecard.tsx";
@@ -49,49 +50,62 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
   {
     "id": "scene-02",
     "num": "02",
-    "label": "The site"
+    "label": "Content architecture"
   },
   {
     "id": "scene-03",
     "num": "03",
-    "label": "Components"
+    "label": "The site"
   },
   {
     "id": "scene-04",
     "num": "04",
-    "label": "Editing"
+    "label": "Components"
   },
   {
     "id": "scene-05",
     "num": "05",
-    "label": "Accessibility and speed"
+    "label": "Editing"
   },
   {
     "id": "scene-06",
     "num": "06",
-    "label": "Going live"
+    "label": "Accessibility and speed"
   },
   {
     "id": "scene-07",
     "num": "07",
-    "label": "What remains open"
+    "label": "Going live"
   },
   {
     "id": "scene-08",
     "num": "08",
+    "label": "What remains open"
+  },
+  {
+    "id": "scene-09",
+    "num": "09",
     "label": "What I learned"
   }
 ]} />
 
-<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="left" visual={<Shot src="/img/work/wealth/home.webp" w={1600} h={900} alt="The Wealth home page on a desktop: the logo and menu above a photograph with a pale panel reading Wealth is an independent investment manager based in London, and a line about focused equity, credit and multi-asset portfolios." />}>
+<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="left" bleed enlargeable={false} visual={<LaptopScene address="wealth.junaid.guru" label="A laptop showing the Wealth home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Wealth home page", note: "", src: "/img/work/wealth/home.webp" }]} />}>
 
 Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people on the site are all made up.
 
-I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/eda12ae/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth) on the same day. The home page is the picture that's there and the rest of the site is just below that.
+I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/eda12ae/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth) on the same day. The home page is the one in the picture, and how I planned the rest of the site is just below.
 
 </Scene>
 
-<Scene num="02" label="The site" title="Eleven of the 26 pages, one of each kind." side="right" wide bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
+<Scene num="02" label="Content architecture" title="Every strategy and every person has a page, and the two link to each other." side="left" wide enlargeable={false} visual={<WealthSiteMap />}>
+
+The site map came first with all 26 pages mapped out prior to any of them being actually built. The menu has five links: Strategy, People, News, Contact and Legal. About is in the menu too but it's just a section of the home page. The Strategy section has a page for each of the four strategies, People has a page for each of the six people and News has a page for each of the six insights (the articles the team writes). Each strategy page has a link to the people who run that strategy and the people's pages have a link back so you can go from a strategy to its managers and back again.
+
+That's the plan, so here are the pages I built from it.
+
+</Scene>
+
+<Scene num="03" label="The site" title="Eleven of the 26 pages, one of each kind." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
   {
     "alt": "The Home page: the menu above a photograph of a lit footbridge at dusk with a pale panel reading Wealth is an independent investment manager based in London, About us and Investment opportunities tabs over a short introduction beside a compass drawing, four strategy cards, six black and white portraits under People, a Contact card with the address, phone and email, and the footer.",
     "h": 3148,
@@ -166,7 +180,7 @@ They're all built from 20 component stylesheets.
 
 </Scene>
 
-<Scene num="03" label="Components" title="A strategy page and a person's page end with the same call to action." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The UK Equity Income strategy page has a site header, page hero, overview, approach, risks, questions, facts, documents, the call-to-action band and the site footer. Eleanor Whitcombe's page has a site header, biography, the same call-to-action band and the site footer. The band, highlighted, is the part both share." heading="A strategy and a person" focal="cta-band" pages={[
+<Scene num="04" label="Components" title="A strategy page and a person's page end with the same call to action." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The UK Equity Income strategy page has a site header, page hero, overview, approach, risks, questions, facts, documents, the call-to-action band and the site footer. Eleanor Whitcombe's page has a site header, biography, the same call-to-action band and the site footer. The band, highlighted, is the part both share." heading="A strategy and a person" focal="cta-band" pages={[
   {
     "name": "UK Equity Income",
     "components": [
@@ -199,14 +213,7 @@ That's where the managers come in.
 
 </Scene>
 
-<Scene num="04" label="Editing" title="Staff name a strategy's managers once, and every page that shows them agrees." side="right" visual={<Fanout
-  source={{ src: "/img/work/wealth/edit-strategy.webp", w: 1600, h: 900, alt: "The WordPress form for the UK Equity Income strategy, scrolled down: the last questions and answers, then the Managed by box holding Eleanor Whitcombe and Daniel Okafor, then the CTA heading and CTA body with their values filled in.", label: "One form: the UK Equity Income strategy" }}
-  targets={[
-    { src: "/img/work/wealth/fan-strategy-page.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy page below its photograph: the line Managed by Eleanor Whitcombe and Daniel Okafor, with both names underlined as links, above the strategy objective and the first two paragraphs of text.", label: "Its own page" },
-    { src: "/img/work/wealth/fan-strategy-card.webp", w: 1600, h: 900, alt: "The UK Equity Income Strategy card on the Strategies page: a blue card with the title, a short summary and a Learn more link.", label: "Its card on the Strategies page" },
-    { src: "/img/work/wealth/fan-manages.webp", w: 1600, h: 900, alt: "The Manages list on Daniel Okafor's page: two links, European Quality Growth Strategy and UK Equity Income Strategy.", label: "Each manager's page" },
-  ]}
-/>}>
+<Scene num="05" label="Editing" title="Staff name a strategy's managers once, and every page that shows them agrees." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Wealth site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/wealth-editing.mp4", poster: "/video/wealth-editing.webp", captions: "/video/wealth-editing.vtt" }} />}>
 
 Each strategy has a Managed by box in WordPress where the staff pick the people from a list, lead manager being first. The strategy page will show those names and each individual's page will [work backwards](https://github.com/poly-glot/wealth/blob/eda12ae/wp-content/themes/wealth/functions.php#L196-L218) to show all the strategies that name them. Initially people had a Manages box of their own as well, so the same fact was in two places. I [got rid of that](https://github.com/poly-glot/wealth/commit/4802e49) so they couldn't disagree. Insights work in the same way as each one picks its author and the author's page will show their latest.
 
@@ -214,7 +221,7 @@ It's then down to whether everyone can read it.
 
 </Scene>
 
-<Scene num="05" label="Accessibility and speed" title="The home page scores 100 for accessibility, but its photo moves as it loads on a phone." side="left" wide enlargeable={false} visual={<Scorecard
+<Scene num="06" label="Accessibility and speed" title="The home page scores 100 for accessibility, but its photo moves as it loads on a phone." side="left" enlargeable={false} visual={<Scorecard compact
   runs={[
     {
       label: "Desktop",
@@ -262,7 +269,7 @@ There's nothing at all to stop a change going live.
 
 </Scene>
 
-<Scene num="06" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the strategies, people, insights and pages back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
+<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the strategies, people, insights and pages back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
   {
     "caption": "Staff change a page",
     "steps": [
@@ -321,13 +328,13 @@ There's no page cache in front of WordPress so when staff go and press Update th
 
 <SceneRow>
 
-<Scene num="07" label="What remains open" title="The contact form keeps every enquiry, but nobody's told one has arrived." side="left">
+<Scene num="08" label="What remains open" title="The contact form keeps every enquiry, but nobody's told one has arrived." side="left">
 
 When someone fills in the contact form it gets saved in WordPress as a private record (with the type of investor they are). No email is sent so it just sits there in the system until someone happens to come along and look at it. The thank you note says they will get a reply within two working days and the privacy page refers to an email service which the code in fact doesn't use.
 
 </Scene>
 
-<Scene num="08" label="What I learned" title="Two boxes for the same fact will end up disagreeing." side="left">
+<Scene num="09" label="What I learned" title="Two boxes for the same fact will end up disagreeing." side="left">
 
 The first content model had a Manages box on the person and a Managed by box on the strategy so staff would have had to keep those two in sync manually. Taking one out and working the other side out in code was a minor change and it means that a new manager only has to be typed in once.
 
