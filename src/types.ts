@@ -171,7 +171,9 @@ export interface LaptopScreen {
 
 export interface GridScreen {
   alt: string;
+  h: number;
   src: string;
+  w: number;
 }
 
 export interface LaptopTourFrame {

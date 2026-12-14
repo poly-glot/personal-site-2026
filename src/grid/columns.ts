@@ -1,0 +1,17 @@
+import type { GridScreen } from "@/src/types.ts";
+
+export function balanceColumns(
+  screens: GridScreen[],
+  count: number,
+): GridScreen[][] {
+  const columns: GridScreen[][] = Array.from({ length: count }, () => []);
+  const heights = new Array<number>(count).fill(0);
+
+  screens.forEach((screen) => {
+    const shortest = heights.indexOf(Math.min(...heights));
+    columns[shortest].push(screen);
+    heights[shortest] += screen.h / screen.w;
+  });
+
+  return columns;
+}

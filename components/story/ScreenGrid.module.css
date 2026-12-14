@@ -21,7 +21,6 @@
 }
 
 .tile {
-  aspect-ratio: 16 / 9;
   border: 1px solid var(--rule-2);
   border-radius: 6px;
   overflow: hidden;
@@ -29,9 +28,7 @@
 
 .image {
   display: block;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
+  height: auto;
   width: 100%;
 }
 

@@ -1,20 +1,15 @@
+import { balanceColumns } from "@/src/grid/columns.ts";
 import type { GridScreen } from "@/src/types.ts";
 import styles from "./ScreenGrid.module.css";
 
 const COLUMNS = 3;
-
-function toColumns(screens: GridScreen[]): GridScreen[][] {
-  const columns: GridScreen[][] = Array.from({ length: COLUMNS }, () => []);
-  screens.forEach((screen, index) => columns[index % COLUMNS].push(screen));
-  return columns;
-}
 
 export default function ScreenGrid(
   { label, screens }: { label: string; screens: GridScreen[] },
 ) {
   return (
     <div aria-label={label} class={styles.grid} data-pin="grid" role="group">
-      {toColumns(screens).map((column, index) => (
+      {balanceColumns(screens, COLUMNS).map((column, index) => (
         <ul
           class={styles.column}
           data-drift={index % 2 === 0 ? "down" : "up"}
@@ -26,10 +21,10 @@ export default function ScreenGrid(
                 alt={screen.alt}
                 class={styles.image}
                 decoding="async"
-                height={900}
+                height={screen.h}
                 loading="lazy"
                 src={screen.src}
-                width={1600}
+                width={screen.w}
               />
             </li>
           ))}
