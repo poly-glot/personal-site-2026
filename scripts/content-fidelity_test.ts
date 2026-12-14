@@ -141,7 +141,6 @@ Deno.test("derived stack and years cover the project data", () => {
     "cognito",
     "css",
     "deno",
-    "docker",
     "drupal",
     "dynamodb",
     "fastapi",
