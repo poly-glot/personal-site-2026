@@ -202,17 +202,6 @@
   fill: color-mix(in srgb, var(--muted) 55%, transparent);
 }
 
-.sticker {
-  fill: var(--sticker);
-}
-
-.stickerText {
-  fill: var(--sticker-ink);
-  font-family: var(--ff-body);
-  font-size: var(--d-label);
-  font-weight: 700;
-}
-
 .spotlight {
   fill: var(--sticker);
   fill-opacity: 0.12;
