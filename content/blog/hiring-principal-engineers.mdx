@@ -16,198 +16,211 @@ tone: "linear-gradient(135deg, #f8a41d22, #65656511)"
 
 import HeroThermostat from "@/components/diagrams/HeroThermostat.tsx";
 
-Ten years ago I described myself as "18/24", by which I meant always on and
-always available. I wanted to be involved in everything, and I wore that as a
-badge of honour, because being needed felt like proof that I cared about the
-work.
+Ten years ago I used to describe myself as "18/24". I meant I was always on and
+always available, and I wanted to be in on everything. I wore it as a badge of
+honour really, because if people needed me then I must care about the work.
 
-Growing teams changed my mind. I grew a development studio from one person to
-eight remote developers, and over the past decade I have helped small
-engineering groups become mid-sized teams (the longer version is on my [About
-page](/about/)). Somewhere along the way I stopped judging my work by how much I
-did myself, and started judging it by how much the teams around me could do,
-especially on the days I wasn't there. Those teams now include AI agents that
-write code and run tasks, so the same judgement applies to them. That is one of
-the first things I would look for in a Principal Engineer, next to the technical
+Growing teams changed my mind. I went from running a one person dev studio to
+having eight remote developers and over the past ten years I've helped small
+engineering groups grow into mid-sized teams (the longer version is on my [About
+page](/about/)). At some point I stopped judging my work by how much I did
+myself and started judging it by how much the teams I was working with could do,
+particularly on the days I wasn't there. Those teams now have AI agents that
+write code and run tasks so the same judgement applies to them. That's one of
+the first things I'd look for in a Principal Engineer, alongside the technical
 judgement the role has always needed.
 
 ## From always on to guardrails {#guardrails}
 
-When I was always on, every outage, question and decision came to me.
+When I was always on, every outage, every question and every decision came to
+me.
 
 <Wide>
   <HeroThermostat />
 </Wide>
 
-On the left, the problems queue up for me. The team can only go as fast as I
-answer, and nothing moves while I sleep. On the right, the same problems meet a
-guardrail first, whether the one working on them is a person or an AI agent. The
-familiar ones are handled there, and only the new or hard ones reach me, which
-leaves me time to set the target the guardrails aim at.
+On the left the problems just pile up for me. The team's only as fast as I can
+answer and nothing gets done whilst I'm asleep. On the right the same problems
+hit a guardrail first whether they're being worked on by a person or an AI
+agent. The familiar ones get dealt with there and it's only the new and the
+difficult ones that make it to me, which gives me the time to set the target
+that the guardrails are aiming at.
 
-A guardrail is anything that catches a problem early, or tells the next
-intelligence, real or artificial, what to do, without waiting for someone
-senior. Four kinds cover most of what I mean:
+A guardrail is anything that catches the problem early, or tells the next level
+of intelligence (whether it be human or artificial) what to do, without having
+to wait for someone more senior. Four kinds cover most of what I mean:
 
-- A check stops a change, whether a person or an AI agent wrote it, that breaks
-  something other teams rely on, such as an API contract or a security rule,
-  before it ships.
-- A default makes the right way the easy way, such as a service template that
-  already has logging, timeouts and limits set up, so a person or an AI agent
-  starting a new service gets them without asking.
-- A runbook is a page of steps for a failure that will happen again, so whoever
-  or whatever is on call, a person or an AI agent, can fix it.
-- A decision record is a short note of a past decision and why it was made, so
-  the next similar decision, made by a person or an AI agent, doesn't need the
-  person who made the first.
+- A check stops a change (whether that change was authored by a person or an AI
+  agent) that would break something else that other teams rely on (e.g. an API
+  contract, a security rule) before it ships.
+- A default makes the 'right way' the easy way (e.g. a service template with
+  logging, timeouts and limits all pre-configured) so that when a person or an
+  AI agent goes to start a new service they get that right way without having to
+  ask.
+- A runbook is a page of steps for a failure that will happen again. Whether
+  it's a person on call or an AI agent it's a page of steps that they can go
+  through to fix it.
+- A decision record is a brief record of a past decision and the rationale for
+  it, so that the next similar decision (whether that's made by a person or an
+  AI agent) doesn't need the person who made the first.
 
-Here is a small one of mine. If I forgot to fill in a secret, the repository
-that sets up my own cloud services used a blank one, and one of my apps would
-have signed its output with a blank key. I [added a
-check](https://github.com/poly-glot/firebase-cloud/commit/76ab5f96a2b48f03e1eda7d25d7fb0c46f8ce62e),
-so the deploy now stops before it changes anything, with a message that names
-the secret to fill in. The next one to hit it, whether me in six months or an AI
-agent deploying for me, doesn't have to remember anything.
+Here's a little one of mine. If I forgot to fill in a secret the repo that sets
+up my own cloud services used a blank one and one of my apps would have signed
+its output with a blank key. I [added a
+check](https://github.com/poly-glot/firebase-cloud/commit/76ab5f96a2b48f03e1eda7d25d7fb0c46f8ce62e)
+so that the deploy now stops before it changes anything and gives a message
+which names the secret that needs to be filled in. The next one to come along
+(whether me in six months or an AI agent deploying on my behalf) doesn't have to
+remember anything.
 
-That check works like a thermostat, and so does any good guardrail. You set the
-target temperature. It measures the room, compares the reading with the target
-and switches the heating on or off. Nobody has to stand in the room and feel the
+That check works just like a thermostat and so does any good guardrail. You set
+the target temperature. It then measures the room, compares the reading to the
+target and turns the heating on or off. No-one has to be in the room feeling the
 cold.
 
 ## The other half of the job {#the-role}
 
-A thermostat still needs someone to choose the temperature, and that is the
-other half of a Principal Engineer's job. Titles vary between companies, but a
-Principal Engineer is usually one of the most senior engineers in an
-organisation, and leads without managing anyone. Amazon calls its principal
-engineers its [most senior individual
-contributors](https://amazon.jobs/content/en/teams/principal-engineering/tenets),
-and the first of their tenets is "Exemplary practitioner". It describes its
-principal engineering community as [visionary leaders and hands-on
+A thermostat still needs someone to pick the temperature and that's the other
+half of the Principal Engineer's job. The title will of course vary from company
+to company but a Principal Engineer is usually one of the most senior engineers
+in the organisation and leads without managing anyone. Amazon refer to their
+Principal Engineers as their [most senior individual
+contributors](https://amazon.jobs/content/en/teams/principal-engineering/tenets)
+and the very first of their tenets is "Exemplary practitioner". They describe
+their Principal Engineering community as [visionary leaders and hands-on
 builders](https://amazon.jobs/content/en/teams/principal-engineering) working on
-its hardest problems. Dropbox's [public career
+their hardest problems. Dropbox's [public career
 framework](https://dropbox.github.io/dbx-career-framework/ic6_principal_software_engineer.html)
 asks a Principal Engineer to deliver results against a company-level business
-objective, to own goals that span several teams and several years, and to make
+objective, to own goals that span several teams and several years and to make
 technical choices that have no one clearly correct answer, then rally the
 organisation behind them with a clear rationale.
 
-So the job has two parts that need each other. One is setting the target with
-engineering and product leaders: deciding what good looks like for systems that
-several teams depend on, given what the business needs. That takes deep
-technical judgement and staying close to the details. The other is building the
-guardrails that hold the target, so those teams, and the AI agents working with
-them, don't come back for the same answer twice, and the new and hard problems
-still reach someone who can solve them. I expect that to matter more as agents
-take on more of the work. An agent can only act on a target and guardrails it
-can read, so they have to be written down where it can find them.
+The job has two parts that need each other. One is setting the target with the
+engineering and product leaders: working out what good looks like for systems
+that several teams rely on, in the context of what the business needs. That
+requires deep technical judgement and a very close engagement with the detail.
+The other is in building the guardrails that hold the target so that the teams
+(and the AI agents that are working with them) don't come back for the same
+answer again and the new and difficult problems still get to someone who can
+actually solve them. I think that will become increasingly important as the
+agents take on more of the work. An agent can only act on a target and
+guardrails that it can read, so they have to be written down where it can find
+them.
 
 Will Larson's [guide to what Staff-plus engineers actually
-do](https://staffeng.com/guides/what-do-staff-engineers-actually-do/), which
-covers Principal Engineers too, covers much of the same ground: setting
-technical direction, mentoring and sponsoring other engineers, bringing an
-engineering view into decisions, exploring problems the company hasn't solved
-yet, and being glue, Tanya Reilly's name for the needed but often invisible work
-that keeps a team shipping. Writing a runbook or a decision record is glue.
-Reilly's talk on [glue work](https://noidea.dog/glue) argues that it is
-technical leadership, but that it often goes unrewarded when people do it before
-they are senior. At Principal level it is part of the job, so I would ask for
-examples.
+do](https://staffeng.com/guides/what-do-staff-engineers-actually-do/) (which of
+course also covers Principal Engineers) covers a lot of the same ground: setting
+the technical direction, mentoring and sponsoring other engineers, bringing an
+engineering perspective to the decisions that are made, looking at the problems
+that the company hasn't yet solved and being glue, which is Tanya Reilly's name
+for the needed but often invisible work that keeps a team shipping. Writing a
+runbook or a decision record is glue. Reilly's talk on [glue
+work](https://noidea.dog/glue) argues that it is technical leadership but that
+it often goes unrewarded when people do it before they're senior. At Principal
+level it's part of the job so I'd be looking for examples.
 
 ## Four questions I'd ask {#what-i-ask}
 
-That is a lot to judge in an interview. At Inspired Thinking Group I streamlined
-the technical tests we hire with, and for a Principal Engineer I would want each
-question to look at a different part of the job.
+That's a lot to assess in an interview. At Inspired Thinking Group I streamlined
+the technical tests that we use when we're hiring. For a Principal Engineer I'd
+want each question to be looking at a different aspect of the job.
 
-- **"Tell me about the largest problem you owned. How many teams did it touch,
-  how long did it take, and what changed for the business?"** Scope is what
-  separates a Principal Engineer from a strong senior engineer, so I want the
-  size of the problem, the time it took and the result, in their own words.
-- **"Tell me about a decision your team made that you disagreed with, and lost.
-  What did you do next?"** A Principal Engineer's view carries weight, so I want
-  to know what they do when it doesn't win. I want to hear that they made their
-  case, accepted the result and helped it work, unless the decision was unsafe,
-  in which case I want to hear how they escalated it. Someone who agrees in the
-  meeting and then keeps fighting the decision while the team builds it is hard
-  to work with.
-- **"Walk me through a design document, RFC or decision record you wrote that
-  changed how teams worked six months later."** Setting the target only helps if
-  people can still find the reasoning after the meeting, so this tells me
-  whether the candidate's writing gets used. A record that only sits in a folder
-  hasn't done its job, and I [wrote about that](/blog/adr-as-build-gates/)
-  separately.
-- **"Where does your influence stop, and how do you know?"** A Principal Engineer
-  leads people who don't report to them, so their influence always runs out
-  somewhere: at another team's priorities, at a budget, or at a leader who sees
-  it differently. I want to hear where theirs ran out and what they did next.
+- **"Tell me about the biggest problem you ever owned. How many teams did it
+  impact? How long did it take to resolve? What was the effect on the
+  business?"** That's scope and that's what separates a Principal Engineer from
+  a very good Senior Engineer. I want them to tell me the size of the problem,
+  the time it took and the outcome in their own words.
+- **"Tell me about a decision your team made that you disagreed with and which
+  you lost. What did you do next?"** A Principal Engineer's view carries weight
+  so I want to know what they do in the case where it doesn't win. I want to
+  know that they made their case, accepted the decision and then helped it work.
+  The only exception to that would be if the decision was unsafe in which case I
+  want to hear how they escalated it. It's very difficult to work with someone
+  who agrees in the meeting and then keeps on fighting the decision as the team
+  go and build it.
+- **"Walk me through a design document, an RFC or a decision record that you
+  authored which in fact did change how teams worked six months later."** The
+  value of setting a target depends on the rationale still being accessible to
+  people after the meeting has happened. That's how you know whether the
+  candidate's writing is actually being used. If the record just ends up in a
+  folder then it hasn't done its job and I've [written about
+  that](/blog/adr-as-build-gates/) elsewhere.
+- **"Where does your influence stop and how do you know?"** A Principal Engineer
+  will have people to lead who don't report to them so their influence always
+  terminates somewhere: at the priorities of another team, at a budget or at a
+  leader who sees it differently. I want to know where theirs stopped and what
+  they did subsequently.
 
 ## A real document instead of a whiteboard {#a-real-document}
 
 Questions tell me how someone talks about their work. To see their technical
-judgement, I would want to watch them work on something. The usual choice is a
-whiteboard system-design interview, in which the candidate sketches a service
-such as a photo-sharing site and explains how it would cope with millions of
-users. I don't like that format for this role, because it rewards rehearsed
-phrases like "put a queue in front of it" and "shard by user" (give each group
-of users their own database), whether or not the candidate can find their way
-round a real, untidy system.
+judgement I'd want to see them actually working on something. The standard is
+the whiteboard system design interview where the candidate is asked to go
+through the design of a service (a photo sharing site is the usual example) and
+explain how it would scale to millions of users. I don't think that's the right
+format for this role as it encourages the use of the kind of rehearsed answer
+"put a queue in front of it" and "shard by user" (i.e. have a separate database
+for each group of users) regardless of whether they can actually navigate a
+real, messy system.
 
-I would rather hand someone a real design document that several teams depend on,
-where the trade-offs have no single right answer, and ask what they would push
-back on. A good candidate reads it the way they would read a colleague's: they
-compare what it promises with what the systems do, and they ask how each promise
-could be checked.
+I'd much prefer to hand someone a real design document that multiple teams are
+actually working off of, where the trade-offs are such that there is no single
+'right' answer. In that case I'd just ask them what they'd push back on. A good
+candidate will read it the same way they would read a colleague's: they'll look
+at what it promises and what the systems actually do and they'll ask themselves
+how each promise could be verified.
 
-Here is the kind of gap I mean, in a README (the page that explains a project)
-that I wrote myself and got wrong. [OpenGuessr](https://openguessr.junaid.guru/)
-([Case Study](/work/openguessr/)) is a geography game where players look at a
-street somewhere in the world and drop a pin on a map where they think they are.
-Its
+Here's the kind of gap I'm talking about in a README (the page that explains a
+project) that I myself wrote and got wrong.
+[OpenGuessr](https://openguessr.junaid.guru/) ([Case
+Study](/work/openguessr/)) is a geography game where you look at a street
+somewhere in the world and then drop a pin on the map to indicate where you
+think it is. The
 [README](https://github.com/poly-glot/openguessr/blob/master/README.MD#database-rules-as-the-security-boundary)
-says: "Even if a player inspects the database directly, upcoming answers stay
-hidden." That sentence has never been true. Every player can read the answers,
-which are the map coordinates for all five rounds, as soon as a game is created,
-and the one test about hidden answers runs on a sample game whose unrevealed
-round has no coordinates, so it passes. I [wrote up what I
+states: "Even if a player inspects the database directly, upcoming answers stay
+hidden." That has never been true at all. All players can view the answers (the
+map coordinates for all five rounds) as soon as a game is created. The one test
+around the hidden answers runs on a sample game which has no coordinates for its
+unrevealed round and so it passes. I [wrote up what I
 found](/blog/openguessr-fair-play/).
 
-Finding a gap like that takes the judgement half of the job, and closing it
-takes the guardrail half: here, a test that fails while a player can read an
-upcoming answer. I want someone who can do both, and who isn't embarrassed to
-say so when they find one, whether the mistake is a colleague's, an AI agent's,
-mine or their own.
+Finding a gap like that is the judgement half of the job and closing it is the
+guardrail half: in this case a test that fails while a player can actually read
+the answer that's coming up. I'm looking for someone who can do both and who
+isn't embarrassed to say so when they come across one, whatever the source of
+the error (colleague's, AI agent's, mine or their own).
 
 ## Signals I look for {#signals}
 
-Whatever we talked about, I would be listening for a few things that no single
-question asks about.
+Whatever we were talking about, I'd be listening out for a few things that no
+one question ever actually asks.
 
 <Checklist>
 
-- They credit other people's work without being asked, because a Principal
-  Engineer gets many of their results through other people. If someone says "I"
-  about the wins and "we" about the failures, I would ask more.
-- They change their mind when they hear something new, and say what changed it.
-  They will do the same in a design review.
-- They ask about constraints as well as goals. "What can't you change here?"
-  tells me as much as "What does success look like?"
-- They can name a system they wish they hadn't built. If every story they tell
-  ends well, I would ask about the one they left out.
-- They can describe what their teams, and any AI agents working with them, do on
-  a day they're not there, and what has to wait until they're back.
+- They'll credit other people's work without being asked. A Principal Engineer
+  will get a lot of their results through other people. If someone says "I"
+  about the successes and "we" about the failures then I'd want to know more.
+- They'll change their mind when they hear something new and will tell you what
+  it was that changed their mind. They'll do the same in a design review.
+- They ask about the constraints as much as the goals. "What can't you change
+  here?" tells you as much as "What does success look like?"
+- They can name a system that they wish they'd never built. If every story they
+  tell has a happy ending I'd be interested to know about the one they left out.
+- They can describe what their teams (and any AI agents they have working with
+  them) do on a day they're not there and what has to wait until they're back.
 
 </Checklist>
 
 ## The same test for me {#closing}
 
-I would hold myself to that last signal too. If I went away for a fortnight, a
-few things would still wait for me, and each one is a guardrail I haven't built
-yet. The 18/24 version of me would have been pleased to be missed. Now I see
-each of those things as my unfinished work, whether a person or an AI agent
-would do it once the guardrail exists.
+I'd hold myself to that final signal too. If I were to go away for a fortnight
+there'd be a few things still waiting for me and each of them is a guardrail I
+haven't built yet. The 18/24 version of me would have been quite happy to be
+missed. Now I see each of those as my unfinished work, whether it's a person or
+an AI agent that would do it once the guardrail is in place.
 
-You can run the same test this week. Write down what would wait for you if you
-were away for a fortnight, pick the item that worries you most, and build the
-guardrail for it, even if it is only a runbook that a person or an AI agent
-could follow.
+You can run the same test this week. Note what would be waiting for you if you
+were away for a fortnight, pick the one thing that causes you the most concern
+and build the guardrail for that. It could be as simple as a runbook that a
+person or an AI agent could follow.
