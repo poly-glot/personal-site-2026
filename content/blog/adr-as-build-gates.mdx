@@ -15,98 +15,106 @@ tone: "linear-gradient(135deg, #f8a41d22, #02292008)"
 
 import DecisionLedger from "@/components/diagrams/DecisionLedger.tsx";
 
-[HookLab](https://hooklab.junaid.guru/) ([Case Study](/work/hooklab/)) is a tool
-I built for developers to receive webhooks, the automatic messages one service
-sends another. Its README says a guest can create three endpoints, which are the
-addresses that receive them. The database's access rule, which enforces the
-limit, lets a guest create ten. On 6 April I raised the limit, and in the same
-commit I changed the rule, the browser code and the test that checks the rule. I
-didn't touch the README. No test failed and no tool warned me, so the README
-still says three.
+[HookLab](https://hooklab.junaid.guru/) ([Case Study](/work/hooklab/)) is a
+webhook tool I built. Webhooks are those automatic messages one service sends to
+another, and you give the service one of your HookLab endpoints as the address
+to send them to. If you go by the README a guest gets three endpoints, but it's
+really ten, as that's what the access rule on the database lets them create. I
+put the limit up on 6 April when I changed the rule, and the browser code and
+the test for the rule went in with it, but I forgot about the README and there
+was nothing to remind me, so it's said three ever since.
 
-The reasons behind a limit like that are what an architecture decision record,
-or ADR, is for. Michael Nygard [proposed the format in
-2011](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions):
-a short file in the repository that gives a decision, the context behind it, its
-status and its consequences. When a decision changes, the old record stays,
-marked as superseded by a new one, so the history of why remains readable, and
-[adr.github.io](https://adr.github.io/) collects templates and tools for writing
-them. The point is that whoever finds the code later can see why it is the way
-it is, so they don't have to accept it blindly or change it blindly.
+The reasons behind a limit like that are what an architecture decision record
+(ADR) is for. Michael Nygard [proposed the format in
+2011](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
+and it's a short file in the repository that gives you a decision along with the
+context behind it, its status and its consequences. When a decision changes you
+keep the old record and mark it as superseded by a new one, so you can still
+read the history of why, and [adr.github.io](https://adr.github.io/) collects
+templates and tools for writing them. It's all so that whoever finds the code
+later can see why it's the way it is and doesn't have to accept it blindly or
+change it blindly.
 
-The guest limit had no ADR, though, because I don't keep separate ADR files. My
-decisions live in whatever documentation each project already has.
+There wasn't an ADR for the guest limit though, and that's because I don't keep
+ADR files at all. I've always just put decisions in whatever documentation the
+project had already.
 [OpenGuessr](https://openguessr.junaid.guru/) ([Case Study](/work/openguessr/))
-has a Design Decisions section in its README with nine entries, this site keeps
-its decisions in rules files, and my platform repository,
-[firebase-cloud](https://github.com/poly-glot/firebase-cloud), keeps them in its
-docs. Unlike an ADR, those describe the code as it is now, so they go wrong when
-the code changes and nobody edits them. That is what happened to HookLab's
-README.
+has a Design Decisions section in its README with nine entries in it, this site
+has rules files and
+[firebase-cloud](https://github.com/poly-glot/firebase-cloud), which is my
+platform repository, has them in its docs. Those don't work like an ADR as they
+all describe the code as it is today, so the moment the code changes and nobody
+edits them they're wrong, which is what happened to HookLab's README.
 
 ## Which of my decisions stayed true {#which-stayed-true}
 
-To see how far that had gone, I went back through four of my projects and asked
-one question of every decision I found: if somebody broke this tomorrow, what
-would tell them? Some of the answers are tests of a database's access rules,
-which try an action as a particular user and expect the database to refuse it.
-One is a hook: a script that runs by itself each time my coding assistant edits
-a file. The first panel below holds four decisions that something checks, and
-the second holds four that nothing does. These eight are the clearest examples,
-not a full count.
+After that I wanted to see how bad it was everywhere else so I went back through
+four of my projects. Every time I came across a decision I'd written down I'd
+ask myself 'if somebody broke this tomorrow, what would tell them?' A lot of
+those were just tests of the database access rules (i.e. the test will attempt
+something as a particular user and expect the database to say no). One was a
+hook, a script that runs automatically whenever my coding assistant edits a
+file. The first panel below has four decisions where something actually checks
+them and the second has four where nothing does. I picked those eight as they're
+the clearest, it's not a full count.
 
 <Wide>
   <DecisionLedger />
 </Wide>
 
-Every decision in the second panel was already wrong or broken when I looked.
-The first is the guest limit. The OpenGuessr README promises that upcoming
-answers stay hidden, but every player can read them, which I [wrote
-up](/blog/openguessr-fair-play/) separately, and the one test that looks at the
-promise runs on a sample game whose unrevealed round has no answer in it, so it
-passes. The [firebase-cloud
+All four of the second panel had already gone wrong by the time I'd had a look.
+The guest limit you know about. The OpenGuessr README makes a promise that
+upcoming answers will remain hidden, but every player is able to read them,
+which I've [written about](/blog/openguessr-fair-play/) separately. There's a
+test that checks that promise, though it runs on a sample game where the
+unrevealed round has no answer in it at all, so of course it passes. The
+[firebase-cloud
 docs](https://github.com/poly-glot/firebase-cloud/blob/main/terraform.md#cloud-functions-codebase-isolation)
-say every app must declare a codebase, a name that stops one app's deploy
-deleting another app's functions, and OpenGuessr, which runs on firebase-cloud,
-doesn't declare one. And the firebase-cloud README lists eight of its modules,
-where the repository has 12.
+state that every app must declare a codebase (a name which prevents one app's
+deploy from inadvertently deleting the functions of another app). OpenGuessr
+runs on firebase-cloud and does not declare a codebase. The firebase-cloud
+README itself lists eight modules when the repository in fact has 12.
 
-Each decision in the first panel has a check behind it that fails when the
-decision breaks, and I found no sign that any of them had drifted. A check only
-helps if something runs it, though. HookLab's rules tests run only when I start
-them on my laptop, and the automatic checks that run on every push leave them
-out.
+I couldn't find anything in the first panel that had drifted, and I think that's
+down to each of those decisions having a check that fails when it breaks.
+Something still has to run the check though. HookLab's rules tests only run when
+I start them on my laptop because I left them out of the automatic checks that
+run on every push.
 
 ## The guest limit, written in four places {#four-places}
 
-Even when I run them, the rules tests check only one of the places the guest
-limit is written. The number lives in the database rule, the test, the browser
-code and the README. I changed the first three in one commit. The README is the
-one place no test or tool reads, so I missed it.
+Even when I do run them the rules tests only check one of the places where the
+guest limit is actually written down. It's in the database rule, it's in the
+test, it's in the browser code and it's in the README. I changed the first three
+of those in one commit. No test or tool ever looks at the README and that's how
+I missed it.
 
-The limit started at three. HookLab gives every new guest six demo endpoints, so
-under the old limit every guest was already over it and got a permission error
-on their first endpoint of their own. The
+The limit was previously three. HookLab gives every new guest six demo endpoints
+so under the old limit they were all over the limit before they'd even started
+and they got a permission error on their very first attempt to create an
+endpoint of their own. The
 [fix](https://github.com/poly-glot/hooklab/commit/6418dec84a4242bd3aea1b3a1d9904d195c03762)
-raised the limit to ten: six demo endpoints and four of the guest's own. That
-reasoning is what an ADR would have kept. The README needs a different fix: stop
-repeating the number and point at the rule, or add a test that fails when the
-README and the rule disagree.
+was to increase the limit to ten (six demo endpoints plus four of the guest's
+own). That's the bit of reasoning that would have been in the ADR. The README
+needs to be fixed in a different way. I can just stop repeating the number in
+the README and point to the rule, or I can add a test that will fail if the
+README and the rule don't match.
 
 ## Two small checks {#two-small-checks}
 
-The rules test that guards the limit is what Thoughtworks calls an
+The rules test that guards the limit is what Thoughtworks refer to as an
 [architectural fitness
-function](https://www.thoughtworks.com/insights/articles/fitness-function-driven-development):
-a test of how close a system is to an architectural aim. Fitness functions don't
-have to be big, and two small ones of mine show what makes one useful. The first
-is in firebase-cloud, which sets up the cloud services for my apps with
-Terraform, a tool that reads files describing the services and creates them. If
-a secret was missing, Terraform received an empty string and would have saved it
-as an empty signing key, the secret one of my apps signs its output with. The
+function](https://www.thoughtworks.com/insights/articles/fitness-function-driven-development)
+(i.e. a test of how close the system is to an architectural goal). They don't
+have to be huge and I've got two very small ones which illustrate what makes one
+useful. The first is in firebase-cloud which sets up the cloud services for my
+apps using Terraform (a tool which reads files describing the services and then
+creates them). If a secret was missing then Terraform would get an empty string
+and would have saved that as an empty signing key (the secret that one of my
+apps signs its output with). The
 [fix](https://github.com/poly-glot/firebase-cloud/commit/76ab5f96a2b48f03e1eda7d25d7fb0c46f8ce62e)
-is a `validation` block, which refuses to continue unless the secret looks like
-a private key:
+is a `validation` block that refuses to carry on unless the secret looks like a
+private key:
 
 ```hcl
 validation {
@@ -115,15 +123,17 @@ validation {
 }
 ```
 
-The condition checks that the secret starts with the header line of this kind of
-private key file. It fails early, before anything changes, and the message names
-the secret to fill in, so I, or anyone else who hits it, can fix it without
-digging through the code. Terraform documents [the same idea for any input
+The condition looks at the secret and checks that it starts with the header line
+that you get in a private key file of this type. It fails early on, before any
+of the actual changes have been made and the message tells you exactly which
+secret you need to fill in so I, or anyone else who hits it, can fix it without
+having to go digging through the code. Terraform documents [the same approach
+for any input
 variable](https://developer.hashicorp.com/terraform/language/validate).
 
-The second is the hook from the first panel. It enforces this site's rule that
-components don't use inline styles, and with the messages shortened it comes
-down to this (the [full
+The second one is the hook from the first panel. This site has a rule that
+components don't use inline styles and the hook enforces that. With the messages
+shortened it comes down to this (the [full
 script](https://github.com/poly-glot/personal-site-2026/blob/a0a9ca0aaa5be6083cf58c5f416e1fc68764aeae/.claude/hooks/web-guard.mjs)
 is in the repository):
 
@@ -140,35 +150,40 @@ if (resolved.endsWith(".module.css") && RAW_BLEED.test(content)) {
 process.exit(0);
 ```
 
-An inline style is always wrong here, so the script exits with code 2, and my
-coding assistant gets the message back as an error to fix before it carries on.
-A raw `100vw` in a stylesheet is only sometimes wrong, because the pattern can
-also match harmless CSS, so the script prints a warning and exits normally. Both
-messages say what to do instead and point to the rule. The script only sees my
-assistant's edits, so a style attribute I typed by hand would get past it.
+An inline style is always wrong in this situation so the script will exit with
+code 2 and my coding assistant will get that back as an error which it has to
+fix before it can proceed. A raw `100vw` in a stylesheet is only wrong some of
+the time as the pattern can also match harmless CSS so for that scenario the
+script will just print a warning and exit normally. In both cases the message
+tells you what you need to do and points you to the rule. The script only sees
+the edits that my assistant makes so if I'd typed in a style attribute by hand
+it would just get past.
 
 ## Decisions I would not check {#not-everything}
 
-Checks like these take work and still have gaps, so not every decision gets one.
-The OpenGuessr README explains why the game is plain JavaScript with Lit web
-components instead of a framework, and why the host, not a timer, moves the game
-from one round to the next. A test could catch either one changing, but neither
-would change by accident. The record is still worth keeping, because it answers
-"why is it like this?" for the next person, and the next person is often me.
+I don't check every decision, mind you as they take a while to write and there
+are still gaps. The OpenGuessr README has a bit of info on why the game is plain
+JavaScript with Lit web components and no framework at all, and another bit on
+why I have the host move the game on from one round to the next rather than have
+a timer do it. I could write a test to catch either of those things changing but
+I don't see them changing by accident. I'd have them documented anyway as
+someone is going to ask "why is it like this?" at some point and a lot of the
+time that someone is going to be me.
 
-The decisions I would check are the ones that are easy to break by accident,
-costly when they break, and easy for a script to read, such as a number or a
-permission. A guest limit fits all three, and so do the rules that stop a player
-writing their own score. My preference for plain JavaScript is easy for a script
-to read but hard to break by accident, so it stays a written note.
+The ones I'd check are the numbers and the permissions as a script can easily
+read those and they're the ones that get broken by accident and cost you when
+they do. The guest limit is one of those and so are the rules that prevent a
+player writing their own score. A script could easily read my preference for
+plain JavaScript as well, though that one's not something you're likely to break
+by accident so that'll stay as a written note.
 
 ## Try it on one decision {#closing}
 
-Pick one number or permission that a README of yours promises, and either point
-the README at the code that enforces it or write a test that fails when the two
-disagree. I found four to fix. The codebase setting in OpenGuessr comes first,
-because leaving it out can delete another app's functions. HookLab's README
-should point at the rule instead of repeating the limit, and its rules tests
-should run with the automatic checks on every push. The OpenGuessr promise needs
-a test that fails while any player can read an upcoming answer, and the
-firebase-cloud README needs its module list brought up to date.
+Pick one number or permission that your README promises. Either point the README
+at the code that enforces it or write a test that will fail when the two
+disagree. I found four of my own to fix. The codebase setting in OpenGuessr
+comes first as it's the one that if left out can delete another app's functions.
+HookLab's README should point at the rule and stop reiterating the limit and its
+rules tests should be running as part of the automatic checks on every push.
+OpenGuessr's promise needs a test that will fail if any player is able to read
+an upcoming answer and the firebase-cloud README needs its module list updated.

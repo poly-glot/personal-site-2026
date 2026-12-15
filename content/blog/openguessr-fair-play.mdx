@@ -1,8 +1,8 @@
 ---
 id: openguessr-fair-play
 title: What building OpenGuessr taught me about security
-deck: OpenGuessr is a geography game that friends play from one link. The server works out every score. It also sends every player's browser the answers to all five rounds, and so far the fix is only a plan.
-teaser: Anything a game sends to the browser, the player can read.
+deck: A geography game I built for playing with friends from one link. The server does all the scoring, but it turns out every player's browser gets sent the answers to all five rounds as well and I've not fixed that yet, only planned it.
+teaser: If a game sends something to the browser then the player can read it.
 date: "2026-05-04"
 year: 2026
 topics:
@@ -20,92 +20,90 @@ import HaversineScore from "@/components/diagrams/HaversineScore.tsx";
 import HostVote from "@/components/diagrams/HostVote.tsx";
 
 [OpenGuessr](https://openguessr.junaid.guru/) ([Case Study](/work/openguessr/))
-is a geography game I built in April 2026 for playing with friends. One person
-creates a game, becomes its host and shares the link. Everyone who opens the
-link types a name and sees the same Street View panorama, an ordinary street
-somewhere in the world. You have a minute to look around and drop a pin on a
-map where you think you are. The closer the pin, the more points, and after
-five rounds the highest total wins.
+is a geography game I built in April 2026 to play with friends. Somebody creates
+a game, which makes them the host, and sends the link round. Everyone who opens
+the link types in a name and you all get the same Street View panorama, which is
+just an ordinary street somewhere in the world. You've got a minute to look
+around and then you drop a pin on a map where you think you are. The closer your
+pin is the more points you get, and whoever's got the most after five rounds
+wins.
 
-The game works out every score on a server, which is a computer the players
-can't get at. It also sends every player the answers to all five rounds before
-the first round starts.
+The scoring is all done on a server (a computer the players can't get at). But
+the game also sends every player the answers to all five rounds, and it does
+that before the first round's even started.
 
 <Summary
-  problem="the game sends every player's browser the coordinates, the exact position on the map, of all five places as soon as a game is created. A player who knows where to look can read them before guessing."
-  cause="the first version asked players to name the country, so I hid the country and left the coordinates readable, because the browser needs them to show the panorama. The next morning I changed the game to score by distance, and from then on the coordinates were the answer."
-  fix="planned, not built. The plan keeps the coordinates of all five places on the server and gives the browser the coordinates for one round at a time. That would stop a player reading ahead. The coordinates for the round on screen would still be readable."
+  problem="the game sends every player's browser the coordinates of all five places (where each one is on the map) as soon as a game's created, so a player who knows where to look can read them before they guess."
+  cause="in the first version you had to name the country, so I hid the country and left the coordinates readable because the browser needs them to show the panorama. The next morning I changed the game to score by distance and after that the coordinates were the answer."
+  fix="it's planned but I haven't built it. The idea is to keep the coordinates of all five places on the server and only give the browser one round's coordinates at a time. That'd stop a player reading ahead, but they could still read the coordinates for the round that's on screen."
 />
 
 ## Why a browser game is hard to keep fair {#the-browser}
 
-There are no accounts and nothing to install. You play in an ordinary web
-browser, and a browser belongs to the person using it. Press F12, or right-click
-the page and choose Inspect, and the developer tools open: a panel that shows
-everything the page has received and lets you change what it sends. So a game
-like this can't believe what a browser tells it, and anything the game sends to
-a browser is no longer a secret.
+There aren't any accounts and there's nothing to install, you just play in an
+ordinary web browser, and that browser belongs to whoever's using it. If you
+press F12 (or right-click the page and choose Inspect) the developer tools open,
+which is a panel that shows you everything the page has received and lets you
+change what it sends. So a game like this can't believe what a browser tells it,
+and once the game's sent something to a browser it isn't a secret any more.
 
-Keeping it fair comes down to two jobs. The game has to work out the score
-somewhere the players can't reach, and it has to keep the answer away from the
-browser until the guess is in. I've done most of the first job, and I haven't
-yet done the second.
+To keep it fair I had to work the score out somewhere the players can't reach
+and I've done most of that. The other half is keeping the answer away from the
+browser until the guess is in, and that's the bit I haven't done yet.
 
 ## The server works out the score {#the-score}
 
-When you drop a pin and press Submit Guess, your browser tells the server which
-game and round the guess is for, and where the pin is. "Where" means two
-numbers, the pin's latitude and longitude, which together are called its
-coordinates. The browser sends no score and no distance. If it did, a player
-could change them on the way out.
+When you drop a pin and press Submit Guess your browser sends the server the
+game and the round you're guessing in and where you put the pin, which is its
+latitude and longitude (the two numbers people call coordinates). It doesn't
+send a score or a distance because a player could just change them on the way
+out.
 
-The server is a set of Cloud Functions, which are small programs that run on
-Google's machines and not in anyone's browser. The one that receives a guess is
-called `submitGuess`. Before it scores anything, it refuses the guess unless
-all of this is true:
+On the server side there's a set of Cloud Functions, which are small programs
+running on Google's machines and not in anyone's browser, and the one your guess
+goes to is called `submitGuess`. It won't score anything until it's checked all
+of this:
 
-- You're signed in. There are no passwords, but typing your name at the start
-  signs you in: the server gives your browser a token that says who you are
-  from then on.
-- The coordinates are a real place on Earth: a latitude between −90 and 90, and
-  a longitude between −180 and 180.
-- The game is being played, and the guess is for the round the game is on.
-- You haven't already guessed this round.
+- You're signed in. There aren't any passwords, typing your name at the start is
+  what signs you in, and the server gives your browser a token then that says
+  who you are from that point on.
+- The coordinates are a real place on Earth, so a latitude between −90 and 90
+  and a longitude between −180 and 180.
+- The game's actually being played and your guess is for the round it's on.
+- You've not guessed this round already.
 
-Then it measures how far your pin is from the real place and turns the distance
-into points. It saves the guess in the game's record and adds the points to
-your total. The record is one bundle of data for each game, holding the
-players, their totals and the rounds. It lives in a database.
+Then it works out how far your pin is from the actual place and converts that
+distance into points. It stores the guess in the game's record and adds the
+points to your total. The record is a single bundle of data for each game
+containing the players, their totals and the rounds. It lives in the database.
+No browser ever asks the server for the leaderboard. Each browser has a live
+connection to the game's record and the database sends out every change as it
+happens, so the totals all update for everyone at the same time.
 
 <GuessJourney />
 
-No browser asks the server for the leaderboard. Each one keeps a live
-connection to the game's record, and the database sends it every change as it
-happens, so the totals move for everyone at the same moment.
-
 ## Measuring how far off a pin is {#the-distance}
 
-Latitude and longitude are angles. Latitude says how far north or south of the
-equator a point is. Longitude says how far east or west of the line through
-Greenwich.
+Latitude and longitude are angles. Latitude is how far north or south of the
+equator a point is. Longitude is how far east or west of the line through
+Greenwich a point is.
 
-You can't turn those angles into kilometres by subtracting one pair from the
-other, because a degree of longitude isn't a fixed length. At the equator it's
-about 111 km. At the poles, where the lines of longitude meet, it's nothing.
+You can't convert those angles into kilometres by just taking one pair away from
+the other as a degree of longitude isn't a fixed length. It's about 111 km at
+the equator and nothing at all at the poles where the lines of longitude meet.
 
-The [haversine formula](https://en.wikipedia.org/wiki/Haversine_formula)
-gets round this by treating the Earth as a ball. It works
-out the angle between the pin and the real place as seen from the centre of the
-Earth, which is θ in the diagram. It multiplies that angle by the Earth's
-radius, R, which is 6,371 km. The result is the distance along the surface, the
-way a plane would fly it. A straight line between the two points would be
-shorter, but it runs through the Earth.
+The [haversine formula](https://en.wikipedia.org/wiki/Haversine_formula) deals
+with this by treating the Earth as a ball. It works out the angle between the
+pin and the real place as viewed from the centre of the Earth (that's θ in the
+diagram). It then multiplies that angle by the radius of the Earth (R) which is
+6,371 km. The result is the distance along the surface, i.e. the distance a
+plane would fly. A straight line between the two points would be shorter, but it
+would go through the Earth.
 
-The server then turns the distance into points. A perfect pin scores 5,000. A
-pin 500 km out still scores 3,894, a pin 2,000 km out scores 1,839, and a pin
-5,000 km out scores 410. For every 2,000 km further out, the score falls to a
-little over a third of what it was, so a pin on the far side of the world
-scores nothing.
+The server then converts the distance into points. A perfect pin is 5,000. A pin
+500 km out is 3,894, a pin 2,000 km out is 1,839 and a pin 5,000 km out is 410.
+For every 2,000 km further out it drops to just over a third of what it was so a
+pin on the far side of the world scores nothing.
 
 <Wide>
   <HaversineScore />
@@ -130,50 +128,49 @@ function distanceScore (distanceKm) {
 }
 ```
 
-To score a guess, the server has to know the coordinates of the real place. In
-a game scored by distance, those coordinates are the answer, so whether the
-game is fair now depends on who else can read them.
+To score a guess the server has to know the coordinates of the real place. In a
+game scored by distance those coordinates are the answer so whether the game is
+fair now is going to depend on who else can read them.
 
 ## The database checks every read and write {#the-rules}
 
-Each browser's live connection to the game's record is a second way into the
-game's data, and it doesn't pass through any of the server's checks. If the
-database accepted whatever a browser sent, a player could skip `submitGuess`
-and write a winning total straight into the record.
+Each browser's live connection to the game's record is another route into the
+game's data and it doesn't go through any of the server's checks. If the
+database would just accept whatever the browser sent then a player could skip
+`submitGuess` and just write a winning total into the record.
 
-Firebase, the service the game is built on, deals with this through a file of
-rules. The database consults the rules on every read and write, and refuses
-anything that no rule allows.
+Firebase (the service the game is built on) deals with this via a set of rules
+in a file. On every read and write the database checks the rules and will reject
+anything that isn't allowed by at least one of the rules.
 
-I wrote the rules to refuse any attempt by a browser to change a total, a
-round, the state of the game or anything that belongs to another player. They
-have 72 tests of their own, and 50 of those try something a player shouldn't be
-able to do and expect the database to refuse.
+I wrote the rules to refuse any attempt by a browser to change a total, a round,
+the state of the game or anything that belongs to another player. They have 72
+of their own tests and 50 of those are attempting something that a player
+shouldn't be able to do and are expecting the database to refuse it.
 
-Reading is a different matter. One rule covers the whole of a game's record,
-and it lets anyone who is signed in read all of it.
+Reading is a different matter. There's one rule that covers the entire game
+record and it allows anyone who's signed in to read it all.
 
 ## Every player can read the answers {#the-leak}
 
 The project's
-[README](https://github.com/poly-glot/openguessr/blob/master/README.MD#database-rules-as-the-security-boundary),
-the page that introduces its code, makes a promise about cheating: "Even if a player inspects the database directly, upcoming answers
-stay hidden." I added that sentence on 4 April. It wasn't true that day, and it
-isn't true now.
+[README](https://github.com/poly-glot/openguessr/blob/master/README.MD#database-rules-as-the-security-boundary)
+(the page that introduces its code) says this about cheating: "Even if a player
+inspects the database directly, upcoming answers stay hidden." I put that
+sentence in on 4 April and it wasn't true on that day and it's not true now. In
+the first version on 3 April players had to name the country. I hid the country
+for each round until the round was over, but I left the coordinates of each
+round readable as the browser needs them to display the panorama. Even so, a
+player who read the coordinates would be able to find the country on a map.
 
-In the first version, on 3 April, players had to name the country. I hid each
-round's country until the round was over, but I left each round's coordinates
-readable, because the browser needs them to show the panorama. Even then, a
-player who read the coordinates could find the country on a map.
+On 4 April, the morning after, I changed the game to score by distance (so that
+a near miss would score more than a wild guess). From that point on the
+coordinates were the answer.
 
-On 4 April, the morning after, I changed the game to score by distance, so that
-a near miss scores more than a wild guess. From then on the coordinates were
-the answer itself.
-
-The browser only needs the coordinates for the round on screen. It gets all
-five because the server picks the five places when the game is created and
-writes them into the record together. This is the code that does it, unchanged
-from the game's source:
+The browser only needs the coordinates for the round on screen. It gets all five
+as the server picks the five places when the game is created and writes them all
+into the record at that point. This is the code that does it, unchanged from the
+game's source:
 
 ```js
 for (let i = 0; i < TOTAL_ROUNDS; i++) {
@@ -186,12 +183,11 @@ for (let i = 0; i < TOTAL_ROUNDS; i++) {
 }
 ```
 
-The server saves `answers`, the five countries, where no browser can read them.
-It saves `rounds`, coordinates included, in the game's record, which every
-signed-in player can read.
-
-So the record for a new game looks like this. I've trimmed it to the part that
-matters and used example coordinates from the project's tests:
+The server stores the `answers`, the five countries, where no browser can read
+them. It stores the `rounds` (with coordinates) in the game's record which every
+signed-in player can read. The record for a new game is as follows. I've trimmed
+it to the part that matters and used example coordinates from the project's
+tests:
 
 ```json
 {
@@ -207,123 +203,127 @@ matters and used example coordinates from the project's tests:
 }
 ```
 
-The status is `waiting`. The host hasn't pressed Start Game, and the answers to
+The status is `waiting`. The host hasn't pressed Start Game and the answers to
 all five rounds are already in every player's browser. Type the first pair of
-numbers into any map and it puts you in the centre of Paris.
+numbers into any map and you're right in the middle of Paris.
 
-A player doesn't have to do anything clever to see this. The Network tab of the
-developer tools lists the page's connection to the database and shows every
-message that arrives on it, and this record is one of them.
+A player doesn't have to do anything particularly clever to see this. The
+Network tab in the developer tools will list the page's connection to the
+database and will show you every message that comes over that connection. This
+record is one of those messages.
 
 ## The fix so far is only a plan {#the-fix}
 
-My first work on this was on 30 April, more than three weeks after I changed
-the scoring. I designed a fix and wrote it down as database rules and tests.
+My first work on this was on 30 April (more than three weeks after I'd changed
+the scoring). I designed a fix and wrote it down as database rules and tests.
 
 The plan is to take the coordinates of the five places out of the record that
-every player reads, and keep them in a separate store that only the server can
-open. The record would hold the coordinates for the round being played, because
-the browser can't show a panorama without them, and for the rounds already
-finished, which are no longer a secret. It would hold nothing for the rounds
-still to come.
+every player reads and keep them in a separate store that only the server can
+open. The record would contain the coordinates for the round being played (as
+the browser can't display a panorama without them) and the coordinates for the
+rounds that have already finished (which are no longer secret). It would contain
+nothing for the rounds yet to come.
 
 <Wide>
   <AnswerStore />
 </Wide>
 
-I haven't built any of that. The rules I added name the new store and close it
-to every browser. But the database already refused anything that no rule
-allowed, so the store was closed before I wrote those rules, and adding them
-changed nothing. The nine new tests pass without the game changing, because each
-one makes its own game data, arranged the way the plan describes. The game itself doesn't arrange its
-data that way. It still writes all five sets of coordinates into the shared
-record, and reads them back from it when it scores a guess.
+I haven't actually built any of that. The rules I added name the new store and
+then close it to every browser. The database however had already refused
+anything that wasn't allowed by a rule so the store was closed before I even
+wrote those rules and adding them changed nothing. The nine new tests all pass
+without the game changing as each one creates its own game data in the
+arrangement that the plan describes. The game itself doesn't arrange its data in
+that way. It still writes all five sets of coordinates into the shared record
+and reads them back from it when it scores a guess.
 
 The plan also has a limit. The coordinates for the round on screen would still
-have to reach the browser, because Street View draws the panorama there and has
-to be told where to look. A player who read them could still drop a perfect
-pin, round after round. The plan would stop a player learning all five places
-before the game starts, but it wouldn't stop one who looks up each round as it
-comes, and nothing in the code deals with that yet.
+have to get to the browser as Street View draws the panorama there and it has to
+be told where to look. A player who read them could still drop a perfect pin
+round after round. The plan would stop a player from learning all five places
+before the game starts, but it wouldn't stop a player looking them up each round
+as it came and there's nothing in the code to deal with that yet.
 
 ## Four holes I closed on 7 April {#the-audit}
 
-Sending the answers is the largest hole in the game, and it isn't the only one
-I've had to deal with. On 7 April, four days into the project, I went through
-the game looking for ways to cheat or to make trouble. That audit didn't touch
-the answers. It did close four other holes.
+Sending the answers is by far the biggest hole in the game and it's not the only
+one I've had to deal with. On 7 April (four days into the project) I went
+through the game looking for ways to cheat or ways to cause trouble. That audit
+didn't cover the answers at all. It did, however, close four other holes.
 
-- **Game IDs went into the database unchecked.** The server finds a game's
-  record at an address made from its ID, and it used whatever ID the browser
-  sent. An ID with a slash in it sent the server to the wrong place inside a
-  game's record. Now the server refuses any ID that isn't made of letters,
-  numbers, dashes and underscores.
-- **Two players could get the same ID.** A player's ID was their name followed
-  by the time they signed in, in milliseconds. Two people who signed in with
-  the same name in the same millisecond got the same ID. Now the ID ends in a
-  long random code.
-- **Any player could run up my bill.** Adding to the game's pool of places
-  means asking Gemini, Google's AI model, for suggestions, and I pay for each
-  request. Any signed-in player could trigger one. Now the server refuses
-  unless the player is hosting a game, though anyone can create a game, so this
-  only adds a step.
-- **Silence counted as a yes.** If the host stops paying attention, any player
-  can ask to take over, and the others get a minute to vote. The request itself
-  counts as the first yes. The old rule also counted everyone who didn't vote
-  as a yes, and let a tie pass. Take a game of five players in which two vote
-  no and two don't vote.
+- **Game IDs went straight into the database unchecked.** Each game's record is
+  at an address derived from its ID and the server just took the ID that the
+  browser sent it. If you sent one with a slash in it the server would end up in
+  the wrong place in the game record. It's now restricted to just letters,
+  numbers, dashes and underscores and will reject anything else.
+- **Two players could end up with the same ID.** An ID was simply your name
+  followed by the time you signed in, in milliseconds. Two players signing in
+  with the same name at the exact same millisecond would get the same ID. Now
+  the ID ends in a long random code.
+- **Any player could run up my bill.** To add to the pool of places in the game
+  the server asks Gemini (Google's AI model) for suggestions and I get charged
+  per request. Any signed-in player could trigger that. The server now refuses
+  to do it unless you're hosting a game. Anyone can still create a game so it
+  just adds a step.
+- **Silence counted as a yes.** When the host stops paying attention any player
+  can ask to take over, and everyone else gets a minute to vote on it. Asking
+  counts as the first yes. Under the old rule everyone who didn't vote got
+  counted as a yes as well and a tie was enough to pass. Take a game of five
+  players in which two vote no and two don't vote.
 
 <Wide>
   <HostVote />
 </Wide>
 
-Under the new rule, only the votes people cast are counted, and yes has to beat
-no. If nobody else votes, that first yes still wins, which is how a game
-replaces a host who has gone quiet.
+Now it only goes on the votes people actually cast and there have to be more
+yeses than noes. If nobody else votes at all then that first yes is enough to
+win it, and that's how you replace a host who's stopped paying attention.
 
 ## Three smaller holes, still open {#smaller-gaps}
 
-I haven't fixed any of these yet.
-
-- **A late guess is accepted.** The one-minute limit is kept by the timer in
-  the browser. The server doesn't check the clock when a guess arrives, and it
-  doesn't check whether the round's answer has already been shown. A player
-  could wait for the answer to appear and then send a perfect guess, and until
-  the host moves the game on to the next round, the server would score it.
-- **Two guesses at once can both count.** The server looks for an earlier guess
-  and then saves the new one, as two separate steps. Two guesses sent at the
-  same instant can both pass the first step, and both get scored.
-- **Anyone signed in can vote.** The vote on a new host checks that you're
-  signed in and haven't voted already, but it doesn't check that you're a
-  player in that game.
+- **A late guess is accepted.** It's only the timer in your browser that holds
+  you to a minute. The server doesn't check the clock when your guess arrives
+  and it doesn't check whether that round's answer has already been shown, so
+  you could sit and wait for the answer to appear and then send a perfect guess.
+  Until the host moves the game on to the next round the server would score it.
+- **Two guesses at once can both count.** The server looks to see if you've
+  guessed before and then it saves the new guess, and those are two separate
+  steps. If you send two guesses at the same instant they can both get past the
+  first step and you'd get points for both.
+- **Anyone signed in can vote.** When there's a vote on a new host the server
+  checks you're signed in and that you haven't voted already, but it doesn't
+  check that you're actually playing in that game.
 
 ## A checklist for small multiplayer games {#checklist}
 
 <Checklist>
 
-- Have the browser send what the player did, and work out on the server what
-  it's worth.
+- Get the browser to send what the player did and leave it to the server to work
+  out what it's worth.
 - Treat anything you send to a browser as something the player has read.
-- Each time you change how the game is scored, work out again which piece of
-  data gives the answer away, and check that it is the piece you hide.
-- Check every ID that comes from a browser before you use it as an address in
-  the database.
-- Keep the clock on the server. Anyone who wants to can ignore a timer in the
-  browser.
-- Check for an earlier guess and save the new one in a single step, so that two
-  requests at the same instant can't both get through.
-- In a vote, count the votes people cast, from people who are in the game.
-- Keep the README in step with the code. The [OpenGuessr README](https://github.com/poly-glot/openguessr/blob/master/README.MD)
-  still promises
-  hidden answers and describes country scoring and a 30-second timer.
+- Each time you change the way the game is scored, you've got to go back and
+  work out again which piece of data is giving the answer away and check that
+  it's the one you're hiding.
+- If an ID has come from a browser then check it before it goes anywhere near an
+  address in the database.
+- The clock wants to be on the server, as anybody who feels like it can just
+  ignore a timer that's running in their browser.
+- Don't check for an earlier guess in one step and save the new one in another.
+  Do both in a single step and then two requests at the same instant can't both
+  get through.
+- If there's a vote then just count the votes that people cast, and make sure
+  they're from people who are in the game.
+- The README has got to be kept in step with the code. The [OpenGuessr
+  README](https://github.com/poly-glot/openguessr/blob/master/README.MD) still
+  promises hidden answers and describes country scoring and a 30-second timer.
 
 </Checklist>
 
 ## In short {#closing}
 
-[OpenGuessr](https://openguessr.junaid.guru/) works out every score on the
-server, so the score is mostly out of
-the players' reach, but the answers are not. The game has sent every player the
-coordinates of all five places since its first version, and the fix is a plan
-that would still leave the round on screen readable. Before you decide what to
+[OpenGuessr](https://openguessr.junaid.guru/) does all its scoring on the server
+which mostly keeps the score out of the players' reach. It doesn't do that for
+the answers. Every player has been sent the coordinates of all five places since
+the first version of the game, and all I've got for a fix is a plan that would
+still leave the round that's on screen readable. So before you decide what to
 hide in a game, work out which piece of data is the answer.

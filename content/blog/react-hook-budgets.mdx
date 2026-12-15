@@ -1,8 +1,8 @@
 ---
 id: react-hook-budgets
 title: "One websocket, not 600: fixing a slow React dashboard"
-deck: Every card on our asset dashboard opened its own websocket. Throttling them didn't help. Sharing one did.
-teaser: Before you put setup inside a hook, ask how many copies of it will be on the page.
+deck: Every card on our asset dashboard was opening a websocket of its own, and that was fine right up until a customer had 600 cards on screen.
+teaser: Our first go at fixing the dashboard was to open its 600 websockets a few at a time and that didn't get us very far, so we moved the connection out of the cards and now there's just the one.
 date: "2025-09-18"
 year: 2025
 topics:
@@ -18,28 +18,30 @@ tone: "linear-gradient(135deg, #f8a41d22, #01010108)"
 import BarChart from "@/components/diagrams/BarChart.tsx";
 import SharedSocket from "@/components/diagrams/SharedSocket.tsx";
 
-Our asset dashboard was slow for the customers with the biggest catalogues. The
-cause turned out to be one small React hook, repeated 600 times.
+Our asset dashboard was slow for the customers with the biggest catalogues. When
+we looked into it the cause turned out to be one small React hook that was
+running 600 times.
 
 <Summary
-  problem="with 600 asset cards on screen, the dashboard took 30 seconds to load and sometimes crashed the browser tab."
-  cause="each card opened its own websocket, so the page opened 600 connections as it loaded."
-  fix="the dashboard now opens one websocket and passes each update to the card that needs it."
+  problem="with 600 asset cards on screen the dashboard would take 30 seconds to load and on occasion would crash the browser tab."
+  cause="each card opened its own websocket so the page ended up with 600 connections as it loaded."
+  fix="the dashboard now opens one websocket and sends each update on to the card that needs it."
 />
 
 ## The problem {#the-symptom}
 
 QA told us the asset dashboard felt heavy for customers with large catalogues.
-When we looked, it was worse than heavy. The first load took 30 seconds, the
-network panel filled up, and Chrome tabs sometimes crashed.
+When we went and looked at it it was far worse than that. The first load took 30
+seconds, the network panel was completely full and we found Chrome tabs would
+occasionally just crash.
 
-We hadn't seen any of it ourselves, because our test accounts had small
-catalogues. It only showed up for the customers at the top of the list.
+We hadn't seen any of it ourselves as our test accounts had small catalogues. It
+only showed up for the customers at the top of the list.
 
 ## The cause {#the-diagnosis}
 
 Each card on the dashboard used a hook to keep its asset up to date. The hook
-opened a websocket when the card appeared and closed it when the card went
+would open a websocket when the card appeared and close it when the card went
 away. It looked something like this:
 
 ```jsx
@@ -57,10 +59,11 @@ function useAssetUpdates(id) {
 }
 ```
 
-On its own, that's tidy React. The trouble is how many copies run at once. With
-600 cards on the page, the browser tried to open 600 connections in the first
-second. The server would have accepted them all, but browsers cap how many
-websockets can be open at once, and 600 is well past that cap.
+On its own that's pretty clean React. The problem is how many copies you end up
+with. With 600 cards on the page the browser was trying to open 600 connections
+in the first second. The server would have accepted them all but the browser has
+a limit on how many websockets you can have open at any one time and 600 is way
+past that limit.
 
 <Wide>
   <SharedSocket />
@@ -69,13 +72,13 @@ websockets can be open at once, and 600 is well past that cap.
 ## What didn't work: throttling {#the-wrong-fix}
 
 Our first idea was to open the connections more slowly. We wrote a `useThrottle`
-hook that opened a few connections on each frame instead of all of them at
+hook that would open a few connections per frame rather than all of them at
 once.
 
-The page did load sooner. But updates now arrived late, and the browser worked
-harder than before, because it was also running the scheduler that spaced the
-connections out. And the page still opened 600 connections. We had only spread
-them out.
+The page did load quicker. Updates now came in late though and the browser was
+working harder than before, as it was also running the scheduler which was
+responsible for spacing out the connections. The page still opened 600
+connections though and we'd only spread them out.
 
 <BarChart
   bleed
@@ -88,10 +91,11 @@ them out.
 
 ## What worked: one shared connection {#the-right-fix}
 
-The real fix was to move the connection out of the cards. The dashboard keeps
-one websocket and a small registry: a list of which card wants updates for
-which asset. When an update arrives, the registry stores it and tells only the
-cards watching that asset. The examples below use React 19.
+The real fix was to move the connection out of the cards. The dashboard
+maintains one websocket and a small registry (a list of which card is interested
+in updates for which asset). When an update comes in, it's stored in the
+registry and only the cards that are watching that asset are then notified. The
+examples below are all using React 19.
 
 ```js
 export function createSubscriptions(url) {
@@ -129,11 +133,11 @@ export function createSubscriptions(url) {
 }
 ```
 
-The socket opens when the first card subscribes and closes when the last one
-leaves. Creating the registry does nothing on its own, so it's safe for React to
-create it during render, even twice in Strict Mode.
+We open the socket when the first card subscribes and we close it again when the
+last one leaves. Just creating the registry doesn't do anything, so it's fine
+for React to create it during render (even twice in Strict Mode).
 
-The dashboard creates the registry once and shares it through context. In React
+The dashboard creates the registry once and then shares it via context. In React
 19 the context itself is the provider:
 
 ```jsx
@@ -150,11 +154,11 @@ function Dashboard({ assets }) {
 }
 ```
 
-Each card reads its asset with a hook we called `useResource`. It uses
-`useSyncExternalStore`, React's own hook for data that lives outside React.
-React handles subscribing and unsubscribing, and every card sees the same
-version of the data in a render, which copying values into state from an effect
-doesn't guarantee.
+Each card reads its asset via a hook that we called `useResource`. That uses
+`useSyncExternalStore` (React's own hook for data that lives outside of React).
+React handles the subscribing and unsubscribing and every card sees the same
+version of the data in a render. That's something you can't guarantee by copying
+values into state from an effect.
 
 ```jsx
 function useResource(id) {
@@ -169,44 +173,46 @@ function useResource(id) {
 }
 ```
 
-`subscribe` is wrapped in `useCallback` because React subscribes again whenever
-it gets a new function. The snapshot is the stored value, which only changes
-when an update arrives, so cards don't re-render for nothing.
+`subscribe` is wrapped in `useCallback` as React will subscribe again every time
+it gets a new function. The snapshot is the stored value and that only changes
+when an update comes through, so the cards don't re-render for nothing.
 
-This is a sketch. In production the registry also tells the server which assets
-it wants, and reconnects with a backoff if the connection drops.
+This is a sketch. In production the registry will also tell the server which
+assets it wants and will reconnect with a backoff if the connection drops.
 
 The dashboard now opens one connection. CPU use is low, the network panel is
-quiet, and the tab crashes stopped. A 601st card makes no difference, because
-cards no longer connect to anything themselves.
+quiet and the tab crashes have stopped. A 601st card makes no difference at all
+as the cards no longer connect to anything themselves.
 
 ## The rule we use now {#hook-budgets}
 
-A hook looks free because it's one line in a component. But anything it sets
-up, like a connection, a timer or an event listener, is paid for once for every
-copy on the page. With 600 copies, a small cost becomes the reason the page
-falls over.
+We'd treated that hook as if it was free, as it was only one line in each card.
+But it opened a connection every time, and we had 600 cards, so we were paying
+for that one line 600 times over and that's what made the page fall over. It
+would have been the same with a timer or an event listener.
 
-So in code review we now ask one question: how many of these will be on the
-page at the busiest moment? If the answer is more than about 50, the setup
-doesn't belong in the per-card hook. It moves up to the parent, and the cards
+We ask about it in code review now. If someone puts setup in a hook we ask how
+many of these are going to be on the page at the busiest moment, and if it's
+more than about 50 we move the setup up to the parent and get the cards to
 subscribe to it.
 
 ## A checklist for hooks {#what-i-tell-juniors}
 
 <Checklist>
 
-- For data that lives outside React, like a socket, read it with
-  `useSyncExternalStore` instead of copying it into state from an effect.
-- If a hook opens a connection, ask how many other copies will open one too.
-- If you're spacing connections out to cope, move the connection up to the
-  parent instead.
-- If most cards are off screen, only render the visible ones. Fewer cards means
-  fewer subscriptions of every kind.
+- For data that exists outside of React (a socket, say) you want to use
+  `useSyncExternalStore` to read it rather than just copying it into state from
+  an effect.
+- If a hook opens a connection, ask how many other copies will open one as well.
+- If you're spacing out the connections in an attempt to cope, just move the
+  connection up to the parent.
+- If most of the cards are off screen then only render the ones that are on
+  screen. Fewer cards means fewer subscriptions of all types.
 
 </Checklist>
 
 ## In short {#closing}
 
-Hooks make each component easy to reason about on its own, and that makes the
-total cost easy to miss. Count the copies before you put setup inside one.
+Hooks make each individual component easy to reason about in isolation and
+that's what makes the total cost so easy to miss. Count the copies before you
+put the setup inside one.

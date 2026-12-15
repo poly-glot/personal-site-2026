@@ -89,7 +89,7 @@ export const POSTS: BlogPost[] = [
     "id": "openguessr-fair-play",
     "title": "What building OpenGuessr taught me about security",
     "deck":
-      "OpenGuessr is a geography game that friends play from one link. The server works out every score. It also sends every player's browser the answers to all five rounds, and so far the fix is only a plan.",
+      "A geography game I built for playing with friends from one link. The server does all the scoring, but it turns out every player's browser gets sent the answers to all five rounds as well and I've not fixed that yet, only planned it.",
     "date": "2026-05-04",
     "year": 2026,
     "topics": [
@@ -100,7 +100,8 @@ export const POSTS: BlogPost[] = [
     "readMin": 12,
     "abstract": "MAP",
     "tone": "linear-gradient(135deg, #f8a41d22, #f8a41d05)",
-    "teaser": "Anything a game sends to the browser, the player can read.",
+    "teaser":
+      "If a game sends something to the browser then the player can read it.",
     "toc": [
       {
         "id": "the-browser",
@@ -148,7 +149,7 @@ export const POSTS: BlogPost[] = [
     "id": "platform-team-outcomes",
     "title": "What 29 apps taught me about measuring a platform",
     "deck":
-      "I run a small platform for my own apps. Counting what it holds told me little, so I counted how often each new app needed me to change something in its first week.",
+      "I run a small platform for my own apps. Counting what was on it told me very little so I looked at how often each new app required me to make a change to it in its first week.",
     "date": "2026-11-15",
     "year": 2026,
     "topics": [
@@ -159,7 +160,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "GRID",
     "tone": "linear-gradient(135deg, #f8a41d22, #65656520)",
     "teaser":
-      "My first WordPress site needed five changes to its setup on my platform in its first week. The six I built after it needed one between them, plus three changes to the module they share.",
+      "My very first WordPress site had five setup changes required on my platform in the first week. The six I built after that had one change between them and three changes to the module they share.",
     "toc": [
       {
         "id": "receipts",
@@ -187,7 +188,7 @@ export const POSTS: BlogPost[] = [
     "id": "react-hook-budgets",
     "title": "One websocket, not 600: fixing a slow React dashboard",
     "deck":
-      "Every card on our asset dashboard opened its own websocket. Throttling them didn't help. Sharing one did.",
+      "Every card on our asset dashboard was opening a websocket of its own, and that was fine right up until a customer had 600 cards on screen.",
     "date": "2025-09-18",
     "year": 2025,
     "topics": [
@@ -200,7 +201,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "HOOK",
     "tone": "linear-gradient(135deg, #f8a41d22, #01010108)",
     "teaser":
-      "Before you put setup inside a hook, ask how many copies of it will be on the page.",
+      "Our first go at fixing the dashboard was to open its 600 websockets a few at a time and that didn't get us very far, so we moved the connection out of the cards and now there's just the one.",
     "toc": [
       {
         "id": "the-symptom",

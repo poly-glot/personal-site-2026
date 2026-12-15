@@ -1,8 +1,8 @@
 ---
 id: platform-team-outcomes
 title: What 29 apps taught me about measuring a platform
-deck: I run a small platform for my own apps. Counting what it holds told me little, so I counted how often each new app needed me to change something in its first week.
-teaser: My first WordPress site needed five changes to its setup on my platform in its first week. The six I built after it needed one between them, plus three changes to the module they share.
+deck: I run a small platform for my own apps. Counting what was on it told me very little so I looked at how often each new app required me to make a change to it in its first week.
+teaser: My very first WordPress site had five setup changes required on my platform in the first week. The six I built after that had one change between them and three changes to the module they share.
 date: "2026-11-15"
 year: 2026
 topics:
@@ -15,101 +15,112 @@ tone: "linear-gradient(135deg, #f8a41d22, #65656520)"
 
 import PlatformFirstWeek from "@/components/diagrams/PlatformFirstWeek.tsx";
 
-My first WordPress site needed five changes to its setup on my platform in its
-first week. The six WordPress sites I built after it needed one between them.
+When I put my first WordPress site on my platform I ended up changing its setup
+five times in the first week. I've built six more WordPress sites since then and
+between them they've needed one.
 
-The platform is [firebase-cloud](https://github.com/poly-glot/firebase-cloud),
-the repository that sets up the cloud side of my apps. Each app has one setup
-file in it, written in Terraform, a tool that reads files describing cloud
-services and creates them. The file says what the app needs from the platform,
-and after that the app's own repository publishes new versions by itself. I
-count a change as a commit, a saved edit in git, to that file. I am the only
-maintainer, and every app on it is mine, including this site.
+The platform is a repository called
+[firebase-cloud](https://github.com/poly-glot/firebase-cloud) and it sets up the
+cloud side of all my apps. Each app has got one setup file in there which is
+written in Terraform, and Terraform's the tool that reads a file describing some
+cloud services and goes and creates them. That file says what the app needs from
+the platform, and once that's in place the app's own repository can publish new
+versions by itself. So when I talk about a change in this post I mean a commit
+to that file, which is just a saved edit in git. I'm the only maintainer by the
+way and every app on there is mine, including this site.
 
 ## Counting what the platform holds {#receipts}
 
-The easy way to describe a platform is by what it holds, and that is how
-firebase-cloud's README does it: it lists the modules, which are reusable
-building blocks such as a hosting site or a database. Today there are 12
-modules, 29 apps and 167 commits since 29 March. Those numbers show how much I
-have built, but not whether the next app got easier to set up than the last. The
-Cloud Native Computing Foundation's (CNCF) [white paper on
-platforms](https://tag-app-delivery.cncf.io/whitepapers/platforms/) says the
-success of an organisation's products and applications is the true measure of a
-platform's success, and among its efficiency measures it lists the time to build
-and deploy a brand-new service. Evan Bottcher's
-[definition](https://martinfowler.com/articles/talk-about-platforms.html) points
-the same way: a platform is a set of self-service tools and services, run as an
-internal product, that lets delivery teams deliver faster with less
-co-ordination.
+The easy way to describe a platform is to say what's on it, and that's what the
+README for firebase-cloud does. It lists the modules, and a module is one of the
+reusable building blocks like a hosting site or a database. Right now there are
+12 modules, 29 apps and 167 commits since 29 March. That tells you I've built a
+lot but it doesn't tell you if the next app was any easier to set up than the
+last one. The Cloud Native Computing Foundation (CNCF) wrote a [white paper on
+platforms](https://tag-app-delivery.cncf.io/whitepapers/platforms/) and it says
+the success of an organisation's products and applications is the true measure
+of a platform's success. It's got a list of efficiency measures in it as well
+and one of those is the time to build and deploy a brand-new service. Evan
+Bottcher's
+[definition](https://martinfowler.com/articles/talk-about-platforms.html) is
+along the same lines, where a platform is a set of self-service tools and
+services, run as an internal product, that lets delivery teams deliver faster
+with less co-ordination.
 
 ## Counting each app's first week {#first-week}
 
-Both of those judge a platform by the people using it, so for every app I took
-two numbers from the git history on 15 November. The first is how many times its
-setup file changed in the app's first week, meaning commits within seven days of
-the one that added it. That is roughly how often I had to go back to the
-platform for the app after day one, whether the platform lacked something or I
-had set the app up wrong. The second is how many lines the file has today, which
-is roughly how much I have to write for each app. Both panels list the apps in
-the order they were added.
+Both of those judge a platform on the basis of the people who use it. So on 15
+November I went through the git history and for each app I counted how many
+times its setup file changed in the app's first week (i.e. commits within seven
+days of the one that added the file). That's roughly how often I had to go back
+to the platform for that app after day one. Sometimes it was because the
+platform was missing something, sometimes it was just because I'd set the app up
+wrong. I also noted down how many lines each file has today as that's roughly
+how much I have to write for an app. Both panels list the apps in the order in
+which I added them.
 
 <Wide>
   <PlatformFirstWeek />
 </Wide>
 
-Most apps needed little: 24 of the 29 needed two changes or fewer, and 13 needed
-none. The other five needed three or more, and they account for nearly two
-thirds of the 45 changes: [HookLab](https://hooklab.junaid.guru/) ([Case
-Study](/work/hooklab/)) with twelve, OpenGuessr and my first WordPress site with
-five each, Azadi with four and Shehryar with three. HookLab was the first app on
-the platform. Its twelve covered who could access what, the app's settings, a
-database name and where its AI model runs, and some of them were me building the
-platform itself.
+Most of the apps didn't need much at all. 13 of the 29 simply weren't touched at
+all that week and another 11 needed one or two changes. That leaves five apps
+which needed three or more changes and those five account for nearly two thirds
+of the 45 changes. [HookLab](https://hooklab.junaid.guru/) ([Case
+Study](/work/hooklab/)) had twelve of those. OpenGuessr and my first WordPress
+site each had five, Azadi had four and Shehryar had three. HookLab was the first
+app on the platform so some of those twelve were actually me building the
+platform itself. Those changes were to do with who could access what, the app's
+settings, a database name and where its AI model runs.
 
 ## The six WordPress sites {#wordpress}
 
-The clearest case is my first WordPress site, `wordpress-sample`, which needed
-five changes in its first week: three changes to how it kept uploaded files, a
-schedule for WordPress's background jobs, and a change to how the platform
-checks that the site has started. The day after I added it, I wrote a [module
-and a
+The clearest example is my first WordPress site (`wordpress-sample`) which
+needed five changes in its first week: three relating to how it stored uploaded
+files, a schedule for WordPress's background jobs and a change to how the
+platform checks that the site has started. The day after I'd added it I wrote a
+[module and a
 template](https://github.com/poly-glot/firebase-cloud/commit/eedbffab632107edabb068dce1469040034da054)
-for WordPress sites. The template is a starter file that I copy and fill in for
-each new site.
+for WordPress sites. The template is a basic starter file that I just copy and
+fill in for each new site.
 
-Each of the six sites I built with the template has a file of 39 to 44 lines,
-against 197 for my first WordPress site. Those few lines give a site its own
-database, storage for uploads, web server, schedule for background jobs and web
-address. The six needed one change to their own files in their first weeks. I
-changed the module three more times after writing it, and those changes count
-against none of the six, so they cost me a little more than their numbers say.
+Each of the six sites I built using the template has a file of 39 to 44 lines
+(as opposed to 197 for my first WordPress site). That small file gives the site
+its own database, its storage for uploads, its web server, its schedule for
+background jobs and its web address. Between them the six needed only one change
+to their own files in their first weeks. I changed the module three more times
+after I'd written it and those don't count against any of the six so they cost
+me a little more than their numbers would suggest.
 
 ## Where the counts fall short {#limits}
 
-These counts are rough. A commit is not a unit of effort: four of OpenGuessr's
-five changes were permission fixes made on one day, and one of Azadi's four only
-tidied spacing. Apps differ too, and a WordPress site was always going to be a
-smaller job than an app with custom server code and access rules. The line
-counts are today's, after later changes, so they overstate what an app needed on
-day one. I can't prove that the template is the reason the six needed so little.
+These are very rough figures. A commit isn't a unit of effort at all. Of
+OpenGuessr's five changes, four were permission fixes done on the same day and
+one of Azadi's four was simply a spacing fix. The apps are of course very
+different and a WordPress site is always going to be a smaller job than an app
+with custom server code and access rules. The line counts are today's figures
+(after the subsequent changes) so they do overstate the amount of work that was
+actually needed on day one. I can't possibly prove that the template is the
+reason that the six required so little.
 
-The bigger gap is that I am the only user, so the only complaints are mine. A
-platform team serving other teams would hear about things a git history can't
-show: how long a team waited, which workarounds it built, whether it gave up on
-the platform. Its platform may not have a file per app either, so I would count
-something that tells the same story: the requests a new team raises with the
-platform team in its first week. I would start with the history because it is
-free to read, and then ask the teams what it misses.
+The bigger gap is that I'm the only user so the only complaints I have are my
+own. A platform team serving other teams would hear about things that a git
+history can't tell you: how long a team waited, what workarounds they came up
+with, whether they ultimately gave up on the platform. Their platform may not
+have a file per app either so I'd count something that tells the same story i.e.
+the number of requests a new team makes to the platform team in their first
+week. I'd start with the git history as that's free to read and then go to the
+teams to see what it's missing.
 
 ## Try it on your own platform {#closing}
 
-Count those first-week requests and chart them by team, in the order the teams
-joined. In a company, each of those requests is a team waiting on the platform
-team, which is the kind of dependency [Team
-Topologies](https://teamtopologies.com/key-concepts) warns about: a good
-platform should make teams "move faster, not generate more dependencies to
-manage". If the same kind of app keeps needing the same changes, build a module
-for that kind next. I put what my first WordPress site's five changes taught me
-into the WordPress module, and the six sites built on it needed one change
-between them.
+Count those first-week requests and chart them by team in the order the teams
+joined. In a company every one of those requests is a team waiting on the
+platform team. That's the kind of dependency that [Team
+Topologies](https://teamtopologies.com/key-concepts) is warning about when it
+says a good platform should make teams "move faster, not generate more
+dependencies to manage". If you've got the same type of app that keeps on
+needing the same changes then build the module for that type next. I took what
+the five changes to my first WordPress site taught me and put it into the
+WordPress module. The six sites that were subsequently built on it needed just
+one change between them.
