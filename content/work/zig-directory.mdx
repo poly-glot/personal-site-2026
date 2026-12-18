@@ -3,10 +3,10 @@ id: zig-directory
 order: 1
 name: DMOZSTYLE
 tagline: A web directory of three million links, searchable in a sentence, on a database I built in Zig.
-summary: DMOZSTYLE brings back DMOZ, the old Open Directory Project, as a directory of 3,042,241 links that people and AI assistants can browse by topic or search by describing what they want. Underneath is dmozdb, a database I built in Zig that confirms a new link only once it is safely on disk.
+summary: DMOZSTYLE brings back DMOZ, the old Open Directory Project, as a directory of 3 million links that people and AI assistants can browse by topic or search by describing what they want. Underneath is dmozdb, a database I built in Zig that confirms a new link only once it is safely on disk.
 story:
   Audience: People looking for a website, the AI assistants that search for them, and the people who send in or approve new links.
-  Outcome: Visitors browse 3,042,241 links topic by topic, or describe what they want in a sentence and see what the search understood as small labels they can remove. AI assistants get the same results through MCP, a standard way for them to use tools. A new link goes live once an admin approves it. Underneath is dmozdb, a database I wrote in Zig. It replies ok to a new link only once the link is safely on disk, and it serves the whole directory in under 5 GiB of memory.
+  Outcome: Visitors browse 3 million links topic by topic, or describe what they want in a sentence and see what the search understood as small labels they can remove. AI assistants get the same results through MCP, a standard way for them to use tools. A new link goes live once an admin approves it. Underneath is dmozdb, a database I wrote in Zig. It replies ok to a new link only once the link is safely on disk, and it serves the whole directory in under 5 GiB of memory.
 client: My own product
 kind: study
 layout: chapters
@@ -139,7 +139,7 @@ AI assistants can browse the categories, search the sites and answer questions a
 
 <Scene num="03" label="The scale and the constraints" title="Three million links within five GiB of memory." side="left" enlargeable={false} visual={<ZigRunning />}>
 
-The final DMOZ archive had 3,573,026 links and the directory currently has 3,042,241 (mostly due to the duplicates that I've stripped out). They're not evenly distributed either. World and Regional together have 71.7% of the links and some of the categories are 14 levels down so the database can't assume that links or searches will be evenly distributed.
+The final DMOZ archive had about 3.6 million links and the directory currently has just over 3 million (mostly due to the duplicates that I've stripped out). They're not evenly distributed either. World and Regional together have 71.7% of the links and some of the categories are 14 levels down so the database can't assume that links or searches will be evenly distributed.
 
 It all fits into an 18 GB file and 98.9% of page reads are served from a 256 MB cache. The database is using 4.6 GiB of its 5 GiB limit on two ARM64 machines which it shares with my other projects so every new index has to fight for memory. A rebuild without a snapshot takes around 15 minutes. With a snapshot it's back in 47 seconds (though the site can be showing errors for up to 80 seconds). On 23 November 2026 the median search time across 12 fixed queries was 96ms, narrowing by country took 27ms and category names took 3ms.
 
@@ -236,7 +236,7 @@ The diagram shows a real one, [*buddhist art in japan*](https://directory.junaid
 
 <Scene num="07" label="Keeping it fast at scale" title="Searching 32 clusters instead of three million links." side="left" visual={<ZigClusters />}>
 
-I tested hybrid search when the directory had 91,995 links and now it has 3,042,241 (more than 33 times as many). Doing a search where you compared every query against every link's full embedding would mean you'd be reading in around 1.2GB of data for every search. The search therefore runs in two stages. The links are first grouped into 256 clusters and the search only looks in the 32 nearest. Each link is reduced to 96 bytes for this purpose so the squashed copies take up about 290MB of memory. The best 200 are then re-scored with their full embeddings to establish their order. Mind you, that can't bring back a link that might have been missed in the first stage.
+I tested hybrid search when the directory had 91,995 links and it's got 3 million now, more than 33 times as many. Doing a search where you compared every query against every link's full embedding would mean you'd be reading in around 1.2GB of data for every search. The search therefore runs in two stages. The links are first grouped into 256 clusters and the search only looks in the 32 nearest. Each link is reduced to 96 bytes for this purpose so the squashed copies take up about 290MB of memory. The best 200 are then re-scored with their full embeddings to establish their order. Mind you, that can't bring back a link that might have been missed in the first stage.
 
 The diagram shows the 32 clusters searched for [*buddhist art in japan*](https://directory.junaid.guru/search?q=buddhist+art+in+japan) (nearest first). Each cluster contains links that are all about the same thing, so 'Buddhism and meditation' has the Insight Meditation Society, 'Travel in Japan' has the Shinzen Japanese Garden and 'Japanese food' has the Umami Information Center. The names are derived from the most distinctive words in each cluster from a 91,995 link sample.
 
@@ -288,7 +288,7 @@ Anyone with an account can submit a site via a 4 step form and then follow its p
 
 <Scene num="11" label="What remains open" title="Search by topic still gets it wrong more often than not." side="left">
 
-On 12 December 2026 I ran the 300 test lookups against all 3,042,241 links. The exact link that the question was written about came back in the top 10 71% of the time (down from 91% on the 91,995 links) as the descriptions now apply to so many sites. In terms of whether the result actually answers the question, [94% of the lookups did](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#live-relevance-on-the-full-directory-live_lookupspy-2026-12-12) and in the normal case there were three relevant sites in the top 10. Search by person's name gets the right link 90% of the time, search by topic only gets it 40% of the time.
+On 12 December 2026 I ran the 300 test lookups against all 3 million links. The exact link that the question was written about came back in the top 10 71% of the time (down from 91% on the 91,995 links) as the descriptions now apply to so many sites. In terms of whether the result actually answers the question, [94% of the lookups did](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#live-relevance-on-the-full-directory-live_lookupspy-2026-12-12) and in the normal case there were three relevant sites in the top 10. Search by person's name gets the right link 90% of the time, search by topic only gets it 40% of the time.
 
 Keyword matching doesn't do phrases. Misspelt countries, nationalities, religions and roles get corrected (so [sites in pakiztan](https://directory.junaid.guru/search?q=sites+in+pakiztan) still works) but other typos don't and [chees](https://directory.junaid.guru/search?q=chees) finds chemistry. An accented letter will split a word in two (so [müller](https://directory.junaid.guru/search?q=m%C3%BCller) also finds Möller and Höller). The name model will occasionally tag a normal word as a person ([Perl](https://directory.junaid.guru/search?q=name%3APerl) and [Topix](https://directory.junaid.guru/search?q=name%3ATopix) for instance) and category matching can still get the context wrong ([the Presidents category under Games](https://directory.junaid.guru/search?q=role%3Apresidents) for example).
 

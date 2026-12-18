@@ -18,6 +18,10 @@
   --bw-tone: linear-gradient(135deg, #f8a41d22, #01010108);
 }
 
+[data-tone="zig-bplus-tree"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
+}
+
 [data-tone="zig-directory"] {
   --bw-tone: linear-gradient(135deg, #0a0a0a22, #ffffff05);
 }

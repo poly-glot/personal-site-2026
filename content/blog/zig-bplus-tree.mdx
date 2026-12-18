@@ -1,0 +1,394 @@
+---
+id: zig-bplus-tree
+title: "What writing a B+ tree in Zig taught me about pages"
+deck: DMOZSTYLE has 3 million links and every one of them is found through a B+ tree I wrote in Zig. This is what a B+ tree is, and then how mine works, one 16 KiB page at a time.
+teaser: I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and ends up with half-empty leaves.
+date: "2026-12-17"
+year: 2026
+topics:
+  - Architecture
+  - Open Source
+  - Performance
+readMin: 11
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+import BarChart from "@/components/diagrams/BarChart.tsx";
+import BPlusTreeSearch from "@/components/diagrams/BPlusTreeSearch.tsx";
+import BTreeVsBPlusTree from "@/components/diagrams/BTreeVsBPlusTree.tsx";
+import LeafSplit from "@/components/diagrams/LeafSplit.tsx";
+import SlottedPage from "@/components/diagrams/SlottedPage.tsx";
+
+[DMOZSTYLE](https://directory.junaid.guru/) ([Case Study](/work/zig-directory/))
+is my web directory and it's got 3 million links in it. I wrote the database
+behind it in Zig and called it dmozdb. dmozdb keeps everything in
+[zigstore](https://github.com/poly-glot/zigstore), which is the storage engine I
+wrote for it and keep in its own repo. Every time you open a link or a topic on
+the site, zigstore finds it with a B+ tree.
+
+## Why not a binary tree {#why-pages}
+
+When I started on zigstore the first thing I had to sort out was how it'd find
+one link out of 3 million without reading them all. The file gets read off the
+disk a page at a time, and it takes about as long to read a whole 16 KiB page as
+it does to read 8 bytes of it. So really the only thing that matters is how many
+pages you read.
+
+As a binary tree it'd have been about 22 levels deep, with just one key and two
+children on each node, and if every node got its own page that's 22 pages for
+every link.
+
+A page has room for a lot more than one key though. So you make every node a
+whole page and fill it up with keys, and then each node's got hundreds of
+children instead of two. The tree goes really wide and it's only a few levels
+deep, and every page you read just tells you which one to read next. That's a
+B-tree, and the B+ tree I wrote is one kind of B-tree.
+
+## A B-tree and a B+ tree {#b-tree-and-b-plus-tree}
+
+zigstore puts all the values on the bottom row of pages, and everyone calls
+those pages the leaves. The pages above them have just got keys and page numbers
+on them, and you can get loads more of those on a page than you can links, so
+the tree ends up shallower. That's the bit that makes it a B+ tree, and the
+picture below has a plain B-tree next to one so you can see it.
+
+Each leaf's got the page number of the leaf to its right on it as well. So if
+you want a run of keys you find the first one and then you just go along the
+leaves, and you don't have to go back up the tree at all.
+
+<Wide>
+  <BTreeVsBPlusTree />
+</Wide>
+
+That's pretty much what a directory spends all day doing. It looks links up by
+id and it lists the links in a topic in order, and there are three million of
+them on disk, so a B+ tree was the obvious one for dmozdb.
+
+## How a search goes down the tree {#what-a-b-plus-tree-is}
+
+When you go to dmozdb and ask for link 47 it doesn't work by going down the list
+of links one at a time. It starts at the page at the top of the tree (the root)
+and that page tells it which page to go to next. It keeps going down like that
+until it gets to a leaf, and that's where link 47 is.
+
+<BPlusTreeSearch />
+
+I've only put two keys on each page in the picture so that it fits. A real page
+has hundreds, so the tree doesn't get very deep at all. When I tested it with
+20,000 links it was three pages deep, and I'll come back to that test at the
+end.
+
+Every leaf in the tree is the same number of pages down from the root as well.
+The tree only ever grows at the top and I'll get to how that happens when it
+comes to splitting. So you read one page on each level and link 47 takes just as
+many pages to find as any other link does.
+
+That's the idea on its own. How many keys fit on a page depends on how zigstore
+lays the page out, so that's where the code starts.
+
+## Everything lives on a 16 KiB page {#the-page}
+
+zigstore reads and writes its file 16,384 bytes at a time and each of those
+chunks is a page. Every page starts with the same 24-byte header and this is all
+there is to it:
+
+<Wide>
+  <CodeWalk id="page-header" label="PageHeader, the first 24 bytes of every page">
+
+```zig
+pub const PageHeader = extern struct {
+    page_id: u32,
+    right_sibling: u32,
+    checksum: u32,
+    key_count: u32,
+    free_space_offset: u32,
+    page_type: u8,
+    _pad: [3]u8 = .{ 0, 0, 0 },
+};
+
+comptime {
+    if (@sizeOf(PageHeader) != 24) @compileError("PageHeader must be 24 bytes");
+}
+```
+
+<Step lines="1-9">
+
+`extern struct` tells Zig to lay the fields out in the order I wrote them, the way C would, so these are the exact bytes on disk.
+
+</Step>
+
+<Step lines="11-13">
+
+That `comptime` block is run by the compiler as it's building zigstore. If I ever add a field and the header ends up larger than 24 bytes then zigstore simply won't build at all and nothing will ever get written to disk in the wrong shape. I quite like that about Zig actually. The header is just a normal `extern struct` and the compiler does the size checking for me.
+
+</Step>
+
+  </CodeWalk>
+</Wide>
+
+The keys and values can be any length. A key might be a short word and the
+value next to it a few hundred bytes, so if every entry got a box of the same
+size, the box would have to fit the biggest one and most pages would be padding.
+
+So I went with a slotted page instead, which is what SQLite and Postgres do as
+well. You fill the 16,360 bytes after the header from both ends. There's a
+16-byte slot for every entry at the front of the page, and the keys and values
+get written in from the back with each new one just in front of the last one.
+The slot doesn't have the key in it, it just says where the key and the value
+start and how long they are, and whatever's left in the middle is your free
+space.
+
+I keep the slots in key order but I don't bother sorting the keys and values at
+the back. In the first picture cat went in first so its bytes are right at the
+end of the page, but slot 0 still points at ant.
+
+<Wide>
+  <SlottedPage />
+</Wide>
+
+Each slot is 16 bytes:
+
+<Wide>
+  <CodeWalk id="slot-entry" label="SlotEntry, one per key">
+
+```zig
+pub const SlotEntry = extern struct {
+    key_offset: u32,
+    key_len: u32,
+    value_offset: u32,
+    value_len: u32,
+};
+```
+
+<Step lines="2-5">
+
+The offsets are counted from the end of the header, so in the picture ant's
+`key_offset` would be somewhere near the end of the page.
+
+</Step>
+
+  </CodeWalk>
+</Wide>
+
+## Finding a key {#finding-a-key}
+
+Every search in zigstore goes one page at a time from the root and `findLeaf` is
+the function that does that:
+
+<Wide>
+  <CodeWalk id="find-leaf" label="findLeaf, from the root down to a leaf">
+
+```zig
+pub fn findLeaf(self: *BPlusTree, key: []const u8) !PageId {
+    var current = self.root_page;
+    if (current == 0) return BTreeError.Corrupted;
+
+    for (0..btree.MAX_DEPTH) |_| {
+        const pg = try self.cache.getPage(current);
+
+        if (isLeaf(pg)) {
+            self.cache.unpinPage(current);
+            return current;
+        }
+
+        const count = pg.header.key_count;
+        const slots = slotsFromConstPage(pg);
+
+        var child: PageId = INVALID_PAGE;
+        var found = false;
+
+        for (0..count) |i| {
+            const slot = slots[i];
+            const k = page.getKeyAt(pg, slot);
+            if (compareKeys(key, k) == .lt) {
+                const val = page.getValueAt(pg, slot);
+                child = btree.readPageId(val);
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            child = pg.header.right_sibling;
+        }
+
+        self.cache.unpinPage(current);
+        if (child == INVALID_PAGE or child == 0) return BTreeError.Corrupted;
+        current = child;
+    }
+    return BTreeError.Corrupted;
+}
+```
+
+<Step lines="1-3">
+
+A search always starts at the root. Page 0 is the file's own header and never part of a tree, so a root of 0 means something's gone wrong.
+
+</Step>
+
+<Step lines="5,38">
+
+The outer loop gives up after `MAX_DEPTH` pages, and `MAX_DEPTH` is 32. I put that in for a damaged file. A real tree's never going to get anywhere near 32 pages deep, so if a search gets that far it's followed a pointer back up the tree and it'd go round forever. With the limit you just get `error.Corrupted` back.
+
+</Step>
+
+<Step lines="6-11">
+
+Reading a page goes through the page cache, and if it's a leaf we're done and the search returns its number.
+
+</Step>
+
+<Step lines="13-28">
+
+On the pages above the leaves each slot's value is the page number of a child. The loop will go through the keys until it finds the first one that's greater than the key you're looking for and then it will go down into that child.
+
+</Step>
+
+<Step lines="30-32">
+
+If it gets to the end and none of the keys are greater it will go to the page in `right_sibling`. Pages above the leaves don't need a link to the page next to them so I've used that header field for the rightmost child and it saves a slot on every one of them.
+
+</Step>
+
+<Step lines="34-36">
+
+Once it knows which child to go to it unpins the page it's on and carries on down. A 0 there would mean the page is broken, so you get `error.Corrupted` rather than a search that wanders off into the header page.
+
+</Step>
+
+  </CodeWalk>
+</Wide>
+
+zigstore compares the keys as plain bytes using `std.mem.order` and that's why
+dmozdb writes its ids in big-endian. That means the bytes sort in the same order
+as the numbers do. The key for a link in a topic is the topic id followed by the
+link id so all the links in a topic end up next to each other and a single range
+scan will list them all.
+
+A search only ever reads pages, so any number of searches can go through the
+same tree at once. An insert or a delete waits until it has the tree to itself,
+and each tree has its own lock. It's when an insert finds a full page that it
+gets interesting, and that's next.
+
+## When a page fills up it splits {#splitting}
+
+Inserting starts off the same way. zigstore finds the leaf that the new key goes
+on and slots it in at the right place, and if there's no space on that leaf it
+splits the leaf into two pages.
+
+<Wide>
+  <LeafSplit />
+</Wide>
+
+A link in dmozdb is 1,888 bytes so eight of them will fit on a leaf. Link 9 is
+the one that causes zigstore to put all nine entries in order and then split
+them by bytes rather than by count. The left page gets the entries up to the
+point where the next one would take it past half the bytes and the right page
+gets the rest. The first key on the right page is then copied up to the parent
+and from that point on the parent will send 5 and everything above it to the new
+page. The key stays on the leaf as well, as it's only a copy. When it's a page
+above the leaves that's full it works a bit differently, and the middle key goes
+up to the parent and comes off both halves. The child page that was next to it
+ends up as the rightmost child of the left half.
+
+I split by bytes as some of the trees in dmozdb don't have all values of the
+same size. One of them contains the facts about the places and people that a
+link mentions and those can be anything up to 1,062 bytes. If I'd split those on
+count I could have ended up with one page almost full and the other almost
+empty. I capped values at 5,181 bytes as well, which is about a third of a page,
+and that way both halves always have room.
+
+If the parent's full as well then that splits too, and it can go all the way up.
+When it gets to the root zigstore puts a new root on top with one key in it and
+the two halves under it, and that's actually the only time the tree gets any
+deeper. It's why every leaf's still the same distance from the root.
+
+The leaf gets rewritten first and the parent gets updated afterwards. Updating
+the parent can fail, say if the page cache has run out of room. If that happened
+the right half would be in the chain of leaves but the parent would have no idea
+about it and a search would no longer find those keys. Zig's `errdefer` let me
+keep the undo right next to the change:
+
+<Wide>
+  <CodeWalk id="rollback" label="Undoing a split that fails halfway">
+
+```zig
+saved.* = pg.*;
+errdefer rollbackSplit(self, pg, saved, right_id);
+```
+
+<Step lines="1">
+
+Before anything changes it takes a copy of the whole leaf.
+
+</Step>
+
+<Step lines="2">
+
+Now if anything fails after that line the old leaf gets put back and the new page goes back on the free list.
+
+</Step>
+
+  </CodeWalk>
+</Wide>
+
+That's everything that changes the shape of
+the tree, and a directory still needs to read it back in order, so that's next.
+
+## Reading a range {#reading-a-range}
+
+When you open a topic on DMOZSTYLE, zigstore goes down the tree once to the leaf
+with that topic's first link on it, and then it just reads along. When it gets
+to the end of a leaf it follows `right_sibling` on to the next one, and it stops
+when it gets to a link from another topic.
+
+I made it count the leaves it's been through as well. If the file ever got
+damaged a leaf could end up pointing back at one it's already read and it'd go
+round and round, so once it's been through more leaves than there are pages in
+the file it stops and you get `error.Corrupted`. While it's reading, inserts and
+deletes on that tree have to wait for it to finish.
+
+So a range costs one trip down the tree and then one page for each leaf it
+reads. Having done all that reading and splitting I was interested to see just
+how full the leaves actually ended up, so I measured it.
+
+## How full the leaves end up {#how-full}
+
+I filled a tree with 20,000 entries the size of a dmozdb link with the ids going
+up in order, and then filled another one with the same ids shuffled. Both trees
+were three pages deep but they didn't use anywhere near the same number of
+leaves. It was 3,499 for the shuffled one and 4,999 for the one in order, and
+every leaf in that one had just four links on it. A leaf can take eight, so half
+of every one of them was empty.
+
+<BarChart
+  bleed
+  readings={[
+    { label: "Most a leaf can hold", amount: 8, value: "8 links" },
+    { label: "Shuffled ids", amount: 5.72, value: "5.72 links" },
+    { label: "Ids in order", amount: 4, value: "4 links" },
+  ]}
+/>
+
+It's all down to the split. New ids always go to the rightmost leaf and zigstore
+keeps that leaf so it can just add to it without having to search down from the
+root each time. When that leaf fills up it splits in half by bytes and then the
+left half is just never going to get another insert as every new id is going to
+be bigger. So each leaf behind the newest one stays half full for ever.
+
+New links in dmozdb get the next id up, so the tree that holds links by id is
+always filled in order. SQLite has a special case for exactly this. If an insert at the far end
+overflows the rightmost leaf it starts a new page with just that new entry and
+leaves the full one as it is. zigstore doesn't do that yet and that's the next
+thing I'd change in the split.
+
+Deletes are far simpler than inserts in zigstore. A delete simply removes the
+entry from the leaf. If that leaves the leaf empty then the leaf comes out of
+its parent and the page goes back on the free list (unless it's the first one
+under its parent). Leaves that are only partly empty just stay as they are.
+
+The code's all in [zigstore](https://github.com/poly-glot/zigstore) on GitHub
+and it's free and open source. Every link you open on
+[DMOZSTYLE](https://directory.junaid.guru/) goes through this tree, a few 16 KiB
+pages at a time.

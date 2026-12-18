@@ -233,6 +233,58 @@ export const POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    "id": "zig-bplus-tree",
+    "title": "What writing a B+ tree in Zig taught me about pages",
+    "deck":
+      "DMOZSTYLE has 3 million links and every one of them is found through a B+ tree I wrote in Zig. This is what a B+ tree is, and then how mine works, one 16 KiB page at a time.",
+    "date": "2026-12-17",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Open Source",
+      "Performance",
+    ],
+    "readMin": 11,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and ends up with half-empty leaves.",
+    "toc": [
+      {
+        "id": "why-pages",
+        "text": "Why not a binary tree",
+      },
+      {
+        "id": "b-tree-and-b-plus-tree",
+        "text": "A B-tree and a B+ tree",
+      },
+      {
+        "id": "what-a-b-plus-tree-is",
+        "text": "How a search goes down the tree",
+      },
+      {
+        "id": "the-page",
+        "text": "Everything lives on a 16 KiB page",
+      },
+      {
+        "id": "finding-a-key",
+        "text": "Finding a key",
+      },
+      {
+        "id": "splitting",
+        "text": "When a page fills up it splits",
+      },
+      {
+        "id": "reading-a-range",
+        "text": "Reading a range",
+      },
+      {
+        "id": "how-full",
+        "text": "How full the leaves end up",
+      },
+    ],
+  },
 ];
 
 export const PROJECTS: WorkProject[] = [
@@ -243,12 +295,12 @@ export const PROJECTS: WorkProject[] = [
     "tagline":
       "A web directory of three million links, searchable in a sentence, on a database I built in Zig.",
     "summary":
-      "DMOZSTYLE brings back DMOZ, the old Open Directory Project, as a directory of 3,042,241 links that people and AI assistants can browse by topic or search by describing what they want. Underneath is dmozdb, a database I built in Zig that confirms a new link only once it is safely on disk.",
+      "DMOZSTYLE brings back DMOZ, the old Open Directory Project, as a directory of 3 million links that people and AI assistants can browse by topic or search by describing what they want. Underneath is dmozdb, a database I built in Zig that confirms a new link only once it is safely on disk.",
     "story": {
       "Audience":
         "People looking for a website, the AI assistants that search for them, and the people who send in or approve new links.",
       "Outcome":
-        "Visitors browse 3,042,241 links topic by topic, or describe what they want in a sentence and see what the search understood as small labels they can remove. AI assistants get the same results through MCP, a standard way for them to use tools. A new link goes live once an admin approves it. Underneath is dmozdb, a database I wrote in Zig. It replies ok to a new link only once the link is safely on disk, and it serves the whole directory in under 5 GiB of memory.",
+        "Visitors browse 3 million links topic by topic, or describe what they want in a sentence and see what the search understood as small labels they can remove. AI assistants get the same results through MCP, a standard way for them to use tools. A new link goes live once an admin approves it. Underneath is dmozdb, a database I wrote in Zig. It replies ok to a new link only once the link is safely on disk, and it serves the whole directory in under 5 GiB of memory.",
     },
     "client": "My own product",
     "kind": "study",

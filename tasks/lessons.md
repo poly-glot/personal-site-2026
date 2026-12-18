@@ -792,3 +792,20 @@ right locally.
 - **Check before handing over:** put the restored diagram beside its original
   render from the commit it came from; any difference needs a reason the owner
   asked for.
+
+## 2026-12-18: a reference post is study material (zig-bplus-tree)
+
+- **Pattern:** The B+ tree post sent readers to Brad Cypert's article "to read
+  first" and then went straight into zigstore's code. Junaid: "remove reference
+  … you should be using this for yourself, use it to explain the concept and
+  then how it is used, do not rush it, see how well it is written".
+- **Rule:** Read the reference for its teaching order and leave it out of the
+  post. Explain the idea first with no code (why a page-sized node, how a B+
+  tree differs from a B-tree, how a search goes down), then each part of the
+  implementation, with every claim taken from that implementation's source.
+- **Rule:** When the explanation is a comparison, draw it as a `Pair` with both
+  panels the same shape, and let the prose describe one side. The "X does this,
+  Y does that" paragraph scored strong in Grammarly in every wording.
+- **Check before handing over:** every sentence about the implementation names
+  the file it rests on, and the post passes the detector section by section and
+  then in order.
