@@ -86,6 +86,49 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "interview-questions",
+    "title": "What I listen for when I ask the usual interview questions",
+    "deck":
+      "Most of the questions I ask in an interview are ones you'll have heard before. I still ask them, and what I'm really listening for is what comes out after the prepared answer.",
+    "date": "2026-12-18",
+    "year": 2026,
+    "topics": [
+      "Career",
+      "Engineering Culture",
+    ],
+    "readMin": 9,
+    "abstract": "SIGN",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "Fourteen common interview questions, why I still ask each one and what I'm actually listening for.",
+    "toc": [
+      {
+        "id": "curiosity",
+        "text": "Curiosity",
+      },
+      {
+        "id": "transparency",
+        "text": "Transparency",
+      },
+      {
+        "id": "figuring-things-out",
+        "text": "Figuring things out",
+      },
+      {
+        "id": "learning",
+        "text": "Learning from it",
+      },
+      {
+        "id": "judgement",
+        "text": "Judgement",
+      },
+      {
+        "id": "closing",
+        "text": "How it comes together",
+      },
+    ],
+  },
+  {
     "id": "openguessr-fair-play",
     "title": "What building OpenGuessr taught me about security",
     "deck":

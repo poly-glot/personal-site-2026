@@ -217,3 +217,16 @@
   fill: var(--sticker);
   fill-opacity: 0.12;
 }
+
+.person {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--d-stroke);
+}
+
+.personGhost {
+  stroke: var(--muted);
+  stroke-dasharray: 5 5;
+}
