@@ -19,6 +19,7 @@ import BPlusTreeSearch from "@/components/diagrams/BPlusTreeSearch.tsx";
 import BTreeVsBPlusTree from "@/components/diagrams/BTreeVsBPlusTree.tsx";
 import LeafSplit from "@/components/diagrams/LeafSplit.tsx";
 import SlottedPage from "@/components/diagrams/SlottedPage.tsx";
+import FindKey from "@/islands/FindKey.tsx";
 
 [DMOZSTYLE](https://directory.junaid.guru/) ([Case Study](/work/zig-directory/))
 is my web directory and it's got 3 million links in it. I wrote the database
@@ -258,6 +259,10 @@ Once it knows which child to go to it unpins the page it's on and carries on dow
 </Step>
 
   </CodeWalk>
+</Wide>
+
+<Wide>
+  <FindKey />
 </Wide>
 
 zigstore compares the keys as plain bytes using `std.mem.order` and that's why
