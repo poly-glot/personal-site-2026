@@ -29,6 +29,8 @@ const PLAY_MS = 1100;
 const DEFAULT_TARGET = 359776;
 const CORNER = 6;
 const HEAD = 8;
+const NAV_CLEARANCE = 72;
+const VIEW_MARGIN = 16;
 const LEAVES = LEVELS[LEVELS.length - 1];
 
 const LEVEL_OF = new Map(
@@ -59,11 +61,14 @@ interface View {
   target: number;
 }
 
-interface Edge {
-  id: string;
-  line: string;
+interface Link {
   trace: string;
   head: string;
+}
+
+interface Edge extends Link {
+  id: string;
+  line: string;
 }
 
 interface CellProps {
@@ -81,10 +86,6 @@ function edgeId({ page, slot }: Descent) {
   return `${page}-${slot}`;
 }
 
-function isFinal(step: Step) {
-  return step.outcome === "found" || step.outcome === "missing";
-}
-
 function route(x1: number, y1: number, x2: number, mid: number, end: number) {
   if (x1 === x2) return `M${x1} ${y1}V${end}`;
 
@@ -99,6 +100,10 @@ function route(x1: number, y1: number, x2: number, mid: number, end: number) {
     `Q${x2} ${mid} ${x2} ${mid + radius}`,
     `V${end}`,
   ].join("");
+}
+
+function headPath(x: number, top: number) {
+  return `M${x} ${top}L${x - 5} ${top - HEAD}L${x + 5} ${top - HEAD}Z`;
 }
 
 function measureEdges(canvas: HTMLElement) {
@@ -123,27 +128,54 @@ function measureEdges(canvas: HTMLElement) {
       id: edgeId(edge),
       line: route(x1, bottom, x2, mid, top),
       trace: route(x1, bottom, x2, mid, top - HEAD + 1),
-      head: `M${x2} ${top}L${x2 - 5} ${top - HEAD}L${x2 + 5} ${top - HEAD}Z`,
+      head: headPath(x2, top),
     });
   }
 
   return edges;
 }
 
-function pillSpot(canvas: HTMLElement, step: Step) {
-  const page = canvas.querySelector(`[data-page="${step.page}"]`);
-  const leaf = TREE[step.page].kind === "leaf";
-  const target = leaf
-    ? page
-    : page?.querySelector(`[data-slot="${step.slot}"]`);
-  if (!target) return null;
+function measureZoomLink(canvas: HTMLElement, pageNo: number): Link | null {
+  const leaf = canvas.querySelector(`[data-page="${pageNo}"]`);
+  const panel = canvas.querySelector("[data-zoom]");
+  if (!leaf || !panel) return null;
 
   const origin = canvas.getBoundingClientRect();
-  const box = target.getBoundingClientRect();
+  const leafBox = leaf.getBoundingClientRect();
+  const panelBox = panel.getBoundingClientRect();
+  const x1 = leafBox.left + leafBox.width / 2 - origin.left;
+  const x2 = panelBox.left + panelBox.width / 2 - origin.left;
+  const bottom = leafBox.bottom - origin.top;
+  const top = panelBox.top - origin.top;
+  const mid = (bottom + top) / 2;
 
   return {
-    x: box.left + box.width / 2 - origin.left,
-    y: (leaf ? box.bottom : box.top) - origin.top,
+    trace: route(x1, bottom, x2, mid, top - HEAD + 1),
+    head: headPath(x2, top),
+  };
+}
+
+function pillSpot(canvas: HTMLElement, step: Step, pill: HTMLElement) {
+  const leaf = TREE[step.page].kind === "leaf";
+  const host = canvas.querySelector(
+    leaf ? "[data-zoom]" : `[data-page="${step.page}"]`,
+  );
+  const slot = host?.querySelector(
+    leaf ? `[data-zslot="${step.slot}"]` : `[data-slot="${step.slot}"]`,
+  );
+  if (!host || !slot) return null;
+
+  const origin = canvas.getBoundingClientRect();
+  const bounds = host.getBoundingClientRect();
+  const box = slot.getBoundingClientRect();
+  const half = pill.offsetWidth / 2;
+  const centre = box.left + box.width / 2;
+  const left = bounds.left + half;
+  const right = bounds.right - half;
+
+  return {
+    x: Math.min(Math.max(centre, left), right) - origin.left,
+    y: box.top - origin.top,
   };
 }
 
@@ -200,43 +232,56 @@ function LeafCells({ pageNo, view }: { pageNo: number; view: View }) {
   );
 }
 
-function Result({ pageNo, view }: { pageNo: number; view: View }) {
+function Zoom({ view }: { view: View }) {
   const step = view.steps[view.index];
-  const page = TREE[pageNo] as LeafPage;
-  const found = step.outcome === "found" && step.slot !== null &&
-    step.slot !== "right";
+  const page = TREE[step.page];
 
-  if (!found) {
+  if (page.kind !== "leaf") {
     return (
-      <>
-        <span class={cx(styles.drop, styles.dropGhost)} />
-        <div class={cx(styles.result, styles.missing)}>
-          <span>
-            <span class="mono">{view.target}</span> isn't in the tree
-          </span>
-        </div>
-      </>
+      <div class={styles.zoom} data-zoom>
+        <span class={styles.zoomLabel}>Leaf page</span>
+      </div>
     );
   }
 
-  const hit = page.slots[step.slot as number];
+  const count = page.slots.length;
+  const missing = step.outcome === "missing";
+  const gapAt = typeof step.slot === "number" ? step.slot : count;
+  const cells = page.slots.map((slot, index) => {
+    const mark = markFor(view.steps, view.index, step.page, index, count);
+    const classes = cx(
+      styles.zoomSlot,
+      mark.passed && styles.passed,
+      mark.focal && styles.focal,
+      mark.focal && step.outcome === "found" && styles.found,
+    );
+
+    return (
+      <div key={slot.key} class={classes} data-zslot={index}>
+        <span class={`${styles.key} mono`}>{slot.key}</span>
+        <span class={styles.zoomTitle} title={slot.title}>{slot.title}</span>
+      </div>
+    );
+  });
+  const marker = (
+    <div key="missing" class={styles.zoomMissing}>
+      <span>
+        <span class="mono">{view.target}</span> isn't in the tree
+      </span>
+    </div>
+  );
+  const row = missing
+    ? [...cells.slice(0, gapAt), marker, ...cells.slice(gapAt)]
+    : cells;
 
   return (
-    <>
-      <span class={styles.drop} />
-      <div class={cx(styles.result, styles.hit)}>
-        <span class={`${styles.key} mono`}>{hit.key}</span>
-        <span class={styles.resultTitle}>{hit.title}</span>
+    <div class={cx(styles.zoom, styles.zoomOn)} data-zoom>
+      <div class={styles.zoomBody} key={step.page}>
+        <span class={`${styles.zoomHeading} mono`}>page {step.page}</span>
+        <div class={styles.zoomRow}>{row}</div>
       </div>
-    </>
+    </div>
   );
-}
-
-function resultAlign(pageNo: number) {
-  if (pageNo === LEAVES[0]) return "start";
-  if (pageNo === LEAVES[LEAVES.length - 1]) return "end";
-
-  return "centre";
 }
 
 function PageBox({ pageNo, view }: { pageNo: number; view: View }) {
@@ -245,8 +290,6 @@ function PageBox({ pageNo, view }: { pageNo: number; view: View }) {
   const visited = step.visited.includes(pageNo);
   const level = LEVEL_OF.get(pageNo);
   const passed = step.visited.some((visit) => LEVEL_OF.get(visit) === level);
-  const showResult = page.kind === "leaf" && pageNo === step.page &&
-    isFinal(step);
   const classes = cx(
     styles.page,
     page.kind === "leaf" && styles.leaf,
@@ -256,8 +299,8 @@ function PageBox({ pageNo, view }: { pageNo: number; view: View }) {
   );
 
   return (
-    <div class={classes} data-page={pageNo} data-align={resultAlign(pageNo)}>
-      <span class={`${styles.header} mono`}>page {pageNo}</span>
+    <div class={classes} data-page={pageNo}>
+      <span class={`${styles.tag} mono`}>page {pageNo}</span>
 
       {page.kind === "internal" && (
         <InternalCells
@@ -267,8 +310,6 @@ function PageBox({ pageNo, view }: { pageNo: number; view: View }) {
       )}
 
       {page.kind === "leaf" && <LeafCells pageNo={pageNo} view={view} />}
-
-      {showResult && <Result pageNo={pageNo} view={view} />}
     </div>
   );
 }
@@ -279,10 +320,12 @@ export default function FindKey() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [edges, setEdges] = useState<Edge[]>([]);
+  const [zoomLink, setZoomLink] = useState<Link | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const lastComparison = useRef<Comparison | null>(null);
+  const arrived = useRef(false);
 
   const steps = useMemo(() => buildSteps(target), [target]);
   const last = steps.length - 1;
@@ -294,8 +337,8 @@ export default function FindKey() {
   );
 
   const comparison = comparisonFor(step, target);
-  const pillVisible = comparison !== null && !isFinal(step);
-  const pillSide = TREE[step.page].kind === "leaf" ? "below" : "above";
+  const pillVisible = comparison !== null;
+  const atLeaf = TREE[step.page].kind === "leaf";
   if (comparison) lastComparison.current = comparison;
   const shown = lastComparison.current;
 
@@ -351,11 +394,25 @@ export default function FindKey() {
 
   useLayoutEffect(() => {
     const node = canvas.current;
+    if (!node || !atLeaf) return setZoomLink(null);
+
+    const measure = () => setZoomLink(measureZoomLink(node, step.page));
+    const observer = new ResizeObserver(measure);
+
+    measure();
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [atLeaf, step.page]);
+
+  useLayoutEffect(() => {
+    const node = canvas.current;
     const pill = anchor.current;
-    if (!node || !pill || !pillVisible) return;
+    const body = pill?.firstElementChild as HTMLElement | null;
+    if (!node || !pill || !body || !pillVisible) return;
 
     const place = () => {
-      const spot = pillSpot(node, step);
+      const spot = pillSpot(node, step, body);
       if (!spot) return;
 
       pill.style.setProperty("--pill-x", `${spot.x}px`);
@@ -379,14 +436,26 @@ export default function FindKey() {
     if (!node || !page) return;
 
     const reduce = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+    const behavior = reduce.matches ? "auto" : "smooth";
     const box = page.getBoundingClientRect();
     const view = node.getBoundingClientRect();
     const centre = box.left - view.left + node.scrollLeft + box.width / 2;
 
-    node.scrollTo({
-      left: centre - node.clientWidth / 2,
-      behavior: reduce.matches ? "auto" : "smooth",
-    });
+    node.scrollTo({ left: centre - node.clientWidth / 2, behavior });
+
+    if (!arrived.current) {
+      arrived.current = true;
+      return;
+    }
+
+    const focus = atLeaf ? node.querySelector("[data-zoom]") : page;
+    const bounds = focus?.getBoundingClientRect();
+    if (!focus || !bounds) return;
+
+    const overTop = bounds.top - NAV_CLEARANCE;
+    const overBottom = bounds.bottom - (globalThis.innerHeight - VIEW_MARGIN);
+    const delta = overTop < 0 ? overTop : Math.max(overBottom, 0);
+    if (delta !== 0) globalThis.scrollBy({ top: delta, behavior });
   }, [step.page]);
 
   return (
@@ -488,6 +557,17 @@ export default function FindKey() {
                 <path class={styles.head} d={edge.head} />
               </g>
             ))}
+
+            {zoomLink && (
+              <g key={step.page}>
+                <path
+                  class={styles.trace}
+                  d={zoomLink.trace}
+                  pathLength="1"
+                />
+                <path class={styles.head} d={zoomLink.head} />
+              </g>
+            )}
           </svg>
 
           {LEVELS.map((pages, level) => (
@@ -502,11 +582,10 @@ export default function FindKey() {
             </div>
           ))}
 
+          <Zoom view={view} />
+
           <div class={styles.anchor} ref={anchor} aria-hidden="true">
-            <span
-              class={cx(styles.pill, pillVisible && styles.shown)}
-              data-side={pillSide}
-            >
+            <span class={cx(styles.pill, pillVisible && styles.shown)}>
               <span class="mono">{shown?.expression}</span>
               {shown?.verdict && <span>{shown.verdict}</span>}
             </span>

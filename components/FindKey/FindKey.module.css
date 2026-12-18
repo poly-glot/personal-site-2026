@@ -3,7 +3,7 @@
 
   container-type: inline-size;
   display: grid;
-  gap: var(--s-3);
+  gap: var(--s-2);
   margin: 0;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .status {
-  min-height: 4.5rem;
+  min-height: 3.5rem;
 }
 
 .text {
@@ -128,18 +128,16 @@
   border: 1px solid var(--rule);
   border-radius: 8px;
   overflow-x: auto;
-  padding: var(--s-4);
+  padding: var(--s-3);
 }
 
 .canvas {
   --cell-w: calc(var(--leaf-w) + var(--s-3) - var(--s-2));
   --group-extra: calc(2 * var(--s-1) + var(--page-gap) + 2px - var(--s-2));
-  --leaf-w: 6rem;
+  --leaf-w: 6.25rem;
   --page-gap: var(--s-2);
-  --pill-h: 2rem;
 
   min-width: max-content;
-  padding-bottom: calc(var(--s-3) + 6rem);
   position: relative;
 }
 
@@ -191,8 +189,21 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .level {
-  --lane: 64px;
+  --label-top: 4px;
+  --lane: 50px;
 
   display: flex;
   gap: var(--page-gap);
@@ -202,6 +213,7 @@
 }
 
 .level:first-of-type {
+  --label-top: 0;
   --lane: var(--s-3);
 }
 
@@ -219,7 +231,7 @@
   left: 0;
   line-height: 1.2;
   position: absolute;
-  top: calc(var(--lane) - 1.25rem);
+  top: var(--label-top);
 }
 
 .page {
@@ -229,7 +241,7 @@
   border-radius: 8px;
   display: grid;
   flex: none;
-  gap: var(--s-1);
+  gap: 4px;
   padding: var(--s-1);
   position: relative;
   transition:
@@ -256,9 +268,19 @@
   opacity: 0.4;
 }
 
-.header {
+.tag {
+  bottom: calc(100% + 6px);
   color: var(--muted);
   font-size: var(--fs-mono);
+  left: 0;
+  line-height: 1.2;
+  position: absolute;
+  white-space: nowrap;
+}
+
+.leaf .tag {
+  letter-spacing: -0.03em;
+  font-size: 0.6875rem;
 }
 
 .cells {
@@ -266,13 +288,9 @@
   gap: var(--s-2);
 }
 
-.internalCells {
-  margin-top: var(--pill-h);
-}
-
 .leafCells {
   flex-direction: column;
-  gap: var(--s-1);
+  gap: 4px;
 }
 
 .cell {
@@ -281,8 +299,9 @@
   border-radius: 4px;
   box-sizing: border-box;
   display: grid;
-  gap: 2px;
-  padding: var(--s-1) 6px;
+  gap: 1px;
+  line-height: 1.2;
+  padding: 4px 6px;
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
@@ -290,6 +309,7 @@
 }
 
 .internalCells .cell {
+  padding-top: 11px;
   width: var(--cell-w);
 }
 
@@ -324,6 +344,96 @@
   border-color: var(--diagram);
 }
 
+.zoom {
+  align-items: center;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: grid;
+  height: 6.25rem;
+  margin: var(--s-4) auto 0;
+  max-width: 100%;
+  position: relative;
+  transition: border-color 300ms ease;
+  width: 56rem;
+  z-index: 1;
+}
+
+.zoomOn {
+  background: var(--bg);
+  border-color: var(--diagram);
+  border-style: solid;
+}
+
+.zoomLabel {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.zoomBody {
+  animation: rise 300ms ease-out;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+}
+
+.zoomHeading {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.zoomRow {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.zoomSlot {
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  line-height: 1.2;
+  min-width: 0;
+  padding: 11px var(--s-1) 4px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.zoomSlot.focal {
+  background: var(--focal);
+  border-color: var(--diagram);
+}
+
+.zoomTitle {
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.found .zoomTitle {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.zoomMissing {
+  align-items: center;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: var(--muted);
+  display: flex;
+  flex: none;
+  font-size: 0.8125rem;
+  padding: 4px var(--s-1);
+}
+
 .anchor {
   height: 0;
   left: 0;
@@ -350,11 +460,13 @@
   font-size: 0.75rem;
   gap: var(--s-1);
   left: 0;
+  line-height: 1.2;
   opacity: 0;
   padding: 2px var(--s-2);
   position: absolute;
   top: 0;
-  transition: opacity 200ms ease, transform 350ms ease;
+  transform: translate(-50%, -50%);
+  transition: opacity 200ms ease;
   white-space: nowrap;
 }
 
@@ -362,99 +474,8 @@
   font-size: 0.75rem;
 }
 
-.pill::after {
-  background: var(--bg);
-  border: 1px solid var(--diagram);
-  box-sizing: border-box;
-  content: "";
-  height: 8px;
-  left: 50%;
-  margin-left: -4px;
-  position: absolute;
-  transform: rotate(45deg);
-  width: 8px;
-}
-
-.pill[data-side="above"] {
-  transform: translate(-50%, calc(-100% - 8px));
-}
-
-.pill[data-side="above"]::after {
-  border-left-color: transparent;
-  border-top-color: transparent;
-  bottom: -5px;
-}
-
-.pill[data-side="below"] {
-  transform: translate(-50%, 8px);
-}
-
-.pill[data-side="below"]::after {
-  border-bottom-color: transparent;
-  border-right-color: transparent;
-  top: -5px;
-}
-
 .shown {
   opacity: 1;
-}
-
-.drop {
-  background: var(--diagram);
-  height: var(--s-3);
-  left: 50%;
-  margin-left: -1px;
-  position: absolute;
-  top: 100%;
-  width: 2px;
-}
-
-.dropGhost {
-  background: none;
-  border-left: 1px dashed var(--rule);
-  margin-left: 0;
-  width: 0;
-}
-
-.result {
-  animation: reveal 250ms ease-out;
-  border-radius: 8px;
-  box-sizing: border-box;
-  display: grid;
-  gap: 2px;
-  left: 50%;
-  max-width: 17rem;
-  padding: var(--s-1) var(--s-2);
-  position: absolute;
-  top: calc(100% + var(--s-3));
-  transform: translateX(-50%);
-  width: max-content;
-}
-
-.page[data-align="start"] .result {
-  left: 0;
-  transform: none;
-}
-
-.page[data-align="end"] .result {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-
-.hit {
-  background: var(--focal);
-  border: 1px solid var(--diagram);
-}
-
-.missing {
-  border: 1px dashed var(--rule);
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.resultTitle {
-  font-size: 0.875rem;
 }
 
 @container (max-width: 700px) {
@@ -469,14 +490,15 @@
   .button,
   .page,
   .cell,
-  .anchor,
-  .pill {
+  .zoom,
+  .zoomSlot,
+  .anchor {
     transition: none;
   }
 
   .trace,
   .head,
-  .result {
+  .zoomBody {
     animation: none;
   }
 }
