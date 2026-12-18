@@ -23,7 +23,7 @@ import {
   type Step,
   TREE,
 } from "@/components/FindKey/findKeySteps.ts";
-import styles from "../components/FindKey/FindKey.module.css";
+import styles from "./FindKey.module.css";
 
 const PLAY_MS = 1100;
 const DEFAULT_TARGET = 359776;
