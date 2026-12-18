@@ -1,6 +1,5 @@
 .figure {
-  --focal: color-mix(in srgb, var(--diagram) 22%, var(--bg));
-  --tint: color-mix(in srgb, var(--diagram) 8%, var(--bg));
+  --focal: color-mix(in srgb, var(--diagram) 16%, var(--bg));
 
   container-type: inline-size;
   display: grid;
@@ -122,61 +121,127 @@
   margin: var(--s-1) 0 0;
 }
 
-.tree {
-  display: grid;
-  gap: var(--s-3);
+.stage {
+  background-color: color-mix(in srgb, var(--fg) 2.5%, var(--bg));
+  background-image: radial-gradient(circle, var(--rule) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow-x: auto;
+  padding: var(--s-4);
+}
+
+.canvas {
+  --cell-w: calc(var(--leaf-w) + var(--s-3) - var(--s-2));
+  --group-extra: calc(2 * var(--s-1) + var(--page-gap) + 2px - var(--s-2));
+  --leaf-w: 6rem;
+  --page-gap: var(--s-2);
+  --pill-h: 2rem;
+
+  min-width: max-content;
+  padding-bottom: calc(var(--s-3) + 6rem);
   position: relative;
 }
 
-.connectors {
+.edges {
   height: 100%;
   inset: 0;
   overflow: visible;
   pointer-events: none;
   position: absolute;
   width: 100%;
-  z-index: 1;
 }
 
-.wire {
+.line {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1px;
+}
+
+.trace {
+  animation: draw 450ms ease-out;
   fill: none;
   stroke: var(--diagram);
-  stroke-width: 1.5px;
+  stroke-dasharray: 1;
+  stroke-width: 2px;
 }
 
 .head {
+  animation: reveal 150ms ease-out 300ms backwards;
   fill: var(--diagram);
 }
 
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .level {
-  display: grid;
-  gap: var(--s-1);
+  --lane: 64px;
+
+  display: flex;
+  gap: var(--page-gap);
+  justify-content: center;
+  padding-top: var(--lane);
+  position: relative;
+}
+
+.level:first-of-type {
+  --lane: var(--s-3);
+}
+
+.leafRow {
+  gap: var(--s-3);
+}
+
+.leafRow .page:nth-of-type(3n+1):not(:first-of-type) {
+  margin-inline-start: var(--group-extra);
 }
 
 .rowLabel {
   color: var(--muted);
   font-size: 0.8125rem;
-}
-
-.row {
-  align-items: flex-start;
-  display: flex;
-  gap: var(--s-2);
-  justify-content: safe center;
-  overflow-x: auto;
-  padding-bottom: var(--s-1);
-  position: relative;
+  left: 0;
+  line-height: 1.2;
+  position: absolute;
+  top: calc(var(--lane) - 1.25rem);
 }
 
 .page {
+  align-content: start;
   background: var(--bg);
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 8px;
   display: grid;
   flex: none;
   gap: var(--s-1);
   padding: var(--s-1);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  transition:
+    border-color 200ms ease,
+    box-shadow 300ms ease,
+    opacity 300ms ease;
+  z-index: 1;
+}
+
+.leaf {
+  box-sizing: border-box;
+  width: var(--leaf-w);
 }
 
 .visited {
@@ -184,74 +249,57 @@
 }
 
 .current {
-  background: var(--tint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--diagram) 14%, transparent);
 }
 
-.compact {
-  gap: 2px;
-  padding: var(--s-1) var(--s-2);
+.faded {
+  opacity: 0.4;
 }
 
 .header {
-  font-size: var(--fs-mono);
-}
-
-.range {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--fs-mono);
 }
 
 .cells {
   display: flex;
+  gap: var(--s-2);
+}
+
+.internalCells {
+  margin-top: var(--pill-h);
+}
+
+.leafCells {
+  flex-direction: column;
   gap: var(--s-1);
-}
-
-.slot {
-  display: grid;
-  gap: 2px;
-}
-
-.band {
-  height: 1.5rem;
-}
-
-.pill {
-  align-items: baseline;
-  background: var(--focal);
-  border: 1px solid var(--diagram);
-  border-radius: 999px;
-  color: var(--fg);
-  display: inline-flex;
-  font-size: 0.75rem;
-  gap: var(--s-1);
-  padding: 1px var(--s-1);
-  white-space: nowrap;
-}
-
-.pill .mono {
-  font-size: 0.6875rem;
 }
 
 .cell {
   background: var(--bg);
   border: 1px solid var(--rule);
   border-radius: 4px;
+  box-sizing: border-box;
   display: grid;
   gap: 2px;
-  min-width: 9rem;
-  padding: var(--s-1) var(--s-2);
-  position: relative;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  padding: var(--s-1) 6px;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.internalCells .cell {
+  width: var(--cell-w);
 }
 
 .key {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .sibling {
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.6875rem;
 }
 
 .sub {
@@ -259,15 +307,7 @@
   font-size: 0.75rem;
 }
 
-.title {
-  max-width: 9rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ghost {
-  background: none;
   border-style: dashed;
 }
 
@@ -284,19 +324,140 @@
   border-color: var(--diagram);
 }
 
+.anchor {
+  height: 0;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translate(var(--pill-x, 0), var(--pill-y, 0));
+  width: 0;
+  z-index: 3;
+}
+
+.anchor[data-placed="true"] {
+  transition: transform 350ms ease;
+}
+
+.pill {
+  align-items: baseline;
+  background: var(--bg);
+  border: 1px solid var(--diagram);
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: var(--fg);
+  display: inline-flex;
+  font-size: 0.75rem;
+  gap: var(--s-1);
+  left: 0;
+  opacity: 0;
+  padding: 2px var(--s-2);
+  position: absolute;
+  top: 0;
+  transition: opacity 200ms ease, transform 350ms ease;
+  white-space: nowrap;
+}
+
+.pill .mono {
+  font-size: 0.75rem;
+}
+
+.pill::after {
+  background: var(--bg);
+  border: 1px solid var(--diagram);
+  box-sizing: border-box;
+  content: "";
+  height: 8px;
+  left: 50%;
+  margin-left: -4px;
+  position: absolute;
+  transform: rotate(45deg);
+  width: 8px;
+}
+
+.pill[data-side="above"] {
+  transform: translate(-50%, calc(-100% - 8px));
+}
+
+.pill[data-side="above"]::after {
+  border-left-color: transparent;
+  border-top-color: transparent;
+  bottom: -5px;
+}
+
+.pill[data-side="below"] {
+  transform: translate(-50%, 8px);
+}
+
+.pill[data-side="below"]::after {
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+  top: -5px;
+}
+
+.shown {
+  opacity: 1;
+}
+
+.drop {
+  background: var(--diagram);
+  height: var(--s-3);
+  left: 50%;
+  margin-left: -1px;
+  position: absolute;
+  top: 100%;
+  width: 2px;
+}
+
+.dropGhost {
+  background: none;
+  border-left: 1px dashed var(--rule);
+  margin-left: 0;
+  width: 0;
+}
+
+.result {
+  animation: reveal 250ms ease-out;
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: grid;
+  gap: 2px;
+  left: 50%;
+  max-width: 17rem;
+  padding: var(--s-1) var(--s-2);
+  position: absolute;
+  top: calc(100% + var(--s-3));
+  transform: translateX(-50%);
+  width: max-content;
+}
+
+.page[data-align="start"] .result {
+  left: 0;
+  transform: none;
+}
+
+.page[data-align="end"] .result {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.hit {
+  background: var(--focal);
+  border: 1px solid var(--diagram);
+}
+
+.missing {
+  border: 1px dashed var(--rule);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.resultTitle {
+  font-size: 0.875rem;
+}
+
 @container (max-width: 700px) {
-  .title {
-    display: none;
-  }
-
-  .range {
-    display: none;
-  }
-
-  .cell {
-    min-width: 6.25rem;
-  }
-
   .controls {
     align-items: stretch;
     flex-direction: column;
@@ -307,7 +468,15 @@
   .preset,
   .button,
   .page,
-  .cell {
+  .cell,
+  .anchor,
+  .pill {
     transition: none;
+  }
+
+  .trace,
+  .head,
+  .result {
+    animation: none;
   }
 }
