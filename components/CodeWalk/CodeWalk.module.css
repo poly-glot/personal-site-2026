@@ -1,0 +1,135 @@
+.frame {
+  container-type: inline-size;
+}
+
+.walk {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: var(--fs-mono);
+}
+
+.pane {
+  background: var(--bg);
+  position: sticky;
+  top: var(--header-h);
+  z-index: 1;
+}
+
+.pane pre {
+  margin: 0;
+  max-height: 40svh;
+  overflow: auto;
+  padding: var(--s-2) 0;
+}
+
+.pane code {
+  counter-reset: line;
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+}
+
+.pane :global(.line) {
+  padding: 0 var(--s-3);
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.pane :global(.line)::before {
+  color: var(--muted);
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  margin-right: var(--s-2);
+  text-align: right;
+  user-select: none;
+  width: 3ch;
+}
+
+.walk[data-walking] .pane :global(.line) {
+  opacity: 0.35;
+}
+
+.walk[data-walking] .pane :global(.line[data-on]) {
+  background: color-mix(in oklab, var(--fg) 8%, transparent);
+  box-shadow: inset 2px 0 var(--accent);
+  opacity: 1;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  border-left: 2px solid transparent;
+  padding: var(--s-4) 0 var(--s-4) var(--s-3);
+}
+
+.walk[data-walking] .step {
+  color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.walk[data-walking] .step[data-current] {
+  border-left-color: var(--accent);
+  color: var(--fg);
+}
+
+.label {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  display: block;
+  font-size: var(--fs-mono);
+  margin: 0 0 var(--s-1);
+  padding: 0;
+}
+
+.label:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.note > :first-child {
+  margin-top: 0;
+}
+
+@container (min-width: 900px) {
+  .walk {
+    column-gap: var(--s-4);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .caption {
+    grid-column: 1 / -1;
+  }
+
+  .pane {
+    align-self: start;
+    top: calc(var(--header-h) + var(--s-3));
+  }
+
+  .pane pre {
+    max-height: calc(100svh - var(--header-h) - var(--s-5));
+  }
+
+  .step {
+    padding-block: var(--s-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane :global(.line),
+  .walk[data-walking] .step {
+    transition: none;
+  }
+}

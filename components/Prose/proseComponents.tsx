@@ -1,5 +1,6 @@
 import { type ComponentChildren, h } from "preact";
 import Callout from "@/components/Callout/Callout.tsx";
+import { CodeWalk, Step } from "@/components/CodeWalk/CodeWalk.tsx";
 import Checklist from "@/components/Checklist/Checklist.tsx";
 import { External } from "@/components/Icons/Icons.tsx";
 import Summary from "@/components/Summary/Summary.tsx";
@@ -57,6 +58,8 @@ export const proseComponents = {
     <pre class={`${styles.code} mono`} tabIndex={0}>{p.children}</pre>
   ),
   Callout,
+  CodeWalk,
+  Step,
   Checklist,
   Summary,
   Wide: (p: { children?: ComponentChildren }) => (
