@@ -478,3 +478,107 @@ export function Spotlight(
 ) {
   return <rect class={styles.spotlight} height={h} width={w} x={x} y={y} />;
 }
+
+const BUBBLE_RADIUS = S2;
+const BUBBLE_TAIL = S2;
+const BUBBLE_LINE = S3;
+
+const BUBBLE_CHAR = 7.2;
+
+export function bubbleWidth(lines: readonly string[]): number {
+  const longest = Math.max(...lines.map((line) => line.length));
+
+  return Math.ceil(longest * BUBBLE_CHAR) + S2 * 2;
+}
+
+export function bubbleHeight(lines: readonly string[]): number {
+  return S2 * 2 + lines.length * BUBBLE_LINE - S1;
+}
+
+function bubblePath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tailX: number,
+): string {
+  const r = BUBBLE_RADIUS;
+  const bottom = y + h;
+
+  return [
+    `M${x + r} ${y}`,
+    `H${x + w - r}`,
+    `A${r} ${r} 0 0 1 ${x + w} ${y + r}`,
+    `V${bottom - r}`,
+    `A${r} ${r} 0 0 1 ${x + w - r} ${bottom}`,
+    `H${tailX + S1}`,
+    `L${tailX} ${bottom + BUBBLE_TAIL}`,
+    `V${bottom}`,
+    `H${x + r}`,
+    `A${r} ${r} 0 0 1 ${x} ${bottom - r}`,
+    `V${y + r}`,
+    `A${r} ${r} 0 0 1 ${x + r} ${y}`,
+    "Z",
+  ].join(" ");
+}
+
+export function Bubble(
+  { lines, tailX, tone, x, y }: {
+    lines: readonly string[];
+    tailX: number;
+    tone?: Tone;
+    x: number;
+    y: number;
+  },
+) {
+  const w = bubbleWidth(lines);
+  const h = bubbleHeight(lines);
+  const voice = tone === "ghost" ? styles.note : styles.aside;
+  const firstBaseline = y + S2 + 15;
+
+  return (
+    <g>
+      <path class={frame(tone)} d={bubblePath(x, y, w, h, tailX)} />
+      {lines.map((line, index) => (
+        <text
+          class={voice}
+          key={line}
+          x={x + S2}
+          y={firstBaseline + index * BUBBLE_LINE}
+        >
+          {line}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+const HEAD_R = S3 - 4;
+const SHOULDER_W = S5 + S3;
+
+export function Person(
+  { tone, x, y }: { tone?: "ghost"; x: number; y: number },
+) {
+  const neck = y + HEAD_R;
+  const shoulder = neck + S1;
+  const half = SHOULDER_W / 2;
+  const body = [
+    `M${x - half} ${shoulder + S4 + S2}`,
+    `V${shoulder + S3}`,
+    `Q${x - half} ${shoulder} ${x - S3} ${shoulder}`,
+    `H${x + S3}`,
+    `Q${x + half} ${shoulder} ${x + half} ${shoulder + S3}`,
+    `V${shoulder + S4 + S2}`,
+  ].join(" ");
+
+  return (
+    <g class={tone ? `${styles.person} ${styles.personGhost}` : styles.person}>
+      <path d={body} />
+      <circle cx={x} cy={y} r={HEAD_R} />
+    </g>
+  );
+}
+
+export function personHeight(): number {
+  return HEAD_R * 2 + S1 + S4 + S2;
+}
