@@ -11,6 +11,7 @@ const EXPECTED_IDS = [
   "openguessr-fair-play",
   "platform-team-outcomes",
   "react-hook-budgets",
+  "zig-bplus-tree",
 ];
 
 async function sourceHeadingIds(id: string): Promise<string[]> {
@@ -19,8 +20,8 @@ async function sourceHeadingIds(id: string): Promise<string[]> {
   return extractHeadings(body).map((h) => h.id);
 }
 
-Deno.test("all 5 posts are generated", () => {
-  assertEquals(POSTS.length, 5);
+Deno.test("all 6 posts are generated", () => {
+  assertEquals(POSTS.length, 6);
   assertEquals(POSTS.map((p) => p.id).sort(), EXPECTED_IDS);
 });
 
