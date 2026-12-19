@@ -45,7 +45,7 @@
 @media (min-width: 1080px) {
   .grid {
     --grid-gap: var(--s-3);
-    --grid-window: calc(100svh - var(--header-h));
+    --grid-window: var(--scene-h);
     height: 100%;
     padding-inline-start: var(--s-5);
   }

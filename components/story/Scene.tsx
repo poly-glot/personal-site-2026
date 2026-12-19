@@ -37,27 +37,35 @@ export default function Scene(
     : styles.textRight;
   const tone = Number(num) % 2 === 1 ? "black" : "graphite";
   const canEnlarge = enlargeable && visual !== undefined;
+  const id = `scene-${num}`;
 
   return (
     <section
       class={`${styles.scene} ${sideClass}`}
       data-scene
-      id={`scene-${num}`}
+      id={id}
     >
       <div class={styles.text} data-story-text>
-        <SectionEyebrow
-          num={`${num}.`}
-          label={label}
-          variant="sans"
-          align="baseline"
-          numTone="muted"
-          rule={false}
-        />
+        <a class={styles.anchor} href={`#${id}`}>
+          <SectionEyebrow
+            num={`${num}.`}
+            label={label}
+            variant="sans"
+            align="baseline"
+            numTone="muted"
+            rule={false}
+          />
+        </a>
         <h2 class={`${styles.title} display`}>{title}</h2>
         <div class={styles.body}>{children}</div>
       </div>
       {(steps !== undefined || visual !== undefined) && (
-        <div class={styles.stageSlot} data-stage-slot>
+        <div
+          class={styles.stageSlot}
+          data-stage-slot
+          data-theme="dark"
+          data-tone={tone}
+        >
           <div class={styles.stageSticky}>
             <StoryStage
               bleed={bleed}

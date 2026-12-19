@@ -7,7 +7,7 @@
   color: var(--fg);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: calc(100svh - var(--header-h));
+  min-height: var(--scene-h);
   padding: var(--s-5) 0;
   place-items: center;
   view-timeline-name: --band;

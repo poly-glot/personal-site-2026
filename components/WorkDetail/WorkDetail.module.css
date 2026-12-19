@@ -100,7 +100,7 @@
     column-gap: var(--s-6);
     grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
-    min-height: calc(100svh - var(--header-h));
+    min-height: var(--scene-h);
   }
 
   .heroIntro {
@@ -413,6 +413,7 @@
     align-items: start;
     column-gap: var(--s-6);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: var(--scene-h);
     position: relative;
   }
 
