@@ -809,3 +809,20 @@ right locally.
 - **Check before handing over:** every sentence about the implementation names
   the file it rests on, and the post passes the detector section by section and
   then in order.
+
+## 2026-12-19: a shorter scene shows what sits under its stage (scene-peek)
+
+- **Pattern:** Case-study scenes became one peek (`--s-6`) shorter than the
+  window so the next eyebrow shows at the bottom. During a pin the sticky stage
+  ends 89px above the window edge and the stage slot fills the gap. The slot
+  took the scene's tone, but the 3D laptop paints its own opaque black, so on
+  the seven pages where it sits in a graphite scene a grey band showed under it.
+  Landing screenshots never showed it; only a capture mid-pin did.
+- **Rule:** Every full-height rule in the story sequence uses `--scene-h`, and
+  `--scene-peek` is set in one place, `styles/tokens.css`. The slot behind a
+  sticky stage is the colour the stage actually paints: its tone, or
+  `--stage-black` while the laptop canvas is mounted.
+- **Check before handing over:** sample every pinned or tall scene mid-pin at
+  1440 and 1920 with WebGL on, and compare the strip under the stage with the
+  stage's bottom edge. The Chrome extension pins the tab's viewport, so check
+  other window sizes in a same-origin iframe of the exact size.

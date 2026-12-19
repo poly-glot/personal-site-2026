@@ -182,6 +182,16 @@
   padding: var(--s-5);
 }
 
+.anchor {
+  align-self: start;
+}
+
+.anchor:hover,
+.anchor:focus-visible {
+  text-decoration: var(--mark);
+  text-underline-offset: var(--mark-offset);
+}
+
 .title {
   font-size: clamp(1.75rem, 3.2vw, var(--fs-display-sm));
   line-height: 1.12;
@@ -223,8 +233,7 @@
 
   .scene:has([data-pin="grid"]) .text {
     box-sizing: border-box;
-    justify-content: center;
-    min-height: calc(100svh - var(--header-h));
+    min-height: var(--scene-h);
     position: sticky;
     top: var(--header-h);
   }
@@ -242,8 +251,17 @@
     margin-left: calc(-1 * var(--bleed-left));
   }
 
+  .stageSlot {
+    background: var(--bg);
+  }
+
+  .stageSlot[data-tone="black"],
+  .stageSlot:has(canvas) {
+    background: var(--stage-black);
+  }
+
   .stageSticky {
-    height: calc(100svh - var(--header-h));
+    height: var(--scene-h);
     position: sticky;
     top: var(--header-h);
   }

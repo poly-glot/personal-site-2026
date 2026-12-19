@@ -58,6 +58,8 @@
   --hero-ratio-right: 1.618;
   --max-w: 1280px;
   --max-w-bleed: 1600px;
+  --scene-h: calc(100svh - var(--header-h) - var(--scene-peek));
+  --scene-peek: 0px;
 }
 
 [data-theme="dark"] {
@@ -97,6 +99,12 @@
     --rule: #343532;
     --rule-2: #42413f;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (min-width: 1080px) {
+  :root {
+    --scene-peek: var(--s-6);
   }
 }
 
