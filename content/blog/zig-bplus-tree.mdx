@@ -9,7 +9,7 @@ topics:
   - Architecture
   - Open Source
   - Performance
-readMin: 11
+readMin: 13
 abstract: BLOCKS
 tone: "linear-gradient(135deg, #2193b022, #01010108)"
 ---
@@ -19,6 +19,7 @@ import BPlusTreeSearch from "@/components/diagrams/BPlusTreeSearch.tsx";
 import BTreeVsBPlusTree from "@/components/diagrams/BTreeVsBPlusTree.tsx";
 import LeafSplit from "@/components/diagrams/LeafSplit.tsx";
 import SlottedPage from "@/components/diagrams/SlottedPage.tsx";
+import TreeHeight from "@/components/diagrams/TreeHeight.tsx";
 import FindKey from "@/islands/FindKey.tsx";
 
 [DMOZSTYLE](https://directory.junaid.guru/) ([Case Study](/work/zig-directory/))
@@ -31,20 +32,53 @@ the site, zigstore finds it with a B+ tree.
 ## Why not a binary tree {#why-pages}
 
 When I started on zigstore the first thing I had to sort out was how it'd find
-one link out of 3 million without reading them all. The file gets read off the
-disk a page at a time, and it takes about as long to read a whole 16 KiB page as
-it does to read 8 bytes of it. So really the only thing that matters is how many
-pages you read.
+one link out of 3 million without reading them all. The obvious thing to try is a
+binary tree. Each node's got one key and two children on it, and each time you
+go down a level you've only got half as many links left to look through.
 
-As a binary tree it'd have been about 22 levels deep, with just one key and two
-children on each node, and if every node got its own page that's 22 pages for
-every link.
+With 3 million links that's about 22 levels, so you'd look at 22 nodes to find
+any link. That's nothing when it's all in memory. zigstore keeps its links in a
+file on disk though, and if every node got its own page that's 22 reads off the
+disk for every link. So the first thing to know is what one of those reads
+actually costs.
 
-A page has room for a lot more than one key though. So you make every node a
-whole page and fill it up with keys, and then each node's got hundreds of
-children instead of two. The tree goes really wide and it's only a few levels
-deep, and every page you read just tells you which one to read next. That's a
-B-tree, and the B+ tree I wrote is one kind of B-tree.
+## Why a page at a time
+
+zigstore never asks the disk for just a single key. It reads 16 KiB at a time
+and calls each of those a page. I wanted to see what one of those reads costs so
+I timed 4,000 of them from a 4 GiB file on a Google Cloud server with an SSD
+disk. I cleared out Linux's cache before each run so none of the file was
+already in memory. A 512-byte read from a random location took about a quarter
+of a millisecond and a full 16 KiB page took hardly any longer at all. So you're
+really just paying for the trip to the disk and what you want to keep down is
+the number of pages you read.
+
+<BarChart
+  bleed
+  readings={[
+    { label: "512 bytes from a random location", amount: 250, value: "250 µs" },
+    { label: "16 KiB from a random location", amount: 270, value: "270 µs" },
+    { label: "16 KiB, the next page along", amount: 44, value: "44 µs" },
+  ]}
+/>
+
+Where the page is makes a difference as well. Think of the old hard disk with
+the spinning platter and the arm over it with the read head on the end. If the
+page you want is some way away the arm has to move the head over to it and then
+you've got to wait for the platter to rotate the page under the head. If it's
+the next page along it's already coming up under the head and you don't have to
+wait at all. SSDs don't have an arm but you still have the cost of a jump each
+time and when you're reading in order Linux will fetch the next few pages before
+you've even asked. In my test a page read in order returned in 44 microseconds,
+about a sixth of the time it took to do a jump.
+
+A search down a tree is jumps all the way. You can't know which page to read
+next until you've read the one you're on, so every level costs a full trip. A
+page has room for a lot more than one key though. So you make every node a whole
+page and fill it up with keys, and then each node's got hundreds of children
+instead of two. The tree goes really wide and it's only a few levels deep, and
+every page you read just tells you which one to read next. That's a B-tree, and
+the B+ tree I wrote is one kind of B-tree.
 
 ## A B-tree and a B+ tree {#b-tree-and-b-plus-tree}
 
@@ -78,7 +112,13 @@ until it gets to a leaf, and that's where link 47 is.
 I've only put two keys on each page in the picture so that it fits. A real page
 has hundreds, so the tree doesn't get very deep at all. When I tested it with
 20,000 links it was three pages deep, and I'll come back to that test at the
-end.
+end. Even with all 3 million links in there it's only four pages deep, so you
+only ever read four pages to get to a link. I've drawn that below next to the
+binary tree from the start.
+
+<Wide>
+  <TreeHeight />
+</Wide>
 
 Every leaf in the tree is the same number of pages down from the root as well.
 The tree only ever grows at the top and I'll get to how that happens when it
@@ -148,7 +188,7 @@ end of the page, but slot 0 still points at ant.
   <SlottedPage />
 </Wide>
 
-Each slot is 16 bytes:
+And this is what a slot looks like:
 
 <Wide>
   <CodeWalk id="slot-entry" label="SlotEntry, one per key">
@@ -224,13 +264,13 @@ pub fn findLeaf(self: *BPlusTree, key: []const u8) !PageId {
 
 <Step lines="1-3">
 
-A search always starts at the root. Page 0 is the file's own header and never part of a tree, so a root of 0 means something's gone wrong.
+A search always starts at the root. Page 0 is the file's own header and not part of the tree so a root of 0 is an error.
 
 </Step>
 
 <Step lines="5,38">
 
-The outer loop gives up after `MAX_DEPTH` pages, and `MAX_DEPTH` is 32. I put that in for a damaged file. A real tree's never going to get anywhere near 32 pages deep, so if a search gets that far it's followed a pointer back up the tree and it'd go round forever. With the limit you just get `error.Corrupted` back.
+The outer loop gives up at `MAX_DEPTH` pages and `MAX_DEPTH` is 32. I put that in for a corrupt file. A real tree won't ever go anywhere near 32 pages deep so if a search got that deep it would have been following a pointer back up the tree and would have looped forever. With the limit you just get `error.Corrupted` back.
 
 </Step>
 
@@ -303,6 +343,14 @@ link mentions and those can be anything up to 1,062 bytes. If I'd split those on
 count I could have ended up with one page almost full and the other almost
 empty. I capped values at 5,181 bytes as well, which is about a third of a page,
 and that way both halves always have room.
+
+There's absolutely no reason you have to cut in the middle. If every new key is
+bigger than the previous one then they'll all go to the right-hand page and the
+left-hand one will just be half full for ever. SQLite has a special case for
+that very situation. If an insert at the far end overflows the rightmost leaf it
+will simply create a new page with just that one new entry on it and leave the
+full page as it is. zigstore always cuts in the middle and I'll tell you what
+that costs at the end.
 
 If the parent's full as well then that splits too, and it can go all the way up.
 When it gets to the root zigstore puts a new root on top with one key in it and
@@ -380,13 +428,10 @@ It's all down to the split. New ids always go to the rightmost leaf and zigstore
 keeps that leaf so it can just add to it without having to search down from the
 root each time. When that leaf fills up it splits in half by bytes and then the
 left half is just never going to get another insert as every new id is going to
-be bigger. So each leaf behind the newest one stays half full for ever.
-
-New links in dmozdb get the next id up, so the tree that holds links by id is
-always filled in order. SQLite has a special case for exactly this. If an insert at the far end
-overflows the rightmost leaf it starts a new page with just that new entry and
-leaves the full one as it is. zigstore doesn't do that yet and that's the next
-thing I'd change in the split.
+be bigger. So each leaf behind the newest one stays half full for ever. New links
+in dmozdb get the next id up, so the tree that holds links by id is always filled
+in order, and that's the very situation SQLite's special case is there for.
+zigstore doesn't have it yet, so it's the next thing I'd change.
 
 Deletes are far simpler than inserts in zigstore. A delete simply removes the
 entry from the leaf. If that leaves the leaf empty then the leaf comes out of

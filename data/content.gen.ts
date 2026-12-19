@@ -339,7 +339,7 @@ export const POSTS: BlogPost[] = [
       "Open Source",
       "Performance",
     ],
-    "readMin": 11,
+    "readMin": 13,
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #01010108)",
     "teaser":
@@ -348,6 +348,10 @@ export const POSTS: BlogPost[] = [
       {
         "id": "why-pages",
         "text": "Why not a binary tree",
+      },
+      {
+        "id": "why-a-page-at-a-time",
+        "text": "Why a page at a time",
       },
       {
         "id": "b-tree-and-b-plus-tree",
