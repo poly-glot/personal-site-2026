@@ -10,6 +10,10 @@
   --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
 }
 
+[data-tone="monolith-or-microservices"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
 [data-tone="openguessr-fair-play"] {
   --bw-tone: linear-gradient(135deg, #f8a41d22, #f8a41d05);
 }

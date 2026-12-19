@@ -1,0 +1,107 @@
+---
+id: monolith-or-microservices
+title: What I ask before splitting an app into services
+deck: People have been arguing about monoliths and microservices for years and teams still come to me with the question. My usual response is to ask them about their team, and this post is about where that question actually comes from.
+teaser: I've gone through three of my own builds and what Shopify, Airbnb, Segment, Uber and Prime Video have written up about theirs to show how I go about deciding between one app and a set of services.
+date: "2026-12-18"
+year: 2026
+topics:
+  - Architecture
+  - Engineering Culture
+readMin: 11
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #2193b022, #65656511)"
+---
+
+import AskTheTeam from "@/components/diagrams/AskTheTeam.tsx";
+import DualRead from "@/components/diagrams/DualRead.tsx";
+import DirectoryPrograms from "@/components/diagrams/DirectoryPrograms.tsx";
+import ModularMonolith from "@/components/diagrams/ModularMonolith.tsx";
+import OneServer from "@/components/diagrams/OneServer.tsx";
+import OneZip from "@/components/diagrams/OneZip.tsx";
+import QueueCost from "@/components/diagrams/QueueCost.tsx";
+import ShapeOverTime from "@/components/diagrams/ShapeOverTime.tsx";
+import SplitReasons from "@/components/diagrams/SplitReasons.tsx";
+import TangledTeams from "@/components/diagrams/TangledTeams.tsx";
+
+I get asked all the time whether something should be one app or a set of services and it's almost always coming from a team that's already in the middle of the argument. One side wants to split it, the other side thinks that's a total waste of six months and they want me to decide.
+
+## What one app gets you {#one-app}
+
+[HookLab](/work/hooklab/) is a good example of one app doing the lot. It's a tool I built for developers who want to be able to see the webhooks that another service sends them (Stripe sending you a payment confirmation, say). Each endpoint can have a small script that the developer writes to determine the response. It's all a single Deno server running on Cloud Run, so when one bit needs another it just calls a function and there's no network in the middle to drop the call. The scripts come from total strangers so they need to be isolated from everything else, but I didn't need a second service for that. Each script runs in its own Deno Worker (a separate thread with no network, no files and no environment variables) and the server stops it if it's still running after 10 seconds. There's no memory cap on a Worker though, so a script that eats all the memory could still take the whole server down with it.
+
+<OneServer />
+
+People tend to forget that you can keep something separate without a network in between and that's usually the first thing I'll point out when someone wants a service purely to isolate one bit.
+
+## Where one app starts to hurt {#where-it-hurts}
+
+When a monolith does get painful it's usually because lots of teams are working in it at the same time. Shopify have the best write-up I know of on this. Their main app is one of the largest Rails codebases in the world and over a thousand developers have worked on it. By 2016 they'd [discovered](https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity) that a very minor change could in fact trigger a cascade of unrelated test failures. Their example was the shipping code calling the tax code so a change to the way tax was calculated could break shipping and no-one would have any idea why.
+
+<TangledTeams />
+
+What's interesting is they didn't go down the services route at all. They said microservices would have solved those problems but would have introduced a whole host of new ones in the form of a pipeline for every service and a network call every time one component needed another. So they ended up with one app and split the code within that app by business area, with each component meant to own its own data (they say they couldn't get that far across the whole codebase). Later they built [Packwerk](https://shopify.engineering/a-packwerk-retrospective) which reads the code and will flag any package that uses another package that it hasn't declared a dependency on. That's the shape they call a modular monolith.
+
+<ModularMonolith />
+
+## Same problem, the other answer {#airbnb}
+
+Airbnb had the same problem with their Rails app (which they call Monorail) and they took the other route. Jessica Tai from their core services team [told the story](https://www.infoq.com/presentations/airbnb-soa-migration/) in a talk. In 2014 there were about 90 engineers and it all seemed pretty straightforward. By 2015 there were over 200 engineers, around 200 commits a day into Monorail and reverts and rollbacks were actually holding deploys up for hours. People would make what they thought was a fairly minor change to their own feature and it would break something completely unrelated.
+
+They started moving things out into services and the first rule they established was that each service owns its data. Only the home service is allowed to read and write homes and any other service that wants a home has to go through it. They did it one read at a time. Monorail would send the same read both ways (directly to the database and via the new service) and then they'd compare the two answers on 1% of the traffic initially before they'd ever turn it up to 100%.
+
+<DualRead />
+
+It wasn't free either. Getting a new service up took weeks of boilerplate at the outset and they ended up with a whole team building a framework to generate it. She says the site did go down a couple of times in the early days.
+
+## What a network call costs {#network}
+
+[DMOZSTYLE](/work/zig-directory/) is where I did the splitting up. It's a web directory of 3 million links, rebuilt from the old DMOZ. You can search it by just describing what you're looking for in a sentence. The [README](https://github.com/poly-glot/zig-directory) says it's three programs. There's the database (dmozdb) which I wrote in Zig. There's the website itself (a Deno and Fresh app) which talks to the database. And then there's an MCP server which is how AI assistants (Claude, for example) use the directory as a tool, via the website's API.
+
+<DirectoryPrograms />
+
+When it comes to getting links the site asks dmozdb for them over TCP via one of the 38 binary operations that I've written for it. I timed that on my dev machine with the site's own client and a round trip takes about 40 microseconds, where a function call takes less than one. A search page makes a few of those calls, so it's still well under a millisecond of a search that takes 96ms. The site has to work out where dmozdb is from two settings (a host and a port). If the host is left out it'll attempt IPv6 and you'll just get "Directory service unavailable" rather than a page. It's the same when dmozdb restarts. It's back from a snapshot in 47 seconds, but the site keeps running the whole time and can show errors for up to 80 seconds while it waits.
+
+DoorDash's first service came out of their Django app for one of the same reasons as mine. It was called Deep Red and it handled the logistics AI. They [wrote it in Scala](https://careersatdoordash.com/blog/how-doordash-transitioned-from-a-monolith-to-microservices/) in 2014 as Python wasn't really suitable for that kind of heavy number crunching.
+
+<SplitReasons />
+
+I still think the split was correct and it's down to two of the three reasons in the diagram. dmozdb is in a different language to the site and it keeps 3 million links and their indexes in memory, which was 4.6 GiB of its 5 GiB limit on machines it shares with my other projects.
+
+## When there are too many services {#too-many}
+
+Splitting can go too far in the other direction as well. Segment were sending customer data out to other tools and each of those tools got its own service and its own queue. They ended up with over 140 of them and [three full time engineers](https://www.twilio.com/en-us/blog/developers/best-practices/goodbye-microservices) who were basically just maintaining it all, with the on call engineer regularly getting paged for load spikes. They've now merged them all back down into a single service and it can be deployed by one engineer in minutes. They're very honest about what they've sacrificed in the process. A bug in one of the destinations which would have crashed the service for that one destination now crashes the service for all of them.
+
+Uber went through the same thing on a much larger scale. They'd grown to around 2,200 microservices and when something went wrong an engineer could be [looking at about 50 services](https://www.uber.com/blog/microservice-architecture/) across 12 teams to find the root cause. They didn't go back to one app. They grouped the services into 70 domains and each domain has its own gateway which is what the rest of Uber calls.
+
+## The shape on a diagram isn't the shape of the code {#one-zip}
+
+[txtlocal](/work/txtlocal/) is a texting platform for small teams. You send a text or a campaign out from the console and you pay per text from a balance. If you'd looked at it in the AWS console you'd have called it microservices (it's eleven separate functions on AWS Lambda). The [deploy](https://github.com/poly-glot/txtlocal) however builds one zip from one codebase and each function gets the same zip with a different handler. They all share one DynamoDB table as well, with every key in that table starting with txtlocal# so their rows don't get muddled up with the two other apps in that table.
+
+<OneZip />
+
+It's really one app that runs in eleven places. It's a bit like the idea behind Google's [Service Weaver](https://github.com/ServiceWeaver/weaver) (you wrote one modular app and a config file decided how it got split up when you deployed it). They put it into maintenance mode in December 2024 and archived it in 2025. Their note on the matter is that people didn't take it up as it meant they had to rewrite large parts of their apps.
+
+txtlocal does have a cost which people are very quick to attribute to the splitting. It comes from the queue. When you press send nothing goes out immediately. The API function prices the texts, takes the money and puts them on the queue. A separate worker then picks them up and sends them to AWS. The queue ensures that every job will be delivered at least once (in practice some will be delivered twice) so the worker will [claim the message](/work/txtlocal/) before it's sent. Otherwise you end up with a customer paying for one text and their contact getting two. If the worker crashes just after it's claimed a text then that one simply doesn't get sent at all. You'd have to do exactly the same in a single app if it was sending its texts from a job queue that survives a restart. I'd still use the queue though as the worker gets through about 5 texts a second and a campaign of 10,000 texts takes half an hour to go out and you don't want the console sitting there for that whole time.
+
+<Wide>
+  <QueueCost />
+</Wide>
+
+## What Prime Video found {#prime-video}
+
+The Prime Video team wrote up a case in 2023 which got a fair bit of attention. They'd built their stream monitoring service out of a number of separate serverless components and then moved it [into a single process](https://www.infoq.com/news/2023/05/prime-ec2-ecs-saves-costs/) which reduced the cost of running it by 90%. The cost came from all the reads and writes to S3 for the video frames plus the Step Functions steps between the components, and they'd also hit their account's limit on those steps, which capped how far it could scale. It was widely read as monoliths making a comeback and there was a [fair bit of argument](https://thestack.technology/prime-video-monolith-architecture-debate-bad-takes-adrian-cockcroft) about whether it really was. The team were very clear it was the right decision for that one service and not necessarily a general rule for the rest of Prime Video.
+
+## The question I ask back {#question}
+
+So when someone asks me if they should be using microservices I'll usually just ask them a question in return.
+
+<AskTheTeam />
+
+There's that old [Conway's law](https://www.melconway.com/Home/Committees_Paper.html) thing where the systems you build end up mirroring the way your people communicate. If it's one team that ships whenever they feel like it then I'd say go for one app with well defined modules inside. If it's a number of teams that are constantly getting in each other's way then I'd do what Shopify did first and put the boundaries in place. If their deploys are still blocking each other after that, that's when I'd do what Airbnb did and pull a part out with its data, one read at a time.
+
+The answer isn't static over time either and that's the bit the argument tends to miss. Segment merged theirs back into one service and Uber grouped theirs into domains, so it can go either way.
+
+<ShapeOverTime />
+
+That's normally a much shorter conversation than the one the team were having before they asked me.
