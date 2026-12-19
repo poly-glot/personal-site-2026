@@ -107,7 +107,7 @@ const B_TREE_TEXT =
   "A B-tree with three levels. The root holds the key 30. Two internal nodes hold the keys 10 and 20, and 40 and 50. Six bottom nodes hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58. Every key in every node has its value beside it, and the bottom nodes are not linked to each other.";
 
 const B_PLUS_TEXT =
-  "A B+ tree with three levels. The root holds the key 30 and the two internal pages hold the keys 10 and 20, and 40 and 50, with no values. Six leaves hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58, each key with its value. Each leaf links to the next leaf on its right.";
+  "A B+ tree with three levels. The root holds the key 33 and the two internal pages hold the keys 12 and 21, and 42 and 51, with no values. Each of those keys is a copy of the first key on a leaf. Six leaves hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58, each key with its value. Each leaf links to the next leaf on its right.";
 
 function Links(
   { innerBottom, rootBottom }: { innerBottom: number; rootBottom: number },
@@ -164,7 +164,7 @@ function BTreePanel() {
 
       <Label
         kind="caption"
-        text="Every node holds keys and their values"
+        text="Every node holds keys and their values (v)"
         x={S3}
         y={CAPTION_Y}
       />
@@ -189,9 +189,9 @@ function BPlusTreePanel() {
     >
       <Links innerBottom={INNER_BOTTOM} rootBottom={ROOT_BOTTOM} />
 
-      <Page centre={ROOT_CENTRE} keys={["30"]} y={ROOT_Y} />
-      <Page centre={LEFT_CENTRE} keys={["10", "20"]} y={INNER_Y} />
-      <Page centre={RIGHT_CENTRE} keys={["40", "50"]} y={INNER_Y} />
+      <Page centre={ROOT_CENTRE} keys={["33"]} y={ROOT_Y} />
+      <Page centre={LEFT_CENTRE} keys={["12", "21"]} y={INNER_Y} />
+      <Page centre={RIGHT_CENTRE} keys={["42", "51"]} y={INNER_Y} />
 
       {LEAVES.map((keys, index) => (
         <Keys
@@ -215,7 +215,7 @@ function BPlusTreePanel() {
 
       <Label
         kind="caption"
-        text="Only the leaves hold values, and each links to the next"
+        text="Only the leaves hold values (v), and each links to the next"
         x={S3}
         y={CAPTION_Y}
       />

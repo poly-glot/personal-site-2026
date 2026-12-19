@@ -39,7 +39,7 @@ const RIGHT_CENTRE = (RIGHT_X + RIGHT_END) / 2;
 const PARENT_CENTRE = (LEFT_CENTRE + RIGHT_CENTRE) / 2;
 
 const BEFORE_TEXT =
-  "Before the split: a parent page points down to one leaf that holds links 1 to 8 and is full. Link 9 arrives and does not fit.";
+  "Before the split: a parent page with no keys yet points down to one leaf that holds links 1 to 8 and is full. Link 9 arrives and does not fit.";
 
 const AFTER_TEXT =
   "After the split: the left leaf holds links 1 to 4 and the new right leaf holds links 5 to 9. The left leaf links to the right one, and key 5 is copied up into the parent, which now points to both leaves.";
@@ -61,11 +61,12 @@ function Leaf({ keys, x }: { keys: readonly string[]; x: number }) {
 }
 
 function Stage(
-  { aside, children, description, heading, title }: {
+  { aside, children, description, heading, parent, title }: {
     aside: string;
     children: ComponentChildren;
     description: string;
     heading: string;
+    parent: string;
     title: string;
   },
 ) {
@@ -76,7 +77,7 @@ function Stage(
       height={HEIGHT}
       title={title}
     >
-      <Label kind="caption" text="Parent page" x={S3} y={PARENT_Y - S2} />
+      <Label kind="caption" text={parent} x={S3} y={PARENT_Y - S2} />
       {children}
       <Label kind="aside" text={aside} x={S3} y={ASIDE_Y} />
     </Panel>
@@ -94,6 +95,7 @@ export default function LeafSplit() {
         aside="Link 9 doesn't fit on the leaf."
         description={BEFORE_TEXT}
         heading="Before"
+        parent="Parent page, no keys yet"
         title="Before the split: a full leaf"
       >
         <Chip
@@ -122,6 +124,7 @@ export default function LeafSplit() {
         aside="Key 5 is copied up into the parent."
         description={AFTER_TEXT}
         heading="After"
+        parent="Parent page"
         title="After the split: two leaves and a new key in the parent"
       >
         <Chip

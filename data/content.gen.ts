@@ -331,7 +331,7 @@ export const POSTS: BlogPost[] = [
     "id": "zig-bplus-tree",
     "title": "What writing a B+ tree in Zig taught me about pages",
     "deck":
-      "DMOZSTYLE has 3 million links and every one of them is found through a B+ tree I wrote in Zig. This is what a B+ tree is, and then how mine works, one 16 KiB page at a time.",
+      "DMOZSTYLE has 3 million links and every one of them lives in a B+ tree I wrote in Zig. This is what a B+ tree is, and then how mine works, one 16 KiB page at a time.",
     "date": "2026-12-17",
     "year": 2026,
     "topics": [
@@ -339,7 +339,7 @@ export const POSTS: BlogPost[] = [
       "Open Source",
       "Performance",
     ],
-    "readMin": 13,
+    "readMin": 14,
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #01010108)",
     "teaser":
