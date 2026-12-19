@@ -129,6 +129,57 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "monolith-or-microservices",
+    "title": "What I ask before splitting an app into services",
+    "deck":
+      "People have been arguing about monoliths and microservices for years and teams still come to me with the question. My usual response is to ask them about their team, and this post is about where that question actually comes from.",
+    "date": "2026-12-18",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 11,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "I've gone through three of my own builds and what Shopify, Airbnb, Segment, Uber and Prime Video have written up about theirs to show how I go about deciding between one app and a set of services.",
+    "toc": [
+      {
+        "id": "one-app",
+        "text": "What one app gets you",
+      },
+      {
+        "id": "where-it-hurts",
+        "text": "Where one app starts to hurt",
+      },
+      {
+        "id": "airbnb",
+        "text": "Same problem, the other answer",
+      },
+      {
+        "id": "network",
+        "text": "What a network call costs",
+      },
+      {
+        "id": "too-many",
+        "text": "When there are too many services",
+      },
+      {
+        "id": "one-zip",
+        "text": "The shape on a diagram isn't the shape of the code",
+      },
+      {
+        "id": "prime-video",
+        "text": "What Prime Video found",
+      },
+      {
+        "id": "question",
+        "text": "The question I ask back",
+      },
+    ],
+  },
+  {
     "id": "openguessr-fair-play",
     "title": "What building OpenGuessr taught me about security",
     "deck":

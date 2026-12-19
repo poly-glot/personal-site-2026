@@ -19,6 +19,7 @@ export interface TableTalk {
   answer?: readonly string[];
   description: string;
   heading: string;
+  names?: readonly [string, string];
   question?: readonly string[];
   step?: number;
   tone?: Tone;
@@ -41,6 +42,7 @@ const HEIGHT = NAME_Y + S4;
 
 export default function TableScene({ talk }: { talk: TableTalk }) {
   const { answer, description, heading, question, step, tone } = talk;
+  const [left, right] = talk.names ?? ["Me", "Candidate"];
 
   return (
     <Panel
@@ -65,11 +67,11 @@ export default function TableScene({ talk }: { talk: TableTalk }) {
       <Person x={ME_X} y={HEAD_Y} />
       <Person x={THEM_X} y={HEAD_Y} />
       <Line d={`M${S3} ${TABLE_Y} H${PANEL_W - S3}`} />
-      <Label anchor="middle" kind="caption" text="Me" x={ME_X} y={NAME_Y} />
+      <Label anchor="middle" kind="caption" text={left} x={ME_X} y={NAME_Y} />
       <Label
         anchor="middle"
         kind="caption"
-        text="Candidate"
+        text={right}
         x={THEM_X}
         y={NAME_Y}
       />
