@@ -38,7 +38,7 @@ const ROOT_BOTTOM = ROOT_Y + CHIP_H;
 const INNER_BOTTOM = INNER_Y + CHIP_H;
 
 const DESCRIPTION =
-  "A B+ tree with three levels. The root holds the key 30. Two internal pages hold the keys 10 and 20, and 40 and 50. Six leaves hold the keys in order, and each leaf links to the next leaf on its right. A search for 47 goes right at the root because 47 is not below 30, then to the middle child because 47 is between 40 and 50, and finds 47 in the leaf that holds 42 and 47.";
+  "A B+ tree with three levels. The root holds the key 33. Two internal pages hold the keys 12 and 21, and 42 and 51, and each of those keys is a copy of the first key on a leaf. Six leaves hold the keys in order, and each leaf links to the next leaf on its right. A search for 47 goes right at the root because 47 is not below 33, then to the middle child because 47 is below 51 but not below 42, and finds 47 in the leaf that holds 42 and 47.";
 
 export default function BPlusTreeSearch() {
   return (
@@ -64,19 +64,19 @@ export default function BPlusTreeSearch() {
       />
 
       <Chip
-        text="30"
+        text="33"
         w={INNER_W}
         x={ROOT_CENTRE - INNER_W / 2}
         y={ROOT_Y}
       />
       <Chip
-        text="10 20"
+        text="12 21"
         w={INNER_W}
         x={LEFT_CENTRE - INNER_W / 2}
         y={INNER_Y}
       />
       <Chip
-        text="40 50"
+        text="42 51"
         w={INNER_W}
         x={RIGHT_CENTRE - INNER_W / 2}
         y={INNER_Y}

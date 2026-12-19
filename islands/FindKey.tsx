@@ -461,7 +461,7 @@ export default function FindKey() {
   return (
     <figure class={styles.figure} aria-labelledby="findkey-caption">
       <figcaption id="findkey-caption" class={`${styles.caption} mono`}>
-        findLeaf on real DMOZSTYLE links, three keys to a page
+        findLeaf on real DMOZSTYLE links, three links to a leaf
       </figcaption>
 
       <div class={styles.controls}>
