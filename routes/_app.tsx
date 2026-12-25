@@ -4,7 +4,6 @@ import {
   resolveMeta,
   SITE_LOCALE,
   SITE_NAME,
-  SITE_OG_IMAGE_ALT,
   SITE_OG_IMAGE_HEIGHT,
   SITE_OG_IMAGE_WIDTH,
 } from "@/src/site.ts";
@@ -49,7 +48,7 @@ export default function App(
           ? (
             <>
               <meta property="og:image" content={meta.ogImage} />
-              <meta property="og:image:alt" content={SITE_OG_IMAGE_ALT} />
+              <meta property="og:image:alt" content={meta.ogImageAlt} />
               <meta property="og:image:width" content={SITE_OG_IMAGE_WIDTH} />
               <meta property="og:image:height" content={SITE_OG_IMAGE_HEIGHT} />
             </>
@@ -64,6 +63,12 @@ export default function App(
         {meta.ogImage
           ? <meta name="twitter:image" content={meta.ogImage} />
           : null}
+        <link
+          rel="alternate"
+          type="application/atom+xml"
+          title={`${SITE_NAME} — Blog`}
+          href="/feed.xml"
+        />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta
           name="theme-color"
