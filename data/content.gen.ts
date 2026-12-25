@@ -132,7 +132,7 @@ export const POSTS: BlogPost[] = [
     "id": "monolith-or-microservices",
     "title": "What I ask before splitting an app into services",
     "deck":
-      "People have been arguing about monoliths and microservices for years and teams still come to me with the question. My usual response is to ask them about their team, and this post is about where that question actually comes from.",
+      "People have been arguing about monoliths and microservices for years and teams still come to me with the question. It's got a lot more to do with how many teams ship the app, and if they're stuck waiting on each other, than it has with the code so that's what I'll ask about.",
     "date": "2026-12-18",
     "year": 2026,
     "topics": [
@@ -178,6 +178,9 @@ export const POSTS: BlogPost[] = [
         "text": "The question I ask back",
       },
     ],
+    "ogImage": "/img/blog/monolith-or-microservices.png",
+    "ogImageAlt":
+      "A team lead asks whether to split the app into services, and I ask how many teams ship it and whether they're waiting on each other",
   },
   {
     "id": "openguessr-fair-play",
