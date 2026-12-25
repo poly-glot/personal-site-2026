@@ -146,3 +146,11 @@
   margin: var(--s-5) 0 var(--s-5) calc(-1 * var(--outdent));
   width: calc(100% + var(--outdent));
 }
+
+.bleed {
+  --bleed-pad-left: calc(var(--bleed-left) - var(--outdent));
+  --bleed-pad-right: var(--rule-reach);
+
+  margin-left: calc(-1 * var(--bleed-left));
+  width: calc(100% + var(--bleed-left) + var(--rule-reach));
+}

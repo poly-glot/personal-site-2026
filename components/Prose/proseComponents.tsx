@@ -62,7 +62,9 @@ export const proseComponents = {
   Step,
   Checklist,
   Summary,
-  Wide: (p: { children?: ComponentChildren }) => (
-    <div class={styles.wide} data-wide>{p.children}</div>
+  Wide: (p: { bleed?: boolean; children?: ComponentChildren }) => (
+    <div class={`${styles.wide} ${p.bleed ? styles.bleed : ""}`} data-wide>
+      {p.children}
+    </div>
   ),
 };

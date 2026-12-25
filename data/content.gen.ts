@@ -346,7 +346,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #01010108)",
     "teaser":
-      "I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and ends up with half-empty leaves.",
+      "I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and why the order the links go in decides how full the leaves are.",
     "toc": [
       {
         "id": "why-pages",
@@ -358,7 +358,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "b-tree-and-b-plus-tree",
-        "text": "A B-tree and a B+ tree",
+        "text": "B-tree vs B+ tree",
       },
       {
         "id": "what-a-b-plus-tree-is",

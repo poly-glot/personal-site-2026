@@ -28,6 +28,7 @@ const LEAVES = [
   ["42", "47"],
   ["51", "58"],
 ];
+const B_TREE_LEAVES = [["3"], ["12"], ["21"], ["33"], ["42"], ["51", "58"]];
 
 function leafX(index: number): number {
   return S3 + index * LEAF_STEP;
@@ -104,10 +105,10 @@ function Page(
 }
 
 const B_TREE_TEXT =
-  "A B-tree with three levels. The root holds the key 30. Two internal nodes hold the keys 10 and 20, and 40 and 50. Six bottom nodes hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58. Every key in every node has its value beside it, and the bottom nodes are not linked to each other.";
+  "A B-tree with three levels. The root holds the key 28. Two internal nodes hold the keys 7 and 15, and 36 and 47. Six bottom nodes hold the keys 3, 12, 21, 33, 42, and 51 and 58. Each of the 12 keys is in the tree once with its value beside it, and the bottom nodes are not linked to each other.";
 
 const B_PLUS_TEXT =
-  "A B+ tree with three levels. The root holds the key 33 and the two internal pages hold the keys 12 and 21, and 42 and 51, with no values. Each of those keys is a copy of the first key on a leaf. Six leaves hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58, each key with its value. Each leaf links to the next leaf on its right.";
+  "A B+ tree with three levels and the same 12 keys. The root holds the key 33 and the two internal pages hold the keys 12 and 21, and 42 and 51, with no values. Each of those keys is a copy of the first key on a leaf. Six leaves hold the keys 3 and 7, 12 and 15, 21 and 28, 33 and 36, 42 and 47, and 51 and 58, each key with its value. Each leaf links to the next leaf on its right.";
 
 function Links(
   { innerBottom, rootBottom }: { innerBottom: number; rootBottom: number },
@@ -137,7 +138,7 @@ function BTreePanel() {
   return (
     <Panel
       description={B_TREE_TEXT}
-      heading="A B-tree"
+      heading="B-tree"
       height={HEIGHT}
       step={1}
       title="A B-tree stores a value beside every key"
@@ -147,17 +148,17 @@ function BTreePanel() {
         rootBottom={ROOT_Y + KEY_ROW_H}
       />
 
-      <Page centre={ROOT_CENTRE} keys={["30"]} values y={ROOT_Y} />
-      <Page centre={LEFT_CENTRE} keys={["10", "20"]} values y={INNER_Y} />
-      <Page centre={RIGHT_CENTRE} keys={["40", "50"]} values y={INNER_Y} />
+      <Page centre={ROOT_CENTRE} keys={["28"]} values y={ROOT_Y} />
+      <Page centre={LEFT_CENTRE} keys={["7", "15"]} values y={INNER_Y} />
+      <Page centre={RIGHT_CENTRE} keys={["36", "47"]} values y={INNER_Y} />
 
-      {LEAVES.map((keys, index) => (
+      {B_TREE_LEAVES.map((keys, index) => (
         <Keys
           cellW={LEAF_CELL_W}
           key={index}
           keys={keys}
           values
-          x={leafX(index)}
+          x={leafCentre(index) - (keys.length * LEAF_CELL_W) / 2}
           y={LEAF_Y}
         />
       ))}
@@ -182,7 +183,7 @@ function BPlusTreePanel() {
   return (
     <Panel
       description={B_PLUS_TEXT}
-      heading="A B+ tree"
+      heading="B+ tree"
       height={HEIGHT}
       step={2}
       title="A B+ tree keeps every value in the leaves"
