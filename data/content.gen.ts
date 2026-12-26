@@ -331,6 +331,29 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "twenty-five-years",
+    "title": "21 reflections after nearly 25 years in tech",
+    "deck":
+      "Owain Lewis wrote down 21 things he'd learnt from 15 years in tech. I've been at it for nearly 25, and I'd only change three of them.",
+    "date": "2025-05-06",
+    "year": 2025,
+    "topics": [
+      "Career",
+      "Engineering Culture",
+    ],
+    "readMin": 3,
+    "abstract": "DOTS",
+    "tone": "linear-gradient(135deg, #f8a41d22, #65656511)",
+    "teaser":
+      "Owain Lewis's 21 reflections on working in tech, with the three I'd put differently after nearly 25 years.",
+    "toc": [
+      {
+        "id": "what-i-changed",
+        "text": "The three I changed",
+      },
+    ],
+  },
+  {
     "id": "zig-bplus-tree",
     "title": "What writing a B+ tree in Zig taught me about pages",
     "deck":

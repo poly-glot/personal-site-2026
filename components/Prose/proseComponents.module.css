@@ -100,6 +100,17 @@
   top: 0;
 }
 
+ol.list li {
+  padding-left: var(--s-4);
+}
+
+ol.list li::before {
+  color: var(--fg);
+  content: counter(list-item);
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
 .p code,
 .list code {
   background: var(--bg-2);

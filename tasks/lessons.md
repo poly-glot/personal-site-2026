@@ -826,3 +826,35 @@ right locally.
   1440 and 1920 with WebGL on, and compare the strip under the stage with the
   stage's bottom edge. The Chrome extension pins the tab's viewport, so check
   other window sizes in a same-origin iframe of the exact size.
+
+## 2026-12-25: a comment on a list repeats the item it is about (25 years post)
+
+- **Pattern:** The post said "I've only changed numbers 3, 17 and 21" and then
+  explained each change in two lines without saying what the item used to be or
+  what it became. Junaid: "you are assuming reader has just copied the whole
+  list in their head".
+- **Rule:** Never make a reader look something up by number. Each explanation
+  stands on its own: my wording as the heading, the original quoted in the first
+  sentence, then the reason with room to tell it.
+- **Check before handing over:** read each explanation with the list covered up.
+  If it doesn't make sense, it is missing the item it is about.
+
+## 2026-12-25: use the career-wide figure, not the smallest one (25 years post)
+
+- **Pattern:** The estimates section rested on "over 100 projects as a
+  freelancer", which is seven years of a career of nearly 25. Junaid: "do not
+  undersell my experience".
+- **Rule:** When a point is about the whole career, lead with the whole-career
+  figure (over 1,000 projects in an agency environment, from Junaid). Use a
+  figure from one period only for a claim about that period.
+- **Same day, same post:** "You are under selling my poly-glot abilities". The
+  range was told as a dated timeline (PHP, then React by 2017, then Kubernetes
+  in 2023), followed by "knowing nothing" and "a bit embarrassing".
+- **Rule:** Show breadth as disciplines side by side, without years. Never add
+  self-deprecation Junaid didn't write.
+- **Same day, same post:** "this still does not read like a Principal who is
+  leading engineering teams will say". The sections described what Junaid can do
+  himself.
+- **Rule:** Career writing in Junaid's name speaks as someone leading teams: the
+  decision, who has to live with it, and what the team can do without him. Take
+  the example from the Trajectory on the About page before a side project.
