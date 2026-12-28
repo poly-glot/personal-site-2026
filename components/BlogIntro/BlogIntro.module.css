@@ -1,12 +1,60 @@
-.listing {
-  color: var(--fg);
-  font-size: 1.125rem;
-  line-height: 1.6;
-  margin: 0;
-  max-width: 65ch;
-  padding: var(--s-5) 0 var(--s-4);
+.intro {
+  align-items: start;
+  column-gap: var(--s-5);
+  display: grid;
+  grid-template-columns: 1.618fr 1fr;
+  padding: var(--s-5) 0;
+  row-gap: var(--s-4);
 }
 
-.listing strong {
-  font-weight: inherit;
+.welcome {
+  color: var(--fg);
+  font-family: var(--ff-display);
+  font-size: clamp(1.5rem, 5vw, var(--fs-display-sm));
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0;
+  max-width: 720px;
+  padding-top: 0.125em;
+  text-box: trim-both cap alphabetic;
+  text-wrap: balance;
+}
+
+.reason {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 56ch;
+  text-box: trim-start cap alphabetic;
+  text-wrap: pretty;
+}
+
+.quote {
+  color: var(--fg);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  margin: var(--s-3) 0 0;
+  text-box: trim-end cap alphabetic;
+}
+
+.line {
+  display: block;
+}
+
+.line:first-child {
+  text-indent: -0.34em;
+}
+
+.point {
+  text-decoration: var(--mark);
+  text-underline-offset: var(--mark-offset);
+}
+
+@media (max-width: 1079px) {
+  .intro {
+    grid-template-columns: 1fr;
+    padding: var(--s-4) 0;
+  }
 }

@@ -61,8 +61,11 @@
   border-bottom: 1px solid var(--accent);
   color: var(--fg);
   cursor: pointer;
-  font: inherit;
+  font-family: var(--ff-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
+  margin-left: var(--s-1);
   padding: 4px 0;
   text-transform: uppercase;
 }

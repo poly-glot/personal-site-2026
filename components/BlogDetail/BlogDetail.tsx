@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from "@/src/nav.ts";
 import TagLinks from "@/components/TagLinks/TagLinks.tsx";
 import { topicHref } from "@/data/taxonomy.ts";
 import { Share } from "@/components/Icons/Icons.tsx";
-import BlogIntro from "@/components/BlogIntro/BlogIntro.tsx";
+import { BandIntro } from "@/components/BlogIntro/BlogIntro.tsx";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import Toc from "@/components/Toc/Toc.tsx";
 import { proseComponents } from "@/components/Prose/proseComponents.tsx";
@@ -143,7 +143,7 @@ export default function BlogDetail(
             rule="bleed"
             tone="invert"
           />
-          <BlogIntro variant="band" />
+          <BandIntro />
           <a
             class="port-foot-cta"
             href={`mailto:${CONTACT_EMAIL}?subject=Subscribe`}
