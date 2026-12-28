@@ -27,7 +27,7 @@ The example throughout is an online shop. It started as a single app and has bee
 
 ## Splitting up the data {#data}
 
-### Database per service {#database-per-service}
+### 1. Database per service {#database-per-service}
 
 Splitting the code doesn't split the data. At first, all three services might still use the same database. Orders needs to know how many of an item are left, so it reads the Stock tables directly. That works until the Stock team renames a column. Orders stops working, and the Stock team had no way of knowing that another service depended on that column.
 
@@ -43,7 +43,7 @@ The trade-off is that you can no longer update two services in one transaction, 
 
 What the three apps do share is the table's capacity, which is limited to 15 writes a second. If one app is saving a lot of data, it can use up that limit and the other two have to wait. That's acceptable while the apps are small, but it's also why I plan to give txtlocal its own table.
 
-### Saga {#saga}
+### 2. Saga {#saga}
 
 When the shop was a single app, placing an order could be one database transaction. It saved the order, recorded the payment and reduced the stock, and if any part failed then none of it was saved. That data is now in three databases, and a normal transaction only works inside one of them.
 
@@ -57,7 +57,7 @@ The steps don't all happen at once, and that's the main thing to plan for. For a
 
 I use a small version of this in txtlocal. AWS sends the texts, and a call to AWS can't be part of a transaction in my database. When a customer sends a text to 10 people, txtlocal takes the cost of all 10 from their balance first. If AWS only accepts 9 of them, the cost of the other one is [refunded](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436).
 
-### CQRS {#cqrs}
+### 3. CQRS {#cqrs}
 
 Reports are a pain as well once every service has its own database. Let's say somebody wants to see last year's sales. Some of that information is in the Orders database, some is in Payments and the rest might be in Stock. You don't want to be running expensive queries across all of them and slowing down the shop for people who are trying to buy something.
 
@@ -71,7 +71,7 @@ That's an example of CQRS, which stands for Command Query Responsibility Segrega
 
 <ClickTotals />
 
-### Event sourcing {#event-sourcing}
+### 4. Event sourcing {#event-sourcing}
 
 Imagine Stock shows that there are 7 of an item left, but there are only 5 on the shelf. The database only stores the current number, so there's no way to find out how it got to 7 or where the mistake was made. A single app can have the same problem.
 
@@ -85,7 +85,7 @@ I haven't built an app this way. The closest is txtlocal, which adds a row to a 
 
 ## Handling requests from the browser {#requests}
 
-### API gateway {#api-gateway}
+### 5. API gateway {#api-gateway}
 
 So far the services have only been talking to each other, but customers use the shop through a browser. If the browser calls each service directly, it needs to know three addresses, and all three services have to check who the customer is. If you split one of those services again, the browser code has to change too.
 
@@ -97,7 +97,7 @@ Every request now depends on the gateway. If it fails, the whole shop is unavail
 
 [HookLab](/work/hooklab/), my tool for testing webhooks, has a simple version of this. Firebase Hosting receives every request and [uses the path](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68) to decide whether to send it to my server or return a page. It doesn't check who the user is, so my server still does that.
 
-### Aggregator {#aggregator}
+### 6. Aggregator {#aggregator}
 
 Some pages need data from more than one service. The account page shows a customer's orders and their payments, so the browser would normally have to make two requests and combine the results. The customer has to wait for both of them, which can be slow on a poor connection.
 
@@ -109,7 +109,7 @@ You also need to decide what happens if one of the services doesn't respond. If 
 
 The [DMOZSTYLE home page](https://github.com/poly-glot/zig-directory/blob/main/web/routes/index.tsx) does something similar, with a single database behind it. The website asks for the categories, a selection of links and the total number of links, and combines them into one page. If the total isn't available, the page is shown without it.
 
-### Backend for frontend {#backend-for-frontend}
+### 7. Backend for frontend {#backend-for-frontend}
 
 Let's say the shop launches a mobile app. It has a smaller screen and shows less information than the website, but both of them use the same API. The app downloads data that it never displays, and a change made for the app could break the website.
 
@@ -121,7 +121,7 @@ I haven't needed this pattern, because none of the projects in this post has a m
 
 ## When something else fails or changes {#dependencies}
 
-### Circuit breaker {#circuit-breaker}
+### 8. Circuit breaker {#circuit-breaker}
 
 A problem in one service can spread to the others. Let's say Payments becomes very slow, and every request to it takes 30 seconds to fail. Customers are still placing orders, so Orders fills up with requests that are waiting for Payments. Eventually Orders stops responding as well, even though there was nothing wrong with it.
 
@@ -133,7 +133,7 @@ After a minute, the circuit breaker lets one request through as a test. If it su
 
 I haven't used one yet, but DMOZSTYLE could benefit from it. The website waits up to [10 seconds](https://github.com/poly-glot/zig-directory/blob/main/web/lib/dmoz-client.ts#L42) for dmozdb before it shows an error. If dmozdb stopped responding, every visitor would have to wait that long. With a circuit breaker, most of them would see the error straight away.
 
-### Anti-corruption layer {#anti-corruption-layer}
+### 9. Anti-corruption layer {#anti-corruption-layer}
 
 The shop also depends on systems that it doesn't control, such as the delivery company's. That system might call a customer a "consignee" and use the code 47 to mean delivered. If you use those terms throughout your own code, changing to another delivery company means finding and changing all of them.
 
@@ -145,7 +145,7 @@ In txtlocal, [one file](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/t
 
 ## Running a lot of services {#running}
 
-### Sidecar {#sidecar}
+### 10. Sidecar {#sidecar}
 
 Every service needs some of the same supporting features, such as collecting logs and encrypting traffic. With three services, you can add those features to each one. With fifty services written in four different languages, you'd have to build and maintain the same features four times.
 
