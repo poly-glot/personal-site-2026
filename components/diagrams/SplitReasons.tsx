@@ -4,6 +4,7 @@ const REASONS = [
   "Needs its own deploys",
   "Needs very different memory",
   "Written in another language",
+  "Runs code from strangers",
 ];
 
 const REASON_X = S3 + 1;
@@ -14,21 +15,23 @@ const REASON_RIGHT = REASON_X + REASON_W;
 const BUS_X = REASON_RIGHT + S2;
 const TARGET_X = BUS_X + S4;
 const TARGET_W = 190;
-const TARGET_Y = TOPS[1];
-const HEIGHT = TOPS[2] + S4 + S3;
+const LAST = REASONS.length - 1;
+const BUS_MIDDLE = (MIDDLES[0] + MIDDLES[LAST]) / 2;
+const TARGET_Y = BUS_MIDDLE - S4 / 2;
+const HEIGHT = TOPS[LAST] + S4 + S3;
 
 const BUS = [
   ...MIDDLES.map((y) => `M${REASON_RIGHT} ${y} L${BUS_X} ${y}`),
-  `M${BUS_X} ${MIDDLES[0]} L${BUS_X} ${MIDDLES[2]}`,
+  `M${BUS_X} ${MIDDLES[0]} L${BUS_X} ${MIDDLES[LAST]}`,
 ].join(" ");
 
 export default function SplitReasons() {
   return (
     <Panel
-      description="Any one of three reasons is enough to give a part its own service: its team needs to deploy it on its own schedule, it needs very different memory, or it's written in another language."
-      heading="Any one of these is reason to split"
+      description="Any one of four reasons is enough to give a part its own service: its team needs to deploy it on its own schedule, it needs very different memory, it's written in another language, or it runs code from strangers."
+      heading="Any one of these is a reason to split"
       height={HEIGHT}
-      title="Any one of these is reason to split"
+      title="Any one of these is a reason to split"
     >
       {REASONS.map((reason, index) => (
         <Chip
@@ -41,7 +44,7 @@ export default function SplitReasons() {
         />
       ))}
       <Line d={BUS} />
-      <Wire d={`M${BUS_X} ${MIDDLES[1]} L${TARGET_X - 2} ${MIDDLES[1]}`} />
+      <Wire d={`M${BUS_X} ${BUS_MIDDLE} L${TARGET_X - 2} ${BUS_MIDDLE}`} />
       <Chip
         plain
         text="Its own service"

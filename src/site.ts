@@ -71,6 +71,7 @@ export function resolveMeta(url: URL, override?: Partial<PageMeta>): PageMeta {
     canonical: override?.canonical ?? SITE_ORIGIN + url.pathname,
     ogType: override?.ogType ?? base.ogType ?? "website",
     ogImage: override?.ogImage ?? base.ogImage ?? SITE_OG_IMAGE,
+    ogImageAlt: override?.ogImageAlt ?? base.ogImageAlt ?? SITE_OG_IMAGE_ALT,
     robots: override?.robots ?? base.robots,
   };
 }

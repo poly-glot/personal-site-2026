@@ -47,6 +47,8 @@ async function readPost(path: string): Promise<BlogPost> {
     tone: fm.tone as string,
     teaser: (fm.teaser ?? fm.deck) as string,
     toc,
+    ogImage: fm.ogImage as string | undefined,
+    ogImageAlt: fm.ogImageAlt as string | undefined,
   };
 }
 

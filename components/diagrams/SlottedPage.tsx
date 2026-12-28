@@ -16,10 +16,10 @@ const CELL_W = 48;
 const SLOTS_X = LEFT + HEADER_W;
 
 const OFFSETS: Record<string, number> = {
-  cat: 16352,
-  ant: 16344,
-  bee: 16336,
-  bat: 16328,
+  "12": 12568,
+  "28": 8776,
+  "33": 10672,
+  "47": 14464,
 };
 
 type Layout = {
@@ -29,14 +29,14 @@ type Layout = {
 };
 
 const BEFORE: Layout = {
-  slots: ["ant", "bee", "cat"],
-  bytes: ["bee", "ant", "cat"],
+  slots: ["12", "33", "47"],
+  bytes: ["33", "12", "47"],
 };
 
 const AFTER: Layout = {
-  slots: ["ant", "bat", "bee", "cat"],
-  bytes: ["bat", "bee", "ant", "cat"],
-  focal: "bat",
+  slots: ["12", "28", "33", "47"],
+  bytes: ["28", "33", "12", "47"],
+  focal: "28",
 };
 
 function toneFor(key: string, layout: Layout) {
@@ -116,8 +116,8 @@ function Aside({ lines }: { lines: readonly string[] }) {
 function BeforePanel() {
   return (
     <Panel
-      description="A page after cat, ant and bee were added in that order, each an 8-byte key and value. From the left: the 24-byte header, then three slots holding the offsets 16344, 16336 and 16352, then free space, then the keys and values bee at 16336, ant at 16344 and cat at 16352. The slots are in key order, so slot 0 holds 16344, where ant starts. The bytes are in the order they came in, so cat, the first, is at the very end."
-      heading="Add cat, then ant, then bee"
+      description="A page after links 47, 12 and 33 were added in that order, each taking 1,896 bytes with its key. From the left: the 24-byte header, then three slots holding the offsets 12568, 10672 and 14464, then free space, then the keys and values for link 33 at 10672, link 12 at 12568 and link 47 at 14464. The slots are in key order, so slot 0 holds 12568, where link 12 starts. The bytes are in the order they came in, so link 47, the first, is at the very end."
+      heading="Add link 47, then 12, then 33"
       height={HEIGHT}
       step={1}
       title="A slotted page with three entries"
@@ -126,7 +126,7 @@ function BeforePanel() {
       <Aside
         lines={[
           "Each slot holds the offset where its key starts.",
-          "Slot 0 holds 16344, which is ant.",
+          "Slot 0 holds 12568, which is link 12.",
         ]}
       />
     </Panel>
@@ -136,17 +136,17 @@ function BeforePanel() {
 function AfterPanel() {
   return (
     <Panel
-      description="The same page after bat is added. Bat's key and value are written at 16328, next to the free space. Its slot, holding 16328, goes second, between the slots for ant and bee, and the slots for bee and cat each move along one. The bytes already on the page do not move."
-      heading="Then add bat"
+      description="The same page after link 28 is added. Its key and value are written at 8776, next to the free space. Its slot, holding 8776, goes second, between the slots for links 12 and 33, and the slots for 33 and 47 each move along one. The bytes already on the page do not move."
+      heading="Then add link 28"
       height={HEIGHT}
       step={2}
-      title="The same page after bat is added"
+      title="The same page after link 28 is added"
     >
       <Strip layout={AFTER} />
       <Aside
         lines={[
-          "Bat's slot goes second and holds 16328.",
-          "The slots for bee and cat move along one.",
+          "Link 28's slot goes second and holds 8776.",
+          "The slots for 33 and 47 move along one.",
         ]}
       />
     </Panel>

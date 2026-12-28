@@ -2,10 +2,11 @@ import { assertEquals } from "@std/assert";
 import {
   ALL_IDS,
   buildSteps,
-  comparisonFor,
   descents,
+  flarePoints,
   markFor,
   type Step,
+  verdictFor,
 } from "./findKeySteps.ts";
 
 function path(steps: Step[]) {
@@ -108,31 +109,18 @@ Deno.test("the compared slot is marked focal and the ones before it are passed",
   assertEquals(markFor(steps, onLeaf, 14, 0, 2).focal, false);
 });
 
-Deno.test("the comparison reads no then yes on an internal page", () => {
+Deno.test("a slot says yes when the search goes down it and no when it moves on", () => {
   const { steps } = ending(359776);
-  const says = steps.map((step) => comparisonFor(step, 359776));
 
-  assertEquals(says[1], { expression: "359776 < 359776?", verdict: "no" });
-  assertEquals(says[2], { expression: "359776 < 359785?", verdict: "yes" });
+  assertEquals(steps.slice(1, 3).map(verdictFor), ["no", "yes"]);
 });
 
-Deno.test("the comparison on the right_sibling cell says none bigger", () => {
-  const { steps } = ending(359793);
-  const right = steps.find((step) => step.outcome === "right")!;
-
-  assertEquals(comparisonFor(right, 359793)?.expression, "none bigger");
+Deno.test("a leaf key says yes on a match and no on an overshoot", () => {
+  assertEquals(verdictFor(ending(359776).last), "yes");
+  assertEquals(verdictFor(ending(359766).last), "no");
 });
 
-Deno.test("the comparison on a leaf says yes on a match and stop on an overshoot", () => {
-  const found = ending(359776).last;
-  const missing = ending(359766).last;
-
-  assertEquals(comparisonFor(found, 359776), {
-    expression: "359776 = 359776?",
-    verdict: "yes",
-  });
-  assertEquals(comparisonFor(missing, 359766), {
-    expression: "359766 < 359767",
-    verdict: "stop",
-  });
+Deno.test("the flare opens from the edges of its leaf to the full width", () => {
+  assertEquals(flarePoints(0, 2, 10), "0,0 45,0 100,100 0,100");
+  assertEquals(flarePoints(1, 2, 10), "55,0 100,0 100,100 0,100");
 });

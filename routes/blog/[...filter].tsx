@@ -1,5 +1,6 @@
 import { HttpError } from "fresh";
 import { define } from "@/utils/state.ts";
+import { SITE_ORIGIN } from "@/src/site.ts";
 import { BlogPage } from "./_shared.tsx";
 import { resolveBlog } from "./_resolve.ts";
 
@@ -29,6 +30,8 @@ export const handler = define.handlers({
         title: `${post.title} — Junaid Ahmed`,
         description: post.deck,
         ogType: "article",
+        ogImage: post.ogImage && `${SITE_ORIGIN}${post.ogImage}`,
+        ogImageAlt: post.ogImageAlt,
       };
     }
 

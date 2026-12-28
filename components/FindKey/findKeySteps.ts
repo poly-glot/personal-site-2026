@@ -40,11 +40,6 @@ export interface SlotMark {
   focal: boolean;
 }
 
-export interface Comparison {
-  expression: string;
-  verdict: string;
-}
-
 export interface Descent {
   page: number;
   slot: number | "right";
@@ -92,8 +87,6 @@ export const LEVELS: number[][] = [
   [5, 9, 13],
   [2, 3, 4, 6, 7, 8, 10, 11, 12],
 ];
-
-export const ROW_LABELS = ["Root", "Middle pages", "Leaves"];
 
 export const PRESETS: Preset[] = [359767, 359771, 359776, 359793].map((id) => ({
   id,
@@ -310,26 +303,13 @@ export function descents(steps: Step[], index: number): Descent[] {
   return found;
 }
 
-export function comparisonFor(step: Step, target: number): Comparison | null {
-  if (step.slot === null) return null;
-  if (step.slot === "right") {
-    return { expression: "none bigger", verdict: "" };
-  }
+export function verdictFor(step: Step) {
+  return step.outcome === "down" || step.outcome === "found" ? "yes" : "no";
+}
 
-  const page = TREE[step.page];
-  const key = page.slots[step.slot].key;
+export function flarePoints(leafIndex: number, leafCount: number, gap: number) {
+  const width = (100 - gap * (leafCount - 1)) / leafCount;
+  const left = leafIndex * (width + gap);
 
-  if (page.kind === "internal") {
-    const verdict = step.outcome === "down" ? "yes" : "no";
-
-    return { expression: `${target} < ${key}?`, verdict };
-  }
-
-  if (step.outcome === "missing") {
-    return { expression: `${target} < ${key}`, verdict: "stop" };
-  }
-
-  const verdict = step.outcome === "found" ? "yes" : "no";
-
-  return { expression: `${target} = ${key}?`, verdict };
+  return `${left},0 ${left + width},0 100,100 0,100`;
 }

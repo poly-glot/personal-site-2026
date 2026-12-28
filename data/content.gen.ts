@@ -132,7 +132,7 @@ export const POSTS: BlogPost[] = [
     "id": "monolith-or-microservices",
     "title": "What I ask before splitting an app into services",
     "deck":
-      "People have been arguing about monoliths and microservices for years and teams still come to me with the question. My usual response is to ask them about their team, and this post is about where that question actually comes from.",
+      "People have been arguing about monoliths and microservices for years and teams still come to me with the question. It's got a lot more to do with how many teams ship the app, and if they're stuck waiting on each other, than it has with the code so that's what I'll ask about.",
     "date": "2026-12-18",
     "year": 2026,
     "topics": [
@@ -178,6 +178,9 @@ export const POSTS: BlogPost[] = [
         "text": "The question I ask back",
       },
     ],
+    "ogImage": "/img/blog/monolith-or-microservices.png",
+    "ogImageAlt":
+      "A team lead asks whether to split the app into services, and I ask how many teams ship it and whether they're waiting on each other",
   },
   {
     "id": "openguessr-fair-play",
@@ -328,6 +331,29 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "twenty-five-years",
+    "title": "21 reflections after nearly 25 years in tech",
+    "deck":
+      "Owain Lewis wrote down 21 things he'd learnt from 15 years in tech. I've been at it for nearly 25, and I'd only change three of them.",
+    "date": "2025-05-06",
+    "year": 2025,
+    "topics": [
+      "Career",
+      "Engineering Culture",
+    ],
+    "readMin": 3,
+    "abstract": "DOTS",
+    "tone": "linear-gradient(135deg, #f8a41d22, #65656511)",
+    "teaser":
+      "Owain Lewis's 21 reflections on working in tech, with the three I'd put differently after nearly 25 years.",
+    "toc": [
+      {
+        "id": "what-i-changed",
+        "text": "The three I changed",
+      },
+    ],
+  },
+  {
     "id": "zig-bplus-tree",
     "title": "What writing a B+ tree in Zig taught me about pages",
     "deck":
@@ -343,7 +369,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #01010108)",
     "teaser":
-      "I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and ends up with half-empty leaves.",
+      "I wrote the B+ tree under my web directory in Zig. Here's the idea on its own first, and then how zigstore finds one link in three million, splits a full page and why the order the links go in decides how full the leaves are.",
     "toc": [
       {
         "id": "why-pages",
@@ -355,7 +381,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "b-tree-and-b-plus-tree",
-        "text": "A B-tree and a B+ tree",
+        "text": "B-tree vs B+ tree",
       },
       {
         "id": "what-a-b-plus-tree-is",

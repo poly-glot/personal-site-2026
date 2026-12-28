@@ -22,7 +22,7 @@ const topicFilter = (...topics: string[]): BlogFilter => ({
 
 Deno.test("getAllPosts is date-descending", () => {
   const posts = getAllPosts();
-  assertEquals(posts[posts.length - 1].id, "react-hook-budgets");
+  assertEquals(posts[posts.length - 1].id, "twenty-five-years");
 
   for (let i = 1; i < posts.length; i++) {
     const prev = new Date(posts[i - 1].date).getTime();

@@ -6,6 +6,7 @@ export interface PageMeta {
   canonical: string;
   ogType: string;
   ogImage?: string;
+  ogImageAlt?: string;
   robots?: string;
 }
 
@@ -45,6 +46,8 @@ export interface BlogPost {
   tone: string;
   teaser: string;
   toc: TocEntry[];
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
 export interface WorkProject {
