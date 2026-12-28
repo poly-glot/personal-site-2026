@@ -138,7 +138,7 @@ export const POSTS: BlogPost[] = [
     "topics": [
       "Architecture",
     ],
-    "readMin": 8,
+    "readMin": 10,
     "abstract": "GRID",
     "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
     "teaser":

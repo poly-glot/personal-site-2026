@@ -878,3 +878,19 @@ right locally.
   then change the register for the detector, then have the final text read cold
   again. `monolith-or-microservices.mdx` is the register to match: clear, full
   paragraphs, and it passes.
+
+## 2026-12-28: Junaid's own explaining style (his CQRS text)
+
+- **Pattern:** I took "human" to mean chatty. My version said "send a copy of
+  whatever's changed" where his named the mechanism: each service publishes
+  events, a reporting component consumes them.
+- **Rule:** Explain a technical idea in this order, one job per paragraph: the
+  problem, how it works with a named example for each part, the cost and its
+  cause, then the precise term. State claims at their real strength ("might",
+  "usually", "an example of").
+- **Rule:** When he uses a project as an example, say what is shared or split,
+  the real limit, and why it was built that way. "A busy day can slow the other
+  two down" says none of that.
+- **Grammarly:** his own CQRS text had one paragraph marked "very likely AI", so
+  the detector can't be the judge of clear technical writing. Report the score
+  and keep the clear version.
