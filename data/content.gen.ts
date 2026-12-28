@@ -129,6 +129,44 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "microservice-patterns",
+    "title": "Ten microservice patterns and the problem each one solves",
+    "deck":
+      "Names like saga and sidecar don't tell you what a pattern is for. I've gone through ten of them, starting with the problem each one solves, and said which ones I've used in my own projects.",
+    "date": "2024-12-12",
+    "year": 2024,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 8,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
+    "teaser":
+      "Ten microservice patterns explained with one example, starting with the problem each one solves and ending with where I've used it.",
+    "toc": [
+      {
+        "id": "data",
+        "text": "Splitting up the data",
+      },
+      {
+        "id": "requests",
+        "text": "Handling requests from the browser",
+      },
+      {
+        "id": "dependencies",
+        "text": "When something else fails or changes",
+      },
+      {
+        "id": "running",
+        "text": "Running a lot of services",
+      },
+      {
+        "id": "where-to-start",
+        "text": "Which ones to start with",
+      },
+    ],
+  },
+  {
     "id": "monolith-or-microservices",
     "title": "What I ask before splitting an app into services",
     "deck":

@@ -1,0 +1,110 @@
+---
+id: microservice-patterns
+title: Ten microservice patterns and the problem each one solves
+deck: Names like saga and sidecar don't tell you what a pattern is for. I've gone through ten of them, starting with the problem each one solves, and said which ones I've used in my own projects.
+teaser: Ten microservice patterns explained with one example, starting with the problem each one solves and ending with where I've used it.
+date: "2024-12-12"
+year: 2024
+topics:
+  - Architecture
+readMin: 8
+abstract: GRID
+tone: "linear-gradient(135deg, #2193b022, #f8a41d11)"
+---
+
+import AccountPage from "@/components/diagrams/AccountPage.tsx";
+import CircuitBreaker from "@/components/diagrams/CircuitBreaker.tsx";
+import ClickTotals from "@/components/diagrams/ClickTotals.tsx";
+import DirectoryPrograms from "@/components/diagrams/DirectoryPrograms.tsx";
+import OrderSaga from "@/components/diagrams/OrderSaga.tsx";
+import ShopGateway from "@/components/diagrams/ShopGateway.tsx";
+
+If you split an app up into services then you'll run into problems that you never had when it was one app. The orders code used to just call the stock code and now it has to go over the network to do it. They might still be sharing a database too, and that causes problems of its own. Other people have been through all this already and most of the fixes have a name, although you'd never guess what a saga or a sidecar does from what it's called.
+
+I've gone through ten of them here and I'll start each one with the problem, as they don't make much sense without it. I'm using an online shop as the example all the way through. It used to be one app and it's been split into three services, one for orders, one for payments and one for stock. I've used some of these in my own projects as well so I'll show you where, and I'll tell you when I haven't.
+
+## Splitting up the data {#data}
+
+### Database per service {#database-per-service}
+
+Let's say the shop's code has been split into three but all three services are still using the same database. The orders service can just read the stock tables whenever it wants to know what's left, so if the stock team renames one column then orders stops working. They wouldn't even know they'd done it. That's why you give each service its own database and don't let the others touch it. If orders wants to know how many are left it has to ask the stock service, and the stock team are then free to change their tables as long as they can still give the same answer.
+
+[DMOZSTYLE](/work/zig-directory/) is my web directory of 3 million links and it's set up like that. I wrote the database (it's called dmozdb) and the website is the only thing that talks to it. There's an MCP server as well, which is how AI assistants search the directory, and that has to go through the website like everybody else.
+
+<DirectoryPrograms />
+
+I didn't do it with [txtlocal](/work/txtlocal/), which is my app for sending business texts. It shares a single database table with two of my other apps. I'm the only one looking after them so a change isn't going to take anybody by surprise, but if one of them has a busy day it can slow the other two down.
+
+### Saga {#saga}
+
+Giving each service its own database does make it harder to save an order. When the shop was one app it could save the order and take the item out of stock in a single database transaction, so if one of them failed the other one didn't happen either. You can't normally do that across two databases. What you can do is take it one step at a time and have a way of undoing each step if a later one goes wrong, and that's what a saga is. So if the payments service has already charged the customer and it then turns out the item's sold out, the saga will refund them and cancel the order.
+
+<OrderSaga />
+
+I needed a small version of that in txtlocal. It's AWS that sends the texts, and I can't roll AWS back if something goes wrong. So if you're texting 10 people it'll take the money for all 10 out of your balance before it sends anything, and if AWS only accepts 9 of them you [get the money back](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436) for the other one.
+
+### CQRS {#cqrs}
+
+Reports are a pain as well once every service has its own database. Let's say somebody wants to see last year's sales. Some of that's in the orders database, some of it's in payments and the rest is in stock, and you don't want to be adding up a whole year of orders on the same database that people are trying to buy things from. So all three services send a copy of whatever's changed to a separate reporting database and the report only ever reads that one. It might be a few seconds behind, which nobody's going to mind on a report for last year. That's CQRS, and it stands for Command Query Responsibility Segregation. The main idea is that you keep reading and changing the data apart, and a separate database is one way of doing it.
+
+I've done something a bit like it in [Shorten](/work/shorten/), my link shortener. It shows you how many clicks each link gets in a day and I didn't want to write to the database on every single click, as that gets expensive if a link takes off. All of the traffic goes through CloudFront (Amazon's network for serving websites) and that keeps a log anyway, so I've got a job that reads the log every night and saves the totals. It does mean you have to wait until the next day to see today's clicks.
+
+<ClickTotals />
+
+### Event sourcing {#event-sourcing}
+
+Event sourcing usually gets brought up along with CQRS, although you can have this problem in a single app too. The stock service says there are 7 left and you go and look and there are only 5. All it ever saved was the 7 so there's no way of working out what went wrong. If you'd used event sourcing it would've saved each thing that happened, so 10 were delivered, 4 got sold and 1 came back, and it adds those up whenever it needs the total. You can go through them one at a time and see which one doesn't look right. It's a lot more to store though and the code you write next year still has to be able to read what you saved this year.
+
+I haven't built anything that way. txtlocal gets close as it adds a row to a ledger whenever your balance goes up or down, but it saves the balance as well. If it was event sourcing then the balance would always be worked out from the ledger.
+
+## Handling requests from the browser {#requests}
+
+### API gateway {#api-gateway}
+
+So far it's just been the services talking to each other, but people are going to be shopping in a browser and the browser has to get to those services too. If it calls each one directly then it needs three addresses, and all three services have to work out who's logged in. With an API gateway in front there's only the one address. It works out who you are and sends your request to whichever service it's for, although that service still has to check you're allowed to see what you asked for. Nobody can get to anything if the gateway goes down so I'd run more than one copy of it.
+
+<ShopGateway />
+
+[HookLab](/work/hooklab/) has a very simple version of this. It's my tool for testing webhooks and it sits behind Firebase Hosting, which [looks at the path](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68) of each request and either sends it on to my server or just returns a page. It doesn't do the login check so I still do that in the server.
+
+### Aggregator {#aggregator}
+
+When you open your account page in the shop it's got your orders on it and your payments too, and those come from two different services. The browser could ask for one and then the other but you'd be sat waiting if your connection's not great. With an aggregator the browser only asks once. The aggregator goes and gets your orders and your payments and sends it all back together. If payments doesn't answer I'd still show you the orders, as that's probably what you came for.
+
+<AccountPage />
+
+I did that on the [DMOZSTYLE home page](https://github.com/poly-glot/zig-directory/blob/main/web/routes/index.tsx), but it's all coming from dmozdb so it's only a small version. It gets the categories, some links and the total number of links, and you still get the page if the total doesn't come back.
+
+### Backend for frontend {#backend-for-frontend}
+
+Then the shop brings out a phone app. There's a lot less room on the screen so it doesn't show half of what the website does, but it's asking the same API and downloading all of it anyway. And the app team can't get anything taken out without checking with the website team first. With a backend for frontend they'd each have their own small server in front of the services, so the phone app's server only sends what the app's going to show and the app team can change it whenever they like.
+
+I've not had to do this as there's no phone app for any of the projects here.
+
+## When something else fails or changes {#dependencies}
+
+### Circuit breaker {#circuit-breaker}
+
+Let's say payments isn't down but it's got really slow, and every call takes 30 seconds before it fails. People carry on trying to check out, so you end up with hundreds of requests sat in the orders service waiting for payments and in the end that falls over too. I wouldn't let it wait 30 seconds for a start. You can also put a circuit breaker in front of payments and it'll count how many calls have failed. If five fail in a row then it stops calling payments and you get told straight away that you can't pay at the moment. It lets one call through after a minute, and if that works then everyone else can go through as well.
+
+<CircuitBreaker />
+
+I've not used one yet. If dmozdb got stuck then the DMOZSTYLE website would wait [10 seconds](https://github.com/poly-glot/zig-directory/blob/main/web/lib/dmoz-client.ts#L42) before showing you an error, and it'd do the same to the next person and the one after that. A circuit breaker would stop that after the first few.
+
+### Anti-corruption layer {#anti-corruption-layer}
+
+The shop depends on other companies' systems as well. It might be that the delivery company calls your customer a "consignee" and sends you a 47 when something's been delivered. If you let that into your own code you'll end up with 47s all over the place, and the day you switch to another delivery company you've got to go and find every one of them. What you want is one bit of code that deals with the delivery company and turns all of that into your own words, so the rest of the shop only knows about customers and deliveries. That's an anti-corruption layer, and it's the only thing you'd have to rewrite if you switched.
+
+txtlocal has [one file](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py) that deals with AWS when it's sending texts, and if AWS comes back with an error then that file turns it into one of mine. I've got another version of it for the public demo that doesn't send anything.
+
+## Running a lot of services {#running}
+
+### Sidecar {#sidecar}
+
+There are some jobs every service needs doing, like collecting the logs or encrypting the traffic between them. With three services you can probably just add it to each one. If you've got fifty and they're in four different languages then you're going to be writing the same thing over and over again. A sidecar is a small program that runs alongside each service and does those jobs for it, so you've only got to write it the once. You'd be running fifty of them though and they all take up some memory.
+
+I haven't needed one. DMOZSTYLE's only three programs and I can go and look at the logs myself.
+
+## Which ones to start with {#where-to-start}
+
+I'd sort the database out first. If two services are still sharing tables then you can't change one without checking the other, so you've not really split them up. After that I'd leave the rest of these alone until you've got the problem. I've used six of them and a few of those are only small versions, and they're spread over four projects, so there isn't one project that needed more than two.

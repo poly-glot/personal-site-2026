@@ -858,3 +858,23 @@ right locally.
 - **Rule:** Career writing in Junaid's name speaks as someone leading teams: the
   decision, who has to live with it, and what the team can do without him. Take
   the example from the Trajectory on the About page before a side project.
+
+## 2026-12-28: the point first, then the detector (microservice patterns post)
+
+- **Pattern:** The first version was reworded until Grammarly passed it and the
+  meaning went. Each pattern was buried in a story about ordering a kettle, the
+  sections followed the source article's order, and the post credited the
+  article Junaid had sent as reference. Junaid: "who talk about kettle? I have
+  no idea what are you saying", "some words mashed together with no focus on
+  what is the point", "it was for your reference, not for the audience".
+- **Rule:** A link Junaid sends as reference is for me. Never name or link it in
+  the copy unless he asks for it.
+- **Rule:** In an explainer, each section opens with the problem, then the fix,
+  then where he used it. Use the plainest standard example and keep its details
+  out unless the point needs them.
+- **Rule:** Choose the reading order from how one problem leads to the next, not
+  from the source. Group the sections so the contents list shows that order.
+- **Check before handing over:** get the meaning right with a cold reader first,
+  then change the register for the detector, then have the final text read cold
+  again. `monolith-or-microservices.mdx` is the register to match: clear, full
+  paragraphs, and it passes.
