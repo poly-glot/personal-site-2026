@@ -1,0 +1,21 @@
+.intro {
+  display: grid;
+  font-size: 1.125rem;
+  gap: var(--s-2);
+  line-height: 1.6;
+  max-width: 65ch;
+}
+
+.intro p {
+  margin: 0;
+}
+
+.default {
+  color: var(--fg);
+  padding: var(--s-5) 0 var(--s-4);
+}
+
+.invert {
+  color: var(--bg);
+  margin-bottom: var(--s-4);
+}
