@@ -12,12 +12,12 @@ const VARIANT_CLASS = {
 export default function BlogIntro({ variant = "listing" }: BlogIntroProps) {
   return (
     <p class={VARIANT_CLASS[variant]}>
-      This is my{" "}
-      <strong>little corner of the internet</strong>, where I talk about
-      writing, technology, and other topics that interest me. Sometimes, I write
-      about technical topics to understand them better. In other words, I’m just
-      trying to follow Confucius’ advice: “I hear and I forget. I see and I
-      remember. I do and I understand.”
+      This is my little corner of the internet, where I talk about writing,
+      technology, and other topics that interest me. Sometimes, I write about
+      technical topics to understand them better. In other words, I’m just
+      trying to follow Confucius’ advice: “<strong>
+        I hear and I forget. I see and I remember. I do and I understand.
+      </strong>”
     </p>
   );
 }
