@@ -1,21 +1,12 @@
-.intro {
-  display: grid;
-  font-size: 1.125rem;
-  gap: var(--s-2);
-  line-height: 1.6;
-  max-width: 65ch;
-}
-
-.intro p {
-  margin: 0;
-}
-
-.default {
+.listing {
   color: var(--fg);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 65ch;
   padding: var(--s-5) 0 var(--s-4);
 }
 
-.invert {
-  color: var(--bg);
-  margin-bottom: var(--s-4);
+.listing strong {
+  font-weight: inherit;
 }

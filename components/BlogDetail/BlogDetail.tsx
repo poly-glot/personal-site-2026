@@ -143,13 +143,7 @@ export default function BlogDetail(
             rule="bleed"
             tone="invert"
           />
-          <p class="port-foot-copy">
-            Liked this? I write when something <strong>actually changed</strong>
-            {" "}
-            — a new gate, a refactor that paid off, a hire who taught me
-            something.
-          </p>
-          <BlogIntro tone="invert" />
+          <BlogIntro variant="band" />
           <a
             class="port-foot-cta"
             href={`mailto:${CONTACT_EMAIL}?subject=Subscribe`}
