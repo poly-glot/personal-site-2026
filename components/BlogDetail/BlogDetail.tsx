@@ -1,26 +1,25 @@
 import type { BlogPost, TocEntry } from "@/src/types.ts";
-import type { ComponentType } from "preact";
+import { type ComponentChildren, toChildArray, type VNode } from "preact";
 import { CONTACT_EMAIL } from "@/src/nav.ts";
 import TagLinks from "@/components/TagLinks/TagLinks.tsx";
 import { topicHref } from "@/data/taxonomy.ts";
 import { Share } from "@/components/Icons/Icons.tsx";
+import Credit from "@/components/Credit/Credit.tsx";
 import { BandIntro } from "@/components/BlogIntro/BlogIntro.tsx";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import Toc from "@/components/Toc/Toc.tsx";
 import { proseComponents } from "@/components/Prose/proseComponents.tsx";
 import styles from "./BlogDetail.module.css";
 
+type PostBody = (
+  props: { components: Record<string, unknown> },
+) => VNode<{ children?: ComponentChildren }>;
+
 const bodyModules = import.meta.glob("../../content/blog/*.mdx", {
   eager: true,
-}) as Record<
-  string,
-  { default: ComponentType<{ components?: Record<string, unknown> }> }
->;
+}) as Record<string, { default: PostBody }>;
 
-const bodies: Record<
-  string,
-  ComponentType<{ components?: Record<string, unknown> }>
-> = {};
+const bodies: Record<string, PostBody> = {};
 for (const [path, mod] of Object.entries(bodyModules)) {
   const id = path.split("/").pop()!.replace(/\.mdx$/, "");
   bodies[id] = mod.default;
@@ -30,6 +29,20 @@ interface BlogDetailProps {
   post: BlogPost;
   toc: TocEntry[];
   neighbors: { prev: BlogPost | null; next: BlogPost | null };
+}
+
+function isCredit(node: ComponentChildren): boolean {
+  return (node as VNode | null)?.type === Credit;
+}
+
+function renderBody(id: string) {
+  const content = bodies[id]?.({ components: proseComponents });
+  const nodes = toChildArray(content?.props.children);
+
+  return {
+    credit: nodes.filter(isCredit),
+    prose: nodes.filter((node) => !isCredit(node)),
+  };
 }
 
 function formatDate(iso: string): string {
@@ -43,7 +56,7 @@ function formatDate(iso: string): string {
 export default function BlogDetail(
   { post, toc, neighbors }: BlogDetailProps,
 ) {
-  const Body = bodies[post.id];
+  const { credit, prose } = renderBody(post.id);
 
   return (
     <main id="main" class={`container ${styles.main}`}>
@@ -65,7 +78,7 @@ export default function BlogDetail(
 
       <div class={styles.layout}>
         <article class={styles.body}>
-          {Body ? <Body components={proseComponents} /> : null}
+          {prose}
           <p class={`${styles.endSig} mono bleed-divider-top`}>
             — Junaid · {formatDate(post.date)}
           </p>
@@ -100,6 +113,8 @@ export default function BlogDetail(
           </div>
         </aside>
       </div>
+
+      {credit}
 
       <nav class={`${styles.pn} bleed-panel`} aria-label="More essays">
         <div class={styles.pnSide}>

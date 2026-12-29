@@ -59,6 +59,20 @@ so fix this file.
   remember, such as the four requirements in the C2PA post. It is still one
   sentence, set in the display face at `--fs-xl`, and it counts as the section's
   highlight.
+- DO: **Open a post that has one main point with `<Lead>`**: the point first,
+  set in the display face with `<Highlight>` on its key words, then the opening
+  paragraph.
+- DO: **Use `<Rules>` with one `<Rule sticks misunderstood>` per item for a
+  numbered set that the post debates**: a Markdown `##` for the name, then the
+  rule. Solid means it holds and dotted means it is misread, so the numerals
+  turn from dots to ink as the list goes on. Those numerals are the one
+  exception to plain index numbers. The ink fills each numeral down to its
+  resting point as it scrolls into view, with a CSS scroll timeline; browsers
+  without one, and readers who ask for reduced motion, see the resting state.
+- DO: **End a post that records someone else's work with `<Credit lead name>`**,
+  with the sentence that links to the original inside it. It shares its type
+  with the blog introduction, and `BlogDetail` lifts it out of the article so it
+  runs full width below the sidebar.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
   mono at weight 500 with no mark. The mark is for links, emphasis and hover, so
   it keeps meaning "this is interactive or important".

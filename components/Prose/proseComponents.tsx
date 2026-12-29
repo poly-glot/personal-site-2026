@@ -2,8 +2,10 @@ import { type ComponentChildren, h } from "preact";
 import Callout from "@/components/Callout/Callout.tsx";
 import { CodeWalk, Step } from "@/components/CodeWalk/CodeWalk.tsx";
 import Checklist from "@/components/Checklist/Checklist.tsx";
+import Credit from "@/components/Credit/Credit.tsx";
 import { Highlight, LargeWords } from "@/components/Highlight/Highlight.tsx";
 import { External } from "@/components/Icons/Icons.tsx";
+import { Lead, Rule, Rules } from "@/components/Rules/Rules.tsx";
 import Summary from "@/components/Summary/Summary.tsx";
 import styles from "./proseComponents.module.css";
 
@@ -62,8 +64,12 @@ export const proseComponents = {
   CodeWalk,
   Step,
   Checklist,
+  Credit,
   Highlight,
   LargeWords,
+  Lead,
+  Rule,
+  Rules,
   Summary,
   Wide: (p: { bleed?: boolean; children?: ComponentChildren }) => (
     <div class={`${styles.wide} ${p.bleed ? styles.bleed : ""}`} data-wide>
