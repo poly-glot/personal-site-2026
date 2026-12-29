@@ -5,6 +5,7 @@ import TagLinks from "@/components/TagLinks/TagLinks.tsx";
 import { topicHref } from "@/data/taxonomy.ts";
 import { Share } from "@/components/Icons/Icons.tsx";
 import Credit from "@/components/Credit/Credit.tsx";
+import { Lead } from "@/components/Rules/Rules.tsx";
 import { BandIntro } from "@/components/BlogIntro/BlogIntro.tsx";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import Toc from "@/components/Toc/Toc.tsx";
@@ -35,12 +36,19 @@ function isCredit(node: ComponentChildren): boolean {
   return (node as VNode | null)?.type === Credit;
 }
 
+function isHeadline(node: ComponentChildren): boolean {
+  const lead = node as VNode<{ headline?: boolean }> | null;
+
+  return lead?.type === Lead && lead.props.headline === true;
+}
+
 function renderBody(id: string) {
   const content = bodies[id]?.({ components: proseComponents });
   const nodes = toChildArray(content?.props.children);
 
   return {
     credit: nodes.filter(isCredit),
+    hasHeadline: isHeadline(nodes[0]),
     prose: nodes.filter((node) => !isCredit(node)),
   };
 }
@@ -56,7 +64,7 @@ function formatDate(iso: string): string {
 export default function BlogDetail(
   { post, toc, neighbors }: BlogDetailProps,
 ) {
-  const { credit, prose } = renderBody(post.id);
+  const { credit, hasHeadline, prose } = renderBody(post.id);
 
   return (
     <main id="main" class={`container ${styles.main}`}>
@@ -71,8 +79,8 @@ export default function BlogDetail(
       </div>
 
       <header class={`${styles.head} bleed-divider`}>
-        <h1 class={styles.title}>{post.title}</h1>
-        <p class={styles.deck}>{post.deck}</p>
+        <h1 class={hasHeadline ? "sr-only" : styles.title}>{post.title}</h1>
+        {!hasHeadline && <p class={styles.deck}>{post.deck}</p>}
         <TagLinks label="Topics" tags={post.topics} hrefFor={topicHref} />
       </header>
 

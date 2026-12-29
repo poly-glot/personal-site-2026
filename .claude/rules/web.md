@@ -69,6 +69,15 @@ so fix this file.
   exception to plain index numbers. The ink fills each numeral down to its
   resting point as it scrolls into view, with a CSS scroll timeline; browsers
   without one, and readers who ask for reduced motion, see the resting state.
+  Leave out both props and a `<Rule>` is one compact row with a dotted numeral;
+  `mine` marks the rows that are Junaid's with a solid numeral and a "Mine"
+  label. When the commentary needs Markdown, put `<Take label>` or
+  `<Take dotted label>` inside the rule, and set `number="17"` to keep an item's
+  number from an earlier list. A section heading in the same display size goes
+  in its own `<Lead>`. `twenty-five-years.mdx` uses all of these.
+  `<Lead headline>` makes the lead the page's visible headline: `BlogDetail`
+  keeps the title as a screen-reader `h1` and leaves the deck out, for a post
+  whose title and deck would say the same thing as its lead.
 - DO: **End a post that records someone else's work with `<Credit lead name>`**,
   with the sentence that links to the original inside it. It shares its type
   with the blog introduction, and `BlogDetail` lifts it out of the article so it

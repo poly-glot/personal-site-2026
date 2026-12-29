@@ -5,7 +5,7 @@ import Checklist from "@/components/Checklist/Checklist.tsx";
 import Credit from "@/components/Credit/Credit.tsx";
 import { Highlight, LargeWords } from "@/components/Highlight/Highlight.tsx";
 import { External } from "@/components/Icons/Icons.tsx";
-import { Lead, Rule, Rules } from "@/components/Rules/Rules.tsx";
+import { Lead, Rule, Rules, Take } from "@/components/Rules/Rules.tsx";
 import Summary from "@/components/Summary/Summary.tsx";
 import styles from "./proseComponents.module.css";
 
@@ -71,6 +71,7 @@ export const proseComponents = {
   Rule,
   Rules,
   Summary,
+  Take,
   Wide: (p: { bleed?: boolean; children?: ComponentChildren }) => (
     <div class={`${styles.wide} ${p.bleed ? styles.bleed : ""}`} data-wide>
       {p.children}
