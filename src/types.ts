@@ -116,7 +116,7 @@ export interface WorkVocab {
   years: number[];
 }
 
-export type Tone = "focal" | "ghost";
+export type Tone = "focal" | "ghost" | "next";
 
 export type SketchLayout = "banner" | "form" | "grid" | "hero" | "list";
 

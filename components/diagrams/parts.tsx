@@ -66,6 +66,7 @@ const ScaleContext = createContext<Scale>({ ...SHEET, arrow: "", dot: "" });
 const TONES: Record<Tone, string> = {
   focal: styles.focal,
   ghost: styles.ghost,
+  next: styles.next,
 };
 
 const KINDS: Record<LabelKind, string> = {
@@ -410,8 +411,32 @@ export function Guide({ d }: { d: string }) {
   return <path class={styles.guide} d={d} />;
 }
 
-export function Dot({ r = 5, x, y }: { r?: number; x: number; y: number }) {
-  return <circle class={styles.head} cx={x} cy={y} r={r} />;
+export function Rule({ d }: { d: string }) {
+  return <path class={styles.rule} d={d} />;
+}
+
+export function Band(
+  { h, w, x, y }: { h: number; w: number; x: number; y: number },
+) {
+  return <rect class={styles.band} height={h} width={w} x={x} y={y} />;
+}
+
+export function Dot(
+  { r = 5, tone, x, y }: {
+    r?: number;
+    tone?: "focal";
+    x: number;
+    y: number;
+  },
+) {
+  return (
+    <circle
+      class={tone ? styles.cell : styles.head}
+      cx={x}
+      cy={y}
+      r={r}
+    />
+  );
 }
 
 export function Boundary(
@@ -581,4 +606,135 @@ export function Person(
 
 export function personHeight(): number {
   return HEAD_R * 2 + S1 + S4 + S2;
+}
+
+type Ground = "far" | "near" | "sky" | "sun";
+type Layer = Ground | "person";
+
+const DOT_STEP = S1 / 2;
+const PERSON_AT = 0.4;
+const PERSON_GAP = 0.05;
+
+const DOTS: Record<Layer, string> = {
+  far: styles.farDots,
+  near: styles.nearDots,
+  person: styles.personDots,
+  sky: styles.skyDots,
+  sun: styles.sunDots,
+};
+
+function farRidge(across: number): number {
+  return 0.62 - 0.2 * Math.sin(Math.PI * across * 1.25);
+}
+
+function nearRidge(across: number): number {
+  return 0.86 - 0.24 * Math.cos(Math.PI * across * 1.1);
+}
+
+function groundAt(across: number, down: number, aspect: number): Ground {
+  if (down > nearRidge(across)) return "near";
+  if (down > farRidge(across)) return "far";
+
+  const fromSun = Math.hypot((across - 0.72) * aspect, down - 0.24);
+
+  return fromSun < 0.15 ? "sun" : "sky";
+}
+
+function isPerson(offset: number, down: number, reach: number): boolean {
+  const halfWidth = 0.24 + reach;
+  const inHead = Math.hypot(offset, down - 0.36) < 0.125 + reach;
+  const inShoulders =
+    Math.hypot(offset / halfWidth, (down - 0.74) / (0.2 + reach)) < 1;
+  const inBody = down > 0.74 && Math.abs(offset) < halfWidth;
+
+  return inHead || inShoulders || inBody;
+}
+
+function dotCount(length: number): number {
+  return Math.floor((length - S1) / DOT_STEP) + 1;
+}
+
+function firstDot(start: number, length: number): number {
+  return Math.round(start + (length - (dotCount(length) - 1) * DOT_STEP) / 2);
+}
+
+function pictureLayers(
+  { h, person, span, w, x, y }: {
+    h: number;
+    person: boolean;
+    span: number;
+    w: number;
+    x: number;
+    y: number;
+  },
+): Map<Layer, string> {
+  const columns = dotCount(w);
+  const rows = dotCount(h);
+  const left = firstDot(x, w);
+  const top = firstDot(y, h);
+  const personColumn = Math.round((PERSON_AT * span) / DOT_STEP);
+  const aspect = span / h;
+  const paths = new Map<Layer, string>();
+
+  const layerAt = (column: number, row: number): Layer | null => {
+    const down = (row + 0.5) / rows;
+    const offset = ((column - personColumn) * DOT_STEP) / h;
+
+    if (person && isPerson(offset, down, 0)) return "person";
+    if (person && isPerson(offset, down, PERSON_GAP)) return null;
+
+    return groundAt((column * DOT_STEP) / span, down, aspect);
+  };
+
+  const addRun = (layer: Layer, from: number, to: number, row: number) => {
+    const start = left + from * DOT_STEP;
+    const end = left + to * DOT_STEP + 0.1;
+    const run = `M${start} ${top + row * DOT_STEP}H${end}`;
+
+    paths.set(layer, (paths.get(layer) ?? "") + run);
+  };
+
+  for (let row = 0; row < rows; row++) {
+    let from = 0;
+    let layer = layerAt(0, row);
+
+    for (let column = 1; column <= columns; column++) {
+      const next = column < columns ? layerAt(column, row) : null;
+      if (column < columns && next === layer) continue;
+      if (layer) addRun(layer, from, column - 1, row);
+
+      from = column;
+      layer = next;
+    }
+  }
+
+  return paths;
+}
+
+export function Picture(
+  { h, person = false, span, tone, w, x, y }: {
+    h: number;
+    person?: boolean;
+    span?: number;
+    tone?: "ghost";
+    w: number;
+    x: number;
+    y: number;
+  },
+) {
+  const layers = pictureLayers({ h, person, span: span ?? w, w, x, y });
+
+  return (
+    <g class={styles.picture}>
+      <rect class={frame(tone)} height={h} width={w} x={x} y={y} />
+      {[...layers].map(([layer, d]) => (
+        <path
+          class={`${styles.dots} ${DOTS[layer]}`}
+          d={d}
+          key={layer}
+          stroke-dasharray={`0 ${DOT_STEP}`}
+        />
+      ))}
+    </g>
+  );
 }

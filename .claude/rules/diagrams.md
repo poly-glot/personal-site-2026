@@ -88,8 +88,23 @@ boxes are measured in the same units as the text inside them.
 - DO: **Use `Boundary`**, a dashed blue line with a caption at its foot, for a
   rule that data has to cross, and **`Measure`** for the quantity a chart is
   about.
+- DO: **Use `tone="next"`**, a dashed blue outline with the blue tint, for the
+  one missing thing to add first. `DemoGaps.tsx` uses it for the timestamp.
+- DO: **Use `Band`**, ink at 5%, for a period that several rows are checked
+  against, such as the certificate's year in `ValidatorDate.tsx`. One to a
+  panel.
 - NEVER: **Use amber, or any other hue, inside a diagram, or colour text with
   the diagram blue.**
+
+## Pictures
+
+- DO: **Use `Picture` when the subject is an image**, and draw what happens to
+  it: `person` adds a figure in the diagram blue, `span` cuts one part out of a
+  wider picture, and `tone="ghost"` dashes the frame.
+- DO: **Leave its dots alone.** They sit every 4 units and take their greys from
+  `--muted`. Dark mode swaps the sizes, so the moon is bright and the hills are
+  dark and it never reads as a negative.
+- NEVER: **Use it as decoration, or run text over the dots.**
 
 ## Clutter
 

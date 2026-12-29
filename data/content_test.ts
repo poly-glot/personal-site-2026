@@ -22,7 +22,7 @@ const topicFilter = (...topics: string[]): BlogFilter => ({
 
 Deno.test("getAllPosts is date-descending", () => {
   const posts = getAllPosts();
-  assertEquals(posts[0].id, "fizzbuzz-tests");
+  assertEquals(posts[0].id, "c2pa-ai-act");
 
   for (let i = 1; i < posts.length; i++) {
     const prev = new Date(posts[i - 1].date).getTime();

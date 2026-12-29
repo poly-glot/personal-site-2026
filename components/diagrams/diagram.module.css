@@ -151,6 +151,13 @@
   stroke-dasharray: 5 5;
 }
 
+.next {
+  fill: var(--d-focal);
+  stroke: var(--diagram);
+  stroke-dasharray: 5 5;
+  stroke-width: var(--d-boundary);
+}
+
 .wire {
   fill: none;
   stroke: var(--fg);
@@ -229,4 +236,64 @@
 .personGhost {
   stroke: var(--muted);
   stroke-dasharray: 5 5;
+}
+
+.rule {
+  fill: none;
+  stroke: var(--rule-2);
+}
+
+.band {
+  fill: var(--fg);
+  fill-opacity: 0.05;
+}
+
+.picture {
+  --d-far: 2px;
+  --d-near: 3.2px;
+  --d-sky: 1px;
+  --d-sun: 0;
+}
+
+:global([data-theme="dark"]) .picture {
+  --d-far: 1.4px;
+  --d-near: 0.8px;
+  --d-sky: 2px;
+  --d-sun: 3.4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme])) .picture {
+    --d-far: 1.4px;
+    --d-near: 0.8px;
+    --d-sky: 2px;
+    --d-sun: 3.4px;
+  }
+}
+
+.dots {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 62%, var(--bg));
+  stroke-linecap: round;
+}
+
+.farDots {
+  stroke-width: var(--d-far);
+}
+
+.nearDots {
+  stroke-width: var(--d-near);
+}
+
+.skyDots {
+  stroke-width: var(--d-sky);
+}
+
+.sunDots {
+  stroke-width: var(--d-sun);
+}
+
+.personDots {
+  stroke: var(--diagram);
+  stroke-width: 3.2px;
 }
