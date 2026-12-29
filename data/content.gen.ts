@@ -487,6 +487,65 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "work-politics-rules",
+    "title": "10 Rules of Work Politics I Learned Too Late",
+    "deck":
+      "Politics at work can't be avoided, so it's worth understanding. Justin Bateh's ten rules, with what sticks with me and how each one is commonly misread.",
+    "date": "2025-07-25",
+    "year": 2025,
+    "topics": [
+      "Bookmark",
+      "Career",
+    ],
+    "readMin": 5,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #65656522, #f8a41d11)",
+    "teaser":
+      "Justin Bateh's ten rules about politics at work, with what sticks with me and how each one is commonly misread.",
+    "toc": [
+      {
+        "id": "how-youre-seen",
+        "text": "How you're seen",
+      },
+      {
+        "id": "before-the-meeting",
+        "text": "Before the meeting",
+      },
+      {
+        "id": "loyalty",
+        "text": "Loyalty",
+      },
+      {
+        "id": "hierarchy",
+        "text": "Hierarchy",
+      },
+      {
+        "id": "staying-out",
+        "text": "Staying out",
+      },
+      {
+        "id": "allies",
+        "text": "Allies",
+      },
+      {
+        "id": "information",
+        "text": "Information",
+      },
+      {
+        "id": "reputation",
+        "text": "Reputation",
+      },
+      {
+        "id": "other-people",
+        "text": "Other people",
+      },
+      {
+        "id": "politics-itself",
+        "text": "Politics itself",
+      },
+    ],
+  },
+  {
     "id": "zig-bplus-tree",
     "title": "What writing a B+ tree in Zig taught me about pages",
     "deck":

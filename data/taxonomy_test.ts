@@ -24,8 +24,8 @@ Deno.test("page sizes match the spec", () => {
   assertEquals(WORK_PAGE_SIZE, 9);
 });
 
-Deno.test("blog topics are the 9 fixed terms with kebab slugs", () => {
-  assertEquals(BLOG_TOPICS.length, 9);
+Deno.test("blog topics are the 10 fixed terms with kebab slugs", () => {
+  assertEquals(BLOG_TOPICS.length, 10);
   assertEquals(BLOG_TOPICS.map((t) => t.slug), [
     "architecture",
     "engineering-culture",
@@ -36,6 +36,7 @@ Deno.test("blog topics are the 9 fixed terms with kebab slugs", () => {
     "devex",
     "process",
     "checklist",
+    "bookmark",
   ]);
   for (const term of BLOG_TOPICS) {
     assertEquals(term.slug, slugify(term.label));

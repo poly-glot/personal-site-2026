@@ -47,6 +47,7 @@ export const BLOG_TOPICS: readonly Term[] = [
   term("DevEx"),
   term("Process"),
   term("Checklist"),
+  term("Bookmark"),
 ];
 
 export const BLOG_READS: readonly Term[] = [

@@ -47,7 +47,7 @@
 }
 
 .word {
-  font-size: 18.8cqi;
+  font-size: var(--word-size, 18.8cqi);
   grid-column: 1 / -1;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -173,7 +173,7 @@
   }
 
   .word {
-    font-size: 32.4cqi;
+    font-size: var(--word-size, 32.4cqi);
     line-height: 0.8;
     margin-left: -0.018em;
     white-space: normal;

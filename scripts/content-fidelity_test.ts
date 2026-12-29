@@ -17,6 +17,7 @@ const EXPECTED_IDS = [
   "platform-team-outcomes",
   "react-hook-budgets",
   "twenty-five-years",
+  "work-politics-rules",
   "zig-bplus-tree",
 ];
 
@@ -26,8 +27,8 @@ async function sourceHeadingIds(id: string): Promise<string[]> {
   return extractHeadings(body).map((h) => h.id);
 }
 
-Deno.test("all 12 posts are generated", () => {
-  assertEquals(POSTS.length, 12);
+Deno.test("all 13 posts are generated", () => {
+  assertEquals(POSTS.length, 13);
   assertEquals(POSTS.map((p) => p.id).sort(), EXPECTED_IDS);
 });
 

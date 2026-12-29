@@ -1,0 +1,45 @@
+.credit {
+  --bleed-panel-bg: var(--accent-tint);
+  --rule: color-mix(in oklab, var(--fg) 22%, transparent);
+  --word-size: 15.5cqi;
+  container-type: inline-size;
+  display: grid;
+  font-family: var(--ff-display);
+  padding: var(--s-5) 0;
+  row-gap: var(--s-5);
+}
+
+.statement {
+  display: grid;
+  margin: 0;
+}
+
+.statement > .name {
+  margin-left: 0;
+}
+
+.source {
+  font-size: var(--fs-xl);
+  line-height: 1.35;
+  padding-top: var(--s-5);
+}
+
+.source p {
+  margin: 0;
+}
+
+.source a {
+  display: inline-block;
+  text-decoration: var(--mark-display);
+  text-underline-offset: var(--mark-display-offset);
+}
+
+@media (max-width: 767px) {
+  .credit {
+    --word-size: 27cqi;
+  }
+
+  .source {
+    font-size: 1.625rem;
+  }
+}
