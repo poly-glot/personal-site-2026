@@ -133,8 +133,8 @@ export const POSTS: BlogPost[] = [
     "title": "Ten microservice patterns and the problem each one solves",
     "deck":
       "Names like saga and sidecar don't tell you what a pattern is for. I've gone through ten of them, starting with the problem each one solves, and said which ones I've used in my own projects.",
-    "date": "2024-12-12",
-    "year": 2024,
+    "date": "2026-12-28",
+    "year": 2026,
     "topics": [
       "Architecture",
     ],
