@@ -1,0 +1,185 @@
+.layout {
+  --link: var(--s-5);
+  --page: 9.35cqi;
+  column-gap: 4.83cqi;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--page);
+  row-gap: var(--link);
+}
+
+.layout ::before,
+.layout ::after {
+  box-sizing: border-box;
+}
+
+.sign {
+  grid-column: 1 / -1;
+  height: 26rem;
+  position: relative;
+}
+
+.glyph {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.tile {
+  fill: var(--fg);
+}
+
+.detail {
+  fill: var(--bg);
+}
+
+.ties {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.missing {
+  align-items: center;
+  border: 2px dashed var(--fg);
+  bottom: 0;
+  color: var(--fg-2);
+  display: flex;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  height: 11.77%;
+  justify-content: center;
+  letter-spacing: 0.14em;
+  position: absolute;
+  right: 0;
+  text-transform: uppercase;
+  transition: background 0.22s ease, color 0.22s ease;
+  width: var(--page);
+}
+
+.title {
+  color: var(--fg);
+  font-family: var(--ff-display);
+  font-size: 9.1cqi;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin: 0 0 0 -0.03em;
+}
+
+.lede {
+  color: var(--fg-2);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+  margin: var(--s-2) 0 0;
+  text-wrap: pretty;
+}
+
+.home {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  padding: var(--s-2);
+  position: relative;
+}
+
+.home::before {
+  background: var(--accent);
+  bottom: calc(100% + var(--s-1));
+  content: "";
+  height: calc(var(--link) - var(--s-1));
+  left: calc(50% - 1.5px);
+  position: absolute;
+  width: 3px;
+}
+
+.home::after {
+  border: solid var(--accent);
+  border-width: 0 3px 3px 0;
+  bottom: calc(100% + var(--s-1) + 3px);
+  content: "";
+  height: 13px;
+  left: calc(50% - 6.5px);
+  position: absolute;
+  transform: rotate(45deg);
+  width: 13px;
+}
+
+@media (min-width: 900px) {
+  .layout:has(.home:is(:hover, :focus-visible)) .missing {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1279px) {
+  .home {
+    font-size: var(--fs-body);
+  }
+}
+
+@media (max-width: 899px) {
+  .layout {
+    --link: var(--s-4);
+    column-gap: var(--s-3);
+  }
+
+  .layout::before {
+    background: var(--accent);
+    content: "";
+    grid-area: 2 / 2;
+    justify-self: center;
+    margin: calc(-1 * var(--link)) 0 calc(var(--s-1) - var(--link));
+    width: 3px;
+  }
+
+  .sign {
+    grid-row: 1;
+    height: max(13.5rem, 34cqi);
+  }
+
+  .missing {
+    border: 0;
+    letter-spacing: 0.08em;
+    right: calc(var(--page) + var(--s-1));
+    width: auto;
+  }
+
+  .missing::after {
+    border: 2px dashed var(--fg);
+    content: "";
+    inset: 0 auto 0 calc(100% + var(--s-1));
+    position: absolute;
+    width: var(--page);
+  }
+
+  .words {
+    grid-area: 2 / 1;
+  }
+
+  .title {
+    font-size: 17cqi;
+  }
+
+  .home {
+    grid-area: 3 / 1 / auto / -1;
+    padding: var(--s-3);
+  }
+
+  .home::before {
+    content: none;
+  }
+
+  .home::after {
+    left: calc(100% - var(--page) / 2 - 6.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missing {
+    transition: none;
+  }
+}

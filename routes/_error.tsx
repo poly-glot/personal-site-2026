@@ -2,12 +2,28 @@ import { HttpError, type PageProps } from "fresh";
 import type { State } from "@/utils/state.ts";
 import Header from "@/components/Header/Header.tsx";
 import Footer from "@/components/Footer/Footer.tsx";
+import NotFound from "@/components/NotFound/NotFound.tsx";
 import SectionEyebrow from "@/components/SectionEyebrow/SectionEyebrow.tsx";
 import styles from "./_error.module.css";
 
 export default function ErrorPage({ error }: PageProps<unknown, State>) {
   const status = error instanceof HttpError ? error.status : 500;
-  const message = status === 404 ? "Page not found." : "Something went wrong.";
+
+  if (status === 404) {
+    return (
+      <>
+        <Header active="" />
+        <main
+          id="main"
+          class={`${styles.main} ${styles.notFound}`}
+          data-error-page
+        >
+          <NotFound />
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   return (
     <>
@@ -21,7 +37,7 @@ export default function ErrorPage({ error }: PageProps<unknown, State>) {
           class={styles.eyebrow}
         />
         <h1 class={styles.title}>
-          {message}
+          Something went wrong.
         </h1>
         <p class={styles.lede}>
           The page you were after isn't here. The rest of the site is one link
