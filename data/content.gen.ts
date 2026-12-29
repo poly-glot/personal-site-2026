@@ -42,6 +42,54 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "c2pa-ai-act",
+    "title":
+      "What the EU AI Act says about marking AI content, and how I did it with C2PA",
+    "deck":
+      "The EU AI Act now requires AI-generated content to carry a mark that software can read. I built a demonstration that signs AI images with C2PA, and this is what the law asks for, what a signature covers, and why it stops working after a year without a timestamp.",
+    "date": "2026-12-29",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Process",
+    ],
+    "readMin": 11,
+    "abstract": "SIGN",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "What Article 50 of the EU AI Act asks for, how I sign AI images with C2PA, and why the signature needs a timestamp.",
+    "toc": [
+      {
+        "id": "article-50",
+        "text": "What Article 50 asks for, and of whom",
+      },
+      {
+        "id": "two-marks",
+        "text": "What the law leaves to you",
+      },
+      {
+        "id": "manifest",
+        "text": "What a C2PA manifest says, and what it proves",
+      },
+      {
+        "id": "signing",
+        "text": "How c2pa-demo signs a file",
+      },
+      {
+        "id": "certificate",
+        "text": "The signing certificate expires after a year",
+      },
+      {
+        "id": "timestamp",
+        "text": "A timestamp keeps the signature valid after that",
+      },
+      {
+        "id": "before-you-build",
+        "text": "What I'd settle before building this for a product",
+      },
+    ],
+  },
+  {
     "id": "fizzbuzz-tests",
     "title": "What FizzBuzz taught me about testing before I refactor",
     "deck":

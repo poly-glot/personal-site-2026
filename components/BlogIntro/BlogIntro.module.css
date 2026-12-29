@@ -1,7 +1,6 @@
 .intro {
   --rule: color-mix(in oklab, var(--fg) 22%, transparent);
-  --tint: 24%;
-  background: color-mix(in oklab, var(--accent) var(--tint), var(--bg));
+  background: var(--accent-tint);
   column-gap: var(--s-5);
   container-type: inline-size;
   display: grid;
@@ -10,16 +9,6 @@
   margin-left: calc(-1 * var(--bleed-left));
   margin-right: calc(-1 * var(--bleed-right));
   padding: var(--s-4) var(--bleed-right) 0 var(--bleed-left);
-}
-
-[data-theme="dark"] .intro {
-  --tint: 16%;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .intro {
-    --tint: 16%;
-  }
 }
 
 .intro::before {

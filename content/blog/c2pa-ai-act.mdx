@@ -1,0 +1,141 @@
+---
+id: c2pa-ai-act
+title: What the EU AI Act says about marking AI content, and how I did it with C2PA
+deck: The EU AI Act now requires AI-generated content to carry a mark that software can read. I built a demonstration that signs AI images with C2PA, and this is what the law asks for, what a signature covers, and why it stops working after a year without a timestamp.
+teaser: What Article 50 of the EU AI Act asks for, how I sign AI images with C2PA, and why the signature needs a timestamp.
+date: "2026-12-29"
+year: 2026
+topics:
+  - Architecture
+  - Process
+readMin: 11
+abstract: SIGN
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+import ArticleFiftyDuties from "@/components/diagrams/ArticleFiftyDuties.tsx";
+import DemoGaps from "@/components/diagrams/DemoGaps.tsx";
+import ManifestChain from "@/components/diagrams/ManifestChain.tsx";
+import MarkLayers from "@/components/diagrams/MarkLayers.tsx";
+import MarkScope from "@/components/diagrams/MarkScope.tsx";
+import SigningFlow from "@/components/diagrams/SigningFlow.tsx";
+import TimestampRequest from "@/components/diagrams/TimestampRequest.tsx";
+import ValidatorDate from "@/components/diagrams/ValidatorDate.tsx";
+
+Since 2 August 2026, Article 50 of the EU AI Act has required anyone who offers a generative AI system in the EU to mark its output as artificially generated, in a way that software can read and detect. The Act doesn't name a technology. A common answer is C2PA, the open standard behind Content Credentials, which attaches a signed record to a file that says how it was made. I built [c2pa-demo](https://c2pa-demo.junaid.guru/), a demonstration site that generates and edits images with AI and signs the results, to find out what that takes. In this post I'll set out what the law asks and of whom, then show what a manifest holds and how I sign one. After that I'll cover the two things that decide whether the mark still works a year later: the signing certificate and the timestamp.
+
+## What Article 50 asks for, and of whom {#article-50}
+
+[Article 50](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_50) gives different duties to the company that offers an AI system and the company that uses one. In the [Act's definitions](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_3), the first is the provider. It puts the system on the EU market under its own name, whether customers pay for it or not. The second is the deployer, which uses the system in the course of its work.
+
+The provider has to mark what the system generates, so that software can detect it. The deployer has to tell people, with a label they can see, when an image, a video or a piece of audio is a deep fake. The deployer also has to label AI-generated text that informs the public on matters of public interest, unless a person has reviewed it and somebody takes editorial responsibility for it.
+
+<ArticleFiftyDuties />
+
+You can be the provider even if the model belongs to somebody else. If you launch an image generator under your own name, the duty to mark its images is yours. You can rely on a mark that the model's supplier adds, but the [Commission's guidelines](https://eur-lex.europa.eu/eli/C/2026/6005/oj) say it's still up to you to show that the result complies. If your marketing team then uses that generator to make a deep fake, you're the deployer as well. A company outside the EU can also be covered, if the output of its system is used there.
+
+Some output is outside the marking duty. The guidelines leave out source code, short strings such as image captions and button labels, and anything that only passes between machines. Standard editing is exempt too, so correcting the grammar in a document or cropping a photo slightly doesn't call for a mark. <Highlight>Adding or removing a person does, if it changes what the photo means.</Highlight>
+
+<MarkScope />
+
+The dates have now passed for everyone. A system that was already on the market before 2 August 2026 had [until 2 December](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_111) to start marking its output, and nothing that was generated before 2 August has to be marked after the fact. The [maximum fine](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02024R1689-20260727#art_99) is €15 million or 3% of worldwide annual turnover, whichever is higher. For small and medium-sized companies it's whichever is lower.
+
+## What the law leaves to you {#two-marks}
+
+The Act says what a mark has to achieve, and leaves you to choose the technique.
+
+<LargeWords
+  lead="The mark has to be"
+  tail="as far as that's technically feasible."
+  words={["effective,", "interoperable,", "robust and", "reliable,"]}
+/>
+
+People also need a way to check for it, because the guidelines say that a mark nobody can detect isn't enough.
+
+The most detailed guidance is the [Code of Practice](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content) that the Commission published in June 2026. In July the Commission [concluded that following it](https://digital-strategy.ec.europa.eu/en/library/commission-opinion-assessment-code-practice-transparency-ai-generated-content) is an adequate way to meet these duties. Joining the Code is voluntary, but a company that doesn't join has to show that its own approach is good enough. The Code says that no single technique meets all four requirements today. For images, audio and video it therefore asks for two marks: metadata that is digitally signed and timestamped, and a watermark that people can't see. For plain text, which can't hold metadata, it accepts the watermark alone.
+
+Each mark covers a weakness in the other. Signed metadata can say who signed the file and how it was made, and it shows if the file has been changed since. It's stored next to the pixels, though, so it's lost if a tool saves the image again without it. A watermark is part of the pixels and is designed to survive that.
+
+<Wide>
+  <MarkLayers />
+</Wide>
+
+C2PA covers the signed metadata, which it calls a manifest. The rest of this post is about that half, because it's the one I built.
+
+## What a C2PA manifest says, and what it proves {#manifest}
+
+A C2PA manifest is a signed list of statements about how a file was made, and it's usually stored inside the file. C2PA is short for the Coalition for Content Provenance and Authenticity, the group that publishes the standard. For an image generated in c2pa-demo, one statement says that AI created it and names the model. This is that statement:
+
+```json
+{
+  "action": "c2pa.created",
+  "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "softwareAgent": { "name": "black-forest-labs/FLUX.1-schnell" }
+}
+```
+
+The `digitalSourceType` is the part that tells software the image was made by AI. Its value ends in `trainedAlgorithmicMedia`, which is a term from a public list kept by the IPTC, the standards body for the news industry. Another statement holds a hash of the image, a short fingerprint calculated from its contents, which ties the manifest to that one file. The signature covers all the statements. It's made with a private key that only the signer holds, and the signer's certificate is stored beside it to say whose key it is.
+
+An edit adds a second manifest. When you change an image with AI in c2pa-demo, the new manifest records the edit and the model that made it, FLUX.1 Kontext, and the original's manifest is kept inside the file as its parent. Anyone who opens the edited image can see both. The prompt isn't recorded in either of them.
+
+<ManifestChain />
+
+A valid signature, made with a certificate you trust, proves who signed the file and that nothing has changed since. <Highlight>It doesn't prove that the statements are true.</Highlight> If somebody signs an AI image and records it as a photograph, the signature is still valid. The [C2PA specification](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html#_scope) says that it doesn't judge whether the information is good or bad, only whether it's correctly formed and free from tampering.
+
+A missing manifest doesn't prove anything either, because manifests are easy to lose. Cloudflare's image service, for example, leaves the manifest out of an image it re-encodes unless you turn on [Preserve Content Credentials](https://developers.cloudflare.com/images/optimization/preserve-content-credentials/). A product can sign every image correctly and still deliver them unmarked, so you also have to check what happens to a file after it's signed.
+
+## How c2pa-demo signs a file {#signing}
+
+In c2pa-demo, the manifest is added on the server, straight after the model returns the image. The FLUX models that generate and edit the images run on Modal, a service that rents out GPUs, and they return a plain PNG with no manifest. The Node server passes that PNG to a small command-line program, which writes the manifest, signs it and hands back the finished file. I wrote the program in Rust on [the official C2PA library](https://github.com/contentauth/c2pa-rs), and it's the only part of the project that touches C2PA.
+
+<SigningFlow />
+
+The program [signs a file only if AI is part of its history](https://github.com/poly-glot/c2pa-demo/blob/47d9853/cli/src/manifest.rs#L197-L242). If you crop an ordinary photograph in c2pa-demo, you get the cropped photograph back without a manifest. If you crop an AI image, the result is signed and keeps the original's manifest. The Code of Practice asks for something similar, which is that a system keeps the marks that are already on the files it's given.
+
+The program also validates each file after signing it. If the manifest it has written doesn't validate, the user gets an error instead of an unmarked image.
+
+The private key needs the most protection, because anyone who has it can sign as you. In c2pa-demo, the key is kept in Google's Secret Manager and given to the server when it starts. The key is therefore in the server's memory, where a serious flaw in the server could expose it. I'm comfortable with that for a test certificate. With a real one, I'd use a [key management service](https://cloud.google.com/kms/docs/digital-signatures), which signs on request and never releases the key. It means a network call for every signature, and I'd have to change the program, which expects to be given the key itself.
+
+## The signing certificate expires after a year {#certificate}
+
+The certificate behind a signature has an end date, and people will still be opening the image after it. The one in c2pa-demo is valid from 14 November 2026 to 14 November 2027. You can't avoid this by buying a longer one. C2PA's [certificate policy](https://github.com/c2pa-org/conformance-public/blob/main/docs/v0.2/C2PA%20Certificate%20Policy.pdf) allows 366 days at most, and only 90 days at the higher of its two assurance levels, which grade how secure the signing product is.
+
+Validators, the programs that check a manifest, look at those dates every time somebody opens the file. If there's no timestamp, the [specification](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html#_validating_the_timestamptoken) tells them to compare the certificate with today's date, and to reject the manifest if the certificate has expired. <Highlight>Nothing about the image has changed, and it was signed correctly at the time, but the mark no longer counts.</Highlight>
+
+Renewing the certificate doesn't help the images you've already signed. Each one carries the certificate it was signed with, so the new certificate only covers what you sign from then on.
+
+The certificate also has to come from an issuer that validators recognise. I issued the one in c2pa-demo myself, so my site accepts it and other validators show the signer as untrusted. For a product, you need a certificate from an authority on C2PA's trust list, and those authorities only issue one to a product that has been through the [C2PA conformance programme](https://c2pa.org/conformance/). I haven't done that, so I can't say what it costs or how long it takes.
+
+## A timestamp keeps the signature valid after that {#timestamp}
+
+A trusted timestamp is what keeps a signature valid after its certificate has expired. It's a signed statement from an independent service, called a timestamp authority, that the signature already existed at a certain time. The format is defined in [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).
+
+The signing program asks for the timestamp while it's signing the file. It sends a hash of the signature to the authority, which adds the time, signs the two together and sends them back. The program stores that reply in the manifest. The authority never receives the image.
+
+<TimestampRequest />
+
+A validator then checks the certificate against the time in the timestamp instead of today's date. If the certificate was valid at that time, the signature still counts, provided that the validator also trusts the authority. The specification lets a timestamp [stay valid after the authority's own certificate expires](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html#_validating_the_timestamptoken), so you don't have to renew it.
+
+<ValidatorDate />
+
+One of the sample images in c2pa-demo shows the difference a timestamp makes. It's a photograph of a library that was signed by Truepic's camera software on 12 February 2023, with a certificate that was only valid for a day. The signature has a timestamp from that day. When I checked the file on 29 December 2026, almost four years after the certificate expired, the validator in c2pa-demo still accepted the signature as made while the certificate was valid. The site does mark that image as not valid overall, but for a different reason: its 2023 manifest calculates the hash of the image in a way that the current library no longer accepts.
+
+<Highlight>The images that c2pa-demo signs don't have a timestamp, so validators will reject every one of them after 14 November 2027.</Highlight> The program has a [setting for the address of a timestamp authority](https://github.com/poly-glot/c2pa-demo/blob/47d9853/cli/src/credentials.rs#L27-L29), but I haven't set one. To add timestamps, I'd choose an authority that's on C2PA's own list, so that other validators trust it. I'd also have to rebuild the program, because the version I use has the library's network support left out.
+
+A timestamp makes signing depend on somebody else's service, so you need to decide what happens when that service is down. In version 0.91.4 of the C2PA library, which c2pa-demo uses, a failed request means that the file isn't signed at all. The specification also lets you [add the timestamp later](https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html#timestamp_assertion), as long as the certificate hasn't expired. I haven't tried that yet, but it's what I'd do for images you store, because you can go back and update them. If the user downloads the image straight away, I'd retry and then show an error, because you can't update a copy that's already on somebody's computer. The cost is that some users won't get their image while the authority is down.
+
+## What I'd settle before building this for a product {#before-you-build}
+
+I'd start with the product owner or business analyst, because everything else depends on what is in scope. They can list each feature that generates or changes content, and note whether you're the provider, the deployer or both, and whether the output is exempt. That's the list to take to a lawyer. The Code also asks you to forbid people from removing the marks in your terms of use, and to give them a tool that checks for the marks, usually free of charge. Each of those needs an owner.
+
+The architect then decides where in the pipeline to sign. I'd sign after the last step that changes the file, and check that everything after it, such as the content management system and the CDN, keeps the manifest. A CDN that resizes images for each device is harder, because a resized image no longer matches the hash in your manifest. The CDN has to sign its own change and keep your manifest with it, which is what Cloudflare's setting does. If yours can't, I'd create the sizes first and sign each one, which costs you more storage.
+
+The architect also has to find a watermark, because C2PA doesn't provide one. I'd ask the model's supplier first, since you're allowed to rely on a mark that they add. If they don't have one, you'd need to add a watermarking step and a detector for it yourself. I haven't built that, so I can't say what it costs.
+
+The developers can prove that it works. I'd ask them to publish an image through the real pipeline, download it the way a customer would, and check that the manifest is still there, is valid and has a timestamp. I'd run that as an automated test, because a changed setting on the CDN could remove the manifest without causing an error. c2pa-demo tests the signing program, but it doesn't have a test like this.
+
+c2pa-demo isn't ready to be a product, because it has no watermark, no timestamp and only a test certificate. <Highlight>I'd want all three in place before the first customer downloads an image, because you can't repair a file that has left your server.</Highlight> I'd start with the timestamp, because it only needs an authority and a rebuild of the signing program. The certificate depends on the conformance programme, and the watermark depends on finding one that works with your model.
+
+<DemoGaps />
+
+I'm not a lawyer. This is my own understanding of the Act, the Commission's guidelines and the Code of Practice as they stood on 29 December 2026. Before you rely on any of it for your own product, please take advice from your legal team. 

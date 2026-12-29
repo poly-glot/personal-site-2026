@@ -7,6 +7,7 @@ import { extract } from "@std/front-matter/yaml";
 
 const EXPECTED_IDS = [
   "adr-as-build-gates",
+  "c2pa-ai-act",
   "fizzbuzz-tests",
   "hiring-principal-engineers",
   "interview-questions",
@@ -25,8 +26,8 @@ async function sourceHeadingIds(id: string): Promise<string[]> {
   return extractHeadings(body).map((h) => h.id);
 }
 
-Deno.test("all 11 posts are generated", () => {
-  assertEquals(POSTS.length, 11);
+Deno.test("all 12 posts are generated", () => {
+  assertEquals(POSTS.length, 12);
   assertEquals(POSTS.map((p) => p.id).sort(), EXPECTED_IDS);
 });
 

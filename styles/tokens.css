@@ -17,6 +17,7 @@
   --accent: #f8a41d;
   --accent-fg: #010101;
   --accent-on-band: var(--accent);
+  --accent-tint: color-mix(in oklab, var(--accent) var(--tint), var(--bg));
   --diagram: #2193b0;
   --highlight-from: #d6219c;
   --highlight-peak: #f0437a;
@@ -44,6 +45,7 @@
   --fs-xl: 2.125rem;
 
   --stage-black: #000;
+  --tint: 24%;
   --s-1: 8px;
   --s-2: 13px;
   --s-3: 21px;
@@ -79,6 +81,7 @@
   --rule: #343532;
   --rule-2: #42413f;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --tint: 16%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -99,6 +102,7 @@
     --rule: #343532;
     --rule-2: #42413f;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+    --tint: 16%;
   }
 }
 

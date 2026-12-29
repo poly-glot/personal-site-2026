@@ -51,6 +51,14 @@ so fix this file.
   `text-underline-offset: var(--mark-offset)`, or `--mark-display` /
   `--mark-display-offset` at display sizes (the "glue" underline). Hover and
   active states add the mark; they never recolour text.
+- DO: **Highlight one key sentence with `<Highlight>`**, ink text on
+  `--accent-tint`, at most one to a section of a post (approved 29 December
+  2026). A tint, because an underlined sentence would read as a link. Leave out
+  sentences that contain a link.
+- DO: **Use `<LargeWords>` for a short set of named terms** the reader should
+  remember, such as the four requirements in the C2PA post. It is still one
+  sentence, set in the display face at `--fs-xl`, and it counts as the section's
+  highlight.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
   mono at weight 500 with no mark. The mark is for links, emphasis and hover, so
   it keeps meaning "this is interactive or important".
