@@ -4,6 +4,7 @@ import Footer from "@/components/Footer/Footer.tsx";
 import PostCard from "@/components/PostCard/PostCard.tsx";
 import Pager from "@/components/Pager/Pager.tsx";
 import BlogDetail from "@/components/BlogDetail/BlogDetail.tsx";
+import { ListingIntro } from "@/components/BlogIntro/BlogIntro.tsx";
 import BlogFilter from "@/islands/BlogFilter.tsx";
 import TocScrollSpy from "@/islands/TocScrollSpy.tsx";
 import type { PageData } from "./_resolve.ts";
@@ -41,6 +42,8 @@ export function BlogPage({ data }: { data: PageData }) {
     reads,
   } = view;
 
+  const isFrontPage = canonicalBlogPath(filter) === "/blog/";
+
   const pageHref = (n: number): string =>
     canonicalBlogPath({ ...filter, page: n });
 
@@ -48,6 +51,7 @@ export function BlogPage({ data }: { data: PageData }) {
     <div class="page-enter">
       <Header active="blog" />
       <main id="main" class="container">
+        {isFrontPage && <ListingIntro />}
         <BlogFilter
           topics={topics}
           years={years}

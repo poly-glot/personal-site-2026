@@ -1,0 +1,162 @@
+---
+id: microservice-patterns
+title: Ten microservice patterns and the problem each one solves
+deck: Names like saga and sidecar don't tell you what a pattern is for. I've gone through ten of them, starting with the problem each one solves, and said which ones I've used in my own projects.
+teaser: Ten microservice patterns explained with one example, starting with the problem each one solves and ending with where I've used it.
+date: "2026-12-28"
+year: 2026
+topics:
+  - Architecture
+readMin: 10
+abstract: GRID
+tone: "linear-gradient(135deg, #2193b022, #f8a41d11)"
+---
+
+import AccountPage from "@/components/diagrams/AccountPage.tsx";
+import CircuitBreaker from "@/components/diagrams/CircuitBreaker.tsx";
+import ClickTotals from "@/components/diagrams/ClickTotals.tsx";
+import DirectoryPrograms from "@/components/diagrams/DirectoryPrograms.tsx";
+import OrderSaga from "@/components/diagrams/OrderSaga.tsx";
+import ShopGateway from "@/components/diagrams/ShopGateway.tsx";
+
+Splitting an app into services solves some problems and creates others. The orders code used to call the stock code directly, and now that call goes over a network, where it can be slow or fail. Data that used to be in one database might now be spread across several.
+
+These problems are common enough that the usual solutions have names, but names like saga and sidecar don't tell you much about what they do. I'll go through ten of them. For each one I'll start with the problem, explain how the pattern deals with it, and then say whether I've used it in my own projects.
+
+The example throughout is an online shop. It started as a single app and has been split into three services: Orders, Payments and Stock.
+
+## Splitting up the data {#data}
+
+### 1. Database per service {#database-per-service}
+
+Splitting the code doesn't split the data. At first, all three services might still use the same database. Orders needs to know how many of an item are left, so it reads the Stock tables directly. That works until the Stock team renames a column. Orders stops working, and the Stock team had no way of knowing that another service depended on that column.
+
+With this pattern, each service has its own database, and no other service can access it directly. If Orders needs a stock level, it asks the Stock service. The Stock team can then change their tables whenever they need to, as long as the service still gives the same answer.
+
+The trade-off is that you can no longer update two services in one transaction, or combine their data in one query. The next two patterns deal with those problems.
+
+[DMOZSTYLE](/work/zig-directory/), my web directory of 3 million links, works this way. The links are stored in dmozdb, a database I wrote, and only the website connects to it. AI assistants can search the directory as well, through a separate program called an MCP server, but that has to go through the website.
+
+<DirectoryPrograms />
+
+[txtlocal](/work/txtlocal/), my app for sending business texts, only goes part of the way. It shares one database table with two of my other apps, because that keeps all three inside AWS's free allowance. The data is still separate. Every txtlocal record is labelled with the app's name, and its permissions only allow it to read and write records with that label.
+
+What the three apps do share is the table's capacity, which is limited to 15 writes a second. If one app is saving a lot of data, it can use up that limit and the other two have to wait. That's acceptable while the apps are small, but it's also why I plan to give txtlocal its own table.
+
+### 2. Saga {#saga}
+
+When the shop was a single app, placing an order could be one database transaction. It saved the order, recorded the payment and reduced the stock, and if any part failed then none of it was saved. That data is now in three databases, and a normal transaction only works inside one of them.
+
+A saga handles the order as a series of steps instead. Orders saves the order and tells Payments, Payments charges the customer and tells Stock, and Stock reserves the item. Each service saves its own part before the next one starts.
+
+If a step fails, the earlier ones have to be reversed. Let's say Payments has charged the customer, and then Stock finds that the item has sold out. Stock reports the failure, Payments refunds the customer and Orders cancels the order. If the refund fails as well, it has to be retried until it works.
+
+The steps don't all happen at once, and that's the main thing to plan for. For a short time the customer has paid for an order that might still be cancelled, so the shop shouldn't tell them it's confirmed until every step has finished.
+
+<OrderSaga />
+
+I use a small version of this in txtlocal. AWS sends the texts, and a call to AWS can't be part of a transaction in my database. When a customer sends a text to 10 people, txtlocal takes the cost of all 10 from their balance first. If AWS only accepts 9 of them, the cost of the other one is [refunded](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436).
+
+### 3. CQRS {#cqrs}
+
+Reports are a pain as well once every service has its own database. Let's say somebody wants to see last year's sales. Some of that information is in the Orders database, some is in Payments and the rest might be in Stock. You don't want to be running expensive queries across all of them and slowing down the shop for people who are trying to buy something.
+
+So instead, each service publishes events whenever something important changes. Orders might publish an order placed event, Payments a payment received event, and Stock a stock adjusted event. A separate reporting component consumes those events and builds its own reporting database, combining the information in whatever format the reports need.
+
+The report only ever reads from that reporting database. It might be a few seconds behind because the events are processed in the background, but that's usually fine for a report showing last year's sales.
+
+That's an example of CQRS, which stands for Command Query Responsibility Segregation. The main idea is that you separate the responsibility for changing data (commands) from the responsibility for reading data (queries). Using separate read and write models is fundamental to the pattern, and using separate databases is one way of implementing it.
+
+[Shorten](/work/shorten/), my link shortener, separates the two in a similar way. It shows how many clicks each link gets, but saving every click to the database would be expensive for a popular link. CloudFront, the Amazon service that handles the traffic, already keeps a log of every request. A job reads that log once a night and saves the total for each link, so today's clicks don't appear until tomorrow.
+
+<ClickTotals />
+
+### 4. Event sourcing {#event-sourcing}
+
+Imagine Stock shows that there are 7 of an item left, but there are only 5 on the shelf. The database only stores the current number, so there's no way to find out how it got to 7 or where the mistake was made. A single app can have the same problem.
+
+With event sourcing, you store every change instead of only the latest value. The history for that item might be 10 delivered, 4 sold and 1 returned, and the stock level of 7 is worked out from those events. If the number looks wrong, you can go back through the history and check each entry.
+
+It's easy to confuse this with the events in the CQRS example. Those events tell other services that something has changed. In event sourcing, the events are the main record and the current value is worked out from them. You can use either one without the other, although they're often used together.
+
+It does take more work. You don't edit an event that was wrong, you add another one that corrects it. The history also keeps growing, and your code still has to be able to read events that were saved years ago.
+
+I haven't built an app this way. The closest is txtlocal, which adds a row to a ledger every time a customer's balance changes. It also stores the balance itself, so the ledger is a history of the balance and not the main record.
+
+## Handling requests from the browser {#requests}
+
+### 5. API gateway {#api-gateway}
+
+So far the services have only been talking to each other, but customers use the shop through a browser. If the browser calls each service directly, it needs to know three addresses, and all three services have to check who the customer is. If you split one of those services again, the browser code has to change too.
+
+An API gateway gives the browser a single address. It checks who the customer is and passes each request to the right service. The service is still responsible for checking what that customer is allowed to see, so that Orders doesn't show them somebody else's order.
+
+Every request now depends on the gateway. If it fails, the whole shop is unavailable, so you'd normally run more than one copy of it.
+
+<ShopGateway />
+
+[HookLab](/work/hooklab/), my tool for testing webhooks, has a simple version of this. Firebase Hosting receives every request and [uses the path](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68) to decide whether to send it to my server or return a page. It doesn't check who the user is, so my server still does that.
+
+### 6. Aggregator {#aggregator}
+
+Some pages need data from more than one service. The account page shows a customer's orders and their payments, so the browser would normally have to make two requests and combine the results. The customer has to wait for both of them, which can be slow on a poor connection.
+
+An aggregator does that work on the server. The browser makes one request, the aggregator calls Orders and Payments, and the browser gets a single response with everything it needs. An API gateway can do this as well, or it can be a separate service.
+
+You also need to decide what happens if one of the services doesn't respond. If Payments is unavailable, I'd still show the customer their orders and explain that the payments can't be loaded. That's more useful than an error for the whole page.
+
+<AccountPage />
+
+The [DMOZSTYLE home page](https://github.com/poly-glot/zig-directory/blob/main/web/routes/index.tsx) does something similar, with a single database behind it. The website asks for the categories, a selection of links and the total number of links, and combines them into one page. If the total isn't available, the page is shown without it.
+
+### 7. Backend for frontend {#backend-for-frontend}
+
+Let's say the shop launches a mobile app. It has a smaller screen and shows less information than the website, but both of them use the same API. The app downloads data that it never displays, and a change made for the app could break the website.
+
+With a backend for frontend, the app and the website each have their own small backend. The app's backend only returns what the app needs, and the app team can change it without affecting the website. Orders, Payments and Stock stay as they are.
+
+The trade-off is that you have another service to build and run, and some of the code will be repeated in both. It's worth doing when the app and the website need different things, but not if they'd return almost the same data.
+
+I haven't needed this pattern, because none of the projects in this post has a mobile app.
+
+## When something else fails or changes {#dependencies}
+
+### 8. Circuit breaker {#circuit-breaker}
+
+A problem in one service can spread to the others. Let's say Payments becomes very slow, and every request to it takes 30 seconds to fail. Customers are still placing orders, so Orders fills up with requests that are waiting for Payments. Eventually Orders stops responding as well, even though there was nothing wrong with it.
+
+The first thing to do is set a shorter timeout, so that a request fails after a few seconds. A circuit breaker then counts those failures. After five in a row, for example, it stops sending requests to Payments and returns an error immediately. Orders keeps working, and Payments has a chance to recover.
+
+After a minute, the circuit breaker lets one request through as a test. If it succeeds, everything goes back to normal. If it fails, the circuit breaker waits another minute before trying again.
+
+<CircuitBreaker />
+
+I haven't used one yet, but DMOZSTYLE could benefit from it. The website waits up to [10 seconds](https://github.com/poly-glot/zig-directory/blob/main/web/lib/dmoz-client.ts#L42) for dmozdb before it shows an error. If dmozdb stopped responding, every visitor would have to wait that long. With a circuit breaker, most of them would see the error straight away.
+
+### 9. Anti-corruption layer {#anti-corruption-layer}
+
+The shop also depends on systems that it doesn't control, such as the delivery company's. That system might call a customer a "consignee" and use the code 47 to mean delivered. If you use those terms throughout your own code, changing to another delivery company means finding and changing all of them.
+
+It's safer to keep them in one place. A single component communicates with the delivery company and translates its terms into yours. The rest of the shop only deals with customers and delivered orders. If you change delivery company, that component should be the only part you have to rewrite.
+
+That's called an anti-corruption layer, because it stops another system's terms from getting into your own code.
+
+In txtlocal, [one file](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py) is responsible for sending texts through AWS. It converts the AWS error codes into txtlocal's own errors, so the rest of the app doesn't need to know about them. The public demo uses a different version of that component, which never sends a real text.
+
+## Running a lot of services {#running}
+
+### 10. Sidecar {#sidecar}
+
+Every service needs some of the same supporting features, such as collecting logs and encrypting traffic. With three services, you can add those features to each one. With fifty services written in four different languages, you'd have to build and maintain the same features four times.
+
+A sidecar is a separate program that runs alongside each service. Orders would write its logs as normal, and the sidecar next to it would collect them and send them to one place. Requests to and from Orders would pass through the sidecar too, so it can encrypt them. You maintain one sidecar, and it works with services written in any language.
+
+The trade-off is that you're running an extra program for every service. Each one uses some memory, and each one is another thing that can go wrong.
+
+I haven't needed one. DMOZSTYLE is only three programs, so I can check the logs for each one directly.
+
+## Which ones to start with {#where-to-start}
+
+I'd start with a database per service. If two services share the same data, you can't change one without checking the other, so they aren't really separate.
+
+After that, I'd only add a pattern when you have the problem it solves, because each one gives you more to build, run and understand. I've used six of these ten patterns, some of them only in a simple form, across four projects. None of those projects needed all six.

@@ -858,3 +858,55 @@ right locally.
 - **Rule:** Career writing in Junaid's name speaks as someone leading teams: the
   decision, who has to live with it, and what the team can do without him. Take
   the example from the Trajectory on the About page before a side project.
+
+## 2026-12-28: the point first, then the detector (microservice patterns post)
+
+- **Pattern:** The first version was reworded until Grammarly passed it and the
+  meaning went. Each pattern was buried in a story about ordering a kettle, the
+  sections followed the source article's order, and the post credited the
+  article Junaid had sent as reference. Junaid: "who talk about kettle? I have
+  no idea what are you saying", "some words mashed together with no focus on
+  what is the point", "it was for your reference, not for the audience".
+- **Rule:** A link Junaid sends as reference is for me. Never name or link it in
+  the copy unless he asks for it.
+- **Rule:** In an explainer, each section opens with the problem, then the fix,
+  then where he used it. Use the plainest standard example and keep its details
+  out unless the point needs them.
+- **Rule:** Choose the reading order from how one problem leads to the next, not
+  from the source. Group the sections so the contents list shows that order.
+- **Check before handing over:** get the meaning right with a cold reader first,
+  then change the register for the detector, then have the final text read cold
+  again. `monolith-or-microservices.mdx` is the register to match: clear, full
+  paragraphs, and it passes.
+
+## 2026-12-28: Junaid's own explaining style (his CQRS text)
+
+- **Pattern:** I took "human" to mean chatty. My version said "send a copy of
+  whatever's changed" where his named the mechanism: each service publishes
+  events, a reporting component consumes them.
+- **Rule:** Explain a technical idea in this order, one job per paragraph: the
+  problem, how it works with a named example for each part, the cost and its
+  cause, then the precise term. State claims at their real strength ("might",
+  "usually", "an example of").
+- **Rule:** When he uses a project as an example, say what is shared or split,
+  the real limit, and why it was built that way. "A busy day can slow the other
+  two down" says none of that.
+- **Grammarly:** his own CQRS text had one paragraph marked "very likely AI", so
+  the detector can't be the judge of clear technical writing. Report the score
+  and keep the clear version.
+
+## 2026-12-29: Size a fan of agents to the rate limits
+
+- **Pattern:** I started six background agents at once. Four were Opus
+  researchers loading Dribbble pages in the same Chrome, each with a budget of
+  about 45 screenshots. Dribbble rate-limited the browser several times and
+  Junaid said "be careful of the ratelimit". He did not say which limit; I read
+  it as both the site's and his Claude usage.
+- **Rule:** One browsing agent per website at a time. Pace the page loads, read
+  text with `get_page_text` before taking a screenshot, and give each agent a
+  small stated budget of about 12 browser calls.
+- **Rule:** Before a fan of agents, say in one line how many will start and on
+  which model. Run heavy Opus agents two at a time, and prove a pipeline with
+  one agent, not with all of them.
+- **Rule:** When a limit is hit, cut the budgets of the agents that are running.
+  Stopping them wastes what they have already read.

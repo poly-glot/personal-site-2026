@@ -1,0 +1,228 @@
+.intro {
+  --rule: color-mix(in oklab, var(--fg) 22%, transparent);
+  --tint: 24%;
+  background: color-mix(in oklab, var(--accent) var(--tint), var(--bg));
+  column-gap: var(--s-5);
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 362fr 329fr 461fr;
+  grid-template-rows: auto auto 1fr;
+  margin-left: calc(-1 * var(--bleed-left));
+  margin-right: calc(-1 * var(--bleed-right));
+  padding: var(--s-4) var(--bleed-right) 0 var(--bleed-left);
+}
+
+[data-theme="dark"] .intro {
+  --tint: 16%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .intro {
+    --tint: 16%;
+  }
+}
+
+.intro::before {
+  align-self: start;
+  background: var(--rule);
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 3;
+  height: 1px;
+  margin-left: calc(-1 * var(--bleed-left));
+  margin-right: calc(-1 * var(--bleed-right));
+}
+
+.title {
+  color: var(--fg);
+  display: grid;
+  font-family: var(--ff-display);
+  font-weight: 400;
+  grid-column: 1 / -1;
+  grid-row: 1 / 4;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  letter-spacing: 0;
+  margin: 0;
+}
+
+.lead,
+.tail {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.lead {
+  grid-column: 1 / -1;
+  text-box: trim-both cap alphabetic;
+}
+
+.word {
+  font-size: 18.8cqi;
+  grid-column: 1 / -1;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: calc(0.02em + clamp(var(--s-2), 1.3cqi, var(--s-3)));
+  margin-left: -0.04em;
+  margin-top: calc(0.09em + var(--s-4));
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+}
+
+.tail,
+.reason,
+.line {
+  padding-block: var(--s-4);
+  text-box: trim-start cap alphabetic;
+}
+
+.tail {
+  grid-column: 1;
+  text-wrap: pretty;
+}
+
+.reason {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  grid-column: 2;
+  grid-row: 3;
+  line-height: 1.6;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.quote {
+  color: var(--fg);
+  display: grid;
+  font-size: 1rem;
+  font-weight: 500;
+  grid-column: 3;
+  grid-row: 3;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.line {
+  display: block;
+  position: relative;
+}
+
+.line::before {
+  border-left: 1px solid var(--rule);
+  content: "";
+  inset: 0 0 0 calc(-1 * var(--s-3));
+  pointer-events: none;
+  position: absolute;
+}
+
+.line:first-child {
+  text-indent: -0.4em;
+}
+
+.line:last-child {
+  color: var(--accent-fg);
+  isolation: isolate;
+}
+
+.line:last-child::before {
+  background: var(--accent);
+  border-left: 0;
+  right: calc(-1 * var(--bleed-right));
+  z-index: -1;
+}
+
+.half {
+  display: block;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 1279px) {
+  .intro {
+    column-gap: var(--s-4);
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .quote {
+    column-gap: var(--s-4);
+    font-size: 0.9375rem;
+    padding-left: var(--s-2);
+  }
+
+  .lead,
+  .tail {
+    font-size: 1.375rem;
+  }
+}
+
+@media (max-width: 1079px) {
+  .intro {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto);
+  }
+
+  .quote {
+    border-top: 1px solid var(--rule);
+    font-size: 1rem;
+    grid-column: 1 / -1;
+    grid-row: 4;
+    grid-template-columns: repeat(3, 1fr);
+    padding-left: 0;
+  }
+
+  .line:first-child::before {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto);
+  }
+
+  .word {
+    font-size: 32.4cqi;
+    line-height: 0.8;
+    margin-left: -0.018em;
+    white-space: normal;
+  }
+
+  .reason {
+    grid-column: 1;
+    grid-row: 4;
+    padding-top: 0;
+  }
+
+  .quote {
+    border-top: 0;
+    font-size: var(--fs-lg);
+    grid-row: 5;
+    grid-template-columns: 1fr;
+    line-height: 1.3;
+  }
+
+  .line {
+    border-top: 1px solid var(--rule);
+    padding-block: var(--s-2);
+    text-box: normal;
+  }
+
+  .line::before {
+    border-left: 0;
+  }
+
+  .line:last-child {
+    padding-block: var(--s-3);
+  }
+
+  .line:last-child::before {
+    inset: -1px calc(-1 * var(--bleed-right)) 0 calc(-1 * var(--bleed-left));
+  }
+
+  .half {
+    display: inline;
+  }
+}
