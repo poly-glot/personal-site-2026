@@ -121,10 +121,16 @@
   text-indent: -0.4em;
 }
 
+.line:last-child {
+  color: var(--accent-fg);
+  isolation: isolate;
+}
+
 .line:last-child::before {
-  border-color: var(--accent);
-  border-style: solid;
-  border-width: 4px 0 0 4px;
+  background: var(--accent);
+  border-left: 0;
+  right: calc(-1 * var(--bleed-right));
+  z-index: -1;
 }
 
 .half {
@@ -209,12 +215,11 @@
   }
 
   .line:last-child {
-    padding-bottom: var(--s-4);
+    padding-block: var(--s-3);
   }
 
   .line:last-child::before {
-    border-left: 4px solid var(--accent);
-    inset: -1px 0 0 calc(-1 * var(--s-2));
+    inset: -1px calc(-1 * var(--bleed-right)) 0 calc(-1 * var(--bleed-left));
   }
 
   .half {
