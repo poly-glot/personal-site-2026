@@ -894,3 +894,19 @@ right locally.
 - **Grammarly:** his own CQRS text had one paragraph marked "very likely AI", so
   the detector can't be the judge of clear technical writing. Report the score
   and keep the clear version.
+
+## 2026-12-29: Size a fan of agents to the rate limits
+
+- **Pattern:** I started six background agents at once. Four were Opus
+  researchers loading Dribbble pages in the same Chrome, each with a budget of
+  about 45 screenshots. Dribbble rate-limited the browser several times and
+  Junaid said "be careful of the ratelimit". He did not say which limit; I read
+  it as both the site's and his Claude usage.
+- **Rule:** One browsing agent per website at a time. Pace the page loads, read
+  text with `get_page_text` before taking a screenshot, and give each agent a
+  small stated budget of about 12 browser calls.
+- **Rule:** Before a fan of agents, say in one line how many will start and on
+  which model. Run heavy Opus agents two at a time, and prove a pipeline with
+  one agent, not with all of them.
+- **Rule:** When a limit is hit, cut the budgets of the agents that are running.
+  Stopping them wastes what they have already read.
