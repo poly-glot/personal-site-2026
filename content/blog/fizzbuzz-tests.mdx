@@ -1,88 +1,84 @@
 ---
 id: fizzbuzz-tests
 title: What FizzBuzz taught me about testing before I refactor
-deck: FizzBuzz is an odd thing to write about because most developers have already done it. I like it because the rules take ten seconds to read, so everything left to talk about is the code and the tests.
-teaser: A small Zig bug that a passing test didn't notice, FizzBuzz built one test at a time in JavaScript, and the test I'd add before refactoring it.
+deck: I built FizzBuzz one test at a time, and all the tests still passed when I broke the code on purpose. This is how I found the gap, and the test I added before refactoring.
+teaser: FizzBuzz built one test at a time in JavaScript, what those tests didn't check, and the test I added before refactoring the code.
 date: "2026-12-29"
 year: 2026
 topics:
   - Engineering Culture
   - Process
-readMin: 6
+readMin: 8
 abstract: DOTS
 tone: "linear-gradient(135deg, #f8a41d22, #2193b011)"
 ---
 
 import NumbersChecked from "@/components/diagrams/NumbersChecked.tsx";
+import RedGreenRefactor from "@/components/diagrams/RedGreenRefactor.tsx";
 
-FizzBuzz started as a counting game that children play in UK schools. You go
-round the group counting up from one, but you say "Fizz" instead of any multiple
-of three and "Buzz" instead of any multiple of five. If a number is a multiple
-of both, such as 15, you say "FizzBuzz".
+FizzBuzz is a short exercise with three rules. You count up from 1, but multiples of three become "Fizz", multiples of five become "Buzz", and multiples of both become "FizzBuzz". These are the first fifteen answers:
 
-It's a bit of an odd thing to write about as nobody actually needs a FizzBuzz
-program. If you've written one it was probably in an interview, which is what
-[Imran Ghory suggested using it
-for](https://imranontech.com/2007/01/24/using-fizzbuzz-to-find-developers-who-grok-coding/)
-in 2007, and [Jeff
-Atwood](https://blog.codinghorror.com/why-cant-programmers-program/) wrote about
-it a month later.
-
-## Why I like it {#odd-example}
-
-What I like about it is that you can work out the answer for any number in your
-head. If I wanted to show you how I test a payment system I'd have to spend half
-the page explaining the payment system, and with this we can get straight on to
-the code and the tests.
-
-You can also use it to see how different languages go about the same job. I had
-it in Rust already and the Zig one was meant to be the same thing again. It
-wouldn't compile because of an underscore I'd used to mean "anything" in the
-`switch`, so I swapped the `switch` for three `if`s and then it did:
-
-```zig
-fn fizzBuzz(i: usize) []const u8 {
-    if (i % 15 == 0) return "FizzBuzz";
-    if (i % 3 == 0) return "Fizz";
-    if (i % 5 == 0) return "Buzz";
-
-    var buf: [20]u8 = undefined;
-    return std.fmt.bufPrint(&buf, "{d}", .{i}) catch unreachable;
-}
+```text
+1 2 Fizz 4 Buzz
+Fizz 7 8 Fizz Buzz
+11 Fizz 13 14 FizzBuzz
 ```
 
-You get "1" back if you ask it for 1, and that was the only number in my test.
-If you ask for 7 and then for 8 though, your 7 turns into an 8 with a stray
-character after it. What's going on is that the function writes the number into
-`buf`, and `buf` is only there while the function's running. Once it's finished
-the next call can write over the same bit of memory, and that's what happened to
-my 7. You don't get this in the Rust one as `to_string()` hands you a `String`
-of your own. In Zig you can sort it out by passing in the memory you want the
-number written to.
+It comes from a counting game that children play in UK schools. Many developers know it as an interview question, which is how [Imran Ghory](https://imranontech.com/2007/01/24/using-fizzbuzz-to-find-developers-who-grok-coding/) suggested using it in January 2007. [Jeff Atwood](https://blog.codinghorror.com/why-cant-programmers-program/) wrote about it the month after.
 
-My test hadn't noticed any of this as it only ever asked for one number, so I
-had another go at it in JavaScript and wrote the tests first this time.
+I'll build it in JavaScript one test at a time, and then show what those tests miss. After that I'll add one better test, and refactor the code with that test in place.
 
-## Writing the tests first {#tdd}
+## Why use an example this small {#odd-example}
 
-That's called test-driven development, or TDD. I'm not allowed any code until
-I've got a test that fails, and then I only write enough to get it passing and
-have a tidy up. You'll hear people call it red, green, refactor. Martin Fowler's
-advice is to [jot your cases down before you
-start](https://www.martinfowler.com/bliki/TestDrivenDevelopment.html), and I
-ended up with four, which were a plain number, a multiple of three, a multiple
-of five and a multiple of both. I started with the plain number as it's the
-easiest:
+Nobody needs a FizzBuzz program, and that makes it a useful example. If I used a payment system instead, I'd have to spend most of the page explaining how the payments work. With FizzBuzz you can check any answer in your head, so you can give all your attention to the tests.
+
+## Building it one test at a time {#tdd}
+
+I wrote the tests first, which is called [test-driven development](https://www.martinfowler.com/bliki/TestDrivenDevelopment.html), or TDD. It has three steps that you repeat for each piece of behaviour. In the red step, you write a test and it fails, because the code for it doesn't exist yet. In the green step, you write just enough code to make the test pass. In the refactor step, you tidy the code while the tests still pass.
+
+<RedGreenRefactor />
+
+Martin Fowler adds a step before these, which is to write a list of the cases you want to test. FizzBuzz has four:
+
+- a plain number, which is a number that isn't a multiple of three or five
+- a multiple of three
+- a multiple of five
+- a multiple of both
+
+I started with the plain number, because it's the simplest. The test uses the test runner and the assertions that come with Node, so there's nothing else to install:
 
 ```js
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
 test("returns the number when no rule applies", () => {
   assert.equal(fizzBuzz(1), "1");
 });
 ```
 
-You only need `String(n)` to get that one to pass. Then I added a test for
-"Fizz" at 3 and 6, and another for "Buzz" at 5 and 10, and by then the code had
-got to this:
+It fails, because there's no `fizzBuzz` function yet. To make it pass, the function only has to return the number as text:
+
+```js
+function fizzBuzz(n) {
+  return String(n);
+}
+```
+
+Next are the multiples of three and the multiples of five. Each one has its own test, which checks two numbers:
+
+```js
+test("returns Fizz for multiples of three", () => {
+  assert.equal(fizzBuzz(3), "Fizz");
+  assert.equal(fizzBuzz(6), "Fizz");
+});
+
+test("returns Buzz for multiples of five", () => {
+  assert.equal(fizzBuzz(5), "Buzz");
+  assert.equal(fizzBuzz(10), "Buzz");
+});
+```
+
+Both tests fail at first, because the function returns "3" for 3 and "5" for 5. Each test needs one more line of code, and then they pass:
 
 ```js
 function fizzBuzz(n) {
@@ -93,7 +89,7 @@ function fizzBuzz(n) {
 }
 ```
 
-The last test was for a multiple of both:
+The last case is a multiple of both:
 
 ```js
 test("returns FizzBuzz for multiples of both", () => {
@@ -102,26 +98,45 @@ test("returns FizzBuzz for multiples of both", () => {
 });
 ```
 
-That fails as 15 is a multiple of three, so the function says "Fizz" and never
-gets as far as checking for five. I put a check for 15 at the top and all four
-tests passed.
+This test fails too. 15 is a multiple of three, so the function returns "Fizz" before it reaches the check for five. The check for both has to come first, and any number that's a multiple of both is a multiple of 15:
 
-## What the tests missed {#the-gap}
+```js
+function fizzBuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
 
-This is where I'd usually start
-[refactoring](https://www.martinfowler.com/bliki/DefinitionOfRefactoring.html),
-which just means changing how the code's written without changing what it does.
-I'd be relying on the tests to tell me if I got that wrong, so I thought I'd see
-if they would. I went to the last line, changed `return String(n)` to `return
-"1"` and ran them again, and all four still passed. So now you'd get "1" back
-for 2, 4, 7 and every other plain number and the tests didn't notice, as 1 was
-the only plain number I'd ever asked for. I'd done exactly the same thing in
-Zig.
+  return String(n);
+}
+```
+
+All four tests now pass, and the next step is to refactor.
+
+## What these tests don't check {#the-gap}
+
+[Refactoring](https://www.martinfowler.com/bliki/DefinitionOfRefactoring.html) means changing how code is written without changing what it does. If I change what it does by mistake, I'm relying on a test to fail and tell me. Before I start, I want to know that one would.
+
+One way to find out is to break the code on purpose. I changed the last line so that the function returns "1" for every plain number:
+
+```js
+function fizzBuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+
+  return "1";
+}
+```
+
+All four tests still pass. The function now gives the wrong answer for 2, 4, 7 and every other plain number after 1, and no test reports it.
+
+The cause is the numbers I chose. The four tests check 1, 3, 5, 6, 10, 15 and 30, and 1 is the only plain number among them. Nine of the first fifteen answers aren't checked at all.
 
 <NumbersChecked />
 
-So the refactoring had to wait while I wrote one more test, which gets the first
-fifteen answers and checks the lot against a list I'd typed out by hand:
+## A test that checks every answer {#better-test}
+
+To close that gap, I added a test that asks for the first fifteen answers and compares them with a list. I'll call it the 1 to 15 test:
 
 ```js
 test("gives the right answers from 1 to 15", () => {
@@ -135,17 +150,15 @@ test("gives the right answers from 1 to 15", () => {
 });
 ```
 
-I stopped at 15 as the pattern just goes round again after that. You could get
-the test to work the answers out with `n % 3` and save yourself some typing, but
-then it's doing the same sum as the function and if one's wrong they both are.
-When I put `return "1"` back in, this one failed at 2. It'd catch the Zig one as
-well, as it's holding all fifteen answers by the time it checks the first.
+It stops at 15 because that's the first number that is a multiple of both three and five. After that, the pattern of numbers and words repeats, so checking 16 to 30 would test the same thing again.
 
-## Changing the code {#refactor}
+I typed the list by hand. The test could have worked out the answers with `n % 3` and `n % 5`, but then it would be a second copy of the function. If I'd misunderstood a rule, the same mistake could be in both and the test would still pass.
 
-I put the last line back how it was and got on with the refactoring. The rules
-are in a list now, and `fizzBuzz` goes down it and joins up the words for any
-that match:
+With `return "1"` still in the code, the 1 to 15 test fails, and the first wrong answer it finds is the one for 2. I changed the line back to `return String(n)`, and all five tests passed.
+
+## Refactoring with the test in place {#refactor}
+
+Now that a test checks every answer up to 15, I can change the code. The part I wanted to improve is the check for 15, because it repeats what the checks for three and five already say. In this version, the rules are in a list and there's no separate rule for 15:
 
 ```js
 const rules = [
@@ -163,25 +176,52 @@ function fizzBuzz(n) {
 }
 ```
 
-The tests all passed and I hadn't touched them, as they just ask `fizzBuzz` for
-a number and check what they get. I tried breaking this version too. If you use
-`find` where I've got `filter` you only ever get one word, so 15 is just "Fizz",
-and if the five goes above the three in the list it comes out as "BuzzFizz". The
-tests failed on both, so I was happy to leave it there.
+Each rule in the rules list has a number to divide by and a word. The function keeps the rules whose number divides exactly into `n`, takes the word from each one and joins the words together. 15 matches both rules, so "Fizz" and "Buzz" are joined to make "FizzBuzz". A plain number doesn't match any rule, which leaves an empty string, so the function returns the number instead.
 
-## Was it worth refactoring? {#worth-it}
+All five tests pass, and I didn't have to edit any of them. They only call `fizzBuzz` and compare what it returns, so they don't depend on the rules list. Kevlin Henney gives the same advice for tests in general in [Test Precisely and Concretely](https://accu.org/journals/overload/29/161/henney/): a test should check the behaviour that's required, and leave out how the code implements it.
 
-Probably not for two rules, as I find the `if`s easier to read. If somebody
-wanted "Jazz" on multiples of seven as well then I would, because you'd need an
-`if` for 7, 21, 35 and 105 on top of the three that are there already. In the
-list you'd just add `[7, "Jazz"]` under the other two, and I'd have tests for
-those four numbers before I did.
+I then checked that the tests would catch a mistake in the new version. Let's say I'd used `find`, which stops at the first rule that matches:
 
-I'd do the breaking bit again whatever the project was, as it's only one line
-and a test run. Without it I'd have refactored this with tests that checked a
-single plain number, and I wouldn't have known. If you want more FizzBuzz after
-all that, Kevlin Henney has a whole talk on it called [FizzBuzz
-Trek](https://balabit.github.io/coderegation/notes/2016-01-20-Kevlin-Henney-FizzBuzz-Trek),
-and he's also written [Test Precisely and
-Concretely](https://accu.org/journals/overload/29/161/henney/) about what a test
-should be checking.
+```js
+function fizzBuzz(n) {
+  const rule = rules.find(([divisor]) => n % divisor === 0);
+
+  return rule ? rule[1] : String(n);
+}
+```
+
+This returns "Fizz" for 15, and two tests fail: the one for multiples of both, and the 1 to 15 test. The same two tests fail if I go back to `filter` and put the rule for five above the rule for three, because 15 then returns "BuzzFizz".
+
+## When the refactor is worth it {#worth-it}
+
+Passing the tests doesn't mean the new version is better. With only two rules, I find the three `if` lines easier to read than the rules list, and it would be reasonable to leave them as they were.
+
+That changes if there are more rules. Let's say somebody asks for "Jazz" on multiples of seven. The version with `if` lines needs one for every combination: Fizz, Buzz, Jazz, FizzBuzz, FizzJazz, BuzzJazz and FizzBuzzJazz. That's seven lines, and they have to be in the right order.
+
+The rules list only needs one more line:
+
+```js
+const rules = [
+  [3, "Fizz"],
+  [5, "Buzz"],
+  [7, "Jazz"],
+];
+```
+
+The tests need more work than the code, and I'd change them first. In the 1 to 15 test, the answers for 7 and 14 become "Jazz". The pattern now takes 105 numbers to repeat, because 105 is the first number that is a multiple of three, five and seven. That's too many answers to type by hand, so I'd add a test for the new combinations instead:
+
+```js
+test("joins the words when more than one rule matches", () => {
+  assert.equal(fizzBuzz(21), "FizzJazz");
+  assert.equal(fizzBuzz(35), "BuzzJazz");
+  assert.equal(fizzBuzz(105), "FizzBuzzJazz");
+});
+```
+
+I'd only do this once somebody has asked for the third rule. Until then, the three `if` lines do the same job and are easier to read.
+
+## Checking the tests on a real project {#real-code}
+
+Breaking a line to check the tests works on a much larger codebase too. Before you refactor a piece of code, change one line of it on purpose and run the tests. If they all pass, add a test that fails because of the change, and then put the line back. Changing code on purpose to see whether a test fails is called mutation testing, and tools such as [Stryker](https://stryker-mutator.io/) can do it automatically for JavaScript.
+
+If you'd like to see more of FizzBuzz, Kevlin Henney's talk [FizzBuzz Trek](https://balabit.github.io/coderegation/notes/2016-01-20-Kevlin-Henney-FizzBuzz-Trek) goes through the same problem in many languages and styles.

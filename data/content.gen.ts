@@ -45,38 +45,46 @@ export const POSTS: BlogPost[] = [
     "id": "fizzbuzz-tests",
     "title": "What FizzBuzz taught me about testing before I refactor",
     "deck":
-      "FizzBuzz is an odd thing to write about because most developers have already done it. I like it because the rules take ten seconds to read, so everything left to talk about is the code and the tests.",
+      "I built FizzBuzz one test at a time, and all the tests still passed when I broke the code on purpose. This is how I found the gap, and the test I added before refactoring.",
     "date": "2026-12-29",
     "year": 2026,
     "topics": [
       "Engineering Culture",
       "Process",
     ],
-    "readMin": 6,
+    "readMin": 8,
     "abstract": "DOTS",
     "tone": "linear-gradient(135deg, #f8a41d22, #2193b011)",
     "teaser":
-      "A small Zig bug that a passing test didn't notice, FizzBuzz built one test at a time in JavaScript, and the test I'd add before refactoring it.",
+      "FizzBuzz built one test at a time in JavaScript, what those tests didn't check, and the test I added before refactoring the code.",
     "toc": [
       {
         "id": "odd-example",
-        "text": "Why I like it",
+        "text": "Why use an example this small",
       },
       {
         "id": "tdd",
-        "text": "Writing the tests first",
+        "text": "Building it one test at a time",
       },
       {
         "id": "the-gap",
-        "text": "What the tests missed",
+        "text": "What these tests don't check",
+      },
+      {
+        "id": "better-test",
+        "text": "A test that checks every answer",
       },
       {
         "id": "refactor",
-        "text": "Changing the code",
+        "text": "Refactoring with the test in place",
       },
       {
         "id": "worth-it",
-        "text": "Was it worth refactoring?",
+        "text": "When the refactor is worth it",
+      },
+      {
+        "id": "real-code",
+        "text": "Checking the tests on a real project",
       },
     ],
   },
