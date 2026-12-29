@@ -8,13 +8,12 @@ year: 2026
 topics:
   - Engineering Culture
   - Process
-readMin: 8
+readMin: 7
 abstract: DOTS
 tone: "linear-gradient(135deg, #f8a41d22, #2193b011)"
 ---
 
 import NumbersChecked from "@/components/diagrams/NumbersChecked.tsx";
-import RedGreenRefactor from "@/components/diagrams/RedGreenRefactor.tsx";
 
 FizzBuzz is a short exercise with three rules. You count up from 1, but multiples of three become "Fizz", multiples of five become "Buzz", and multiples of both become "FizzBuzz". These are the first fifteen answers:
 
@@ -34,18 +33,14 @@ Nobody needs a FizzBuzz program, and that makes it a useful example. If I used a
 
 ## Building it one test at a time {#tdd}
 
-I wrote the tests first, which is called [test-driven development](https://www.martinfowler.com/bliki/TestDrivenDevelopment.html), or TDD. It has three steps that you repeat for each piece of behaviour. In the red step, you write a test and it fails, because the code for it doesn't exist yet. In the green step, you write just enough code to make the test pass. In the refactor step, you tidy the code while the tests still pass.
-
-<RedGreenRefactor />
-
-Martin Fowler adds a step before these, which is to write a list of the cases you want to test. FizzBuzz has four:
+I built it test-first, starting from a list of the cases, which is the step [Martin Fowler](https://www.martinfowler.com/bliki/TestDrivenDevelopment.html) puts before red, green and refactor. FizzBuzz has four:
 
 - a plain number, which is a number that isn't a multiple of three or five
 - a multiple of three
 - a multiple of five
 - a multiple of both
 
-I started with the plain number, because it's the simplest. The test uses the test runner and the assertions that come with Node, so there's nothing else to install:
+I started with the plain number, because it's the simplest. The tests use Node's built-in test runner:
 
 ```js
 import assert from "node:assert/strict";
@@ -56,7 +51,7 @@ test("returns the number when no rule applies", () => {
 });
 ```
 
-It fails, because there's no `fizzBuzz` function yet. To make it pass, the function only has to return the number as text:
+To pass, the function only has to return the number as text:
 
 ```js
 function fizzBuzz(n) {
@@ -64,7 +59,7 @@ function fizzBuzz(n) {
 }
 ```
 
-Next are the multiples of three and the multiples of five. Each one has its own test, which checks two numbers:
+Next are the multiples of three and the multiples of five:
 
 ```js
 test("returns Fizz for multiples of three", () => {
@@ -78,7 +73,7 @@ test("returns Buzz for multiples of five", () => {
 });
 ```
 
-Both tests fail at first, because the function returns "3" for 3 and "5" for 5. Each test needs one more line of code, and then they pass:
+Each test needs one more line of code:
 
 ```js
 function fizzBuzz(n) {
@@ -114,7 +109,7 @@ All four tests now pass, and the next step is to refactor.
 
 ## What these tests don't check {#the-gap}
 
-[Refactoring](https://www.martinfowler.com/bliki/DefinitionOfRefactoring.html) means changing how code is written without changing what it does. If I change what it does by mistake, I'm relying on a test to fail and tell me. Before I start, I want to know that one would.
+If a refactor changes what the code does, I'm relying on a test to fail and tell me. Before I start, I want to know that one would.
 
 One way to find out is to break the code on purpose. I changed the last line so that the function returns "1" for every plain number:
 
@@ -176,7 +171,7 @@ function fizzBuzz(n) {
 }
 ```
 
-Each rule in the rules list has a number to divide by and a word. The function keeps the rules whose number divides exactly into `n`, takes the word from each one and joins the words together. 15 matches both rules, so "Fizz" and "Buzz" are joined to make "FizzBuzz". A plain number doesn't match any rule, which leaves an empty string, so the function returns the number instead.
+15 matches both rules, so the two words are joined. A plain number matches neither, which leaves an empty string, so the function returns the number instead.
 
 All five tests pass, and I didn't have to edit any of them. They only call `fizzBuzz` and compare what it returns, so they don't depend on the rules list. Kevlin Henney gives the same advice for tests in general in [Test Precisely and Concretely](https://accu.org/journals/overload/29/161/henney/): a test should check the behaviour that's required, and leave out how the code implements it.
 

@@ -52,7 +52,7 @@ export const POSTS: BlogPost[] = [
       "Engineering Culture",
       "Process",
     ],
-    "readMin": 8,
+    "readMin": 7,
     "abstract": "DOTS",
     "tone": "linear-gradient(135deg, #f8a41d22, #2193b011)",
     "teaser":

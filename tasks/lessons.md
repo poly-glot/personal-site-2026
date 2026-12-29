@@ -931,3 +931,7 @@ right locally.
   Never reword a clear sentence to move it.
 - **Rule:** Before handing over, read the post cold as a reviewer and say what
   its point is in one sentence. If that takes a second read, it is not ready.
+- **Rule (same day):** "do we need to patronise technical audience with tdd
+  explanation?" Don't define a term the post's readers use every day (TDD, red,
+  green, refactor, refactoring, filter and map). Link it at most. Define only
+  the post's own terms, such as "plain number".
