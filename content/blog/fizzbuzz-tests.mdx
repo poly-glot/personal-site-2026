@@ -1,0 +1,222 @@
+---
+id: fizzbuzz-tests
+title: What FizzBuzz taught me about testing before I refactor
+deck: I built FizzBuzz one test at a time, and all the tests still passed when I broke the code on purpose. This is how I found the gap, and the test I added before refactoring.
+teaser: FizzBuzz built one test at a time in JavaScript, what those tests didn't check, and the test I added before refactoring the code.
+date: "2026-12-29"
+year: 2026
+topics:
+  - Engineering Culture
+  - Process
+readMin: 7
+abstract: DOTS
+tone: "linear-gradient(135deg, #f8a41d22, #2193b011)"
+---
+
+import NumbersChecked from "@/components/diagrams/NumbersChecked.tsx";
+
+FizzBuzz is a short exercise with three rules. You count up from 1, but multiples of three become "Fizz", multiples of five become "Buzz", and multiples of both become "FizzBuzz". These are the first fifteen answers:
+
+```text
+1 2 Fizz 4 Buzz
+Fizz 7 8 Fizz Buzz
+11 Fizz 13 14 FizzBuzz
+```
+
+It comes from a counting game that children play in UK schools. Many developers know it as an interview question, which is how [Imran Ghory](https://imranontech.com/2007/01/24/using-fizzbuzz-to-find-developers-who-grok-coding/) suggested using it in January 2007. [Jeff Atwood](https://blog.codinghorror.com/why-cant-programmers-program/) wrote about it the month after.
+
+I'll build it in JavaScript one test at a time, and then show what those tests miss. After that I'll add one better test, and refactor the code with that test in place.
+
+## Why use an example this small {#odd-example}
+
+Nobody needs a FizzBuzz program, and that makes it a useful example. If I used a payment system instead, I'd have to spend most of the page explaining how the payments work. With FizzBuzz you can check any answer in your head, so you can give all your attention to the tests.
+
+## Building it one test at a time {#tdd}
+
+I built it test-first, starting from a list of the cases, which is the step [Martin Fowler](https://www.martinfowler.com/bliki/TestDrivenDevelopment.html) puts before red, green and refactor. FizzBuzz has four:
+
+- a plain number, which is a number that isn't a multiple of three or five
+- a multiple of three
+- a multiple of five
+- a multiple of both
+
+I started with the plain number, because it's the simplest. The tests use Node's built-in test runner:
+
+```js
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+test("returns the number when no rule applies", () => {
+  assert.equal(fizzBuzz(1), "1");
+});
+```
+
+To pass, the function only has to return the number as text:
+
+```js
+function fizzBuzz(n) {
+  return String(n);
+}
+```
+
+Next are the multiples of three and the multiples of five:
+
+```js
+test("returns Fizz for multiples of three", () => {
+  assert.equal(fizzBuzz(3), "Fizz");
+  assert.equal(fizzBuzz(6), "Fizz");
+});
+
+test("returns Buzz for multiples of five", () => {
+  assert.equal(fizzBuzz(5), "Buzz");
+  assert.equal(fizzBuzz(10), "Buzz");
+});
+```
+
+Each test needs one more line of code:
+
+```js
+function fizzBuzz(n) {
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+
+  return String(n);
+}
+```
+
+The last case is a multiple of both:
+
+```js
+test("returns FizzBuzz for multiples of both", () => {
+  assert.equal(fizzBuzz(15), "FizzBuzz");
+  assert.equal(fizzBuzz(30), "FizzBuzz");
+});
+```
+
+This test fails too. 15 is a multiple of three, so the function returns "Fizz" before it reaches the check for five. The check for both has to come first, and any number that's a multiple of both is a multiple of 15:
+
+```js
+function fizzBuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+
+  return String(n);
+}
+```
+
+All four tests now pass, and the next step is to refactor.
+
+## What these tests don't check {#the-gap}
+
+If a refactor changes what the code does, I'm relying on a test to fail and tell me. Before I start, I want to know that one would.
+
+One way to find out is to break the code on purpose. I changed the last line so that the function returns "1" for every plain number:
+
+```js
+function fizzBuzz(n) {
+  if (n % 15 === 0) return "FizzBuzz";
+  if (n % 3 === 0) return "Fizz";
+  if (n % 5 === 0) return "Buzz";
+
+  return "1";
+}
+```
+
+All four tests still pass. The function now gives the wrong answer for 2, 4, 7 and every other plain number after 1, and no test reports it.
+
+The cause is the numbers I chose. The four tests check 1, 3, 5, 6, 10, 15 and 30, and 1 is the only plain number among them. Nine of the first fifteen answers aren't checked at all.
+
+<NumbersChecked />
+
+## A test that checks every answer {#better-test}
+
+To close that gap, I added a test that asks for the first fifteen answers and compares them with a list. I'll call it the 1 to 15 test:
+
+```js
+test("gives the right answers from 1 to 15", () => {
+  const numbers = Array.from({ length: 15 }, (_, index) => index + 1);
+
+  assert.deepEqual(numbers.map((n) => fizzBuzz(n)), [
+    "1", "2", "Fizz", "4", "Buzz",
+    "Fizz", "7", "8", "Fizz", "Buzz",
+    "11", "Fizz", "13", "14", "FizzBuzz",
+  ]);
+});
+```
+
+It stops at 15 because that's the first number that is a multiple of both three and five. After that, the pattern of numbers and words repeats, so checking 16 to 30 would test the same thing again.
+
+I typed the list by hand. The test could have worked out the answers with `n % 3` and `n % 5`, but then it would be a second copy of the function. If I'd misunderstood a rule, the same mistake could be in both and the test would still pass.
+
+With `return "1"` still in the code, the 1 to 15 test fails, and the first wrong answer it finds is the one for 2. I changed the line back to `return String(n)`, and all five tests passed.
+
+## Refactoring with the test in place {#refactor}
+
+Now that a test checks every answer up to 15, I can change the code. The part I wanted to improve is the check for 15, because it repeats what the checks for three and five already say. In this version, the rules are in a list and there's no separate rule for 15:
+
+```js
+const rules = [
+  [3, "Fizz"],
+  [5, "Buzz"],
+];
+
+function fizzBuzz(n) {
+  const words = rules
+    .filter(([divisor]) => n % divisor === 0)
+    .map(([, word]) => word)
+    .join("");
+
+  return words || String(n);
+}
+```
+
+15 matches both rules, so the two words are joined. A plain number matches neither, which leaves an empty string, so the function returns the number instead.
+
+All five tests pass, and I didn't have to edit any of them. They only call `fizzBuzz` and compare what it returns, so they don't depend on the rules list. Kevlin Henney gives the same advice for tests in general in [Test Precisely and Concretely](https://accu.org/journals/overload/29/161/henney/): a test should check the behaviour that's required, and leave out how the code implements it.
+
+I then checked that the tests would catch a mistake in the new version. Let's say I'd used `find`, which stops at the first rule that matches:
+
+```js
+function fizzBuzz(n) {
+  const rule = rules.find(([divisor]) => n % divisor === 0);
+
+  return rule ? rule[1] : String(n);
+}
+```
+
+This returns "Fizz" for 15, and two tests fail: the one for multiples of both, and the 1 to 15 test. The same two tests fail if I go back to `filter` and put the rule for five above the rule for three, because 15 then returns "BuzzFizz".
+
+## When the refactor is worth it {#worth-it}
+
+Passing the tests doesn't mean the new version is better. With only two rules, I find the three `if` lines easier to read than the rules list, and it would be reasonable to leave them as they were.
+
+That changes if there are more rules. Let's say somebody asks for "Jazz" on multiples of seven. The version with `if` lines needs one for every combination: Fizz, Buzz, Jazz, FizzBuzz, FizzJazz, BuzzJazz and FizzBuzzJazz. That's seven lines, and they have to be in the right order.
+
+The rules list only needs one more line:
+
+```js
+const rules = [
+  [3, "Fizz"],
+  [5, "Buzz"],
+  [7, "Jazz"],
+];
+```
+
+The tests need more work than the code, and I'd change them first. In the 1 to 15 test, the answers for 7 and 14 become "Jazz". The pattern now takes 105 numbers to repeat, because 105 is the first number that is a multiple of three, five and seven. That's too many answers to type by hand, so I'd add a test for the new combinations instead:
+
+```js
+test("joins the words when more than one rule matches", () => {
+  assert.equal(fizzBuzz(21), "FizzJazz");
+  assert.equal(fizzBuzz(35), "BuzzJazz");
+  assert.equal(fizzBuzz(105), "FizzBuzzJazz");
+});
+```
+
+I'd only do this once somebody has asked for the third rule. Until then, the three `if` lines do the same job and are easier to read.
+
+## Checking the tests on a real project {#real-code}
+
+Breaking a line to check the tests works on a much larger codebase too. Before you refactor a piece of code, change one line of it on purpose and run the tests. If they all pass, add a test that fails because of the change, and then put the line back. Changing code on purpose to see whether a test fails is called mutation testing, and tools such as [Stryker](https://stryker-mutator.io/) can do it automatically for JavaScript.
+
+If you'd like to see more of FizzBuzz, Kevlin Henney's talk [FizzBuzz Trek](https://balabit.github.io/coderegation/notes/2016-01-20-Kevlin-Henney-FizzBuzz-Trek) goes through the same problem in many languages and styles.

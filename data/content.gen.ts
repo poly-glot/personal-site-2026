@@ -42,6 +42,53 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "fizzbuzz-tests",
+    "title": "What FizzBuzz taught me about testing before I refactor",
+    "deck":
+      "I built FizzBuzz one test at a time, and all the tests still passed when I broke the code on purpose. This is how I found the gap, and the test I added before refactoring.",
+    "date": "2026-12-29",
+    "year": 2026,
+    "topics": [
+      "Engineering Culture",
+      "Process",
+    ],
+    "readMin": 7,
+    "abstract": "DOTS",
+    "tone": "linear-gradient(135deg, #f8a41d22, #2193b011)",
+    "teaser":
+      "FizzBuzz built one test at a time in JavaScript, what those tests didn't check, and the test I added before refactoring the code.",
+    "toc": [
+      {
+        "id": "odd-example",
+        "text": "Why use an example this small",
+      },
+      {
+        "id": "tdd",
+        "text": "Building it one test at a time",
+      },
+      {
+        "id": "the-gap",
+        "text": "What these tests don't check",
+      },
+      {
+        "id": "better-test",
+        "text": "A test that checks every answer",
+      },
+      {
+        "id": "refactor",
+        "text": "Refactoring with the test in place",
+      },
+      {
+        "id": "worth-it",
+        "text": "When the refactor is worth it",
+      },
+      {
+        "id": "real-code",
+        "text": "Checking the tests on a real project",
+      },
+    ],
+  },
+  {
     "id": "hiring-principal-engineers",
     "title": "What I look for in a Principal Engineer",
     "deck":

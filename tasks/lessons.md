@@ -910,3 +910,28 @@ right locally.
   one agent, not with all of them.
 - **Rule:** When a limit is hit, cut the budgets of the agents that are running.
   Stopping them wastes what they have already read.
+
+## 2026-12-29: A post needs an outline before it needs sentences
+
+- **Pattern:** The FizzBuzz post was rejected: "does post make any sense, it
+  feels like some rubbish cluttered together, no appreciation for human
+  attention and reading flow". I had no stated point in the opening, opened a
+  testing post with a Zig memory bug, described steps without showing their
+  code, and then rewrote clear sentences into chat ("have a tidy up", "the
+  breaking bit") to lower the Grammarly score. The lesson above already said
+  human does not mean chatty and the detector is not the judge.
+- **Rule:** Write the outline first: the opening says what the post covers and
+  in what order, each section has one job, and each paragraph has one job. Check
+  the outline against a post he approved before writing a sentence.
+- **Rule:** One story per post. A second finding, however interesting, goes in
+  its own post or is cut.
+- **Rule:** Show every step's code. If the prose says "I added a check", the
+  check is on the page.
+- **Rule:** Run the detector once on the finished text and report the score.
+  Never reword a clear sentence to move it.
+- **Rule:** Before handing over, read the post cold as a reviewer and say what
+  its point is in one sentence. If that takes a second read, it is not ready.
+- **Rule (same day):** "do we need to patronise technical audience with tdd
+  explanation?" Don't define a term the post's readers use every day (TDD, red,
+  green, refactor, refactoring, filter and map). Link it at most. Define only
+  the post's own terms, such as "plain number".
