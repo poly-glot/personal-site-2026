@@ -207,14 +207,16 @@ export function Panel(
       title={title}
       viewBox={`0 0 ${width} ${height}`}
     >
-      <Zone
-        h={height - 1}
-        label={heading}
-        step={step}
-        w={width - 1}
-        x={0.5}
-        y={0.5}
-      />
+      <g class={styles.edge}>
+        <Zone
+          h={height - 1}
+          label={heading}
+          step={step}
+          w={width - 1}
+          x={0.5}
+          y={0.5}
+        />
+      </g>
       {children}
     </Figure>
   );
