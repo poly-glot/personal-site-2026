@@ -90,6 +90,34 @@ so fix this file.
   and rules. On inverted ink bands use `--accent-on-band`: orange in light mode
   (10:1 on black), the band's ink in dark mode, where the band turns light.
 
+## Product case studies
+
+- DO: **Give a product case study `layout: overview`** (approved 30 December
+  2026). People who are not engineers read it as well as people who are, so it
+  says less and shows more. `hooklab.mdx` and `zig-directory.mdx` are the
+  examples.
+- DO: **Let the frontmatter fill the hero.** The `tagline` is the statement
+  beside the name, the film rests on its poster in the accent tint, and the
+  three facts are the client, the audience (`story`) and the stack.
+- DO: **Use each block for its one job**, in this order: `Brief` says why the
+  product exists, with one picture. `Product` shows it, one `ProductScreen` for
+  each thing a visitor can do. `Mechanism` explains one hard problem with one
+  drawing, and `dark` marks the most important one. `Lesson` says what I
+  learned. `Numbers` holds four measured figures. `Posts` lists the blog posts
+  that carry the detail. `Closing` ends the page.
+- NEVER: **Put engineering detail in the page.** Write it as a blog post and add
+  the post's id to `Posts`. An id that does not exist stops the page from
+  rendering.
+- DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
+  `components/overview/drawings/`, so that it restacks on a phone. It keeps the
+  diagram colours: ink for structure, muted for what is secondary, the diagram
+  blue for the one focal idea, and a dashed outline for something absent. These
+  drawings are the one exception to building diagrams from
+  `components/diagrams/parts.tsx`.
+- DO: **Give `Numbers` the `long` prop when a figure has five or more
+  characters**, such as 632,471. A figure of eight or more characters does not
+  fit four across at 1100px, so shorten it.
+
 ## Text children
 
 - DO: **Build elements that receive MDX text with `h()`, not JSX.** The prose

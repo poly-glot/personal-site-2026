@@ -3,6 +3,7 @@ import { workContextLabel } from "@/data/content.ts";
 import { domainHref, stackHref } from "@/data/taxonomy.ts";
 import { proseComponents } from "@/components/Prose/proseComponents.tsx";
 import { studyComponents } from "@/components/study/kit.tsx";
+import { overviewComponents } from "@/components/overview/kit.tsx";
 import TagLinks from "@/components/TagLinks/TagLinks.tsx";
 import BrowserThumb from "@/components/hero/BrowserThumb/BrowserThumb.tsx";
 import CaseVideo from "@/islands/CaseVideo.tsx";
@@ -27,7 +28,11 @@ for (const [path, mod] of Object.entries(bodyModules)) {
   bodies[path.split("/").pop()!.replace(/\.mdx$/, "")] = mod.default;
 }
 
-const bodyComponents = { ...proseComponents, ...studyComponents };
+const bodyComponents = {
+  ...proseComponents,
+  ...studyComponents,
+  ...overviewComponents,
+};
 
 interface WorkDetailProps {
   project: WorkProject;
@@ -187,6 +192,65 @@ function StudyHero({ project }: ProjectSlot) {
   );
 }
 
+function OverviewFact(
+  { children, label }: { children: ComponentChildren; label: string },
+) {
+  return (
+    <div class={styles.overviewFact}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+function keepArticleWithNextWord(text: string): string {
+  return text.replace(/ (an?) /g, " $1\u00a0");
+}
+
+function OverviewHero({ project }: ProjectSlot) {
+  return (
+    <>
+      <header class={styles.overviewHero}>
+        <h1 class={`${styles.overviewName} display`}>{project.name}</h1>
+        <p class={styles.statement}>
+          {keepArticleWithNextWord(project.tagline)}
+        </p>
+        <div class={styles.overviewActions}>
+          <VisitLink project={project} />
+          <SourceLink project={project} />
+        </div>
+      </header>
+      {project.video && (
+        <div class={`${styles.stage} bleed-panel`}>
+          <div class={styles.film}>
+            <CaseVideo
+              label={`${project.name}: ${project.tagline}`}
+              matchEdges
+              video={project.video}
+            />
+          </div>
+        </div>
+      )}
+      <dl class={styles.overviewFacts}>
+        <OverviewFact label="Client">
+          {clientLine(project)}
+          <TagLinks
+            label="Domain"
+            tags={project.domains}
+            hrefFor={domainHref}
+          />
+        </OverviewFact>
+        {Object.entries(project.story ?? {}).map(([label, line]) => (
+          <OverviewFact label={label} key={label}>{line}</OverviewFact>
+        ))}
+        <OverviewFact label="Stack">
+          <TagLinks label="Stack" tags={project.stack} hrefFor={stackHref} />
+        </OverviewFact>
+      </dl>
+    </>
+  );
+}
+
 function ProjectHeader({ project }: ProjectSlot) {
   return (
     <>
@@ -221,25 +285,44 @@ function ProjectHeader({ project }: ProjectSlot) {
   );
 }
 
+function Study({ project }: ProjectSlot) {
+  const Body = bodies[project.id];
+  const body = Body && <Body components={bodyComponents} />;
+
+  if (project.layout === "overview") {
+    return (
+      <article class={styles.overview}>
+        <OverviewHero project={project} />
+        {body}
+        <Lightbox />
+      </article>
+    );
+  }
+
+  if (project.layout === "chapters") {
+    return (
+      <article class={`${styles.study} ${styles.chaptered}`}>
+        <StudyHero project={project} />
+        <div class={styles.chapters}>{body}</div>
+        <Lightbox />
+      </article>
+    );
+  }
+
+  return (
+    <article class={styles.study}>
+      <ProjectHeader project={project} />
+      <div class={styles.prose}>{body}</div>
+    </article>
+  );
+}
+
 export default function WorkDetail(
   { project, prev, next }: WorkDetailProps,
 ) {
-  const chaptered = project.layout === "chapters";
-  const Body = bodies[project.id];
-
   return (
     <>
-      <article
-        class={chaptered ? `${styles.study} ${styles.chaptered}` : styles.study}
-      >
-        {chaptered
-          ? <StudyHero project={project} />
-          : <ProjectHeader project={project} />}
-        <div class={chaptered ? styles.chapters : styles.prose}>
-          {Body && <Body components={bodyComponents} />}
-        </div>
-        {chaptered && <Lightbox />}
-      </article>
+      <Study project={project} />
       <nav class={styles.neighbors} aria-label="More projects">
         {prev
           ? (

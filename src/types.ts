@@ -31,7 +31,7 @@ export type WorkAbstract =
 
 export type WorkKind = "study" | "client";
 
-export type WorkLayout = "prose" | "chapters";
+export type WorkLayout = "prose" | "chapters" | "overview";
 export type WorkHeroTheme = "dark";
 
 export interface BlogPost {

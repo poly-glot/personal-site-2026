@@ -4,6 +4,10 @@ Every diagram is built from `components/diagrams/parts.tsx`. The parts own the
 type, the spacing and the colour. A diagram file holds content and positions,
 and never imports `diagram.module.css` or sets a font size.
 
+The one exception is a drawing inside a case study's `Mechanism` block, which is
+HTML so that it restacks on a phone: see "Product case studies" in
+[`web.md`](web.md).
+
 ## Size classes
 
 - DO: **Draw new diagrams on a `Panel`.** A panel is 520 units wide and never

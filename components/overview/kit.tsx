@@ -1,0 +1,165 @@
+import { type ComponentChildren, h } from "preact";
+import type { Picture } from "@/src/types.ts";
+import { linkedPost } from "./linkedPost.ts";
+import styles from "./overview.module.css";
+
+interface Slot {
+  children: ComponentChildren;
+}
+
+interface Titled {
+  label: string;
+  title: string;
+}
+
+function Opening(
+  { children, label, title }: Titled & { children?: ComponentChildren },
+) {
+  return (
+    <>
+      <p class={styles.label}>{label}</p>
+      <h2 class={`${styles.heading} display`}>{title}</h2>
+      {children && h("p", { class: styles.text }, children)}
+    </>
+  );
+}
+
+function Zoomable(
+  { alt, class: placement = "", full, h: height, src, w }: Picture & {
+    class?: string;
+    full?: string;
+  },
+) {
+  return (
+    <a class={`${styles.zoom} ${placement}`} data-zoom href={full ?? src}>
+      <img
+        alt={alt}
+        decoding="async"
+        height={height}
+        loading="lazy"
+        src={src}
+        width={w}
+      />
+    </a>
+  );
+}
+
+export function Brief(
+  { bleed, children, label, title, ...picture }:
+    & Slot
+    & Titled
+    & Picture
+    & { bleed?: boolean; full?: string },
+) {
+  return (
+    <section class={styles.brief}>
+      <div class={styles.briefText}>
+        <Opening label={label} title={title}>{children}</Opening>
+      </div>
+      <Zoomable {...picture} class={bleed ? styles.bleed : styles.picture} />
+    </section>
+  );
+}
+
+export function Product(
+  { children, label, note, title }: Slot & Titled & { note: string },
+) {
+  return (
+    <section class={styles.product}>
+      <div class={styles.head}>
+        <Opening label={label} title={title}>{note}</Opening>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function ProductScreen(
+  { children, name, ...picture }: Slot & Picture & { name: string },
+) {
+  return (
+    <figure class={styles.screen}>
+      <Zoomable {...picture} />
+      <figcaption>
+        <h3 class={styles.screenName}>{name}</h3>
+        {h("p", null, children)}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Mechanism(
+  { children, dark, drawing, label, title }: Slot & Titled & {
+    dark?: boolean;
+    drawing: ComponentChildren;
+  },
+) {
+  return (
+    <section
+      class={dark ? `${styles.darkBand} bleed-panel` : styles.lightBand}
+      data-theme={dark ? "dark" : undefined}
+    >
+      <div class={styles.head}>
+        <Opening label={label} title={title}>{children}</Opening>
+      </div>
+      {drawing}
+    </section>
+  );
+}
+
+export function Lesson({ children, label, title }: Slot & Titled) {
+  return (
+    <section class={styles.lesson}>
+      <Opening label={label} title={title}>{children}</Opening>
+    </section>
+  );
+}
+
+export function Numbers(
+  { children, label, long }: Slot & { label: string; long?: boolean },
+) {
+  return (
+    <section class={long ? `${styles.numbers} ${styles.long}` : styles.numbers}>
+      <h2 class={styles.label}>{label}</h2>
+      <dl>{children}</dl>
+    </section>
+  );
+}
+
+export function Stat({ children, value }: Slot & { value: string }) {
+  return (
+    <div>
+      <dt>{value}</dt>
+      {h("dd", null, children)}
+    </div>
+  );
+}
+
+export function Posts({ ids, label, title }: Titled & { ids: string[] }) {
+  return (
+    <section class={styles.posts}>
+      <div class={styles.postsText}>
+        <Opening label={label} title={title} />
+      </div>
+      <ul>
+        {ids.map(linkedPost).map(({ href, readingTime, title }) => (
+          <li key={href}>
+            <a href={href}>{title}</a>
+            <span class={styles.readingTime}>{readingTime}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export const overviewComponents = {
+  Brief,
+  Lesson,
+  Mechanism,
+  Numbers,
+  Posts,
+  Product,
+  ProductScreen,
+  Stat,
+};
