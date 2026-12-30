@@ -94,8 +94,7 @@ so fix this file.
 
 - DO: **Give a product case study `layout: overview`** (approved 30 December
   2026). People who are not engineers read it as well as people who are, so it
-  says less and shows more. `hooklab.mdx` and `zig-directory.mdx` are the
-  examples.
+  says less and shows more. `zig-directory.mdx` is the example.
 - DO: **Let the frontmatter fill the hero.** The `tagline` is the statement
   beside the name, the film rests on its poster in the accent tint, and the
   three facts are the client, the audience (`story`) and the stack.

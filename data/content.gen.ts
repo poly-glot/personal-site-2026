@@ -128,6 +128,215 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "dmozdb-durable-writes",
+    "title":
+      "How my database keeps every write durable without syncing each one",
+    "deck":
+      "dmozdb answers a write only once it's on disk. Doing that link by link made large requests slow, so I moved the wait to the end of the request. This is how that works, and what dmozdb does when a sync fails.",
+    "date": "2026-12-30",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Performance",
+      "Open Source",
+    ],
+    "readMin": 12,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "Why dmozdb waits for the disk once per request instead of once per write, what that did for large requests, and what it does when a sync fails.",
+    "toc": [
+      {
+        "id": "before-the-answer",
+        "text": "What happens before dmozdb answers",
+      },
+      {
+        "id": "sync-per-link",
+        "text": "Why a sync for every link was slow",
+      },
+      {
+        "id": "one-wait",
+        "text": "Waiting once for the whole request",
+      },
+      {
+        "id": "failed-sync",
+        "text": "What happens when a sync fails",
+      },
+      {
+        "id": "recovery",
+        "text": "What dmozdb accepts when it restarts",
+      },
+      {
+        "id": "when-its-enough",
+        "text": "When one wait is enough",
+      },
+    ],
+  },
+  {
+    "id": "dmozstyle-mcp",
+    "title": "What an AI assistant is allowed to do in my web directory",
+    "deck":
+      "Any AI assistant can search DMOZSTYLE without an account, and it can approve or reject links once an admin has signed it in. I'll show how the website checks that permission, and what its checks don't cover.",
+    "date": "2026-12-30",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Platform",
+    ],
+    "readMin": 11,
+    "abstract": "MAP",
+    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
+    "teaser":
+      "How AI assistants use my web directory through MCP, when they have to sign in, and why the website checks their permission again.",
+    "toc": [
+      {
+        "id": "reach",
+        "text": "What an assistant can reach",
+      },
+      {
+        "id": "sign-in",
+        "text": "When an assistant has to sign in",
+      },
+      {
+        "id": "second-check",
+        "text": "The website checks the account again",
+      },
+      {
+        "id": "own-link",
+        "text": "Why an assistant can't submit a link of its own",
+      },
+      {
+        "id": "limits",
+        "text": "What the checks don't cover",
+      },
+      {
+        "id": "when",
+        "text": "When I'd build it this way",
+      },
+    ],
+  },
+  {
+    "id": "dmozstyle-rank-fusion",
+    "title": "How I merge three searches into one ranked list",
+    "deck":
+      "My web directory answers a query with three searches and merges their results by position. Even last place on a second list is worth slightly more than moving from 19th to first on one, so this is how each search chooses the links it puts forward.",
+    "date": "2026-12-30",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Performance",
+    ],
+    "readMin": 12,
+    "abstract": "DOTS",
+    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
+    "teaser":
+      "How DMOZSTYLE merges keyword, semantic and category search by position, and why last place on a second list is worth slightly more than moving from 19th to first on one.",
+    "toc": [
+      {
+        "id": "merge",
+        "text": "How the merge scores a link",
+      },
+      {
+        "id": "two-lists",
+        "text": "Why two lists beat first place on one",
+      },
+      {
+        "id": "semantic",
+        "text": "How the semantic search chooses its 200",
+      },
+      {
+        "id": "ties",
+        "text": "What happens when the keyword search ties",
+      },
+      {
+        "id": "when",
+        "text": "When I'd merge by position",
+      },
+    ],
+  },
+  {
+    "id": "dmozstyle-search-tests",
+    "title": "What I tested before I chose hybrid search over GraphRAG",
+    "deck":
+      "GraphRAG looked like a good fit for my web directory. I compared it with simpler searches in Python before I built anything, and this is what the test showed, what I built from it and what its score couldn't tell me.",
+    "date": "2026-12-30",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Process",
+    ],
+    "readMin": 11,
+    "abstract": "FIG",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "How a test in Python ruled out GraphRAG for my web directory, what I built instead, and which searches the test didn't cover.",
+    "toc": [
+      {
+        "id": "test",
+        "text": "What the test measured",
+      },
+      {
+        "id": "graphrag",
+        "text": "GraphRAG showed no gain over hybrid search",
+      },
+      {
+        "id": "built",
+        "text": "What I built from the result",
+      },
+      {
+        "id": "limits",
+        "text": "What the score didn't tell me",
+      },
+      {
+        "id": "when",
+        "text": "When I'd test like this again",
+      },
+    ],
+  },
+  {
+    "id": "dmozstyle-sentence-filters",
+    "title": "How I turn a sentence into search filters with lookup tables",
+    "deck":
+      "My web directory reads a sentence with lookup tables and shows what it understood as labels you can remove. This is how it works, what the labels can put right and what they can't.",
+    "date": "2026-12-30",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Performance",
+    ],
+    "readMin": 11,
+    "abstract": "SIGN",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "How DMOZSTYLE turns a sentence into search filters with lookup tables, and what the removable labels can and can't put right.",
+    "toc": [
+      {
+        "id": "facts",
+        "text": "What the directory knows about each link",
+      },
+      {
+        "id": "matching",
+        "text": "How the words are matched",
+      },
+      {
+        "id": "evidence",
+        "text": "Which phrases are too weak to be a filter",
+      },
+      {
+        "id": "labels",
+        "text": "What a label can undo",
+      },
+      {
+        "id": "too-broad",
+        "text": "When removing a label asks for too much",
+      },
+      {
+        "id": "when",
+        "text": "When I'd use lookup tables or a model",
+      },
+    ],
+  },
+  {
     "id": "fizzbuzz-tests",
     "title": "What FizzBuzz taught me about testing before I refactor",
     "deck":
@@ -647,19 +856,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 1,
     "name": "DMOZSTYLE",
     "tagline":
-      "A web directory of three million links, searchable in a sentence, on a database I built in Zig.",
+      "A web directory of three million links for browsing by topic and finding a site by describing it, on a database I built in Zig.",
     "summary":
       "DMOZSTYLE brings back DMOZ, the old Open Directory Project, as a directory of 3 million links that people and AI assistants can browse by topic or search by describing what they want. Underneath is dmozdb, a database I built in Zig that confirms a new link only once it is safely on disk.",
     "story": {
       "Audience":
         "People looking for a website, the AI assistants that search for them, and the people who send in or approve new links.",
-      "Outcome":
-        "Visitors browse 3 million links topic by topic, or describe what they want in a sentence and see what the search understood as small labels they can remove. AI assistants get the same results through MCP, a standard way for them to use tools. A new link goes live once an admin approves it. Underneath is dmozdb, a database I wrote in Zig. It replies ok to a new link only once the link is safely on disk, and it serves the whole directory in under 5 GiB of memory.",
     },
     "client": "My own product",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "Zig",
       "Deno",

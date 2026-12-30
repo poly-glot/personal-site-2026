@@ -9,6 +9,11 @@ const EXPECTED_IDS = [
   "adr-as-build-gates",
   "agentic-ai",
   "c2pa-ai-act",
+  "dmozdb-durable-writes",
+  "dmozstyle-mcp",
+  "dmozstyle-rank-fusion",
+  "dmozstyle-search-tests",
+  "dmozstyle-sentence-filters",
   "fizzbuzz-tests",
   "hiring-principal-engineers",
   "interview-questions",
@@ -28,8 +33,7 @@ async function sourceHeadingIds(id: string): Promise<string[]> {
   return extractHeadings(body).map((h) => h.id);
 }
 
-Deno.test("all 14 posts are generated", () => {
-  assertEquals(POSTS.length, 14);
+Deno.test("every post is generated", () => {
   assertEquals(POSTS.map((p) => p.id).sort(), EXPECTED_IDS);
 });
 

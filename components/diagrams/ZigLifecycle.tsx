@@ -15,10 +15,10 @@ import {
 } from "./parts.tsx";
 
 const SUBMIT_TEXT =
-  "Step one, someone submits a link. They must be signed in; reading needs no account, submitting does. A four-step form takes the address and title, the description, the category and a confirmation. A duplicate address is refused at submission, drawn as a dashed box. Otherwise the link is stored as pending, and its embedding and the places, names and religions in its text are added at once.";
+  "Step one, someone submits a link on the website. They must be signed in. A four-step form takes the address and title, the description, the category and a confirmation. An address that is already stored is refused, drawn as a dashed box. Otherwise the link is stored as pending, and visitors and assistants can't see it.";
 
-const RULE_TEXT =
-  "Step two, an admin rules on it, drawn as the subject. Three routes lead to the ruling: the admin screen, whose bulk bar takes up to 200 links at once; the API, with a bearer token that carries the admin role; and the MCP tool review_submission, for AI assistants. The ruling approves the link, which is then shown publicly, or rejects it, which keeps it off the public pages. Arrows both ways between the two show that a ruling can be reversed. The MCP reply adds the domain's standing: how many approved links it already holds.";
+const REVIEW_TEXT =
+  "Step two, an admin reviews it, drawn as the subject. Two routes lead to the review: the admin page on the website, which takes up to 200 links at once, and an AI assistant signed in through MCP, which uses the review_submission tool. The review approves the link, which is then shown publicly, or rejects it, which keeps it off the public pages. Arrows both ways between the two show that a decision can be reversed.";
 
 const FORM_STEPS = [
   "Address and title",
@@ -29,19 +29,16 @@ const FORM_STEPS = [
 
 const ROUTES = [
   {
-    first: "Bulk bar, up to 200",
-    name: "Admin screen",
-    second: "links at once.",
+    first: "Signed in on the website,",
+    name: "Admin page",
+    second: "up to 200 links at once.",
+    tool: false,
   },
   {
-    first: "Bearer token with",
-    name: "API",
-    second: "the admin role.",
-  },
-  {
-    first: "Through MCP, with",
+    first: "Signed in through MCP, with",
     name: "AI assistant",
     second: "review_submission",
+    tool: true,
   },
 ];
 
@@ -55,15 +52,12 @@ const CHIP_PITCH = CHIP_H + S2;
 const CHIP_TEXT_DROP = 22;
 const REVERSE_OFFSET = 6;
 
-const SIGNED_LINES = ["Reading needs no account. Submitting does."];
-const STORED_LINES = [
-  "Its embedding and the places, names and",
-  "religions in its text are added at once.",
-];
-const REFUSED_LINES = ["Already listed."];
-const RULING_LINES = ["An admin approves or rejects."];
+const SIGNED_LINES = ["Submitting needs an account."];
+const STORED_LINES = ["Hidden from visitors and assistants."];
+const REFUSED_LINES = ["Already stored."];
+const REVIEW_LINES = ["An admin approves or rejects."];
 const APPROVED_LINES = ["Shown publicly."];
-const REJECTED_LINES = ["Never shown publicly."];
+const REJECTED_LINES = ["Not shown publicly."];
 
 const SIGNED_Y = S5;
 const FORM_Y = SIGNED_Y + nodeHeight(SIGNED_LINES) + S4;
@@ -77,46 +71,45 @@ const REFUSED_W = X + PANEL_INNER - REFUSED_X;
 const REFUSED_Y = FORM_MIDDLE - nodeHeight(REFUSED_LINES) / 2;
 const HEIGHT = STORED_Y + nodeHeight(STORED_LINES) + S3;
 
-const ROUTE_W = 150;
-const ROUTE_PITCH = ROUTE_W + S2;
+const HALF_W = (PANEL_INNER - S4) / 2;
 const ROUTE_FIRST_Y = CAPTION_Y + S3;
 const ROUTE_Y = ROUTE_FIRST_Y + S2;
 const ROUTE_BOTTOM = ROUTE_Y + CHIP_H;
-const ROUTES_BUS_Y = ROUTE_BOTTOM + S3;
-const RULING_W = 300;
-const RULING_Y = ROUTE_BOTTOM + S5 + S3;
-const RULING_BOTTOM = RULING_Y + nodeHeight(RULING_LINES);
-const OUTCOME_W = (PANEL_INNER - S4) / 2;
-const OUTCOME_Y = RULING_BOTTOM + S5 + S3;
+const ROUTES_BUS_Y = ROUTE_BOTTOM + S4;
+const REVIEW_W = 300;
+const REVIEW_Y = ROUTE_BOTTOM + S5 + S4;
+const REVIEW_BOTTOM = REVIEW_Y + nodeHeight(REVIEW_LINES);
+const OUTCOME_Y = REVIEW_BOTTOM + S5 + S4;
 const OUTCOME_H = nodeHeight(APPROVED_LINES);
-const OUTCOMES_BUS_Y = RULING_BOTTOM + S3;
-const REJECTED_X = X + OUTCOME_W + S4;
+const OUTCOMES_BUS_Y = REVIEW_BOTTOM + S4;
+const REJECTED_X = X + HALF_W + S4;
 const OUTCOME_MIDDLE = OUTCOME_Y + OUTCOME_H / 2;
 const REVERSE_Y = OUTCOME_Y + OUTCOME_H + S4;
-const STANDING_Y = REVERSE_Y + S4 + S2;
 
 function drop(x: number, from: number, to: number): string {
   return `M${x} ${from} L${x} ${to - ARROW_GAP}`;
 }
 
 function routeX(index: number): number {
-  return X + index * ROUTE_PITCH;
+  return X + index * (HALF_W + S4);
 }
 
 function routeCentre(index: number): number {
-  return routeX(index) + ROUTE_W / 2;
+  return routeX(index) + HALF_W / 2;
 }
 
 function Submitting() {
   return (
     <Panel
       description={SUBMIT_TEXT}
-      heading="Someone submits a link"
+      heading="Someone submits a link on the website"
       height={HEIGHT}
       step={1}
       title="How a submitted link is stored as pending"
     >
-      <Wire d={drop(CENTRE, SIGNED_Y + nodeHeight(SIGNED_LINES), FORM_Y)} />
+      <Wire
+        d={drop(FORM_CENTRE, SIGNED_Y + nodeHeight(SIGNED_LINES), FORM_Y)}
+      />
       <Wire d={drop(FORM_CENTRE, FORM_Y + FORM_H, STORED_Y)} />
       <Wire
         d={`M${X + FORM_W} ${FORM_MIDDLE} L${
@@ -179,37 +172,35 @@ function Submitting() {
   );
 }
 
-function Ruling() {
+function Reviewing() {
   const first = routeCentre(0);
-  const last = routeCentre(2);
-  const approvedMiddle = X + OUTCOME_W / 2;
-  const rejectedMiddle = REJECTED_X + OUTCOME_W / 2;
+  const last = routeCentre(1);
 
   return (
     <Panel
-      description={RULE_TEXT}
-      heading="An admin rules on it"
+      description={REVIEW_TEXT}
+      heading="An admin reviews it"
       height={HEIGHT}
       step={2}
       title="How an admin approves or rejects a submission"
     >
       <Line
-        d={`M${first} ${ROUTE_BOTTOM} L${first} ${ROUTES_BUS_Y} L${last} ${ROUTES_BUS_Y} L${last} ${ROUTE_BOTTOM} M${CENTRE} ${ROUTE_BOTTOM} L${CENTRE} ${ROUTES_BUS_Y}`}
+        d={`M${first} ${ROUTE_BOTTOM} L${first} ${ROUTES_BUS_Y} L${last} ${ROUTES_BUS_Y} L${last} ${ROUTE_BOTTOM}`}
       />
-      <Wire d={drop(CENTRE, ROUTES_BUS_Y, RULING_Y)} />
+      <Wire d={drop(CENTRE, ROUTES_BUS_Y, REVIEW_Y)} />
       <Line
-        d={`M${CENTRE} ${RULING_BOTTOM} L${CENTRE} ${OUTCOMES_BUS_Y} M${approvedMiddle} ${OUTCOMES_BUS_Y} L${rejectedMiddle} ${OUTCOMES_BUS_Y}`}
+        d={`M${CENTRE} ${REVIEW_BOTTOM} L${CENTRE} ${OUTCOMES_BUS_Y} M${first} ${OUTCOMES_BUS_Y} L${last} ${OUTCOMES_BUS_Y}`}
       />
-      <Wire d={drop(approvedMiddle, OUTCOMES_BUS_Y, OUTCOME_Y)} />
-      <Wire d={drop(rejectedMiddle, OUTCOMES_BUS_Y, OUTCOME_Y)} />
+      <Wire d={drop(first, OUTCOMES_BUS_Y, OUTCOME_Y)} />
+      <Wire d={drop(last, OUTCOMES_BUS_Y, OUTCOME_Y)} />
       <Wire
-        d={`M${X + OUTCOME_W} ${OUTCOME_MIDDLE - REVERSE_OFFSET} L${
+        d={`M${X + HALF_W} ${OUTCOME_MIDDLE - REVERSE_OFFSET} L${
           REJECTED_X - ARROW_GAP
         } ${OUTCOME_MIDDLE - REVERSE_OFFSET}`}
       />
       <Wire
         d={`M${REJECTED_X} ${OUTCOME_MIDDLE + REVERSE_OFFSET} L${
-          X + OUTCOME_W + ARROW_GAP
+          X + HALF_W + ARROW_GAP
         } ${OUTCOME_MIDDLE + REVERSE_OFFSET}`}
       />
 
@@ -222,7 +213,7 @@ function Ruling() {
             y={CAPTION_Y}
           />
           <Label
-            kind={index === 2 ? "data" : "caption"}
+            kind={route.tool ? "data" : "caption"}
             text={route.second}
             x={routeX(index)}
             y={ROUTE_FIRST_Y}
@@ -231,7 +222,7 @@ function Ruling() {
             h={CHIP_H}
             plain
             text={route.name}
-            w={ROUTE_W}
+            w={HALF_W}
             x={routeX(index)}
             y={ROUTE_Y}
           />
@@ -239,24 +230,24 @@ function Ruling() {
       ))}
 
       <Node
-        lines={RULING_LINES}
-        title="Ruling"
+        lines={REVIEW_LINES}
+        title="Review"
         tone="focal"
-        w={RULING_W}
-        x={CENTRE - RULING_W / 2}
-        y={RULING_Y}
+        w={REVIEW_W}
+        x={CENTRE - REVIEW_W / 2}
+        y={REVIEW_Y}
       />
       <Node
         lines={APPROVED_LINES}
         title="Approved"
-        w={OUTCOME_W}
+        w={HALF_W}
         x={X}
         y={OUTCOME_Y}
       />
       <Node
         lines={REJECTED_LINES}
         title="Rejected"
-        w={OUTCOME_W}
+        w={HALF_W}
         x={REJECTED_X}
         y={OUTCOME_Y}
       />
@@ -264,21 +255,9 @@ function Ruling() {
       <Label
         anchor="middle"
         kind="aside"
-        text="A ruling can be reversed."
+        text="An admin can reverse either decision."
         x={CENTRE}
         y={REVERSE_Y}
-      />
-      <Label
-        kind="caption"
-        text="The MCP reply adds the domain's standing:"
-        x={X}
-        y={STANDING_Y}
-      />
-      <Label
-        kind="caption"
-        text="how many approved links it already holds."
-        x={X}
-        y={STANDING_Y + S3}
       />
     </Panel>
   );
@@ -288,7 +267,7 @@ export default function ZigLifecycle() {
   return (
     <Pair>
       <Submitting />
-      <Ruling />
+      <Reviewing />
     </Pair>
   );
 }

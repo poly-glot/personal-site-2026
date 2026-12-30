@@ -1,0 +1,145 @@
+---
+id: dmozstyle-rank-fusion
+title: How I merge three searches into one ranked list
+deck: My web directory answers a query with three searches and merges their results by position. Even last place on a second list is worth slightly more than moving from 19th to first on one, so this is how each search chooses the links it puts forward.
+teaser: How DMOZSTYLE merges keyword, semantic and category search by position, and why last place on a second list is worth slightly more than moving from 19th to first on one.
+date: "2026-12-30"
+year: 2026
+topics:
+  - Architecture
+  - Performance
+abstract: DOTS
+tone: "linear-gradient(135deg, #2193b022, #f8a41d11)"
+---
+
+import ApproximateThenExact from "@/components/diagrams/ApproximateThenExact.tsx";
+import BarChart from "@/components/diagrams/BarChart.tsx";
+import ZigRanking from "@/components/diagrams/ZigRanking.tsx";
+
+[DMOZSTYLE](/work/zig-directory/) is my web directory of 3 million links, rebuilt from DMOZ, the directory that volunteers edited by hand until 2017. A link is one listing: a web address with a title and a description, filed under a category. The directory runs on dmozdb, a database I wrote in Zig. A ranked search in dmozdb is three searches: one on the words of the query, one on its meaning and one on the directory's own categories. Each of them puts forward up to 200 links, and a merge turns the three lists into one.
+
+The merge only looks at positions, and even last place on a second list is worth slightly more than moving from 19th to first on one. I'll show why with the merge itself, and then go through what that means for the semantic search, which is approximate, and for the keyword search, where a lot of links can tie.
+
+I tested this kind of search against the alternatives [before I built it](/blog/dmozstyle-search-tests/). When a query names something the directory can filter on, such as a country, the website [turns it into filters](/blog/dmozstyle-sentence-filters/) instead. The ranked search answers the other queries, and every search made through the site's API.
+
+## How the merge scores a link {#merge}
+
+The merge scores a link by its position on each list and ignores the scores the searches gave it, because those can't be compared. A keyword score is a sum of word weights and has no upper limit. A semantic score is the similarity of two embeddings, so it's never more than 1.
+
+The method is reciprocal rank fusion, and [this loop](https://github.com/poly-glot/zig-directory/blob/main/src/ranking.zig#L79-L86) is all of it. `lists` holds the three lists, each with its best link first, `rrf_k` is 60, and `fused` keeps a running total for each link. `hits_total` counts the entries on all three lists, for a check that the merge never returns more links than that:
+
+```zig
+for (lists) |list| {
+    hits_total += list.len;
+    for (list, 0..) |hit, rank| {
+        const contribution = 1.0 / (rrf_k + @as(f64, @floatFromInt(rank + 1)));
+        const entry = try fused.getOrPutValue(allocator, hit.id, 0);
+        entry.value_ptr.* += contribution;
+    }
+}
+```
+
+A link gets 1 / (60 + its position) from every list it's on, and nothing from a list it isn't on. No list has a weight of its own. The 60 is the constant from [the paper that introduced the method](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf).
+
+<Wide>
+
+<ZigRanking />
+
+</Wide>
+
+Each list can put forward links that the other two can't:
+
+- The keyword list has links that contain the query's words, with rarer words counting for more.
+- The semantic list has the links whose embeddings are nearest to the query's, whether or not they share a word with it.
+- The category list finds the three categories whose embeddings are nearest to the query's. From all the links filed under them, it takes the 200 whose own embeddings are nearest. It uses what DMOZ's editors knew when they filed each site. When I [added it](https://github.com/poly-glot/zig-directory/commit/beec5c70f3f0937f00fd84b7d916f378a27ad959), the directory held only 91,995 links, because I hadn't imported the full archive yet, and 58% of them didn't mention a single word of the category they were in.
+
+Buddha Image Archive shows why one list isn't enough. It came seventh in the ranked list for "buddhist art in japan" on 24 November 2026, with none of the query's words in its title, address or description. The website reads "in japan" as a filter by default, but the API ranks that query like any other. The keyword search only reads a link's title, address and description, so it can't have found the archive, which came from one or both of the other two.
+
+## Why two lists beat first place on one {#two-lists}
+
+A link that's 61st or better on two lists scores more than a link that's first on only one. With 60 in the formula, the difference between nearby positions is small beside the difference between being on a list and being left off it:
+
+<BarChart
+  bleed
+  readings={[
+    { label: "10th on two lists", amount: 0.0286, value: "0.0286", chosen: true },
+    { label: "61st on two lists", amount: 0.0165, value: "0.0165", chosen: true },
+    { label: "First on one list", amount: 0.0164, value: "0.0164" },
+    { label: "Added by last place on another list", amount: 0.0038, value: "0.0038" },
+    { label: "Added by moving from 19th to first", amount: 0.0037, value: "0.0037" },
+  ]}
+/>
+
+The last two bars are the ones to compare. Getting onto another list in 200th place, which is the last, adds slightly more than moving from 19th to first on a list the link is already on. Order still counts over a longer distance, because first place is worth about four times as much as last place.
+
+This works well when the lists are independent, because agreement between them is then real evidence. Mine are only partly independent, because the semantic list and the category list both start from the same embedding of the query. When those two agree, the embedding has counted twice and the words only once. I haven't measured how often that happens.
+
+Exact names are where that could hurt. Somebody who types a name wants the links with that name in them, and a link that's only on the keyword list can lose to one that's 61st on both of the others. What helps is that a link's embedding is made from its category, title and description, so a link with the right name has a good chance of being on the semantic list too.
+
+I checked names when I added the category list, on the 91,995 links and with 25 generated queries of each kind. A right answer was in the first ten for all 25 of the people's names, and for 23 of the 25 titles, such as a film's. The same release changed other parts of the search, so these results don't show that the category list helped. They do show that names were still found with that list in place.
+
+I haven't given the keyword list more weight than the other two, because a weight is a number that somebody has to choose, and then test again as the directory grows.
+
+## How the semantic search chooses its 200 {#semantic}
+
+A close link that the semantic search leaves out gets nothing from that list, so the choice of 200 is the part to protect. It's also the expensive part. A full embedding stores each of its 384 dimensions as one byte, and comparing a query with all 3 million would mean reading about 1.2 GB for every search. In production, dmozdb has [5 GiB of memory and already uses about 3.1 GiB](https://github.com/poly-glot/zig-directory/blob/main/docs/operations.md#L29-L30), so keeping the full embeddings there would take more than half of what's left.
+
+I split the work into a step that chooses the links and a step that puts them in order. The first uses a copy of each embedding, compressed to 96 bytes by product quantisation. The copies take about 290 MB in total, stay in memory, and are grouped into 256 clusters of similar links. [A search](https://github.com/poly-glot/zig-directory/blob/main/src/ivf_index.zig#L276-L283) goes through the clusters, which the code calls cells, from the nearest to the query outwards. `order` is that sequence, `probe_min` is 32, and `out` has room for 200 links. `lut` is a table worked out from the query, which `scan_cell` uses to score the compressed copies, `top` keeps the best 200 so far, and `covered` counts the links read:
+
+```zig
+var top = ranking.TopK.init(out);
+var covered: usize = 0;
+for (order, 0..) |cell, probed| {
+    if (probed >= vector_model.probe_min) {
+        if (covered >= out.len) break;
+    }
+    covered += scan_cell(&self.cells[cell], &lut, &top);
+}
+```
+
+It stops after 32 clusters unless they hold fewer than 200 links between them. The second step then [reads the full embeddings](https://github.com/poly-glot/zig-directory/blob/main/src/operations/operations_search.zig#L631-L635) of the 200 links it kept, and sorts those links by their exact scores.
+
+<Wide>
+
+<ApproximateThenExact />
+
+</Wide>
+
+The second step can't bring back a link that the first one missed, because it only looks at the 200 it's given. I [tested the index on its own](https://github.com/poly-glot/zig-directory/commit/48edadb0fbb4a0e0e40190f5dfefb2b7ef385c32) on all 3,573,026 links in the archive. Production holds fewer, because the import skips repeated addresses and entries whose address, title or description is too long to store. I ran 570 queries that a language model had written from the directory's own links and categories, and counted how many of the ten links that an exact comparison puts first were in the first ten that came back:
+
+<BarChart
+  bleed
+  readings={[
+    { label: "All 256 clusters, 96.4% found", amount: 93, value: "93 ms" },
+    { label: "Nearest 32 clusters, 94.6% found", amount: 11, value: "11 ms", chosen: true },
+  ]}
+/>
+
+Reading 32 clusters takes about an eighth of the time and finds nearly as many, so I read 32. Even reading all 256 misses 3.6%, because the scan scores compressed copies, and compression changes some of the scores. The times are for the scan alone in that test. The 94.6% was counted after the exact step, but my notes don't say whether the 256-cluster run had that step. The test only looks at the first ten links, so it doesn't show how many of the nearest 200 are missed.
+
+The cost of a miss falls on the person searching, who gets a less relevant link in its place. They can't tell, because nothing on the page says that a closer link was left out. The other two lists cover some of the misses. The category list [looks up its links by ID](https://github.com/poly-glot/zig-directory/blob/main/src/ivf_index.zig#L306-L311) in whichever cluster they're in, so a link outside the 32 clusters can still get into the results if it's filed under one of the three nearest categories and is among that list's 200.
+
+The category list has no second step, so it keeps its approximate order. I haven't measured how far out that order is, or what the exact step adds to the semantic list.
+
+## What happens when the keyword search ties {#ties}
+
+The keyword search can have more than 200 links with the same top score, and then the link ID decides which of them get onto its list. A keyword score adds up a weight for each word of the query that a link contains. It doesn't count how often the word appears, or whether it's in the title or the description. The search looks up both the singular and the plural of each word, and skips either one if it's in more than 20,000 links, which limits how much a common word can slow it down. If that skips every word in the query, the keyword list is empty and the merge works from the other two. Two links that contain the same words always get the same score, and [the sort](https://github.com/poly-glot/zig-directory/blob/main/src/ranking.zig#L14-L17) puts the lower ID first. A `ScoredId` is a link's ID with its score:
+
+```zig
+pub fn ranks_before(_: void, a: ScoredId, b: ScoredId) bool {
+    if (a.score != b.score) return a.score > b.score;
+    return a.id < b.id;
+}
+```
+
+On production, 319 links contain both words of "jazz festival". All of them tie for first place, and only 200 fit on the list. The merge then treats those 200 as an order: the lowest ID gets 1/61, the 200th gets 1/260, and the links that didn't fit get nothing for their words. IDs are given out in the order links were added, so for a query like that the keyword list adds an order that means nothing, and the merge counts it like any other.
+
+I add up word weights like this because it did well enough in a test and needed no change to dmozdb's index. BM25, the usual choice, also counts repeats and allows for length, and the index doesn't store the word counts it needs. [Before I built the search](/blog/dmozstyle-search-tests/), I tried the word weights in Python on [300 lookups](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md), each written to find one link. The right link was in the first ten for 85.3% of them, and for 91.3% once the keyword list was merged with a semantic list. That test merged two lists, because the category list came later. I only measured BM25 with word counts in an earlier run with different inputs, so I can't say how much the word weights give up.
+
+The lookups were descriptions of between 4 and 21 words, and a longer query leaves fewer ties. The test therefore says little about a query of one or two words, and the directory has grown from 91,995 links to 3 million since then, so more links share each word. The site's log holds the queries, though not which results people opened, so I can count how many are that short, and replay them to see how often the 200th place is a tie. If that's common, I'd break the ties by how close each link is to the query instead of by its ID. That costs one more scoring pass over the tied links, and it makes the keyword list depend on the embedding, so the three lists would be less independent than they are now.
+
+## When I'd merge by position {#when}
+
+I'd merge by position again for any set of searches whose scores can't be compared, as long as each list is short and there's no record of which results people chose. It needs one constant and no training, and a list that's missing adds nothing instead of breaking the merge. What it gives up is the size of the gap between two results. A link that's far ahead on one list gets the same 1/61 as a link that's barely ahead.
+
+If you merge lists this way, I'd check two things before tuning the constant, and both only need the lists you already have. Look at which of your searches share an input, because when they agree the same evidence counts twice. Then count how many results tie at the point where each list is cut off, because the tie-break then decides which of them your merge ever sees.

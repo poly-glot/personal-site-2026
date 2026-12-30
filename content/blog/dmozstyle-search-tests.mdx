@@ -1,0 +1,113 @@
+---
+id: dmozstyle-search-tests
+title: What I tested before I chose hybrid search over GraphRAG
+deck: GraphRAG looked like a good fit for my web directory. I compared it with simpler searches in Python before I built anything, and this is what the test showed, what I built from it and what its score couldn't tell me.
+teaser: How a test in Python ruled out GraphRAG for my web directory, what I built instead, and which searches the test didn't cover.
+date: "2026-12-30"
+year: 2026
+topics:
+  - Architecture
+  - Process
+abstract: FIG
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+import BarChart from "@/components/diagrams/BarChart.tsx";
+import GraphTrial from "@/components/diagrams/GraphTrial.tsx";
+
+I chose hybrid search over GraphRAG for my web directory, because a test in Python showed that adding a graph gave me more to build and no measurable gain in the links it found. Hybrid search merges a keyword ranking with a semantic one. [GraphRAG](https://microsoft.github.io/graphrag/) extracts the people, places and topics that a set of documents mentions, which are known as entities, and follows the connections between them.
+
+The directory is [DMOZSTYLE](/work/zig-directory/), which holds 3 million links that people and AI assistants can search. It held 91,995 when I ran the test in October 2026. The links are in dmozdb, a database I wrote in Zig, so whichever search I chose, I'd have to write it there and find the memory for it. For the test, I wrote my own versions of GraphRAG's two searches instead of using Microsoft's library. Each link has only a title and a short description, so the result may not hold for longer documents.
+
+I'll start with the questions I used and how the old search did on them, then compare the graph with hybrid search and show what I built. After that I'll cover what the score didn't tell me, which includes a weakness in search by topic.
+
+## What the test measured {#test}
+
+The test asked the whole directory 420 questions, and a script could mark every answer. The website didn't log searches at the time, so I had no real queries to use. Qwen3-8B, an open-weights language model, wrote the questions from the directory's own links and categories instead.
+
+300 of them are lookups, and each one was written about a single link. This is the [prompt](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/make_questions.py#L48-L55), where `l` is the link:
+
+```python
+prompts = [
+    "A website listed in a web directory:\n"
+    f"Title: {l['title']}\nDescription: {l['description']}\n"
+    f"Category: {' > '.join(categories[l['category_id']]['path'][1:])}\n\n"
+    "Write the search query a person would type when looking for a site like this, 4 to 10 words. "
+    "Describe the need; never use the site's name, brand, or URL. Reply with only the query."
+    for l in sample
+]
+```
+
+A lookup passes if the link it was written about is in the first 10 results. The other 120 are broad questions about a topic, such as what kinds of website exist for it. Those are scored by the share of the topic's subcategories that the first 20 results reach.
+
+The search I already had returned nothing at all for 396 of the 420. It only returned links that contained every word of the query, and most sentences have at least one word that the right link doesn't. It passed 23 of the 300 lookups.
+
+Almost anything would beat that, so beating it wouldn't tell me whether GraphRAG was worth building. The script measures every other method against hybrid search instead, which is simpler to build than a graph.
+
+## GraphRAG showed no gain over hybrid search {#graphrag}
+
+The graph did slightly worse than hybrid search on the lookups and the broad questions, and showed no measurable gain on a set of questions that was designed to suit it.
+
+I built the graph from entities that [spaCy](https://spacy.io/), a language-processing library, found in the links. I then tried [the two kinds of search](https://microsoft.github.io/graphrag/query/overview/) that GraphRAG describes, in [versions I wrote to return links](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/evaluate.py#L129-L167). The local one starts from the entities closest to the query and the first 10 hybrid results, and follows the graph to other links that mention the same things. The global one sorts the entities into groups, has Qwen3-8B write a report on each of the larger groups, 796 in all, and picks links from the six whose reports are closest to the query. All of that is on top of the embeddings that hybrid search needs.
+
+Finding two documents that are connected is what a graph should be good at, so I added [150 questions](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/sample_check.py#L106-L153) that each need two links. Every pair came from different parts of the directory and mentioned the same entity, so the graph already joined them. A question passes only if both links are in the first 10 results. I ran this set on a sample of 5,000 links and only with the local search, so its scores can't be compared with the lookups or the broad questions.
+
+<GraphTrial />
+
+On the lookups, hybrid search passed 268 of 300 and the local graph search passed 261. The local search takes hybrid search's first 10 results and ranks them again with the links that the graph connects to them, and after that step seven fewer lookups passed. The global search passed only 120. On the broad questions, hybrid search reached 17.8% of the subcategories, the local search 15.3% and the global search 14.6%. On the two-link questions, the graph passed 66 of 150 and hybrid search passed 63. The [95% confidence interval](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md?plain=1#L48-L57) for that difference runs from 1.3 points below hybrid search to 5.3 points above it. That includes zero, so three more questions out of 150 isn't evidence of a gain.
+
+One reason is that the graph matches entities by their text, so two links that share one often aren't about the same thing. I had Qwen3-8B check 700 pairs of links that shared an entity but came from different parts of the directory, and it judged that only 178 were about the same person, place or thing. The graph treats the other 522 as connections too.
+
+Extracting the entities with a language model didn't help either. When Qwen3-8B extracted them instead of spaCy, the graph passed 67 of the 150 two-link questions, which is one more. The extraction took 42 minutes for the 5,000 links, and at that rate the full 91,995 would have taken about 13 hours.
+
+So I didn't build it. What stops me testing it again is that the links carry no identifiers for the people and places they mention. I'd have to work out who or what each entity refers to, in every link, before the graph could join only the links that are about the same thing.
+
+dmozdb does now keep [an index of facts](/blog/dmozstyle-sentence-filters/) about each link, such as the country it's tied to. That's for questions with an exact answer, such as how many sites are tied to a country, and none of these tests asked one.
+
+## What I built from the result {#built}
+
+Before I changed dmozdb, I used the same questions to find out how little I could change. BM25, the usual keyword ranking, needs to know how often a word appears in each link, and dmozdb's index only records that it does appear. A simpler method, which I'll call ranked keywords, gives each matching word a weight, with a higher weight for rarer words, and adds them up.
+
+[A second Python test](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/hybrid_design_check.py#L25-L56) measured what dmozdb could do with the index it had. Ranked keywords passed 256 of the 300 lookups on their own, and 274 when they were merged with a semantic ranking, which uses a small model, bge-small-en-v1.5, to turn the query and each link into embeddings and compares them. In the first test, the keyword half of hybrid search was BM25 with word counts, which had passed 264 on its own and 268 merged. The two runs aren't a like-for-like comparison, because the second also searched each link's address and ran that model with 8-bit weights instead of 16-bit ones. I based the decision on the 274, which was good enough to build without changing the index to store how often each word appears in each link.
+
+I then built the ranked keywords and the hybrid search in Zig, and ran the 300 lookups against dmozdb itself:
+
+<BarChart
+  readings={[
+    { label: "Every word must match", amount: 23, value: "23 of 300" },
+    { label: "Ranked keywords", amount: 256, value: "256 of 300" },
+    { label: "Hybrid", amount: 272, chosen: true, value: "272 of 300" },
+  ]}
+/>
+
+Python had predicted 256 for the ranked keywords and 274 for the hybrid search. That's close, but it's one set of questions on one directory, so it doesn't show that Python would predict every search as well.
+
+Most of the gain came from ranking the keywords, which needed no new data. Hybrid search passed 16 more lookups than ranked keywords did. It made a bigger difference to the broad questions, where the average share of subcategories reached rose from 5.9% with ranked keywords to 16.5% with hybrid search. The lookups probably understate what it adds, because each one was written from a link's own description and tends to repeat its words.
+
+Those gains have a running cost. The website has to run the embedding model for each query, and every new or edited link has to be embedded and its vector stored. In [the repository's published test](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md?plain=1#L102-L103), a query took a median of 8 ms to embed and all 91,995 links took 13 minutes. I run both the website and the database, so that cost is mine, and if the model can't load then the search [falls back to keywords](https://github.com/poly-glot/zig-directory/blob/main/web/lib/embedder.ts#L45-L51). If I couldn't run a model next to the website, I'd stop at the ranked keywords, which would keep most of the improvement on the lookups and lose most of it on the broad questions.
+
+The merge has changed since these October tests, and I've written separately about [how dmozdb does it now](/blog/dmozstyle-rank-fusion/).
+
+## What the score didn't tell me {#limits}
+
+The score of 272 describes one kind of question on one version of the directory. It didn't tell me how search would do on 3 million links, or on a search for the name of a topic.
+
+On 12 December 2026 I ran [the same 300 lookups](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md#live-relevance-on-the-full-directory-live_lookupspy-2026-12-12) against the live site, which had 3,042,241 links by then. 214 of them found the link they were written about. The search had changed since October too, so I can't say how much of the difference from 272 is down to size.
+
+Part of the difference comes from the measure itself. "Looking for a humane society with animal listings and shelter info" was written about one shelter in Huntsville. The live site returned several other humane societies, and the lookup counted as a failure.
+
+So I added a second measure, which asks whether any of the first 10 results answers the question. Two Claude models judged the 2,786 results that weren't the expected link. This measure is more lenient, because a lookup passes on any relevant result, and 282 of the 300 passed. It can't be set beside the 272, which counts only the exact link. Those verdicts, like Qwen3-8B's on the 700 pairs, came from models, and the only check in the repository is a blind review of 150 of the 2,786 by another model, which agreed on 135.
+
+Search by topic had a weakness that the lookups didn't show. To test it, I [generated queries from the category tree](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/query_shapes.py#L134-L138), where the query is the name of a category and it passes if any link filed there is in the first 10 results. On 24 October, 10 of 25 passed on the live site. [A set of ranking changes](https://github.com/poly-glot/zig-directory/commit/beec5c7), including a search of the nearest categories, raised that to 14 of the same 25 queries in a run before I released them. In that run, all 25 searches for a person's name passed and so did 23 of 25 for a title, so topics were the weak point.
+
+So a search by topic failed more often than it worked before those changes, and still failed 11 times in 25 after them. I can't yet say how often it fails the visitor, because the test is too strict in two ways. A category's name is often ambiguous without its parents: one of the 25 queries is "consulting", which was the name of 97 categories, and only links from one of them count. The expected links also come from the smaller directory, so on the full 3 million, a good link that arrived later would count as a miss.
+
+Improving it starts with a better test. The site has logged its searches since I released those ranking changes, so I can use topics that people have typed, and have every result judged the way the lookups were. The judging is most of the work, since 300 lookups needed 2,786 verdicts. Without those verdicts, I couldn't tell whether a change to the ranking had helped.
+
+## When I'd test like this again {#when}
+
+I'd write the test in Python first whenever an option needs a new index or a model to run, and I already have the data to ask questions of. Here it cost a folder of scripts, and it meant that I never wrote a graph in Zig or had to find memory for one.
+
+I'd also compare it with a simpler option that works, which here was hybrid search, even though I'd have to write that in the test as well. The old search passed 23 lookups, so next to that, the graph's 261 would have looked like a reason to build it. It was the 268 from hybrid search on the same links that showed the graph wasn't adding anything.
+
+Before I trusted the score, I'd write a set of questions for each way that people search. Here that took one more script, which generated 4,500 queries in 15 forms, such as a person's name or a topic in a place. I only wrote it after I'd built the search, so I made the choice without it.
