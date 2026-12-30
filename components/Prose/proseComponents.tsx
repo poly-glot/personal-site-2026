@@ -1,5 +1,8 @@
 import { type ComponentChildren, h } from "preact";
 import Callout from "@/components/Callout/Callout.tsx";
+import AgentLoop from "@/components/diagrams/AgentLoop.tsx";
+import AgentTeam from "@/components/diagrams/AgentTeam.tsx";
+import NotAgentic from "@/components/diagrams/NotAgentic.tsx";
 import { CodeWalk, Step } from "@/components/CodeWalk/CodeWalk.tsx";
 import Checklist from "@/components/Checklist/Checklist.tsx";
 import Credit from "@/components/Credit/Credit.tsx";
@@ -60,6 +63,8 @@ export const proseComponents = {
   pre: (p: { children?: ComponentChildren }) => (
     <pre class={`${styles.code} mono`} tabIndex={0}>{p.children}</pre>
   ),
+  AgentLoop,
+  AgentTeam,
   Callout,
   CodeWalk,
   Step,
@@ -68,6 +73,7 @@ export const proseComponents = {
   Highlight,
   LargeWords,
   Lead,
+  NotAgentic,
   Rule,
   Rules,
   Summary,

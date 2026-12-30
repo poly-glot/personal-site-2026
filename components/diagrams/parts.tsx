@@ -11,6 +11,7 @@ export const S3 = 21;
 export const S4 = 34;
 export const S5 = 55;
 export const PANEL_W = 520;
+export const NARROW_W = 342;
 
 export type Anchor = "start" | "middle" | "end";
 export type LabelKind =
@@ -185,28 +186,32 @@ export function Canvas(
 }
 
 export function Panel(
-  { children, description, heading, height, step, title }: {
+  { children, description, heading, height, narrow = false, step, title }: {
     children: ComponentChildren;
     description: string;
     heading?: string;
     height: number;
+    narrow?: boolean;
     step?: number;
     title: string;
   },
 ) {
+  const width = narrow ? NARROW_W : PANEL_W;
+  const panelClass = `${styles.svg} ${styles.panel}`;
+
   return (
     <Figure
       description={description}
       metrics={PANEL}
-      svgClass={`${styles.svg} ${styles.panel}`}
+      svgClass={narrow ? `${panelClass} ${styles.narrow}` : panelClass}
       title={title}
-      viewBox={`0 0 ${PANEL_W} ${height}`}
+      viewBox={`0 0 ${width} ${height}`}
     >
       <Zone
         h={height - 1}
         label={heading}
         step={step}
-        w={PANEL_W - 1}
+        w={width - 1}
         x={0.5}
         y={0.5}
       />
@@ -226,6 +231,14 @@ export function Pair(
       <div class={styles.pair} data-pair={abreast ? "abreast" : ""}>
         {children}
       </div>
+    </div>
+  );
+}
+
+export function Trio({ children }: { children: ComponentChildren }) {
+  return (
+    <div class={styles.pairFrame}>
+      <div class={`${styles.pair} ${styles.trio}`}>{children}</div>
     </div>
   );
 }
@@ -257,8 +270,73 @@ export function Zone(
   );
 }
 
+function ring(x: number, y: number, r: number): string {
+  return `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${
+    -r * 2
+  } 0`;
+}
+
+const GLYPHS = {
+  book:
+    "M12 6.5c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14",
+  bolt: "M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6z",
+  bookmark: "M6.5 3.5h11v17L12 16l-5.5 4.5z",
+  bubble: "M3.5 4.5h17v12H12L7.5 20.5v-4h-4zM7.5 8.5h9M7.5 12.5h6",
+  checklist:
+    "M3.5 6 5 7.5l3-3M3.5 12 5 13.5l3-3M3.5 18 5 19.5l3-3M12 6h8.5M12 12h8.5M12 18h8.5",
+  code: "M7.5 7 2.5 12l5 5M16.5 7l5 5-5 5M13.5 4.5l-3 15",
+  database:
+    "M4 5.5c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3",
+  exchange: "M4 8h16M16.5 4.5 20 8l-3.5 3.5M20 16H4M7.5 12.5 4 16l3.5 3.5",
+  exit: "M10 4H4.5v16H10M10 12h11M17 8l4 4-4 4",
+  magnifier: `${ring(10.6, 10.6, 7.1)}M15.8 15.8l5 5`,
+  page: "M5.5 2.5h9l4 4v15h-13zM14.5 2.5v4h4M9 11h6M9 14.5h6M9 18h3.5",
+  person: `${ring(12, 7.5, 4)}M4.5 20.5a7.5 7.5 0 0 1 15 0`,
+  points: `M4 3.5V20h16.5${ring(9, 14.5, 1.5)}${ring(12.5, 7.5, 1.5)}${
+    ring(17.5, 11.5, 1.5)
+  }`,
+  processor:
+    "M6 6h12v12H6zM10 10h4v4h-4zM9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5",
+  quotes: "M10 6.5c-3.7.8-6 3-6 7v4h6v-6H7M20 6.5c-3.7.8-6 3-6 7v4h6v-6h-3",
+  returned: "M4 9h11a5 5 0 0 1 0 10H9M8 5 4 9l4 4",
+  sequence: "M5 4v15.5M2 16.5l3 3 3-3M12 6h8.5M12 12h8.5M12 18h8.5",
+  spanner:
+    "M20.2 7.2a5.2 5.2 0 0 1-7 6.2L7 19.6A1.84 1.84 0 0 1 4.4 17l6.2-6.2a5.2 5.2 0 0 1 6.2-7l-2.9 3.1v3.2h3.2z",
+} as const;
+
+export type Glyph = keyof typeof GLYPHS;
+
+const GLYPH_GRID = 24;
+const ICON = S3;
+const ICON_RISE = 17.5;
+
+export function Icon(
+  { glyph, x, y }: { glyph: Glyph; x: number; y: number },
+) {
+  return (
+    <path
+      aria-hidden="true"
+      class={styles.icon}
+      d={GLYPHS[glyph]}
+      transform={`translate(${x} ${y}) scale(${ICON / GLYPH_GRID})`}
+    />
+  );
+}
+
+export function IconName(
+  { glyph, text, x, y }: { glyph: Glyph; text: string; x: number; y: number },
+) {
+  return (
+    <g>
+      <Icon glyph={glyph} x={x} y={y - ICON_RISE} />
+      <Label kind="name" text={text} x={x + ICON + S1} y={y} />
+    </g>
+  );
+}
+
 export function Node(
-  { h, lines, title, tone, w, x, y }: {
+  { glyph, h, lines, title, tone, w, x, y }: {
+    glyph?: Glyph;
     h?: number;
     lines: readonly string[];
     title: string;
@@ -275,9 +353,23 @@ export function Node(
   return (
     <g>
       <rect class={frame(tone)} height={height} width={w} x={x} y={y} />
-      <text class={styles.name} x={left} y={y + scale.nameBaseline}>
-        {title}
-      </text>
+      {glyph
+        ? (
+          <IconName
+            glyph={glyph}
+            text={title}
+            x={left}
+            y={y + scale.nameBaseline}
+          />
+        )
+        : (
+          <Label
+            kind="name"
+            text={title}
+            x={left}
+            y={y + scale.nameBaseline}
+          />
+        )}
       {lines.map((line, index) => (
         <text
           class={styles.note}

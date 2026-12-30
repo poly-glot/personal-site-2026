@@ -42,6 +42,44 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "agentic-ai",
+    "title": "What makes an AI system agentic",
+    "deck":
+      "A chatbot, a scripted automation and retrieval-augmented generation all follow steps that a developer fixed in advance. I've set out the one test I use for whether a system is agentic, what other agents and a protocol add to it, and when I'd build an agent.",
+    "date": "2026-02-05",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 9,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "The test I use for whether an AI system is agentic, three common systems that don't pass it, and when I'd build an agent.",
+    "toc": [
+      {
+        "id": "fixed-path",
+        "text": "Three systems that follow a fixed path",
+      },
+      {
+        "id": "agent-loop",
+        "text": "One agent is a loop that the model controls",
+      },
+      {
+        "id": "agent-team",
+        "text": "What other agents and a protocol add",
+      },
+      {
+        "id": "costs",
+        "text": "What the loop costs",
+      },
+      {
+        "id": "when",
+        "text": "When I'd build an agent",
+      },
+    ],
+  },
+  {
     "id": "c2pa-ai-act",
     "title":
       "What the EU AI Act says about marking AI content, and how I did it with C2PA",

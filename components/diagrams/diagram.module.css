@@ -37,6 +37,11 @@
   min-width: 416px;
 }
 
+.narrow {
+  max-width: 342px;
+  min-width: 274px;
+}
+
 .pairFrame {
   container-type: inline-size;
 }
@@ -50,6 +55,10 @@
 @container (min-width: 900px) {
   .pair {
     grid-template-columns: repeat(2, minmax(0, 520px));
+  }
+
+  .trio {
+    grid-template-columns: repeat(3, minmax(0, 342px));
   }
 }
 
@@ -162,6 +171,14 @@
   fill: none;
   stroke: var(--fg);
   stroke-width: var(--d-stroke);
+}
+
+.icon {
+  fill: none;
+  stroke: var(--fg);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5px;
 }
 
 .head {
