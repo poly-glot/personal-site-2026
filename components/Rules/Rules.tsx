@@ -1,7 +1,9 @@
-import { type ComponentChildren, h } from "preact";
+import { type ComponentChildren, h, toChildArray, type VNode } from "preact";
 import styles from "./Rules.module.css";
 
-export function Lead({ children }: { children?: ComponentChildren }) {
+export function Lead(
+  { children }: { children?: ComponentChildren; headline?: boolean },
+) {
   return h("div", { class: styles.lead, "data-wide": true }, children);
 }
 
@@ -13,26 +15,59 @@ export function Rules({ children }: { children?: ComponentChildren }) {
   );
 }
 
-export function Rule(
-  { children, misunderstood, sticks }: {
+export function Take(
+  { children, dotted = false, label }: {
     children?: ComponentChildren;
-    misunderstood: string;
-    sticks: string;
+    dotted?: boolean;
+    label: string;
   },
 ) {
   return (
-    <li class={`${styles.rule} bleed-divider`}>
-      {h("div", { class: styles.statement }, children)}
-      <dl class={styles.takes}>
-        <div class={styles.sticks}>
-          <dt>What sticks</dt>
-          <dd>{sticks}</dd>
-        </div>
-        <div class={styles.misunderstood}>
-          <dt>What's misunderstood</dt>
-          <dd>{misunderstood}</dd>
-        </div>
-      </dl>
+    <div class={dotted ? styles.misunderstood : styles.sticks}>
+      <dt>{label}</dt>
+      {h("dd", null, children)}
+    </div>
+  );
+}
+
+function isTake(node: ComponentChildren): boolean {
+  return (node as VNode | null)?.type === Take;
+}
+
+export function Rule(
+  { children, mine = false, misunderstood, number, sticks }: {
+    children?: ComponentChildren;
+    mine?: boolean;
+    misunderstood?: string;
+    number?: string;
+    sticks?: string;
+  },
+) {
+  const nodes = toChildArray(children);
+  const takes = nodes.filter(isTake);
+  const statement = nodes.filter((node) => !isTake(node));
+  const isBrief = takes.length === 0 && !sticks && !misunderstood;
+
+  const classes = [
+    styles.rule,
+    isBrief && styles.brief,
+    mine && styles.mine,
+    "bleed-divider",
+  ];
+
+  return (
+    <li class={classes.filter(Boolean).join(" ")} data-number={number}>
+      {h("div", { class: styles.statement }, statement)}
+      {isBrief && mine && <p class={styles.label}>Mine</p>}
+      {!isBrief && (
+        <dl class={styles.takes}>
+          {sticks && <Take label="What sticks">{sticks}</Take>}
+          {misunderstood && (
+            <Take dotted label="What's misunderstood">{misunderstood}</Take>
+          )}
+          {takes}
+        </dl>
+      )}
     </li>
   );
 }

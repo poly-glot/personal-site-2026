@@ -5,6 +5,7 @@
   container-type: inline-size;
   display: grid;
   font-family: var(--ff-display);
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--s-5) 0;
   row-gap: var(--s-5);
 }
