@@ -81,7 +81,7 @@ const FEATURED: Showcase[] = [
   {
     id: "hooklab",
     line:
-      "A webhook tool with an AI chat that turns a plain question into a query.",
+      "A webhook inspector with an AI chat that turns a plain question into a query.",
   },
 ];
 
