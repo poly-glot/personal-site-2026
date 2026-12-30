@@ -152,9 +152,29 @@ export interface ChangeStep {
 
 export type Shade = (u: number, v: number) => number;
 
+export interface CursorPath {
+  from?: Point;
+  to: Point;
+}
+
+export interface LaptopShot {
+  click?: boolean;
+  cursor?: CursorPath;
+  h: number;
+  scroll?: number;
+  w: number;
+}
+
+export interface LaptopShotFrame {
+  clickAge: number;
+  cursor?: Point;
+  scrolled: number;
+}
+
 export interface LaptopScreen {
   name: string;
-  note: string;
+  note?: string;
+  shot?: LaptopShot;
   src: string;
 }
 

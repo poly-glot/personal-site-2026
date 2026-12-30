@@ -43,14 +43,22 @@ import MergedSearch from "@/components/overview/drawings/MergedSearch.tsx";
   alt="The top of the old DMOZ home page: a green header, a search box and fifteen topics from Arts to Sports, each with a few of its subtopics as links."
 >DMOZ, the Open Directory Project, was a directory of the web that people built by hand, filing every site under a topic. It closed in 2017 with about 3.6 million links in its final archive. Browsing by topic turned up sites you wouldn't have searched for.</Brief>
 
-<Product
+<ProductTour
   label="The product"
   title="Two ways to discover the web."
   note="DMOZSTYLE holds just over 3 million links from DMOZ's final archive. The import leaves out repeated addresses and entries that are too long to store. AI assistants can search the same links through MCP, a standard way for them to use tools."
+  address="directory.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of DMOZSTYLE as you scroll: a click on Arts, the Arts category, a typed search and its results"
+  screens={[
+    { name: "Browse", src: "/img/work/zig-directory/tour/home.webp", shot: { w: 1600, h: 1950, click: true, cursor: { from: { x: 0.62, y: 0.82 }, to: { x: 0.163, y: 0.512 } } } },
+    { name: "Browse", src: "/img/work/zig-directory/tour/category.webp", shot: { w: 1600, h: 2700, click: true, cursor: { from: { x: 0.163, y: 0.512 }, to: { x: 0.395, y: 0.05 } } } },
+    { name: "Search", src: "/img/work/zig-directory/tour/search-typed.webp", shot: { w: 1600, h: 900, cursor: { to: { x: 0.395, y: 0.05 } } } },
+    { name: "Search", src: "/img/work/zig-directory/tour/results.webp", shot: { w: 1600, h: 2630, scroll: 0.55 } },
+  ]}
 >
-  <ProductScreen name="Browse" src="/img/work/zig-directory/category-links.webp" w={1600} h={1000} alt="A category page in DMOZSTYLE: the heading All links in this category, a sort control and three cards for animation websites, each with a name, an address and a description.">You start from 15 topics and work down to the links filed under each category.</ProductScreen>
-  <ProductScreen name="Search" src="/img/work/zig-directory/sentence-chips.webp" w={1600} h={900} alt="Search results in DMOZSTYLE: three removable labels, Tied to Japan, About Buddhism and Mentioning art, above cards for four websites.">You describe what you want in a sentence, such as art in Japan about Buddhism, and each thing the search recognised becomes a label you can remove.</ProductScreen>
-</Product>
+  <TourStep name="Browse" href="https://directory.junaid.guru/category/arts" action="Browse Arts on the live site" src="/img/work/zig-directory/category-links.webp" w={1600} h={1000} alt="A category page in DMOZSTYLE: the heading All links in this category, a sort control and three cards for animation websites, each with a name, an address and a description.">You start from 15 topics and work down to the links filed under each category.</TourStep>
+  <TourStep name="Search" href="https://directory.junaid.guru/search?q=art+in+Japan+about+Buddhism" action="Run this search on the live site" src="/img/work/zig-directory/sentence-chips.webp" w={1600} h={900} alt="Search results in DMOZSTYLE: three removable labels, Tied to Japan, About Buddhism and Mentioning art, above cards for four websites.">You describe what you want in a sentence, such as art in Japan about Buddhism, and each thing the search recognised becomes a label you can remove.</TourStep>
+</ProductTour>
 
 <Mechanism dark label="The database" title="A confirmed write must survive a power cut." drawing={<ConfirmedWrite />}>Underneath is dmozdb, a database I wrote in Zig for this one directory. It replies ok to a new link only once the link is safely on disk, so a site an admin has approved survives a crash or a power cut.</Mechanism>
 

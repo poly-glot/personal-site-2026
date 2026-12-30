@@ -104,6 +104,23 @@ so fix this file.
   drawing, and `dark` marks the most important one. `Lesson` says what I
   learned. `Numbers` holds four measured figures. `Posts` lists the blog posts
   that carry the detail. `Closing` ends the page.
+- DO: **Use `ProductTour` with two `TourStep`s in place of `Product`** when the
+  product is a public site worth walking through (approved 30 December 2026,
+  `zig-directory.mdx` is the example). The laptop keeps one distance and never
+  zooms, because readers can open the live site from the link in each step. Each
+  entry in `screens` is one shot, and its `name` is the step it belongs to. A
+  cursor position is a fraction of the page area under the address bar. Without
+  WebGL 2 or JavaScript the steps fall back to the `ProductScreen` layout.
+- DO: **Take the tour's timing from `src/laptop/timeline.ts`.** `ProductTour`
+  works out `--shots` and `--switch` from it and writes them in a `<style>`
+  element, the one place a component sets custom properties on the server. The
+  section then has its full height before the laptop starts, so nothing below it
+  moves.
+- NEVER: **Import `timeline.ts` from `src/laptop/scene.ts` or `screen.ts`.** The
+  `LaptopScene` island loads both lazily. A module they share with the island
+  makes Rollup split the island in two, and Fresh then leaves out its stylesheet
+  in the production build only, so every laptop page loses its layout while the
+  dev server looks right. Pass the values in, as `shotFrameAt` does.
 - NEVER: **Put engineering detail in the page.** Write it as a blog post and add
   the post's id to `Posts`. An id that does not exist stops the page from
   rendering.

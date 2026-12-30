@@ -1,7 +1,11 @@
 import { type ComponentChildren, h } from "preact";
-import type { Picture } from "@/src/types.ts";
+import { Link } from "@/components/Prose/proseComponents.tsx";
+import LaptopScene from "@/islands/LaptopScene.tsx";
+import { secondStepAt } from "@/src/laptop/timeline.ts";
+import type { LaptopScreen, Picture } from "@/src/types.ts";
 import { linkedPost } from "./linkedPost.ts";
 import styles from "./overview.module.css";
+import tourStyles from "./tour.module.css";
 
 interface Slot {
   children: ComponentChildren;
@@ -88,6 +92,57 @@ export function ProductScreen(
   );
 }
 
+export function ProductTour(
+  { address, children, laptop, screens, ...opening }: Slot & Titled & {
+    address: string;
+    laptop: string;
+    note: string;
+    screens: LaptopScreen[];
+  },
+) {
+  const timing = `--shots: ${screens.length}; --switch: ${
+    secondStepAt(screens)
+  }`;
+
+  return (
+    <Product {...opening}>
+      <style>{`.${tourStyles.tour} { ${timing} }`}</style>
+      <div class={tourStyles.tour} data-scene>
+        <div class={tourStyles.frame}>
+          <LaptopScene
+            address={address}
+            label={laptop}
+            screens={screens}
+            walkthrough={{ rail: tourStyles.rail, stage: tourStyles.stage }}
+          />
+          {children}
+        </div>
+      </div>
+    </Product>
+  );
+}
+
+export function TourStep(
+  { action, children, href, name, ...picture }: Slot & Picture & {
+    action: string;
+    href: string;
+    name: string;
+  },
+) {
+  return (
+    <figure class={`${styles.screen} ${tourStyles.step}`} data-step={name}>
+      <Zoomable {...picture} class={tourStyles.zoom} />
+      <figcaption class={tourStyles.caption}>
+        <h3 class={styles.screenName}>{name}</h3>
+        {h("p", null, children)}
+        <span class={tourStyles.live}>
+          <Link href={href}>{action}</Link>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Mechanism(
   { children, dark, drawing, label, title }: Slot & Titled & {
     dark?: boolean;
@@ -161,5 +216,7 @@ export const overviewComponents = {
   Posts,
   Product,
   ProductScreen,
+  ProductTour,
   Stat,
+  TourStep,
 };

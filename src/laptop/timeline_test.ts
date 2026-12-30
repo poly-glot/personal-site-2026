@@ -1,7 +1,15 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
+import type { LaptopScreen } from "@/src/types.ts";
 import {
+  clickAgeAt,
+  cursorAt,
   OPEN_STILL_TIME,
   poseAt,
+  scrolledAt,
+  secondStepAt,
+  SHOT_STILL_TIME,
+  shotFrameAt,
+  shotProgressAt,
   SHUT_TIME,
   timeAt,
   TOUR_STILL_TIME,
@@ -48,4 +56,100 @@ Deno.test("the tour turns the laptop before the scene pins, then shows each scre
   assertEquals(tourScreenAt(atEnd, screens), { blend: 0, index: 3 });
   assertEquals(tourScreenAt((atPin + atEnd) / 2, screens).index, 2);
   assert(tourPoseAt(atEnd).lidAngle > 1.5);
+});
+
+const WALKTHROUGH: LaptopScreen[] = [
+  { name: "Browse", shot: { click: true, h: 1950, w: 1600 }, src: "home" },
+  { name: "Browse", shot: { click: true, h: 2700, w: 1600 }, src: "arts" },
+  { name: "Search", shot: { h: 900, w: 1600 }, src: "typed" },
+  { name: "Search", shot: { h: 2630, scroll: 0.55, w: 1600 }, src: "results" },
+];
+
+Deno.test("each shot runs from start to end while it holds the screen", () => {
+  const hold = tourEnd(1) - TOUR_STILL_TIME;
+  const thirdShot = TOUR_STILL_TIME + 2 * hold;
+
+  assertAlmostEquals(shotProgressAt(0, 0), 0);
+  assertAlmostEquals(shotProgressAt(thirdShot, 1), 1);
+  assertAlmostEquals(shotProgressAt(thirdShot, 2), 0, 1e-9);
+  assertAlmostEquals(shotProgressAt(thirdShot + hold / 2, 2), 0.5);
+  assertAlmostEquals(shotProgressAt(tourEnd(4), 3), 1);
+});
+
+Deno.test("a clicked shot holds longer before the next screen blends in", () => {
+  const hold = tourEnd(1) - TOUR_STILL_TIME;
+  const time = TOUR_STILL_TIME + 0.8 * hold;
+
+  assert(tourScreenAt(time, 4).blend > 0);
+  assertEquals(tourScreenAt(time, 4, [true]).blend, 0);
+  assert(tourScreenAt(time + 0.1 * hold, 4, [true]).blend > 0);
+});
+
+Deno.test("the cursor travels to its target, then rests", () => {
+  const path = { from: { x: 0.6, y: 0.8 }, to: { x: 0.2, y: 0.4 } };
+  const halfway = cursorAt(path, 0.35);
+
+  assertEquals(cursorAt(path, 0), path.from);
+  assertAlmostEquals(halfway.x, 0.4);
+  assertAlmostEquals(halfway.y, 0.6);
+  assertAlmostEquals(cursorAt(path, 0.7).x, path.to.x);
+  assertAlmostEquals(cursorAt(path, 1).y, path.to.y);
+  assertEquals(cursorAt({ to: path.to }, 0), path.to);
+});
+
+Deno.test("the click ring spreads after the cursor rests and ends before the shot does", () => {
+  assertEquals(clickAgeAt(0.7), 0);
+  assertAlmostEquals(clickAgeAt(0.84), 0.5);
+  assertEquals(clickAgeAt(0.95), 1);
+});
+
+Deno.test("a shot scrolls to its depth, then rests", () => {
+  assertEquals(scrolledAt(0.55, 0.1), 0);
+  assertAlmostEquals(scrolledAt(0.55, 0.425), 0.275);
+  assertAlmostEquals(scrolledAt(0.55, 0.75), 0.55);
+  assertAlmostEquals(scrolledAt(0.55, 1), 0.55);
+});
+
+Deno.test("a frame holds only what its shot asks for", () => {
+  const to = { x: 0.2, y: 0.4 };
+  const page = { h: 900, w: 1600 };
+
+  assertEquals(shotFrameAt(undefined, 0.84), {
+    clickAge: 0,
+    cursor: undefined,
+    scrolled: 0,
+  });
+  assertEquals(shotFrameAt({ ...page, cursor: { to } }, 0.84).clickAge, 0);
+  assertEquals(shotFrameAt({ ...page, cursor: { to } }, 0.84).cursor, to);
+  assert(shotFrameAt({ ...page, click: true }, 0.84).clickAge > 0);
+});
+
+Deno.test("the lazy laptop modules never import the timeline", async () => {
+  const lazyModules = ["scene.ts", "screen.ts"].map((name) =>
+    Deno.readTextFile(new URL(name, import.meta.url))
+  );
+
+  for (const source of await Promise.all(lazyModules)) {
+    assert(!source.includes("timeline.ts"));
+  }
+});
+
+Deno.test("the second step starts halfway through the blend into its first shot", () => {
+  const time = secondStepAt(WALKTHROUGH) * tourEnd(WALKTHROUGH.length);
+  const { blend, index } = tourScreenAt(time, WALKTHROUGH.length, [true, true]);
+
+  assertEquals(index, 1);
+  assertAlmostEquals(blend, 0.5);
+});
+
+Deno.test("the still walkthrough shows the first shot with the cursor at rest", () => {
+  const progress = shotProgressAt(SHOT_STILL_TIME, 0);
+  const target = { x: 0.2, y: 0.4 };
+
+  assertEquals(tourScreenAt(SHOT_STILL_TIME, 4), { blend: 0, index: 0 });
+  assertAlmostEquals(
+    cursorAt({ from: { x: 1, y: 1 }, to: target }, progress).x,
+    target.x,
+  );
+  assertAlmostEquals(clickAgeAt(progress), 0);
 });

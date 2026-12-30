@@ -3,6 +3,9 @@ import type { LaptopScene as Stage } from "@/src/laptop/scene.ts";
 import {
   OPEN_STILL_TIME,
   poseAt,
+  SHOT_STILL_TIME,
+  shotFrameAt,
+  shotProgressAt,
   SHUT_TIME,
   timeAt,
   TOUR_STILL_TIME,
@@ -14,14 +17,21 @@ import {
 import type { LaptopScreen } from "@/src/types.ts";
 import styles from "./LaptopScene.module.css";
 
+interface WalkthroughClasses {
+  rail: string;
+  stage: string;
+}
+
 interface LaptopSceneProps {
   address: string;
   label: string;
   screens: LaptopScreen[];
+  walkthrough?: WalkthroughClasses;
 }
 
 type Mode = "checking" | "animated" | "still";
 type ScreenKit = typeof import("@/src/laptop/screen.ts");
+type PagePainter = import("@/src/laptop/screen.ts").PagePainter;
 
 const EASE = 0.1;
 const SETTLE = 0.0005;
@@ -35,14 +45,18 @@ function canRunWebGL2(): boolean {
   return true;
 }
 
+function stillTimeFor(tour: boolean, walkthrough: boolean): number {
+  if (walkthrough) return SHOT_STILL_TIME;
+  return tour ? TOUR_STILL_TIME : OPEN_STILL_TIME;
+}
+
 export default function LaptopScene(
-  { address, label, screens }: LaptopSceneProps,
+  { address, label, screens, walkthrough }: LaptopSceneProps,
 ) {
   const tour = screens.length > 1;
   const endTime = tour ? tourEnd(screens.length) : SHUT_TIME;
-  const stillTime = tour ? TOUR_STILL_TIME : OPEN_STILL_TIME;
+  const stillTime = stillTimeFor(tour, walkthrough !== undefined);
   const captionsRef = useRef<HTMLOListElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>("checking");
@@ -53,11 +67,10 @@ export default function LaptopScene(
 
   useEffect(() => {
     if (mode !== "animated") return;
-    const frame = frameRef.current;
     const canvas = canvasRef.current;
     const slider = sliderRef.current;
-    const section = frame?.closest<HTMLElement>("[data-scene]");
-    if (!frame || !canvas || !slider || !section) return;
+    const section = canvas?.closest<HTMLElement>("[data-scene]");
+    if (!canvas || !slider || !section) return;
 
     const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
@@ -66,10 +79,15 @@ export default function LaptopScene(
     let animation = 0;
     let shown = -1;
     let scrubTime: number | null = still ? stillTime : null;
-    let pages: HTMLCanvasElement[] = [];
+    let pages: PagePainter[] = [];
     let display: HTMLCanvasElement | undefined;
     let painted = "";
     let screenKit: ScreenKit | undefined;
+
+    const clicks = screens.map(({ shot }) => shot?.click ?? false);
+    const steps = Array.from(
+      section.querySelectorAll<HTMLElement>("[data-step]"),
+    );
 
     const scrollTime = () => {
       const { height, top } = section.getBoundingClientRect();
@@ -79,24 +97,33 @@ export default function LaptopScene(
         : timeAt(top, viewport);
     };
 
+    const markActive = (active: number) => {
+      Array.from(captionsRef.current?.children ?? []).forEach((item, index) => {
+        (item as HTMLElement).dataset.on = String(index === active);
+      });
+      steps.forEach((step) => {
+        step.dataset.on = String(step.dataset.step === screens[active].name);
+      });
+    };
+
+    const paint = (index: number, progress: number) =>
+      pages[index](shotFrameAt(screens[index].shot, progress));
+
     const showScreen = (time: number) => {
-      const frame = tourScreenAt(time, screens.length);
-      const key = `${frame.index}:${frame.blend.toFixed(3)}`;
+      const { blend, index } = tourScreenAt(time, screens.length, clicks);
+      const progress = screens[index].shot ? shotProgressAt(time, index) : 0;
+      const key = `${index}:${blend.toFixed(3)}:${progress.toFixed(3)}`;
       if (!display || !screenKit || key === painted) return;
       painted = key;
 
       screenKit.blendScreens(
         display,
-        pages[frame.index],
-        pages[frame.index + 1],
-        frame.blend,
+        paint(index, progress),
+        blend > 0 ? paint(index + 1, 0) : undefined,
+        blend,
       );
       stage?.refreshScreen();
-
-      const active = frame.index + Math.round(frame.blend);
-      Array.from(captionsRef.current?.children ?? []).forEach((item, index) => {
-        (item as HTMLElement).dataset.on = String(index === active);
-      });
+      markActive(index + Math.round(blend));
     };
 
     const schedule = () => {
@@ -118,7 +145,7 @@ export default function LaptopScene(
 
     const resize = () => {
       if (!stage) return;
-      stage.resize(frame.clientWidth, frame.clientHeight);
+      stage.resize(canvas.clientWidth, canvas.clientHeight);
       schedule();
     };
 
@@ -138,10 +165,10 @@ export default function LaptopScene(
         import("@/src/laptop/screen.ts"),
       ]);
       pages = await Promise.all(
-        screens.map((screen) => kit.loadScreen(screen.src, address)),
+        screens.map((screen) => kit.loadScreen(screen, address)),
       );
       if (disposed) return;
-      display = tour ? kit.blankScreen() : pages[0];
+      display = tour ? kit.blankScreen() : paint(0, 0);
       screenKit = kit;
       stage = buildLaptopScene(canvas, display);
       resize();
@@ -166,8 +193,31 @@ export default function LaptopScene(
     };
   }, [mode]);
 
+  if (walkthrough) {
+    if (mode === "still") return null;
+
+    return (
+      <>
+        <div class={walkthrough.stage}>
+          <canvas aria-label={label} ref={canvasRef} role="img" />
+        </div>
+        <input
+          aria-label="Laptop animation position"
+          aria-orientation="vertical"
+          class={walkthrough.rail}
+          max={SLIDER_STEPS}
+          min={0}
+          ref={sliderRef}
+          step={1}
+          type="range"
+          value={0}
+        />
+      </>
+    );
+  }
+
   return (
-    <div class={styles.frame} data-pin={tour} ref={frameRef}>
+    <div class={styles.frame} data-pin={tour}>
       {mode === "still"
         ? <img alt={label} class={styles.still} src={screens[0].src} />
         : (

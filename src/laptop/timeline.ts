@@ -1,4 +1,12 @@
-import type { LaptopPose, LaptopTourFrame } from "@/src/types.ts";
+import type {
+  CursorPath,
+  LaptopPose,
+  LaptopScreen,
+  LaptopShot,
+  LaptopShotFrame,
+  LaptopTourFrame,
+  Point,
+} from "@/src/types.ts";
 
 const BACK_HOLD_END = 1.2;
 const TURN_END = 2.7;
@@ -15,10 +23,17 @@ const SCREEN_LIT_TO = 0.6;
 const START_AT_VIEWPORT = 0.5;
 const SCREEN_HOLD = 1.6;
 const BLEND_FROM = 0.75;
+const BLEND_FROM_AFTER_CLICK = 0.86;
+const CLICK_FROM = 0.76;
+const CLICK_TO = 0.92;
+const CURSOR_REST = 0.7;
+const SCROLL_FROM = 0.1;
+const SCROLL_TO = 0.75;
 
 export const SHUT_TIME = CLOSE_END + SLEEP_TAIL;
 export const OPEN_STILL_TIME = 4.2;
 export const TOUR_STILL_TIME = TURN_END;
+export const SHOT_STILL_TIME = TURN_END + SCREEN_HOLD * CURSOR_REST;
 
 function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
@@ -68,13 +83,21 @@ export function tourPoseAt(time: number): LaptopPose {
   return poseAt(Math.min(time, FRONT_HOLD_END));
 }
 
-export function tourScreenAt(time: number, screens: number): LaptopTourFrame {
+function blendFrom(clicked: boolean | undefined): number {
+  return clicked ? BLEND_FROM_AFTER_CLICK : BLEND_FROM;
+}
+
+export function tourScreenAt(
+  time: number,
+  screens: number,
+  clicks: readonly boolean[] = [],
+): LaptopTourFrame {
   const last = screens - 1;
   const position = clamp((time - TURN_END) / SCREEN_HOLD, 0, screens);
   const index = Math.min(Math.floor(position), last);
   const blend = index === last
     ? 0
-    : smoothstep(position - index, BLEND_FROM, 1);
+    : smoothstep(position - index, blendFrom(clicks[index]), 1);
 
   return { blend, index };
 }
@@ -91,4 +114,46 @@ export function tourTimeAt(
   const touring = clamp(-sectionTop / pinned, 0, 1);
 
   return TURN_END * turning + (tourEnd(screens) - TURN_END) * touring;
+}
+
+export function secondStepAt(screens: readonly LaptopScreen[]): number {
+  const next = screens.findIndex(({ name }) => name !== screens[0].name);
+  const lastOfFirstStep = next - 1;
+  const halfBlended = (blendFrom(screens[lastOfFirstStep].shot?.click) + 1) / 2;
+  const time = TURN_END + SCREEN_HOLD * (lastOfFirstStep + halfBlended);
+
+  return time / tourEnd(screens.length);
+}
+
+export function shotProgressAt(time: number, index: number): number {
+  return clamp((time - TURN_END) / SCREEN_HOLD - index, 0, 1);
+}
+
+export function cursorAt({ from, to }: CursorPath, progress: number): Point {
+  const start = from ?? to;
+  const moved = smoothstep(progress, 0, CURSOR_REST);
+
+  return {
+    x: start.x + (to.x - start.x) * moved,
+    y: start.y + (to.y - start.y) * moved,
+  };
+}
+
+export function clickAgeAt(progress: number): number {
+  return span(progress, CLICK_FROM, CLICK_TO);
+}
+
+export function scrolledAt(depth: number, progress: number): number {
+  return depth * smoothstep(progress, SCROLL_FROM, SCROLL_TO);
+}
+
+export function shotFrameAt(
+  shot: LaptopShot | undefined,
+  progress: number,
+): LaptopShotFrame {
+  return {
+    clickAge: shot?.click ? clickAgeAt(progress) : 0,
+    cursor: shot?.cursor && cursorAt(shot.cursor, progress),
+    scrolled: scrolledAt(shot?.scroll ?? 0, progress),
+  };
 }
