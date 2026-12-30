@@ -178,6 +178,7 @@
   font-family: var(--ff-display);
   font-size: var(--fs-lg);
   margin: 0 0 var(--s-3);
+  text-wrap: pretty;
 }
 
 .facets {
