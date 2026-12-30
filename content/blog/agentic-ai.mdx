@@ -1,0 +1,107 @@
+---
+id: agentic-ai
+title: What makes an AI system agentic
+deck: A chatbot, a scripted automation and retrieval-augmented generation all follow steps that a developer fixed in advance. I've set out the one test I use for whether a system is agentic, what other agents and a protocol add to it, and when I'd build an agent.
+teaser: The test I use for whether an AI system is agentic, three common systems that don't pass it, and when I'd build an agent.
+date: "2026-02-05"
+year: 2026
+topics:
+  - Architecture
+readMin: 9
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+<Lead headline>
+
+A system is agentic when <Highlight>the model decides</Highlight> the next step.
+
+</Lead>
+
+The word "agent" is used for very different systems. Anthropic's engineers [wrote in 2024](https://www.anthropic.com/engineering/building-effective-agents) that some of their customers use it for a system that works on its own for long periods, and others for software that follows predefined steps. Their article separates the two by who decides what happens next. It calls a system a workflow when the code decides, and an agent when the model does, in a loop with tools, until the task is finished or a limit stops it. That's the test I use. The article's name for both together is "agentic systems". In this post I use agentic only for the agent.
+
+I'll start with three systems that follow a path their developer fixed: a chatbot, a scripted automation and retrieval-augmented generation (RAG). Then I'll show the loop that makes one agent, and what changes when that agent hands work to other agents over a protocol. I'll end with what the loop costs and when I'd build one.
+
+## Three systems that follow a fixed path {#fixed-path}
+
+A chatbot, a scripted automation and RAG, in their usual forms, run the steps their developer wrote, in the order the developer wrote them. The model produces text at one of those steps, and the code decides what happens before and after it. The diagram shows each path from the query to the output.
+
+<Wide>
+  <NotAgentic />
+</Wide>
+
+The chatbot calls the model once for each message. RAG adds a search before that call, and the code runs the search every time, whether or not the question needs it. The model doesn't choose to search, or to search again when the passages don't answer the question.
+
+A scripted automation can be one of two things. Robotic process automation (RPA) in its classical form has no model in it. [IBM describes it](https://www.ibm.com/think/topics/rpa) as rule-based software whose bots follow only the processes a user defines. A script can also call a model for one of its steps, for example to classify an incoming email, and the script then decides which step runs next.
+
+All three fit Anthropic's definition of a workflow, "systems where LLMs and tools are orchestrated through predefined code paths". The [LangGraph documentation](https://docs.langchain.com/oss/python/langgraph/workflows-agents) separates them the same way, into workflows with "predetermined code paths" and agents that "define their own processes and tool usage".
+
+The test is about control flow, so you can't apply it by listing a system's parts. Anthropic's building block for workflows and agents alike is "an LLM enhanced with augmentations such as retrieval, tools, and memory".
+
+<LargeWords
+  lead="A chatbot is an agent when its model can"
+  tail="even though it still looks like a chat window."
+  words={["choose a tool,", "call it,", "read the result", "and choose again,"]}
+/>
+
+The reporting chat in [HookLab](/work/hooklab/), my tool for testing webhooks, is a fixed path with a model in it. You ask a question about the requests your endpoints have received, such as "Error rate by endpoint". Gemini, Google's model, returns five parts of a database query: the columns, an extra condition, the grouping, the ordering and a row limit. [The server does the rest](https://github.com/poly-glot/hooklab/blob/00c9aa5/server/routes/reports.ts#L165-L244). It checks those parts and builds the query around them, with a filter of its own that limits the query to your requests. Then it estimates the cost, runs the query and formats the result. If the parts fail the checks, you get an error that asks you to rephrase the question. Gemini isn't shown that error and doesn't get another attempt.
+
+## One agent is a loop that the model controls {#agent-loop}
+
+In an agent, the model's reply decides what the code does next. The code around the model does the same thing on every turn: it calls the model, runs any tool the model asked for, sends the result back and calls the model again. Anthropic describes agents as "typically just LLMs using tools based on environmental feedback in a loop". OpenAI's Agents SDK [documents the same loop](https://openai.github.io/openai-agents-python/running_agents/). Its runner calls the model and "uses its response to decide what to do next", and it stops when the model gives a final answer or the next turn would go over a limit called `max_turns`.
+
+<AgentLoop />
+
+The diagram calls the model at the centre of the loop the orchestrator, because it reads the query, makes a plan and chooses each step. The plan is the model's own list of steps, and the model can change it as it goes. Tools are the functions the code offers the model, such as a search or a database query. Memory is whatever the code stores from earlier steps and earlier runs and gives back to the model when it's needed.
+
+Feedback is the result of each step, returned to the model before it chooses the next one. Anthropic's article says an agent needs to gain "ground truth" from the environment at each step, such as the result of a tool call. <Highlight>The model sees a failing test or an empty search result, and chooses a different next step.</Highlight> A fixed path reacts to a result only where its developer wrote a branch for it. HookLab's chat has no branch for a query that fails the server's checks, so the error goes to the user.
+
+The loop also needs a way to stop. It ends when the model says the task is finished, and Anthropic's article adds that it's common to set a stopping condition as well, such as a maximum number of turns.
+
+A system can be fixed in most places and agentic in one. If a script hands one step to a model that then chooses its own tool calls until that step is finished, the step is an agent inside the script. RAG becomes agentic in the same way, when retrieval is a tool and the model can call it, judge what comes back and call it again.
+
+## What other agents and a protocol add {#agent-team}
+
+An agent can hand part of its work to other agents. That divides the work, and each agent is still judged by who chooses its steps. In the diagram below, the orchestrator has been asked a question that needs some code written and some sources found. It gives the code to a coding agent and the search to a retrieval agent, and a citation agent attaches the sources to the answer.
+
+<AgentTeam />
+
+Anthropic's [Research feature](https://www.anthropic.com/engineering/multi-agent-research-system) has a similar shape, with a lead agent, subagents that search in parallel and a citation agent. One team built all of those agents as parts of one system.
+
+An agent-to-agent protocol is for agents that were built separately, on different frameworks or by different teams or companies. The orchestrator could be written with Google's [Agent Development Kit](https://adk.dev/), and the other three with [LangChain](https://docs.langchain.com/oss/python/langchain/overview), [LlamaIndex](https://developers.llamaindex.ai/python/framework/) and the [BeeAI Framework](https://framework.beeai.dev/), which IBM started under the name Bee Agent Framework. With a shared protocol, none of the four needs to know which framework the others use.
+
+The protocol written for this is Agent2Agent (A2A), which Google published in April 2025 and [gave to the Linux Foundation](https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents) that June. Its [specification](https://a2a-protocol.org/latest/specification/) covers three things:
+
+- Each agent publishes an agent card, a JSON document that lists its skills, its address and how to authenticate, so that another agent can discover what it does.
+- The orchestrator sends the other agent a message. That agent can answer straight away, or it can open a task, which is a unit of work with its own id.
+- A task has a status, such as working, input required, completed or failed. The orchestrator follows it by asking again, by keeping a stream open or by receiving a notification.
+
+The specification says that agents collaborate "without needing access to each other's internal state, memory, or tools". The orchestrator can't see how the coding agent works or what it remembers. Only messages, tasks and their results pass between them.
+
+The [Model Context Protocol](https://modelcontextprotocol.io/specification/latest) (MCP) does a different job, which is to connect one agent to its tools. The A2A project [describes the two](https://a2a-protocol.org/latest/topics/a2a-and-mcp/) in one sentence: "A2A connects the agents to each other; MCP connects each agent to its own tools."
+
+[DMOZSTYLE](/work/zig-directory/), my web directory of 3 million links, has an [MCP server](https://github.com/poly-glot/zig-directory/blob/main/mcp/README.md) and no agent. The server offers six tools. Five of them read the directory, and one approves or rejects a link that somebody has submitted. The directory doesn't run a model to answer these calls. An AI assistant connects to the server, chooses which tool to call, reads the result and decides whether to call another, so the loop is in the assistant.
+
+## What the loop costs {#costs}
+
+Letting the model choose the steps costs more tokens and more time than a fixed path, and the result is harder to test. Neither of my projects in this post is an agent, so the figures here come from Anthropic's published accounts of its own agents.
+
+The token cost comes from the loop, because every turn sends the conversation so far back to the model. Anthropic found in its own data that agents "typically use about 4× more tokens than chat interactions", and that systems of several agents use about 15 times more than a chat. The wait grows as well, since each step is another model call.
+
+The more steps a task takes, the more likely it is that one of them goes wrong, and the steps after it build on the mistake. Anthropic's Research team wrote that "agents are stateful and errors compound". Let's say each step is right 95% of the time and nothing checks the work. A task of 20 steps then finishes without a mistake about 36% of the time. <Highlight>An agent therefore needs a check it can run on its own work, so that the feedback catches a mistake before the next step builds on it.</Highlight> A test suite is that check for a coding agent.
+
+Testing is harder because two runs of the same task can take different steps. The Research team found their agents "non-deterministic between runs, even with identical prompts". They couldn't check for a prescribed sequence of steps, so they judged the final result, and they added tracing in production to find out why an agent had failed. I'd expect that cost to land on whoever is on call, because they have to explain a run they can't reproduce. A fixed path is cheaper to test. The function that builds HookLab's query is [an ordinary one](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) with unit tests.
+
+Every agent you add brings the same costs again. The Research team found that several agents suit work that splits into independent parts that can run in parallel. They found them a poor fit when the agents all need the same context or depend on each other's results.
+
+## When I'd build an agent {#when}
+
+I'd build an agent for a task whose steps I can't write down in advance. Anthropic gives the same condition, that agents suit "open-ended problems where it's difficult or impossible to predict the required number of steps", and it recommends "finding the simplest solution possible" before that. When I can write most of the steps, I'd keep them in code and give the model only the step I can't write.
+
+I'd also want the task to have a check that the agent can run, and to be worth the tokens, the wait and the tracing. Without a check, a mistake is caught only if the model happens to notice it.
+
+A rule that has to hold even when the model is wrong belongs in the tools and their permissions. I wouldn't leave it to the prompt. I wouldn't leave it to a check on what the model wrote either, because that check failed in HookLab. Every user's requests are in one table, so each query needs the filter that limits it to the person asking. In the first build, Gemini wrote the whole query and the server checked that the filter was there. A query that added `OR 1=1` to the filter [passed that check](/work/hooklab/), and it would have matched every user's rows. That's why the server now writes the filter itself. In DMOZSTYLE's MCP server, the one tool that changes the directory checks for an admin inside the tool. The price is flexibility, since the model can only do what a tool allows.
+
+I'd add other agents only when the work splits into independent parts. I'd use a protocol such as A2A only when one of those agents was built by another team and the protocol is how that team offers it. An agent on the other end of a protocol is closed to my team, so when a task fails there, they can't see why.
+
+HookLab's chat stays a fixed path, because one question needs one query. If too many questions failed the server's checks, I'd first hand the error back to Gemini and let it try once more, which costs a second model call and a longer wait. That's still a fixed path, with one branch that I wrote. The chat would become an agent if I gave Gemini a tool that runs the query and let it decide when the answer was good enough, and I don't have a question that needs that yet.

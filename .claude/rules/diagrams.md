@@ -13,6 +13,9 @@ and never imports `diagram.module.css` or sets a font size.
 - DO: **Put two panels in a `Pair`** for before and after, or step one and step
   two. In a post, wrap the pair in `<Wide>` so both sit side by side. Below a
   900px container they stack.
+- DO: **Put three short paths in a `Trio` of `narrow` panels**, 342 units wide,
+  inside `<Wide>`. It spans the same width as a `Pair` and stacks below a 900px
+  container.
 - DO: **Keep a scene's panel at or under 560 units tall.** The story stage caps
   a visual at 573px, so a taller panel shrinks below the ramp; the first Shorten
   panels (875 units) rendered at 340px wide.
@@ -108,6 +111,8 @@ boxes are measured in the same units as the text inside them.
 
 ## Clutter
 
+- DO: **Give a named node an icon with `glyph` or `IconName`**, left of the
+  name, and use the same glyph wherever that concept appears.
 - DO: **Stop at nine nodes and one focal idea per panel.** Past that, split into
   a pair.
 - DO: **Say a repeated label once.** The OpenGuessr answer store went from
