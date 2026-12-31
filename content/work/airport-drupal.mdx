@@ -2,14 +2,13 @@
 id: airport-drupal
 order: 11
 name: Meridian Airport
-tagline: This is the website I made for Meridian, an airport in Birmingham that doesn't actually exist, so people can check their flight's on time before they've even left home.
-summary: Meridian Airport is the website of an imaginary airport with two terminals in Birmingham. Its staff build the pages in Drupal and travellers get them from a Next.js app.
+tagline: An imaginary airport's website, for passengers about to leave home and the staff who build its pages.
+summary: Meridian Airport is the website of an imaginary airport in Birmingham. I made its 29 pages in plain HTML first, then built them again from 48 components, with Drupal for editing and Next.js for the pages that visitors see.
 story:
-  Audience: It's for anyone flying out of Birmingham, and for whoever's giving them a lift to the airport.
-  Outcome: You can get to the flights, the travel notices, the security queues, parking and directions straight from the home page on your phone or on a desktop. There are 29 pages which are put together from a set of 48 components I wrote and every pull request checks them all for accessibility at two different widths. The staff build and edit the pages themselves and anything they save is live straight away. Both halves are hosted on Cloud Run and GitHub deploys them.
-client: Meridian Airport, an imaginary brand
+  Audience: People flying from Birmingham, drivers who need to park, people meeting a flight, passengers who need assistance, and the staff who edit the site.
+client: Meridian Airport, an imaginary airport
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Drupal
   - Next.js
@@ -26,316 +25,169 @@ source: "https://github.com/poly-glot/airport-drupal"
 abstract: PLANE
 tone: "linear-gradient(135deg, #14213d22, #ffffff05)"
 cover: /img/work/airport-drupal.webp
+heroPicture:
+  alt: Meridian Airport home page
+  src: /img/work/airport-drupal/board/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import AirportSiteMap from "@/components/diagrams/AirportSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="Passengers want to know about their flight, the queue and parking before they leave home."
+  src="/img/work/airport-drupal/flight-and-queue.webp"
+  w={1120}
+  h={1270}
+  alt="The Meridian home page on a small screen: a flight tracking form with a choice of departures or arrivals, a date and a Search flights button, over the security wait times of 8 minutes at Terminal 1 and 22 minutes at Terminal 2."
+>Meridian is an imaginary airport in Birmingham with two terminals and three car parks. Before setting off, a passenger needs to know whether the flight is on time, how long security is taking and where to park. Someone who needs assistance has to be able to ask for it before the day they fly. The staff need to put a notice on a page when something goes wrong, such as fog or roadworks.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can check a flight, compare the car parks and see how to get to the airport."
+  note="Meridian is a demo, so the flights and the wait times are made up, and the departures board plays the same short set of changes on every visit. The forms don't book anything, and no message reaches anyone."
+  address="airport.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Meridian Airport as you scroll: a click on Flights in the menu, the departures board, a click on Compare car parks on the Parking page, the three car parks and the airport map"
+  screens={[
+    { name: "Check a flight", src: "/img/work/airport-drupal/board/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.343, y: 0.091 } } } },
+    { name: "Check a flight", src: "/img/work/airport-drupal/tour/flights.webp", shot: { w: 1600, h: 1325, scroll: 1 } },
+    { name: "Choose a car park", src: "/img/work/airport-drupal/tour/parking.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.4, y: 0.5 }, to: { x: 0.12, y: 0.907 } } } },
+    { name: "Choose a car park", src: "/img/work/airport-drupal/tour/compare.webp", shot: { w: 1600, h: 900 } },
+    { name: "Get to the airport", src: "/img/work/airport-drupal/tour/getting-here.webp", shot: { w: 1600, h: 1320, scroll: 1, cursor: { from: { x: 0.5, y: 0.3 }, to: { x: 0.17, y: 0.489 } } } },
+  ]}
+>
+  <TourStep name="Check a flight" href="https://airport.junaid.guru/flights" action="See the departures board on the live site" src="/img/work/airport-drupal/tour/flights.webp" w={1600} h={1325} alt="The Live flights page: a dark departures board with a row for each flight, from Lisbon at 10:05 to Geneva at 11:25, and columns for the time, city, flight number, terminal, gate and status.">You see each flight's time, terminal, gate and status on one board.</TourStep>
+  <TourStep name="Choose a car park" href="https://airport.junaid.guru/parking#compare" action="Compare the car parks on the live site" src="/img/work/airport-drupal/tour/compare.webp" w={1600} h={900} alt="Three cards under the heading Compare car parks: P1 Short-stay from £4 per hour, P2 Long-stay from £8.50 per day, marked as recommended, and Mid-Stay from £12 per day.">You compare three car parks by price, by the walk to the terminal and by what each is best for.</TourStep>
+  <TourStep name="Get to the airport" href="https://airport.junaid.guru/getting-here" action="See the ways to get there on the live site" src="/img/work/airport-drupal/tour/getting-here.webp" w={1600} h={1320} alt="The Getting here page: links for arriving by train, by car or taxi and by bus or coach, beside a map of the two terminals, the station and the three car parks.">You choose the train, the car or the bus, and read how to arrive by each one.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Travellers check their flight, the security queue and parking before they leave home." side="right" bleed enlargeable={false} visual={<LaptopScene address="airport.junaid.guru" label="A laptop showing the Meridian Airport home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Meridian Airport home page", note: "", src: "/img/work/airport-drupal/board/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with goals and ends with the page editor." side="left" enlargeable={false} visual={<ProcessMoments study="airport-drupal" goalsAlt="A person points at a whiteboard that lists four goals: calls, parking, alerts and assistance." />}>
 
-Meridian Airport's made up, but if it were real you'd be flying out of one of its two terminals in Birmingham and this is the website you'd check before you left. You can see if your flight's on time and how long the queue for security is, then book a car park or look up the train in. When fog's holding up the morning flights there's a red notice about it right across the top of the home page. The airlines and flights are made up too, and the photos were generated with AI.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. The site map, the roles and the workflow follow from those answers. The build then goes from reusable parts, called components, to the page editor in Drupal, the content management system (CMS).
 
-The staff build the pages in [Drupal](https://github.com/poly-glot/airport-drupal/tree/866c71c/drupal) but that's not what you're looking at. You're getting them from a separate [Next.js app](https://github.com/poly-glot/airport-drupal/tree/866c71c/next), which I split off from Drupal on the second day of building it in October. The home page is the one in the picture, and how I planned the rest of the site is just below.
+Meridian is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components and the templates for the header and the footer are built. The roles, the workflow, the rules for photographs and the counts are plans, and the demo has one administrator account.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="29 pages behind six menu links, and a home page that leads on to most of them." side="left" visual={<AirportSiteMap />}>
-
-I drew every page out on a site map prior to building any of them. Meridian has 29 pages and there are six links in the menu at the top: Flights, Shop, Parking, Lounges, Getting here and Assistance. The home page is a fairly long one with nine sections and pretty much every one of them links to another page. The blue line is one route you could take from the departures board to Live flights and then to Parking.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="Fifteen of the 29 pages, from the home page to the site map." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Meridian Airport site" screens={[
-  {
-    "alt": "The Home page: a red travel notice and the menu above a dark photograph with the heading Welcome to Meridian Airport and a white flight tracking form, a security wait strip for both terminals, the dark Live flights departures board, a Park at the terminal band with a booking form, a row of destination cards, Help for the day you fly, four At the airport cards, Getting here beside a map, and the footer.",
-    "h": 4032,
-    "src": "/img/work/airport-drupal/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Live flights page: a pale blue banner with the heading, the dark departures board with twelve rows of flip-tile letters and a 09:42 clock, three boxes explaining Gate, Belt and Info, a list of what each status means, three short sections on meeting someone, alerts and the board, and the footer.",
-    "h": 2684,
-    "src": "/img/work/airport-drupal/pages/flights.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Airlines and destinations page: a pale blue banner, four airline cards with terminal, check-in zone and destinations, a table of all 20 destinations with country, airline, flight time and how often, three advice cards, a short section on booking and changes, and the footer.",
-    "h": 2473,
-    "src": "/img/work/airport-drupal/pages/flights-airlines.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Parking page: a dark car park photograph behind the heading and a booking form, three car park cards with prices, a table comparing them, three drop-off and pick-up cards, short sections on Blue Badge holders, electric vehicles and good to know, and the footer.",
-    "h": 2525,
-    "src": "/img/work/airport-drupal/pages/parking.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Getting here page: a pale blue banner, an airport map beside links for train, car or taxi and bus or coach, long written sections on each way of arriving with headings, lists and a link to parking prices, and the footer.",
-    "h": 2314,
-    "src": "/img/work/airport-drupal/pages/getting-here.webp",
-    "w": 960
-  },
-  {
-    "alt": "The At the airport page: a pale blue banner, four links for Security and customs, Eat and drink, Shopping and Lounges and rest, two terminal maps with notes beside each, six facility cards, a help link, and the footer.",
-    "h": 2279,
-    "src": "/img/work/airport-drupal/pages/at-the-airport.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Lounges and rest page: a pale blue banner with a photograph of a lounge looking out at aircraft, a table of hourly prices, a list of what is included, then short sections on the two lounges, Fast Track, showers, work desks, quiet rooms, prayer rooms and staying overnight, and the footer.",
-    "h": 2138,
-    "src": "/img/work/airport-drupal/pages/at-the-airport-lounges.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Help and contact page: a pale blue banner, four contact boxes for phone, email, address and the airport, a list of who to contact, links to help pages, a list of frequently asked questions in four groups, a feedback form, a section on complaints, and the footer.",
-    "h": 3668,
-    "src": "/img/work/airport-drupal/pages/help.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Special assistance page: a pale blue banner, then sections on who the help is for, how to book, the day itself, hidden disabilities and facilities, a long request form with a Send request button, a way to phone or email, and the footer.",
-    "h": 3309,
-    "src": "/img/work/airport-drupal/pages/help-special-assistance.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Destination guides page: a pale blue banner, three tall photograph cards for Lisbon, the northern lights and Marrakech, a link to all airlines and destinations, a short list of things to do before you go, a cream note, and the footer.",
-    "h": 1311,
-    "src": "/img/work/airport-drupal/pages/destinations.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Marrakech for first-timers page: a pale blue banner with a photograph of a riad courtyard, then sections on getting there, where to stay, finding your way around the souks, what to eat and see and practical tips, with two links at the end, and the footer.",
-    "h": 1927,
-    "src": "/img/work/airport-drupal/pages/destinations-marrakech.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About Meridian page: a pale blue banner with a photograph of the glass terminal and control tower at dusk, a cream demonstration note, a row of six figures, sections on who we are, what we are working on and how we are run, three passenger quotes, and links to careers, the media centre and contact details, and the footer.",
-    "h": 2497,
-    "src": "/img/work/airport-drupal/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Media centre page: a pale blue banner, a cream demonstration note, three news cards with dates, sections on media enquiries, filming and photography, a list of facts for journalists, and the footer.",
-    "h": 1626,
-    "src": "/img/work/airport-drupal/pages/about-media-centre.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Accessibility statement page: a pale blue banner, a cream note, then plain text sections on using the website, conformance status, what has been done, how it was tested, known limitations, how to report a problem and when the statement was prepared, and the footer.",
-    "h": 2452,
-    "src": "/img/work/airport-drupal/pages/accessibility.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Site map page: a pale blue banner and eight boxes, each a heading over a list of links, for Home, Flights, Parking and getting here, At the airport, Destination guides, Help, About Meridian and Legal, then the footer.",
-    "h": 1163,
-    "src": "/img/work/airport-drupal/pages/sitemap.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="Meridian has four goals for the site, and each will have one count." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/airport-drupal/sketch/step-goals.svg", w: 264 }} caption="The four goals, and how each will be counted" columns={["Goal", "How Meridian will know"]} rows={[
+  { name: "Fewer calls", text: "The enquiries team will count the calls that ask about a flight, a queue or parking." },
+  { name: "Parking bookings", text: "The site will count clicks on Check prices and availability, the button on the parking form." },
+  { name: "Flight alerts", text: "The site will count the people who sign up for alerts by text or WhatsApp." },
+  { name: "Assistance requests", text: "The site will count the requests sent from the Special assistance page." },
 ]} />}>
 
-There are six links in the menu: Flights, Shop, Parking, Lounges, Getting here and Assistance. The home page runs in roughly the order you'd want things on the day you fly, so the travel notices are first and then there's a flight search with the security wait at each terminal. Next comes the departures board, and after that it's parking, and near the bottom how to get here by train, car or coach, with most of those bits linking through to a page with more detail. Lots of the pages only differ in their heading and text so I've shown 15 of the 29. If you click on one you'll get the whole page.
-
-They're all made from the same set of components.
+Meridian needs the site to answer the questions people would otherwise phone about, and to bring in parking bookings, sign-ups for flight alerts and requests for assistance. The site can count three of the four itself. A click on the parking button shows that someone wanted a price, and doesn't prove that they booked.
 
 </Scene>
 
-<Scene num="04" label="Components" title="The departures board is one component, on the home page and Live flights." side="left" visual={<PageStacks title="Shared components" description="Two stacks of components, one for the home page and one for Live flights. The home page has a notice bar, site header, hero, wait panel, flight board, photo band, city rail, help list, tower grid, getting here and site footer. Live flights has a site header, page hero, breadcrumb, flight board, section, prose and site footer. The flight board, highlighted, is in both." heading="Two pages, built from the same components" focal="flight-board" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="Each goal depends on a different person getting an answer before they travel." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/airport-drupal/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Passengers", text: "They check their flight and the security wait at their terminal before they leave home." },
+  { name: "Drivers", text: "They compare the three car parks by price and by the walk to the terminal." },
+  { name: "People meeting a flight", text: "They see when it lands, and where they can wait free for 10 minutes." },
+  { name: "People needing help", text: "They read what help there is, and ask for it before the day they fly." },
+  { name: "Meridian's staff", text: "They keep the notices, the prices and the times up to date." },
+]} />}>
+
+A parking booking comes from a driver, and a request for assistance comes from someone who needs help, so the site map has to give each a short way in. Meridian's staff are in the table too, because they use the CMS every day, and most of the later steps are for them.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="Checking a flight, parking and getting there each have a page in the menu." side="right" visual={<AirportSiteMap />}>
+
+The site map follows from the goals and the audience. The orange stickers mark the three things I expect most people to come for, and the menu on every page links to all three. Its other links are for the shop, the lounges and help. The home page puts the travel notices, the security waits and the departures board above parking and destinations. The blue line is one way a passenger could go, from the departures board to Live flights and then to Parking.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="An Author will edit the pages, and an Editor will publish them." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/airport-drupal/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Meridian"]} rows={[
+  { name: "Visitor", text: "Reads the site, and sends a form such as a request for assistance." },
+  { name: "Author", text: "Edits the pages, such as Parking and the terminal guides, and passes each change to an Editor." },
+  { name: "Editor", text: "Publishes the pages, and edits the templates that hold the menu, the footer and the home page's notices." },
+  { name: "Administrator", text: "Gives each person their role, and looks after Drupal's settings." },
+]} />}>
+
+The pages on the site map need people to look after them. This build has only the [two roles](https://www.drupal.org/docs/user_guide/en/user-concept.html) that Drupal starts with, for people who are signed out and signed in, and neither can edit a page, so the plan adds an Author, an Editor and an Administrator. Canvas, the Drupal add-on that pages are edited in, has [separate permissions](https://git.drupalcode.org/project/canvas/-/blob/1.12.0/canvas.permissions.yml) for editing a page, publishing it and changing a template. An Author will have only the first, so their changes will wait for an Editor, who will have all three.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before passengers see a change, an Editor will check its prices, times and notices." side="right" visual={<PublishWorkflow draft={["An Author will edit the page"]} review={[
+  "A price is the same on every page it's on",
+  "How early to arrive is the same everywhere",
+  "A travel notice has the right dates",
+]} publish={["Passengers will see the page"]} />}>
+
+Each page holds its own copy of a price, so an Editor will compare the copies before publishing a change. The £3 charge for dropping someone off, for example, is on the home page, on Parking and on Getting here. The other two checks cover how early to arrive and the dates on a travel notice. An Editor will run all three on an Author's change when it arrives for review, and on their own changes before publishing them.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="Photographs are kept with the code today, and will move to Drupal's media library." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/airport-drupal/sketch/step-assets.svg", w: 264 }} caption="The planned rules for photographs" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "File names", text: "A name starts with the part of the site it's for, such as airport or destinations." },
+  { name: "Alt text", text: "A photograph that tells the reader something needs alt text, the description read out to people who can't see it." },
+  { name: "Text on top", text: "White text over a photograph has a contrast of at least 4.5 to 1, so that people can read it." },
+  { name: "Aircraft", text: "No photograph shows a real airline's name or colours." },
+]} />}>
+
+The Editor's checks cover a page's words, and its photographs will have four rules of their own. The site has 29 photographs, and 12 of them are for the top of the home page, which changes with the time of day. In the demo I add a new one with the code, and the plan is for staff to upload it to the media library, the part of Drupal that stores images. A digital asset management system (DAM), a separate service for storing and finding files, would come in when there are too many for that library.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="The departures board is one component, on the home page and on Live flights." side="right" visual={<PageStacks title="Shared components" description="Two stacks of components. The home page has travel notices, a header, a welcome and flight search, security waits, a departures board, parking, destinations, help links, At the airport, Getting here and a footer. Live flights has a header, a page title, a departures board, cards, a status list, text and a footer. The departures board, highlighted, is on both pages." heading="Two pages, built from the same components" focal="Departures board" pages={[
   {
     "name": "Home",
-    "components": ["notice-bar", "site-header", "hero", "wait-panel", "flight-board", "photo-band", "city-rail", "help-list", "tower-grid", "getting-here", "site-footer"]
+    "components": [
+      "Travel notices",
+      "Header",
+      "Welcome and search",
+      "Security waits",
+      "Departures board",
+      "Parking",
+      "Destinations",
+      "Help links",
+      "At the airport",
+      "Getting here",
+      "Footer"
+    ]
   },
   {
     "name": "Live flights",
-    "components": ["site-header", "page-hero", "breadcrumb", "flight-board", "section", "prose", "site-footer"]
-  }
-]} />}>
-
-I wrote the departures board once in the Next.js app and it's on the home page with 12 flights and on Live flights with 24. There's 48 bits like that altogether. I put a [short file](https://github.com/poly-glot/airport-drupal/blob/866c71c/next/components/flight-board/component.yml) next to each one with the things staff are allowed to change on it. [Drupal reads those files off the app](https://github.com/poly-glot/airport-drupal/blob/866c71c/docs/components.md#L3) while it's running so I don't have to tell it about a new one, it's just in the editor the next time staff open it.
-
-Staff fill those settings in on Drupal's page builder.
-
-</Scene>
-
-<Scene num="05" label="Editing" title="Staff build the pages in Drupal, and a page template puts the header, menu and footer round them." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Meridian Airport site in Drupal's Canvas editor, then opens the pages the change reaches, played at double speed" video={{ src: "/video/airport-drupal-editing.mp4", poster: "/video/airport-drupal-editing.webp", captions: "/video/airport-drupal-editing.vtt" }} />}>
-
-In Drupal there's an editor called Canvas, and staff drop components onto a page in it. If you click on one its settings come up in a panel on the right. The header and footer aren't on the page itself, they're in a [page template](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/config/sync/canvas.page_variant.meridian.yml) round it, and on the home page the template's got the travel notices in it as well. One template covers 16 pages, so the enquiries number in its footer only gets typed in once for all of them. There are [10 templates](https://github.com/poly-glot/airport-drupal/tree/866c71c/drupal/config/sync) altogether, mostly because the menu underlines whichever section you're in and each section needed its own. So each of them has its own copy of the menu and the footer too, and a new phone number would have to go in ten times. Nearly everything else gets typed in by hand, and that's true of the flights on the board as there isn't a flight feed.
-
-Then it comes down to whether people can read all that on their phone.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="Every pull request checks every page for accessibility at two widths." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 98 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.9 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.002" },
-        { label: "Page weight", value: "760 KiB" },
-      ],
-    },
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 81 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "3.9 s" },
-        { label: "Blocking time", value: "110 ms" },
-        { label: "Layout shift", value: "0.002" },
-        { label: "Page weight", value: "759 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="On every pull request"
-  checks={[
-    { label: "Pages opened", value: "29, at 1440 and 390 wide" },
-    { label: "Accessibility standard", value: "WCAG 2.2 AA, with axe" },
-    { label: "Test runs", value: "130, 3 skipped by design" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
-/>}>
-
-Whenever I open a pull request every one of the 29 pages gets opened twice, once at desktop size and once at phone size, on a copy of the site [GitHub builds just for that](https://github.com/poly-glot/airport-drupal/blob/866c71c/.github/workflows/verify.yaml#L36-L85). If a page errors or [axe](https://github.com/poly-glot/airport-drupal/blob/866c71c/next/e2e/a11y.spec.ts#L10) doesn't like something on it, the check fails. The home page has white text over 12 different photos, one for each time of day and weather, and there's [a script](https://github.com/poly-glot/airport-drupal/blob/866c71c/scripts/hero_contrast.py) that checks you can still read it on each one, but that only runs when I run it.
-
-None of that happens when a change goes live, though.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and a deploy loads the templates from the code again." side="right" visual={<GoLive title="Going live" description="Two columns. When staff save a page in the Canvas editor, Drupal tells Next.js and travellers see the new page straight away. When I push code to the main branch, GitHub builds both halves for Cloud Run and the templates load from the code again, which is the step that touches what staff changed." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a page",
-    "steps": [
-      { "title": "Canvas editor", "lines": ["Staff edit a page"] },
-      { "title": "A save", "lines": ["Drupal tells Next.js", "the page is drawn again"] },
-      { "title": "Travellers", "lines": ["see it straight away"] }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      { "title": "Main branch", "lines": ["I push code"] },
-      { "title": "Two services", "lines": ["GitHub builds both", "halves for Cloud Run"] },
-      { "title": "Config import", "lines": ["Templates load from", "the code again"], "focal": true }
+    "components": [
+      "Header",
+      "Page title",
+      "Departures board",
+      "Cards",
+      "Status list",
+      "Text",
+      "Footer"
     ]
   }
 ]} />}>
 
-If someone on the staff saves a page, a [small module I added to Drupal](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/web/modules/custom/meridian_revalidate/src/FrontendRevalidator.php#L30-L58) lets the Next.js app know, so the app bins its saved copies of the pages and draws them again. Should that message go missing the old copies [run out after an hour](https://github.com/poly-glot/airport-drupal/blob/866c71c/next/lib/page-cache.ts#L3) anyway. The 29 pages only got loaded in when Drupal was installed and they've [been the staff's since then](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/docker/bootstrap.sh#L7-L12). The templates are part of Drupal's configuration though, so every time I [deploy](https://github.com/poly-glot/airport-drupal/blob/866c71c/.github/workflows/deploy.yaml#L21-L66) they get loaded from the code again.
-
-That leaves a couple of gaps, which I've put at the end.
+The build starts from the site map, and every page on it is made of reusable parts, or components. I built the pages in plain HTML first, so the design was settled before Drupal came into it, and then made them again from 48 components in Next.js, the web framework that draws what visitors see. The departures board is on the home page with 12 flights and on Live flights with 24. There's no live feed, so each flight's time, gate and status are typed in.
 
 </Scene>
 
-<SceneRow>
+<Mechanism dark label="03 - Process: Editorial control" title="Staff change a page through its components, and its footer through a template." drawing={<OneForm label="Drawing of the page editor in Drupal and the three things it changes in the film: the banner on the Parking page, a travel notice on the same page and the footer in that page's template." name="The page editor" note="open on the Parking page" places={[{ icon: "page", name: "The banner", note: "Its heading is one of the banner's settings" }, { icon: "list", name: "A travel notice", note: "Staff drag it onto the page and fill in two boxes" }, { icon: "cards", name: "The footer", note: "Its phone number is in this page's own template" }]} />} film={<CaseVideo autoPlay label="A member of staff edits the Meridian Airport site in Drupal's Canvas editor, then opens the page the changes reach, played at double speed" video={{ src: "/video/airport-drupal-editing.mp4", poster: "/video/airport-drupal-editing.webp", captions: "/video/airport-drupal-editing.vtt" }} />}>I chose the settings for each of the 48 components, and those are what staff can change. The Callout, a box for a short notice, has two settings, its heading and its text, so its layout and its colours stay as they are in the code. The header and the footer are in a template around the page. The film shows three changes: a new heading on the Parking page, a roadworks notice added to it, and a new phone number in the footer. The Parking page has a template of its own, so the new number shows on that page alone.</Mechanism>
 
-<Scene num="08" label="What remains open" title="A deploy undoes changes to the templates, and some of the airport's answers are fixed text." side="left">
+<Lesson label="04 - What Meridian got" title="Passengers can check a flight and compare car parks, and every page is made from one set of 48 components.">The site, its components and its templates are built. The roles, the Editor's three checks, the photograph rules, a count for each goal, a live flight feed and a way to keep template changes are planned.</Lesson>
 
-I never got around to moving the menu and the travel notices out of the templates so if the staff change one of them on the live site my next deploy will simply revert it back to the version in the code. I also left the pull request checks off the deploy so a push directly to main would go out without any tests. Drupal only gets one chance to let Next.js know about a save and there can be two instances of the app running so I suspect one of them could be holding on to an old page for an hour (though I haven't actually tested that).
-
-The board's completely artificial. It starts at 09:42 every time and runs the [same five changes](https://github.com/poly-glot/airport-drupal/blob/866c71c/next/public/assets/data/board-events.json), and the search takes you to Live flights no matter what you type in.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="The install on the new two-half setup stopped half way, though the same steps had passed in CI." side="left">
-
-When I moved the live site over to the two halves the database got wiped and Drupal was re-installed from the code. The install halted part way through (during the 29 pages) as Drupal's cache hadn't yet picked up the module that writes the page titles and descriptions. The same steps had passed in CI and my notes from that time don't explain why it was different in production. The site remained down until I ran the rest by hand and redeployed. [Rebuilding the cache](https://github.com/poly-glot/airport-drupal/blob/866c71c/drupal/docker/bootstrap.sh#L9) between the install and the pages sorted it and both CI and the live job now do that step.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Meridian stands" unnumbered>
-
-<div>
-
-What I'd do next is take the menu and the travel notices out of the templates and make them content (i.e. the staff's content) so that a deploy just leaves them alone. I'd have the checks running before every deploy.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="29">pages, each built in plain HTML first and then in Drupal and Next.js</Stat>
+  <Stat value="48">components, each with its own settings for staff to change</Stat>
+  <Stat value="58">automatic accessibility tests when I propose a code change: all 29 pages, at desktop and phone width</Stat>
+  <Stat value="100">for accessibility on the live home page, out of 100, in Lighthouse, Google's page-testing tool, on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Press All departures under the board on the home page and you'll get the full board. Further down there's a link to compare all the car parks.</ClosingCopy>
+  <ClosingCopy>Open Flights from the menu, then go to Parking and compare the three car parks.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://airport.junaid.guru/" external>Open Meridian Airport <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/airport-drupal" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

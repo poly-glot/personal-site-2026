@@ -344,7 +344,7 @@
   }
 }
 
-@media (min-width: 1080px) and (max-height: 780px) {
+@media (min-width: 1080px) and (max-height: 1000px) {
   .brief .visual figure > svg {
     max-height: calc(var(--scene-h) - 2 * var(--s-3) - var(--s-4));
   }

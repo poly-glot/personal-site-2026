@@ -1,7 +1,9 @@
 # Sketches
 
-These scripts draw the hand-sketched pictures on the Academy and Halveron case
-studies. The pictures are static SVG files in `static/img/work/<id>/sketch/`.
+These scripts draw the hand-sketched pictures on the nine CMS case studies:
+Academy, Amazing Landing, BHX Travel, Boxes, Halveron, Legal, Meridian Airport,
+Parley and Wealth. The pictures are static SVG files in
+`static/img/work/<id>/sketch/`.
 
 ## Redraw the pictures
 
@@ -35,7 +37,8 @@ again.
 
 The export writes eight files for each study. The goals differ between studies:
 `GOALS` in `export.py` gives the words on the whiteboard in `moment-goals.svg`
-and the number of lines on the board in `step-goals.svg`.
+and the number of lines on the board in `step-goals.svg`, which can be three or
+four. A new study needs one entry there.
 
 - `moment-goals.svg`, `moment-team.svg`, `moment-pages.svg` and
   `moment-arrow.svg`.

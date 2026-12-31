@@ -2,14 +2,13 @@
 id: amazing-landing
 order: 10
 name: Amazing Landing
-tagline: This is the skincare quiz I built for Azadi (a brand that doesn't actually exist) so a woman can answer three questions and walk into her nearest boutique with a voucher for a free trial.
-summary: Amazing Landing is a promotion for a skincare brand that doesn't exist. A woman answers three questions, gets one product recommended and a voucher naming the nearest of eight boutiques, where she can collect a free trial. I first built it in 2015, then rebuilt it in 2026 next to the original and gave the staff an admin to run it.
+tagline: A skincare quiz that matches a woman to one product, by rules that staff set.
+summary: Amazing Landing is a skincare quiz for an imaginary brand. A woman answers three questions, gets one product recommended and takes a voucher to her nearest boutique, and staff choose what the quiz recommends in an admin I built for them.
 story:
-  Audience: It's for women of all ages who are shopping for skincare, and also for the staff who run the promotion.
-  Outcome: "There are three questions and they lead her to one of four ranges, and the voucher says which of the eight boutiques is nearest to her. Staff can change the boutiques, the products and the questions in an admin and they can export every entry. It shows in about a second on a desktop and five seconds on a phone, though a keyboard can't answer the desktop questions yet. It's on Cloud Run and Firebase Hosting and GitHub deploys it."
+  Audience: Women of all ages who are choosing skincare, the boutique staff who take their vouchers, and the staff who run the promotion.
 client: Azadi Cosmetics, an imaginary brand
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Vite
   - Web Animations API
@@ -34,363 +33,153 @@ tone: "linear-gradient(135deg, #c2185b1f, #f8a41d0a)"
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import AmazingSiteMap from "@/components/diagrams/AmazingSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="A woman choosing skincare wants to know which product suits her before she buys it."
+  src="/img/work/amazing-landing/phone-concerns.webp"
+  w={1120}
+  h={1270}
+  alt="The third question of the quiz on a phone: What are your 2 main skin concerns?, with Dark spots/Uneven skin tone and Visible pores and blemishes chosen, and Dullness/Lack of radiance below them."
+>Azadi Cosmetics is an imaginary skincare brand with 16 products in four ranges, called Bloom, Glow, Rise and Silk. A woman who is new to the brand can't tell from those names which range is for her skin. Azadi wants her to visit one of its eight boutiques and try a product free for seven days. The staff who run the promotion need to set which range goes with each skin concern, and to see who has asked for a trial.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
-
-<Scene num="01" label="The brief" title="A woman answers three questions and leaves with a voucher for her nearest boutique." side="right" bleed enlargeable={false} visual={<LaptopScene address="amazing-landing.junaid.guru" label="A laptop showing the Amazing Landing home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Amazing Landing home page", note: "", src: "/img/work/amazing-landing/board/home.webp" }]} />}>
-
-Azadi Cosmetics is all made up, but a real skincare brand would run a promotion just like it. A woman answers three questions about herself and the quiz recommends one product. She then types in her town and it finds the nearest of the eight boutiques, and she gets a voucher that she takes there to collect a free trial. The brand, the products and the boutiques are all made up.
-
-I built the first version in 2015 using jQuery. In 2026 I rebuilt it as a [Go server](https://github.com/poly-glot/amazing-landing/tree/0c0f653/backend) and a single [JavaScript module](https://github.com/poly-glot/amazing-landing/tree/0c0f653/frontend/2026/desktop/src) and kept the 2015 quiz running in parallel at its own address. The home page in the picture is the 2026 one and how I planned the rest of the site is just below.
-
-</Scene>
-
-<Scene num="02" label="Content architecture" title="Five pages for visitors, and 18 for staff behind a sign-in." side="left" visual={<AmazingSiteMap />}>
-
-Here are all 23 pages. The quiz is one page which takes a visitor through four screens (nothing reloads until she opens her voucher email). Staff sign in and are presented with a dashboard. The menu down the left of every admin page has six further sections: Stores, Promotions, Products, Questions, Submissions and Users. Each of these has a list, most have a form behind it and both Products and Questions have an import page too. The blue line shows the way a visitor goes and the orange stickers say what she's doing at each stage.
-
-That's the plan, so here are the screens.
-
-</Scene>
-
-<Scene num="03" label="The site" title="Fifteen screens, from the landing page to the voucher email." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of screen on the Amazing Landing site" screens={[
-  {
-    "alt": "The Amazing Landing home page: four upright bands in gold, rose, navy and teal with a jar of each range, the headline It's time to reveal your skin's true beauty story, and a Start button.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The first question, Just between us, what is your age group?, with six diamond tiles from Under 25 to That's my secret over a gold meadow.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/age.webp",
-    "w": 960
-  },
-  {
-    "alt": "The second question, How would you describe your skin?, with four diamond tiles: Dry, Normal, Oily/Combination and Mature.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/skin.webp",
-    "w": 960
-  },
-  {
-    "alt": "The third question, What are your 2 main skin concerns?, with ten diamond tiles from Dark spots and uneven skin tone to Oil control.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/concerns.webp",
-    "w": 960
-  },
-  {
-    "alt": "The result page in gold: Your recommended product is Bloom Cream, Ultimate Anti-ageing, with its jar and description, beside the free trial form on a paper card.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/results.webp",
-    "w": 960
-  },
-  {
-    "alt": "The voucher: Thank you Caroline, the Manchester boutique's address, Bloom Cream to collect, and a box offering ten pounds off skincare.",
-    "h": 540,
-    "src": "/img/work/amazing-landing/pages/voucher.webp",
-    "w": 960
-  },
-  {
-    "alt": "The admin sign-in page: a white card with Azadi Admin Portal, email and password fields, a Sign In button and a Login as Admin link.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/login.webp",
-    "w": 960
-  },
-  {
-    "alt": "The admin dashboard: counts for stores, promotions, submissions and products above a table of recent submissions.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/dashboard.webp",
-    "w": 960
-  },
-  {
-    "alt": "The stores list: eight boutiques from Regent Street to Dublin, each with its address, display order and an Active badge.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/stores.webp",
-    "w": 960
-  },
-  {
-    "alt": "The promotions list with one active promotion, the 7-Day Skincare Trial, under the slug default.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/promotions.webp",
-    "w": 960
-  },
-  {
-    "alt": "The products list grouped by range, with each product's type and price, and buttons to import and export CSV.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/products.webp",
-    "w": 960
-  },
-  {
-    "alt": "The question configuration: one row per age group with its skin types, concerns and mapped ranges, and the generated JSON below.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/questions.webp",
-    "w": 960
-  },
-  {
-    "alt": "The submissions list: eight entries with name, email, product, store and date, and an Export CSV button.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/submissions.webp",
-    "w": 960
-  },
-  {
-    "alt": "One submission in full: Caroline Hughes, Bloom, the Manchester store, her answers, and the date her voucher email was written.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/submission.webp",
-    "w": 960
-  },
-  {
-    "alt": "The voucher email: Dear Caroline, Bloom as her match, the 7-Day Skincare Trial and the Manchester boutique's address.",
-    "h": 600,
-    "src": "/img/work/amazing-landing/pages/email.webp",
-    "w": 960
-  }
-]} />}>
-
-The first six are the quiz on a desktop. The age, skin and concerns screens are really the same page asked three times, and there are four results, one in the colour of each range (I've shown the gold one). After those come the sign-in page, the admin in the order of its menu, and the voucher email last. The quiz is built again for phones and again as the 2015 original, but they look the same as these so I haven't shown them. If you click on any one you'll see the whole screen.
-
-</Scene>
-
-<Scene num="04" label="Components" title="The Stores page and the Submissions page share one table." side="left" visual={<PageStacks title="Admin page pieces" description="Two stacks of pieces. The Stores page runs top bar, sidebar, breadcrumb, page header, data table and row menu. The Submissions page runs top bar, sidebar, breadcrumb, page header, data table and pagination. The data table, which both lists use, is marked in both." heading="Two pages, one data table" focal="data-table" pages={[
-  {
-    "name": "Stores",
-    "components": [
-      "top-bar",
-      "sidebar",
-      "breadcrumb",
-      "page-header",
-      "data-table",
-      "row-menu"
-    ]
-  },
-  {
-    "name": "Submissions",
-    "components": [
-      "top-bar",
-      "sidebar",
-      "breadcrumb",
-      "page-header",
-      "data-table",
-      "pagination"
-    ]
-  }
-]} />}>
-
-Open [Stores](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/admin/stores.html) and then [Submissions](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/admin/submissions.html) and you'll see the same page twice. It's the same [top bar](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/layout.html), the same [sidebar](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/fragments/sidebar-nav.html) with the seven links, a breadcrumb and a heading, and a table underneath. Stores has a menu on every row for Edit, Deactivate and Delete and Submissions has an Export CSV button. The dashboard's recent submissions panel uses that table too, and so do all six lists.
-
-Staff use those pages to run the promotion so next is what happens when they make a change.
-
-</Scene>
-
-<Scene num="05" label="Editing" title="Staff change which range a concern points to, and the quiz recommends a different product." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Amazing Landing site in its admin, then opens the pages the change reaches, played at double speed" video={{ src: "/video/amazing-landing-editing.mp4", poster: "/video/amazing-landing-editing.webp", captions: "/video/amazing-landing-editing.vtt" }} />}>
-
-The quiz questions are [one record](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/internal/model/question_config.go#L7-L12) in the admin with the age groups, the skin types and concerns of each group and the range that each concern maps to. In the recording a member of staff opens the 35 to 45 group, changes Fine lines and wrinkles from Rise to Silk and presses Save. Someone then takes the quiz as a 35 to 45 year old woman who selects that concern and the result page goes teal and recommends the Silk Light Comforting Cream.
-
-Boutiques and products are all records in the admin too. The boutique address is entered once and then appears on the results page, on the voucher and on the [voucher email](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/internal/email/service.go#L43-L52). Staff sign in with an email and a password and if they get [five wrong attempts](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/internal/auth/tracker.go#L10-L11) they're locked out for 15 minutes. Whether she can use the quiz at the other end is a different question.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The phone takes five seconds, and the desktop questions can't be answered from a keyboard." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 77 },
-        { label: "Accessibility", value: 86 },
-        { label: "Best practices", value: 96 },
-        { label: "SEO", value: 91 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "5.1 s" },
-        { label: "Blocking time", value: "110 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "3851 KiB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 97 },
-        { label: "Accessibility", value: 82 },
-        { label: "Best practices", value: 96 },
-        { label: "SEO", value: 91 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "1.1 s" },
-        { label: "Blocking time", value: "10 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "3846 KiB" },
-      ],
-    },
+<ProductTour
+  label="02 - Outcome"
+  title="You answer three questions, see your match and find the boutique that has it."
+  note="Azadi is a demo, so the boutiques are made up and no email is sent. The form does save what you type, so use a made-up name and email address."
+  address="amazing-landing.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of the Azadi quiz as you scroll: a click on the 35-45 age group, a click on Normal skin, two skin concerns and a click on Next, the Bloom Cream result, the Manchester boutique and a click on Get your voucher, and the voucher"
+  screens={[
+    { name: "Take the quiz", src: "/img/work/amazing-landing/tour/age.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.62, y: 0.8 }, to: { x: 0.5, y: 0.368 } } } },
+    { name: "Take the quiz", src: "/img/work/amazing-landing/tour/skin.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.368 }, to: { x: 0.378, y: 0.486 } } } },
+    { name: "Take the quiz", src: "/img/work/amazing-landing/tour/concerns.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.378, y: 0.597 }, to: { x: 0.5, y: 0.89 } } } },
+    { name: "See your match", src: "/img/work/amazing-landing/tour/result.webp", shot: { w: 1600, h: 900 } },
+    { name: "Find your boutique", src: "/img/work/amazing-landing/tour/boutique.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.66, y: 0.32 }, to: { x: 0.728, y: 0.688 } } } },
+    { name: "Find your boutique", src: "/img/work/amazing-landing/tour/voucher.webp", shot: { w: 1600, h: 900 } },
   ]}
-  checksLabel="Checked by hand"
-  checks={[
-    { label: "Answers from a keyboard", value: "Phone only" },
-    { label: "Pinch zoom", value: "Turned off" },
-    { label: "Cookies set", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live quiz, 14 December 2026: the middle of three runs."
-/>}>
+>
+  <TourStep name="Take the quiz" href="https://amazing-landing.junaid.guru/" action="Answer the questions on the live site" src="/img/work/amazing-landing/tour/concerns.webp" w={1600} h={900} alt="The third question, What are your 2 main skin concerns?, with ten diamond tiles over a gold meadow. Dullness/Lack of radiance and Sensitivity are chosen, and a Next button is below.">You choose your age group, your skin type and your two main skin concerns.</TourStep>
+  <TourStep name="See your match" href="https://amazing-landing.junaid.guru/" action="Find your match on the live site" src="/img/work/amazing-landing/tour/result.webp" w={1600} h={900} alt="The result page in gold: Your recommended product is Bloom Cream, Ultimate Anti-ageing, with its jar and description, beside a form headed Pick up your free 7-day trial.">You see one recommended product, on a page in the colour of its range.</TourStep>
+  <TourStep name="Find your boutique" href="https://amazing-landing.junaid.guru/" action="Find your boutique on the live site" src="/img/work/amazing-landing/tour/voucher.webp" w={1600} h={900} alt="The voucher: Thank you Caroline, the Manchester boutique's address, Bloom Cream 8ml to pick up by 2nd November 2015, and a box that offers £10 off skincare when you spend £25 or more.">You type your town and get a voucher for the nearest boutique.</TourStep>
+</ProductTour>
 
-On a desktop the largest thing on the screen is there after 1.1 seconds, and on a phone it's 5.1 seconds before you see it. Whichever you use, the page is about 3,850 KiB to download and most of that is the meadow video behind the questions (2,471 KiB), which has loaded before anyone presses Start.
+<Scene brief num="01" label="03 - Process" title="The promotion's goals come before its quiz and its admin." side="left" enlargeable={false} visual={<ProcessMoments study="amazing-landing" goalsAlt="A person points at a whiteboard that lists three goals: entries, visits and subscribers." />}>
 
-The answer tiles on the desktop quiz are links that the Tab key skips, so you need a mouse or a touch screen to answer. The phone quiz uses ordinary links and I could tab to every age answer as well as the Next button. [axe](https://github.com/dequelabs/axe-core) also found six links with no name on the desktop age question and the page tells the browser not to let you zoom. Nothing in the [pipeline](https://github.com/poly-glot/amazing-landing/blob/0c0f653/.github/workflows/ci.yml#L32-L57) tests any of that before a change goes out as you'll see next.
+Before I build anything, a consultation settles what the promotion has to achieve and who will use it. The site map, the staff's roles and the workflow follow from those answers. The build then goes in stages, from reusable parts to the forms in the admin, the pages where staff run the promotion.
+
+Azadi is imaginary, so I set the brief and answered the consultation's questions myself. I built the quiz in 2015, and in 2026 I rebuilt it and added the admin. The roles, the workflow and the rules for pictures are plans.
 
 </Scene>
 
-<Scene num="07" label="Going live" title="A saved change reaches the quiz once the next deploy clears Hosting's saved answers." side="right" visual={<GoLive title="Going live" description="Two columns. When staff save a change in the admin, the record changes straight away in Datastore, but Firebase Hosting keeps the old answer to the quiz for up to 30 days. When I push to the main branch, GitHub tests and builds the code, puts the new server live on Cloud Run and releases Firebase Hosting, and the new release clears the saved answers." heading="Two ways a change goes live" columns={[
+<Scene brief num="02" label="03 - Process: Goals" title="The promotion has three goals, and each will have one count." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/amazing-landing/sketch/step-goals.svg", w: 264 }} caption="The three goals, and how each will be counted" columns={["Goal", "How Azadi will know"]} rows={[
+  { name: "Entries", text: "Counted today, on the admin's first page. Staff can export every entry to a spreadsheet." },
+  { name: "Boutique visits", text: "Planned: each boutique will count the vouchers that women bring in." },
+  { name: "Newsletter subscribers", text: "Planned: the admin will count the women who said yes to the newsletter in their entry." },
+]} />}>
+
+Azadi needs the promotion to bring in entries, visits to its boutiques and newsletter subscribers. A woman makes an entry when she fills in the form beside her result, and the admin counts entries today. The other two counts are planned. A visit happens at the boutique, so that count will come from the staff who take her voucher. Set beside the entries, it will show how many women asked for a trial and then came in for it.
+
+</Scene>
+
+<Scene brief num="03" label="03 - Process: Audience" title="The quiz is for women of all ages, including a woman who would rather not give hers." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/amazing-landing/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Women choosing skincare", text: "They answer three questions, see one product and find a boutique where they can try it." },
+  { name: "Women in Ireland", text: "They find the boutique in Dublin, and see the voucher's offer in euros." },
+  { name: "Boutique staff", text: "They read on her voucher which product she has come to collect." },
+  { name: "Azadi's staff", text: "They set what the quiz recommends, keep the products up to date and read the entries." },
+]} />}>
+
+All three goals depend on a woman finishing the quiz, and its first question is her age group. One of the six answers is "That's my secret". A woman who picks it is offered the same skin types and concerns as a woman over 35, so she still gets a recommendation. Azadi's staff are in the table too, because they run the promotion from the admin.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="The quiz has five pages for her, and the admin has 18 for staff." side="right" visual={<AmazingSiteMap />}>
+
+The site map follows from the goals and the audience. A woman's five pages are the quiz's four screens, which follow each other without the page loading again, and her voucher email. Staff sign in to a dashboard, and its menu leads to six sections: Stores, which are the boutiques, Promotions, Products, Questions, Submissions and Users. The blue line is the way a woman goes, from the landing screen to her voucher.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="One person will change what the quiz recommends, and another will publish it." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/amazing-landing/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do for Azadi"]} rows={[
+  { name: "Visitor", text: "Takes the quiz and gets a voucher, without an account." },
+  { name: "Author", text: "Edits the products and the recommendations, and sends each change to an Editor." },
+  { name: "Editor", text: "Checks each change and publishes it, and reads the entries." },
+  { name: "Administrator", text: "Adds the people who can sign in, gives each their role, and looks after the boutiques and the promotion." },
+]} />}>
+
+The admin's six sections need people to look after them. At present everyone who signs in can change all six, and a change is saved without a second person seeing it. The plan divides that work between three roles for staff. An Author's change will wait for an Editor, because a wrong recommendation would send a woman to a boutique for a product that isn't right for her skin.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a change goes live, an Editor will check what a woman relies on when she visits." side="right" visual={<PublishWorkflow draft={["An Author will make the change"]} review={[
+  "The boutique's address and map are right",
+  "Prices match the products' own pages",
+  "The collect-by date is still to come",
+]} publish={["Women will see it in the quiz"]} />}>
+
+A woman travels to a boutique because of what her voucher tells her, so an Editor will check three things on it: the boutique's address, the prices of the products it suggests and the date she has to collect by. The date is on the list because the demo's voucher still says 2 November 2015, from the first version of the quiz. An Editor will run the checks on an Author's change, and on their own changes before publishing them.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="An Editor will check that every product's picture shows on her voucher." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/amazing-landing/sketch/step-assets.svg", w: 264 }} caption="The planned rules for pictures" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "File names", text: "A picture will be named after its product, in lower case, and the product's record will use exactly the same name." },
+  { name: "Alt text", text: "Every product picture will need alt text, the description read out to people who can't see it, before an Editor publishes it." },
+  { name: "Shape", text: "Product pictures will be square, so they line up on the voucher." },
+  { name: "Boutiques", text: "Each boutique will have a photograph of its own. Today all eight records name the same file." },
+]} />}>
+
+The Editor's checks cover the words and prices on a voucher, and the voucher also has pictures of the other products in her range. A product's record in the admin holds the name of its picture, and the picture itself is kept with the code, so a wrong name would leave a gap on the voucher. The four rules in the table are planned, and they're enough while there are 16 products. A digital asset management system (DAM) would come in when there are too many pictures to find by name.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="The four results are one screen, and the range sets its colour, its jar and its words." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts, one for the Bloom result and one for the Silk result. Both have a logo and progress bar, a product name, a picture of the jar, a description and a trial form, in the same order. The trial form, highlighted, is the part that doesn't change from one range to another." heading="Two of the four results" focal="Trial form" pages={[
   {
-    "caption": "Staff save a change",
-    "steps": [
-      {
-        "title": "Admin",
-        "lines": [
-          "Staff press Save"
-        ]
-      },
-      {
-        "title": "Datastore",
-        "lines": [
-          "The record changes",
-          "straight away"
-        ]
-      },
-      {
-        "title": "Hosting",
-        "lines": [
-          "The quiz keeps the old",
-          "answer for up to 30 days"
-        ],
-        "focal": true
-      }
+    "name": "Bloom",
+    "components": [
+      "Logo and progress bar",
+      "Product name",
+      "Picture of the jar",
+      "Description",
+      "Trial form"
     ]
   },
   {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "GitHub",
-        "lines": [
-          "Tests and builds it,",
-          "then the new server",
-          "goes live"
-        ]
-      },
-      {
-        "title": "Hosting",
-        "lines": [
-          "A new release clears",
-          "the saved answers"
-        ],
-        "focal": true
-      }
+    "name": "Silk",
+    "components": [
+      "Logo and progress bar",
+      "Product name",
+      "Picture of the jar",
+      "Description",
+      "Trial form"
     ]
   }
 ]} />}>
 
-Firebase Hosting serves the quiz and keeps four of the server's answers (the promotion, the boutiques, the products and the questions) for [30 days](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/internal/survey/cache.go#L13). A change saved in the admin is in the database immediately but the quiz won't ask for it again until Hosting has a new release. When I push to main GitHub runs the Go [checks and tests](https://github.com/poly-glot/amazing-landing/blob/0c0f653/.github/workflows/ci.yml#L32-L57), builds the quiz and the admin, [puts the new server live on Cloud Run](https://github.com/poly-glot/amazing-landing/blob/0c0f653/.github/workflows/cd.yml#L186-L191) and then [releases Hosting](https://github.com/poly-glot/amazing-landing/blob/0c0f653/.github/workflows/cd.yml#L213-L215). It's that release that [clears the saved answers](https://github.com/poly-glot/amazing-landing/blob/0c0f653/README.md#L507-L529).
-
-I left a couple of gaps there, which I've put at the end.
+The build starts from the site map, and every page on it is made of reusable parts, or components. Whichever range a woman is matched with, her result has the same five parts in the same places. The range sets the page's colour, the product's name, the jar and the description, and the trial form stays the same, so every woman asks for her trial in the same way. The three questions share one screen too, and its heading and answers change as she goes.
 
 </Scene>
 
-<SceneRow>
+<Mechanism dark label="03 - Process: Editorial control" title="Staff choose the range for each skin concern, and the quiz recommends it." drawing={<OneForm label="Drawing of one age group: a single form in the admin decides what three places show, her result, her voucher and her voucher email." name="One form in the admin" note="for each age group" places={[{ icon: "page", name: "Her result", note: "Recommends one product from the range" }, { icon: "cards", name: "Her voucher", note: "Names that product, and suggests others to buy" }, { icon: "list", name: "Her voucher email", note: "Names the range as her match" }]} />} film={<CaseVideo autoPlay label="A member of staff changes a recommendation in the Amazing Landing admin, then takes the quiz to see the new result, played at double speed" video={{ src: "/video/amazing-landing-editing.mp4", poster: "/video/amazing-landing-editing.webp", captions: "/video/amazing-landing-editing.vtt" }} />}>Each age group has a form that lists its skin concerns, with a box beside each one for the range it leads to. A woman picks two concerns, and when they lead to different ranges, an order that staff set in the same form decides which one she gets. The film shows Fine lines and wrinkles changed from Rise to Silk for women aged 35 to 45, and then the quiz recommending a Silk cream on a teal page. The questions, the layout and the colours stay in the code. I set Firebase Hosting, the service that delivers the quiz, to keep a copy of these settings for 30 days, so that a woman rarely waits for the admin's server to start. A saved change reaches the live quiz when I next release the site, which clears the copy, or when the 30 days are up.</Mechanism>
 
-<Scene num="08" label="What remains open" title="A boutique that staff switch off keeps being offered, and the voucher says it was emailed when it wasn't." side="left">
+<Lesson label="04 - What Azadi got" title="A woman gets one recommendation and a boutique to visit, and staff choose what the quiz recommends.">The quiz, the admin and the record of each entry are built, and the site writes her voucher email without sending it. Sending that email, the roles, the Editor's three checks, the rules for pictures and the counts of visits and subscribers are planned.</Lesson>
 
-Staff can't clear Hosting's saved answers themselves, so a boutique they switch off is still offered to visitors until my next deploy. The voucher email doesn't have that problem as the server looks the boutique up again when it writes the email, which means the email can have an address the quiz hasn't caught up with yet.
-
-The voucher page [says we've emailed it to her](https://github.com/poly-glot/amazing-landing/blob/0c0f653/frontend/2026/desktop/partials/pages/voucher.html#L56-L65) and that it's to be collected by 2nd November 2015 (that date is typed into the page). The server will only [write the email and save it](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/internal/email/service.go#L34-L95), nothing gets actually sent. In the admin the [Preview Email button](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/admin/submission-detail.html#L47) on a submission points at an address that the server doesn't have. The live sign in page has a [Login as Admin button](https://github.com/poly-glot/amazing-landing/blob/0c0f653/backend/templates/login.html#L21-L32) as the demo setting is on unless I turn it off. So anyone can open the admin.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="The 2015 quiz running beside the new one showed me the new one was wrong." side="left">
-
-In November I found that every answer on the 2026 quiz was recommending Bloom. The 2015 quiz still gave the right product for the same answers, so I knew the new one was wrong. I'd saved the two concerns under one name and read them back under two others, so the recommendation never saw them. It was [four lines to fix](https://github.com/poly-glot/amazing-landing/commit/0c0f653) in each of the desktop and phone quizzes.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Amazing Landing stands" unnumbered>
-
-<div>
-
-What I'd do is have a save in the admin to clear out Hosting's saved answers, have the voucher state what's actually true about the email, take the demo login off the live site and put the browser tests in the pipeline.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="3">questions between the landing screen and a recommendation</Stat>
+  <Stat value="57">recommendations that staff can change, one for each skin concern in each age group</Stat>
+  <Stat value="16">products in the admin, in four ranges, each with its price and a link to its own page</Stat>
+  <Stat value="8">boutiques in the quiz: six in England, one in Edinburgh and one in Dublin</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Take the quiz as she would: answer three questions, then type your town to find the nearest boutique. The 2015 original is at its own address if you'd like to compare the two.</ClosingCopy>
+  <ClosingCopy>Answer the three questions and see which of the four ranges the quiz recommends to you.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://amazing-landing.junaid.guru/" external>Open the live quiz <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://amazing-landing.junaid.guru/2015/desktop/" external>Open the 2015 original</ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/amazing-landing" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

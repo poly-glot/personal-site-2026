@@ -2,14 +2,13 @@
 id: wealth
 order: 13
 name: Wealth
-tagline: This is the site I built for Wealth (an investment manager in London that doesn't actually exist) so that the people who are choosing where to put their pension fund can see who is looking after it.
-summary: Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.
+tagline: A website for an imaginary investment manager, designed around the investors who want to know who would manage their money and the staff who keep each strategy up to date.
+summary: Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress, where a strategy's list of managers also feeds each manager's own page.
 story:
-  Audience: It's for professional investors (pension funds, charities, family offices etc) and the advisers who work with them.
-  Outcome: There are four strategies and six people. Each strategy page will state who is managing it and each person's page will list what they are managing. Staff only enter that once on the strategy so there's no potential for the two to disagree. I built all 26 pages in plain HTML prior to porting them over to WordPress. It's currently running on Cloud Run and is deployed via GitHub.
-client: Wealth Asset Management, an imaginary brand
+  Audience: Pension schemes and charities choosing who invests their money, the advisers who help them, journalists, and the staff who edit the site.
+client: Wealth Asset Management, an imaginary investment manager
 kind: study
-layout: chapters
+layout: overview
 stack:
   - WordPress
   - PHP
@@ -26,338 +25,165 @@ source: "https://github.com/poly-glot/wealth"
 abstract: DOTS
 tone: "linear-gradient(135deg, #58727922, #ffffff05)"
 cover: /img/work/wealth.webp
+heroPicture:
+  alt: Wealth home page
+  src: /img/work/wealth/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import WealthSiteMap from "@/components/diagrams/WealthSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="Investors want to know who would manage their money before they get in touch."
+  src="/img/work/wealth/managed-by.webp"
+  w={1120}
+  h={1270}
+  alt="Part of the UK Equity Income Strategy page on a small screen: a photograph of stone and glass offices, the line Managed by Eleanor Whitcombe and Daniel Okafor, and the strategy's aim of an income above that of the FTSE All-Share Index."
+>Wealth is an imaginary investment manager in London that looks after money for pension schemes, insurers and charities. It runs four strategies, and each is one way of investing a client's money, such as buying UK shares to aim for a higher income than the FTSE All-Share Index, a measure of the UK stock market. An investor needs to see what a strategy aims for, what could go wrong and who manages it. The staff need a strategy's page and its managers' pages to agree when a manager changes.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can compare four strategies, see who manages each one and send an enquiry."
+  note="Wealth is a demo, so the enquiry form saves your message and doesn't email anyone. The documents listed on each strategy page have no files to download."
+  address="wealth.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Wealth as you scroll: a click on Strategy in the menu, a click on Learn more about the UK Equity Income Strategy, a click on Eleanor Whitcombe's name, the list of what she manages and the enquiry form"
+  screens={[
+    { name: "Compare", src: "/img/work/wealth/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.591, y: 0.112 } } } },
+    { name: "Compare", src: "/img/work/wealth/tour/strategies.webp", shot: { w: 1600, h: 1250, scroll: 1, click: true, cursor: { from: { x: 0.591, y: 0.112 }, to: { x: 0.09, y: 0.804 } } } },
+    { name: "Compare", src: "/img/work/wealth/tour/strategy.webp", shot: { w: 1600, h: 1600, scroll: 1, click: true, cursor: { from: { x: 0.09, y: 0.804 }, to: { x: 0.2, y: 0.638 } } } },
+    { name: "Meet the manager", src: "/img/work/wealth/tour/person.webp", shot: { w: 1600, h: 1675, scroll: 1, cursor: { from: { x: 0.2, y: 0.638 }, to: { x: 0.24, y: 0.724 } } } },
+    { name: "Enquire", src: "/img/work/wealth/tour/enquiry.webp", shot: { w: 1600, h: 1288, scroll: 1, click: true, cursor: { from: { x: 0.6, y: 0.4 }, to: { x: 0.099, y: 0.878 } } } },
+  ]}
+>
+  <TourStep name="Compare" href="https://wealth.junaid.guru/strategies/" action="Compare the strategies on the live site" src="/img/work/wealth/tour/strategies.webp" w={1600} h={1250} alt="The Investment strategies page: a short introduction on a tan banner over cards for the UK Equity Income Strategy and the European Quality Growth Strategy, each with a summary and a Learn more link.">You read what each strategy invests in, then open the one you want to know more about.</TourStep>
+  <TourStep name="Meet the manager" href="https://wealth.junaid.guru/people/eleanor-whitcombe/" action="Meet Eleanor on the live site" src="/img/work/wealth/tour/person.webp" w={1600} h={1675} alt="Eleanor Whitcombe's page: her name, her role of Chief Investment Officer and her biography beside her portrait, then a Manages list with the UK Equity Income Strategy and her latest insight.">You read about the manager and see every strategy they manage.</TourStep>
+  <TourStep name="Enquire" href="https://wealth.junaid.guru/contact/#form-title" action="See the enquiry form on the live site" src="/img/work/wealth/tour/enquiry.webp" w={1600} h={1288} alt="The enquiry form on the Contact page: boxes for a name, an organisation, an email address, a phone number, the investor type and a message, over a box to tick for consent and a Send enquiry button.">You choose the type of investor you are, and the site saves it with your message.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Investors want to know who'd be running their money before they get in touch." side="right" bleed enlargeable={false} visual={<LaptopScene address="wealth.junaid.guru" label="A laptop showing the Wealth home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Wealth home page", note: "", src: "/img/work/wealth/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="Goals come first, and the forms that staff fill in come last." side="left" enlargeable={false} visual={<ProcessMoments study="wealth" goalsAlt="A person points at a whiteboard that lists three goals: enquiries, downloads and press." />}>
 
-Wealth is made up of course, but if it were real it'd be a very small firm in London managing money for pension schemes and charities. It only has four strategies and the whole thing is that the people who are managing your money are the very same people who will answer your questions. You can't actually buy anything on the site so most of the pages just end up with a request to start a conversation. The people on the site are all made up.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. The site map, the staff's roles and the workflow follow from those answers. The build then goes from reusable parts to the forms in the content management system (CMS).
 
-I built all 26 pages in [plain HTML](https://github.com/poly-glot/wealth/tree/eda12ae/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth) on the same day. The home page is the one in the picture, and how I planned the rest of the site is just below.
+Wealth is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components and the forms are built. The roles, the workflow, the rules for files and the count for each goal are plans, and the demo's setup creates one account, for an Administrator.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Every strategy and every person has a page, and the two link to each other." side="left" visual={<WealthSiteMap />}>
-
-The site map came first with all 26 pages mapped out prior to any of them being actually built. The menu has five links: Strategy, People, News, Contact and Legal. About is in the menu too but it's just a section of the home page. The Strategy section has a page for each of the four strategies, People has a page for each of the six people and News has a page for each of the six insights (the articles the team writes). Each strategy page has a link to the people who run that strategy and the people's pages have a link back so you can go from a strategy to its managers and back again.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="Eleven of the 26 pages, one of each kind." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Wealth site" screens={[
-  {
-    "alt": "The Home page: the menu above a photograph of a lit footbridge at dusk with a pale panel reading Wealth is an independent investment manager based in London, About us and Investment opportunities tabs over a short introduction beside a compass drawing, four strategy cards, six black and white portraits under People, a Contact card with the address, phone and email, and the footer.",
-    "h": 3148,
-    "src": "/img/work/wealth/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Investment strategies page: a tan banner with a short introduction, four strategy cards in two rows, each with a summary and Learn more, a dark Start a conversation band with a Contact us button, and the footer.",
-    "h": 1288,
-    "src": "/img/work/wealth/pages/strategies.webp",
-    "w": 960
-  },
-  {
-    "alt": "The UK Equity Income Strategy page: a blue banner over a photograph of stone and glass offices, the line Managed by Eleanor Whitcombe and Daniel Okafor, the objective and overview beside an At a glance list and three documents, four numbered steps under How we invest, Key risks, Questions investors ask, a dark Discuss an income mandate band, and the footer.",
-    "h": 2535,
-    "src": "/img/work/wealth/pages/strategy.webp",
-    "w": 960
-  },
-  {
-    "alt": "The People page: a tan banner with a short introduction, six black and white portraits in two rows with each name and role, a dark Start a conversation band, and the footer.",
-    "h": 1455,
-    "src": "/img/work/wealth/pages/people.webp",
-    "w": 960
-  },
-  {
-    "alt": "Eleanor Whitcombe's page: her name and roles over a four-paragraph biography beside a portrait, Connect and Download vCard links, a Manages list with UK Equity Income Strategy, her latest insight, a Back to people button, a dark Start a conversation band, and the footer.",
-    "h": 1323,
-    "src": "/img/work/wealth/pages/person.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Insights page: a slate banner with a short introduction, six article cards with photographs, categories, dates, authors and summaries in two rows, a dark Start a conversation band, and the footer.",
-    "h": 1461,
-    "src": "/img/work/wealth/pages/news.webp",
-    "w": 960
-  },
-  {
-    "alt": "An insight, Why income still matters in a higher-rate world: the category, date, author and reading time over the headline and summary, a photograph of a brass letterbox on a black door, the article in sections with a pull quote, a disclaimer, the author's name and role, an All insights button, a dark Start a conversation band, and the footer.",
-    "h": 4127,
-    "src": "/img/work/wealth/pages/insight.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Markets category page: a slate banner, three article cards with photographs, dates, authors and summaries, a dark Start a conversation band, and the footer.",
-    "h": 1040,
-    "src": "/img/work/wealth/pages/category.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Contact page: a slate banner, a short introduction beside a card with the address, phone and email, What happens next in three steps, Who to contact for investors, press, careers and the office, a Send us a message form with name, organisation, email, phone, investor type and message, a consent box and a Send enquiry button, and the footer.",
-    "h": 2201,
-    "src": "/img/work/wealth/pages/contact.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Important information page: a pale teal banner, a boxed note saying this is a demonstration website, sections from Who we are to Conflicts of interest with an On this page list of links beside them, and the footer.",
-    "h": 2789,
-    "src": "/img/work/wealth/pages/legal.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Page not found page: a slate banner saying the page has moved or no longer exists, a Go to the home page button and a Contact us button, and the footer.",
-    "h": 600,
-    "src": "/img/work/wealth/pages/not-found.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="Enquiries are the main goal, and each one is saved with the type of investor." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/wealth/sketch/step-goals.svg", w: 264 }} caption="The three goals, and how each will be counted" columns={["Goal", "How Wealth will know"]} rows={[
+  { name: "Enquiries", text: "The site saves each enquiry with the investor type the sender chose. A count for each type is planned." },
+  { name: "Factsheet downloads", text: "The site will count downloads from each strategy's page, once the files are there." },
+  { name: "Press contacts", text: "The site will count clicks on the press email address on the Contact page." },
 ]} />}>
 
-The homepage is a series of full screen sections. The image at the top is randomly selected from four each time the page loads. Below that there's an About us tab and an Investment opportunities tab, then the four strategies, the six people and a contact card. Each of the strategies has its own full page which contains the details of how it invests, the risks, the questions that investors tend to ask and the documents you can download. There are a lot of pages which are essentially just different wording so I've included one of each type. If you click on one you get the full page.
-
-They're all built from 20 component stylesheets.
+Nobody can invest on the site, so an enquiry is the nearest it comes to new business. Wealth also needs investors to download its factsheets, which are short reports on each strategy, and journalists to get in touch. The site's privacy notice says it uses no analytics, so Wealth will have to change that notice before it counts any downloads or clicks.
 
 </Scene>
 
-<Scene num="04" label="Components" title="A strategy page and a person's page end with the same call to action." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The UK Equity Income strategy page has a site header, page hero, overview, approach, risks, questions, facts, documents, the call-to-action band and the site footer. Eleanor Whitcombe's page has a site header, biography, the same call-to-action band and the site footer. The band, highlighted, is the part both share." heading="A strategy and a person" focal="cta-band" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="The site is for professional investors, their advisers and the press." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/wealth/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Pension schemes and charities", text: "They see what a strategy aims for, what its risks are and who manages it, then send an enquiry." },
+  { name: "Financial advisers", text: "They check the facts a client would ask about, such as how often investors can buy or sell." },
+  { name: "Journalists", text: "They read a manager's articles and find the email address for the press." },
+  { name: "Wealth's staff", text: "They keep the strategies, the people and the articles up to date." },
+]} />}>
+
+Each goal depends on one of these visitors: an investor or an adviser sends the enquiry and downloads the factsheet, and a journalist writes to the press address. Private investors aren't in the table, because the site's legal page says the strategies are only for professional ones. Wealth's staff are in it because they use the CMS, and most of the later steps are for them.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="A strategy's page links to its managers, and each manager's page links back." side="right" visual={<WealthSiteMap />}>
+
+The site map follows from what those visitors need to find. Each of the four strategies has a page, and so does each of the firm's six people, so an investor can go from a strategy to its managers and back. The blue boxes show one example: UK Equity Income links to Eleanor Whitcombe and Daniel Okafor. News holds six insights, the articles the team writes, and Contact has the enquiry form and the press address.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="The people who sign the articles will send them to the person who runs compliance." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/wealth/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Wealth"]} rows={[
+  { name: "Visitor", text: "Reads the site and sends an enquiry." },
+  { name: "Author", text: "Writes articles for News, and sends each one to the Editor." },
+  { name: "Editor", text: "Publishes the articles, and keeps the strategies, the people and the documents up to date." },
+  { name: "Administrator", text: "Gives each person their role, and looks after the site's settings, such as the risk notice in the footer." },
+]} />}>
+
+The pages on the site map need people to look after them, and Wealth will use WordPress's own roles for that. Five of the six people sign the articles in News, so those five will be Authors. By default WordPress lets [an Author publish their own articles](https://wordpress.org/documentation/article/roles-and-capabilities/), and the plan takes that away. The Editor will be Hannah Mercer, the Chief Operating Officer, because she already runs compliance, which is keeping the firm to its regulator's rules.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a page goes live, the Editor will check its managers, its figures and its risks." side="right" visual={<PublishWorkflow draft={["An Author will write the article"]} review={[
+  "Managers in the text match the list",
+  "Figures in the text match At a glance",
+  "The page has its own risk warning",
+]} publish={["Visitors will see the page"]} />}>
+
+An investor relies on a page for who manages a strategy, what it holds and what could go wrong, so the Editor will check those three things. A strategy's form holds its list of managers and its At a glance panel, a box of six facts such as the number of holdings. Names and figures are typed into sentences too, so the Editor will compare those with the list and the panel. The risk warning is the Key risks section on a strategy page and the disclaimer at the end of an article.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="Each strategy will keep its three documents in one folder, with the date in each name." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/wealth/sketch/step-assets.svg", w: 264 }} caption="The planned rules for documents and images" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "Folders", text: "Each strategy will have one folder for its documents and its photograph." },
+  { name: "File names", text: "A document's name will give the strategy, the kind of document and its date." },
+  { name: "Old documents", text: "When a new factsheet goes on the strategy's page, the old one will come off." },
+  { name: "Alt text", text: "Every image that tells the reader something will need alt text, the description read out to people who can't see it, before the Editor publishes its page." },
+]} />}>
+
+The Editor's checks cover a page's words, and the files beside them need rules of their own. Each strategy page lists a factsheet, a summary of the key information and a quarterly letter to investors. The demo has their names and no files, so the rules will start when Wealth uploads the first ones. Four rules are enough for 12 documents and 21 images. A digital asset management system (DAM) would come in when there are too many files to find by folder.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="Key risks is a section of its own on every strategy page." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts. The UK Equity Income strategy page has a header, a title and photograph, its managers and an overview, how the firm invests, key risks, investors' questions, an At a glance panel, documents, a contact strip and a footer. Eleanor Whitcombe's page has a header, a biography and portrait, the strategies she manages, her latest insight, a contact strip and a footer. The key risks section, highlighted, is on every strategy page." heading="A strategy and a person" focal="Key risks" pages={[
   {
     "name": "UK Equity Income",
     "components": [
-      "site-header",
-      "hero-page",
-      "strategy-overview",
-      "strategy-approach",
-      "strategy-risks",
-      "strategy-faqs",
-      "strategy-facts",
-      "strategy-documents",
-      "cta-band",
-      "site-footer"
+      "Header",
+      "Title and photograph",
+      "Managers and overview",
+      "How we invest",
+      "Key risks",
+      "Investors' questions",
+      "At a glance",
+      "Documents",
+      "Contact strip",
+      "Footer"
     ]
   },
   {
     "name": "Eleanor Whitcombe",
     "components": [
-      "site-header",
-      "bio",
-      "cta-band",
-      "site-footer"
+      "Header",
+      "Biography and portrait",
+      "Strategies managed",
+      "Latest insight",
+      "Contact strip",
+      "Footer"
     ]
   }
 ]} />}>
 
-Both pages are constructed from [template parts](https://github.com/poly-glot/wealth/tree/eda12ae/wp-content/themes/wealth/template-parts), styled by the 20 component stylesheets. The dark strip at the bottom prompting you to start a conversation is the same in every instance and says the same thing (apart from where a strategy has given it its own text). UK Equity Income's says Discuss an income mandate. The person's page is significantly shorter and the list of what they manage is derived from the strategies.
-
-That's where the managers come in.
+The build starts from the site map, and every page on it is made of reusable parts, or components. I built the pages in plain HTML first, so the design was settled before WordPress came into it. On a strategy page the risks come straight after how the firm invests, in the same place on all four. The page as built leaves that section out when its box in the form is empty, so one of the Editor's planned checks is that it's there.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="Staff name a strategy's managers once, and every page that shows them agrees." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Wealth site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/wealth-editing.mp4", poster: "/video/wealth-editing.webp", captions: "/video/wealth-editing.vtt" }} />}>
+<Mechanism dark label="03 - Process: Editorial control" title="Adding a manager to a strategy also adds the strategy to that person's page." drawing={<OneForm label="Drawing of one strategy: the list of managers in a single WordPress form fills three places, the strategy's own page, each manager's own page and the list of strategies that staff see in WordPress." name="One form in WordPress" note="for each strategy" places={[{ icon: "page", name: "The strategy's page", note: "Names the people who manage it" }, { icon: "cards", name: "Each manager's page", note: "Lists the strategies they manage" }, { icon: "list", name: "The staff's list of strategies", note: "Shows who manages each one, in WordPress" }]} />} film={<CaseVideo autoPlay label="A member of staff adds a manager to a strategy in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/wealth-editing.mp4", poster: "/video/wealth-editing.webp", captions: "/video/wealth-editing.vtt" }} />}>Each strategy's form has a Managed by box, where staff choose its managers from the people on the site. My first version also had a box on each person's form for the strategies they manage, so staff would have had to change both, and I removed it. A person's page now looks up the strategies that list them as a manager, and starts with any that list them first. The film shows Sophie Lindqvist added to UK Equity Income, then her name on the strategy's page and the strategy on her own page. The strategy page's introduction is typed separately and still says that Eleanor and Daniel run it, so one planned check will compare the text with the list.</Mechanism>
 
-Each strategy has a Managed by box in WordPress where the staff pick the people from a list, lead manager being first. The strategy page will show those names and each individual's page will [work backwards](https://github.com/poly-glot/wealth/blob/eda12ae/wp-content/themes/wealth/functions.php#L196-L218) to show all the strategies that name them. Initially people had a Manages box of their own as well, so the same fact was in two places. I [got rid of that](https://github.com/poly-glot/wealth/commit/4802e49) so they couldn't disagree. Insights work in the same way as each one picks its author and the author's page will show their latest.
+<Lesson label="04 - What Wealth got" title="Investors can see each strategy's managers, and that list feeds each manager's own page.">The site, the forms that staff use and the record of each enquiry are built. An email to tell staff about an enquiry, the documents to download, the roles, the Editor's three checks, including the one on names typed into the text, the rules for files and a count for each goal are planned, and none is switched on.</Lesson>
 
-It's then down to whether everyone can read it.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The home page scores 100 for accessibility, but its photo moves as it loads on a phone." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 98 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.9 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "470 KiB" },
-      ],
-    },
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 74 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.9 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.347" },
-        { label: "Page weight", value: "230 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Before a deploy"
-  checks={[
-    { label: "Tests in the repo", value: "None" },
-    { label: "Accessibility checks", value: "None in the pipeline" },
-    { label: "Meta descriptions", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
-/>}>
-
-The home page tabs are just plain links so they work without any JavaScript at all. The only script in the theme is for opening and closing the menu on a phone. On a phone the large image at the top causes a layout shift of 0.347 on load (anything under 0.1 is good). SEO loses points for the lack of a meta description on any of the pages. There's no test in the repo and nothing checks a page prior to a deploy.
-
-There's nothing at all to stop a change going live.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the strategies, people, insights and pages back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a page",
-    "steps": [
-      {
-        "title": "WordPress",
-        "lines": [
-          "Staff edit a page"
-        ]
-      },
-      {
-        "title": "Update",
-        "lines": [
-          "Saved straight to",
-          "the database"
-        ]
-      },
-      {
-        "title": "Visitors",
-        "lines": [
-          "see it straight away"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "Cloud Run",
-        "lines": [
-          "GitHub builds",
-          "the new site"
-        ]
-      },
-      {
-        "title": "Seed job",
-        "lines": [
-          "Puts the pages back",
-          "the way the code has them"
-        ],
-        "focal": true
-      }
-    ]
-  }
-]} />}>
-
-There's no page cache in front of WordPress so when staff go and press Update the very next person to view that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/wealth/blob/eda12ae/.github/workflows/deploy.yaml#L15-L34), which then builds the site and deploys it to Cloud Run whenever I push to main. After that it runs [the seed](https://github.com/poly-glot/wealth/blob/eda12ae/wp-content/seed/seed.php#L68-L90). The seed writes out the strategies, the people, the insights and the pages exactly as the code has them so any changes that staff have made to those get rolled back on the next deploy. The enquiries are not touched as the seed doesn't know about them.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="The contact form keeps every enquiry, but nobody's told one has arrived." side="left">
-
-When someone fills in the contact form it gets saved in WordPress as a private record (with the type of investor they are). No email is sent so it just sits there in the system until someone happens to come along and look at it. The thank you note says they will get a reply within two working days and the privacy page refers to an email service which the code in fact doesn't use.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="Two boxes for the same fact will end up disagreeing." side="left">
-
-The first content model had a Manages box on the person and a Managed by box on the strategy so staff would have had to keep those two in sync manually. Taking one out and working the other side out in code was a minor change and it means that a new manager only has to be typed in once.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Wealth stands" unnumbered>
-
-<div>
-
-What I'd do is have the form send an email when an enquiry comes in and sort the photo on the home page so it doesn't move the page about on a phone.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="26">pages, each built in plain HTML first and then in WordPress</Stat>
+  <Stat value="4">strategies, each with its managers, its key risks and a panel of six facts on one page</Stat>
+  <Stat value="6">articles, each with a link to the page of the person who wrote it</Stat>
+  <Stat value="100">for accessibility on the live home page, out of 100, in Lighthouse on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open a strategy from the home page and click on a manager's name. Their page will then list all the things they manage and the last insight they've written.</ClosingCopy>
+  <ClosingCopy>Open UK Equity Income under Strategy, then choose Eleanor Whitcombe to see what she manages.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://wealth.junaid.guru/" external>Open Wealth <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/wealth" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

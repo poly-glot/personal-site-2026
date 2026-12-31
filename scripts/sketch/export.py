@@ -12,7 +12,14 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "static" / "img" / "work"
 GOALS = {
     "academy": (("Enquiries",), ("Interest in joining",), ("Interest in a", "certificate")),
+    "airport-drupal": (("Calls",), ("Parking",), ("Alerts",), ("Assistance",)),
+    "amazing-landing": (("Entries",), ("Visits",), ("Subscribers",)),
+    "bhx-travel": (("Quotes",), ("Calls",), ("Updates",)),
+    "boxes": (("Orders",), ("Accounts",), ("Enquiries",)),
     "halveron": (("Enquiries",), ("Bookings",), ("Members",), ("Applicants",)),
+    "legal": (("Calls",), ("Enquiries",), ("Emails",), ("Subscribers",)),
+    "parley": (("Enquiries",), ("Calls",), ("Referrals",), ("Subscribers",)),
+    "wealth": (("Enquiries",), ("Downloads",), ("Press",)),
 }
 EXPORTED_STEPS = {"step-goals", "step-audience", "step-roles", "step-assets"}
 

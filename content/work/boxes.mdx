@@ -2,14 +2,13 @@
 id: boxes
 order: 17
 name: Boxes
-tagline: This is the site I built for Boxes (which is a packaging shop in Northampton that doesn't actually exist) so that a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.
-summary: Boxes isn't a real shop. It's a made-up packaging supplier that sells boxes, mailers, bags and tape to small businesses by the pack, and the price per pack drops the more a buyer orders. I built the website in WordPress with no shop plugin, so the basket lives in the browser and the server works the price out again when an order lands.
+tagline: An online shop for an imaginary packaging supplier, designed around small businesses that want the price at the quantity they need and the staff who set those prices.
+summary: Boxes is the online shop of an imaginary packaging supplier. I made its 63 pages in plain HTML first, then built them again in WordPress, where staff fill in one form for each product.
 story:
-  Audience: Small businesses, mostly. The kind that buy their packaging by the pack, on the high street or online, and come back for more every few weeks.
-  Outcome: "Put 12 packs in the basket and the price per pack drops, and it updates while you type. A trade order goes through without a card. Behind that there are 63 pages cut from 34 template parts, and a product only gets entered once. Axe finds nothing on the 12 pages I checked and the site doesn't set a single cookie, but nothing checks the delivery figures in the basket against Shop settings. It's on Cloud Run and GitHub deploys it."
-client: Boxes, an imaginary brand
+  Audience: Small businesses that buy packaging by the pack, regular buyers who want a trade account, and the staff who edit the site.
+client: Boxes, an imaginary packaging supplier
 kind: study
-layout: chapters
+layout: overview
 stack:
   - WordPress
   - PHP
@@ -25,378 +24,167 @@ source: "https://github.com/poly-glot/boxes"
 abstract: BLOCKS
 tone: "linear-gradient(135deg, #2d1b8022, #ffffff05)"
 cover: /img/work/boxes.webp
+heroPicture:
+  alt: Boxes home page
+  src: /img/work/boxes/tour/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import BoxesSiteMap from "@/components/diagrams/BoxesSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="Small businesses want the price at the quantity they need before they order."
+  src="/img/work/boxes/bulk-prices.webp"
+  w={1120}
+  h={1270}
+  alt="The bulk discounts of a mailer box on a small screen: £29.50 a pack for 1 to 3 packs, £27.25 for 4 to 11 and £24.50 for 12 or more, over the price with and without VAT, a quantity box and an Add to basket button."
+>Boxes is an imaginary supplier in Northampton that sells boxes, mailing bags, food packaging and tape to small businesses by the pack. A pack costs less when a customer orders more of them, so a buyer needs to see the price at the quantity they want, and the size, before they order. The site also has to take applications for a trade account, which lets a business pay by invoice on 30-day terms, and requests for packaging that is printed or made to measure. The staff need each product's prices to be right on every page that shows them.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can find a product, see its price at three quantities and send an order."
+  note="Boxes is a demo, so the form saves your order, and nothing is charged or delivered. It doesn't send the confirmation email that the form mentions."
+  address="boxes.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Boxes as you scroll: a click on Shop all packaging, a click on Boxes & cartons, a click on a mailer box, its table of bulk prices and the basket with 12 packs in it"
+  screens={[
+    { name: "Find a product", src: "/img/work/boxes/tour/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.142, y: 0.683 } } } },
+    { name: "Find a product", src: "/img/work/boxes/tour/shop.webp", shot: { w: 1600, h: 1250, scroll: 1, click: true, cursor: { from: { x: 0.142, y: 0.683 }, to: { x: 0.115, y: 0.367 } } } },
+    { name: "Find a product", src: "/img/work/boxes/tour/category.webp", shot: { w: 1600, h: 1125, scroll: 1, click: true, cursor: { from: { x: 0.115, y: 0.367 }, to: { x: 0.813, y: 0.809 } } } },
+    { name: "See the price", src: "/img/work/boxes/tour/product.webp", shot: { w: 1600, h: 900, cursor: { from: { x: 0.813, y: 0.809 }, to: { x: 0.922, y: 0.521 } } } },
+    { name: "Order", src: "/img/work/boxes/tour/basket.webp", shot: { w: 1600, h: 1000, scroll: 1, cursor: { from: { x: 0.6, y: 0.7 }, to: { x: 0.94, y: 0.44 } } } },
+  ]}
+>
+  <TourStep name="Find a product" href="https://boxes.junaid.guru/shop/" action="See the eight categories on the live site" src="/img/work/boxes/tour/category.webp" w={1600} h={1125} alt="The Boxes and cartons page: a list of the eight categories beside three product cards, each with a photograph, a size, a product code, a pack size, a price and the words In stock.">You choose from eight categories and see each product's pack size, price and stock.</TourStep>
+  <TourStep name="See the price" href="https://boxes.junaid.guru/products/crash-lock-mailer-box/" action="See the bulk prices on the live site" src="/img/work/boxes/tour/product.webp" w={1600} h={900} alt="The page of a crash-lock mailer box: its photograph, size and stock, beside a table of bulk prices that gives £29.50 for 1 to 3 packs, £27.25 for 4 to 11 packs and £24.50 for 12 or more.">You see what a pack of mailer boxes costs, and the lower price from 4 packs and from 12.</TourStep>
+  <TourStep name="Order" href="https://boxes.junaid.guru/basket/?add=BX-CL220&qty=12" action="Open the basket with 12 packs on the live site" src="/img/work/boxes/tour/basket.webp" w={1600} h={1000} alt="The basket: 12 packs of the crash-lock mailer box at the bulk price of £24.50 a pack, beside a summary with free delivery, VAT and a total of £352.80, over the first boxes of the order form.">You see the total with delivery and sales tax (VAT), and send the order without paying by card.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Small businesses want to see what a pack costs at the quantity they're buying, and to order without paying by card." side="right" bleed enlargeable={false} visual={<LaptopScene address="boxes.junaid.guru" label="A laptop showing the Boxes home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Boxes home page", note: "", src: "/img/work/boxes/board/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with goals and ends with the product form." side="left" enlargeable={false} visual={<ProcessMoments study="boxes" goalsAlt="A person points at a whiteboard that lists three goals: orders, accounts and enquiries." />}>
 
-Boxes is all made up. If it were real it would be a family packaging supplier based in Northampton, selling boxes, mailers, bags and tape in packs to small businesses both on the high street and online. The price per pack reduces as you go up in quantity so every product has its price displayed at three different quantities. You place your order in with a company name and a delivery postcode rather than paying by card. The products, the photos and the copy are all completely made up.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. For Boxes it settled that a small business has to see the price at its own quantity, and order without an account or a card. The later steps follow from that, and end with the forms in the content management system (CMS).
 
-I built the entire shop as static pages [initially](https://github.com/poly-glot/boxes/commit/85951b2) and had it up and running in WordPress [later the same day](https://github.com/poly-glot/boxes/commit/4026d88), on 3 October. There's no shop plugin in there at all. The home page is the one in the picture and how I planned the rest of the site is just below.
+Boxes is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components, the forms and the basket are built. The roles, the workflow, the rules for files and the counts are plans, and the demo has one Administrator account.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="There are 63 pages and the home page leads to most of them." side="left" visual={<BoxesSiteMap />}>
+<Scene brief num="02" label="03 - Process: Goals" title="The site saves each order and enquiry, and a count for each goal is planned." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/boxes/sketch/step-goals.svg", w: 264 }} caption="The three goals, and how each will be counted" columns={["Goal", "How Boxes will know"]} rows={[
+  { name: "Orders", text: "The site saves each order with its products and its total. A count of orders for each month is planned." },
+  { name: "Trade accounts", text: "The site saves each application for an account. A count for each month is planned." },
+  { name: "Enquiries", text: "The site saves each enquiry with the form it came from, such as Custom printing. A count for each form is planned." },
+]} />}>
 
-I drew out all 63 pages on a site map before building any of them. The menu is Home, Shop all packaging, Price list, Basket and Journal, with the eight categories in a dropdown. There are eight further pages that the header and footer link to. The home page is a fairly long page with seven sections on it and from there you can go to the two collections, the eight categories, Custom printing, Bespoke boxes and Sustainability. Each category has four products and each product has its own page (that's where the majority of the 63 pages come from). The blue line is one potential path a buyer could take from the home page through to Boxes & cartons and on to the products.
-
-That's the plan, so here are the pages I've built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 17 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Boxes site" screens={[
-    {
-      "alt": "The Boxes home page: a header with a search box, a banner reading Packaging for small businesses, in packs with a Shop all packaging button, two promo tiles for New arrivals and Best sellers, Shop categories as ten photo tiles, a strip of four delivery and trade terms, Best sellers as product cards, a Less plastic, less air, fewer vans panel, From the journal with three articles, and the footer.",
-      "h": 2741,
-      "src": "/img/work/boxes/pages/home.webp",
-      "w": 960
-    },
-    {
-      "alt": "The About Boxes page: a banner with a photograph of people in the warehouse, then the sections Where we started, The warehouse, The team, What we care about as four icon cards and Come and see us, and the footer.",
-      "h": 1471,
-      "src": "/img/work/boxes/pages/about.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Sustainability page: a banner with a photograph, then the sections Paper first, plastic where it earns its place, Recycled content, Take-back for local trade customers, Fewer vans, fuller vans and Choosing the right size, a lighter band headed What we have not solved, and the footer.",
-      "h": 1623,
-      "src": "/img/work/boxes/pages/sustainability.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Delivery & returns page: a banner, then the text sections Delivery, Returns and Damaged or missing goods, a list of closed questions under Frequently asked questions, and the footer.",
-      "h": 1866,
-      "src": "/img/work/boxes/pages/delivery.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Journal page: a banner and four article cards in two rows, each with a photograph, a date and a headline, and the footer.",
-      "h": 1123,
-      "src": "/img/work/boxes/pages/journal.webp",
-      "w": 960
-    },
-    {
-      "alt": "The article How to choose the right box size: the headline and a byline, a large photograph of an open cardboard box, seven headed sections of advice, More from the journal with three article cards, and the footer.",
-      "h": 2725,
-      "src": "/img/work/boxes/pages/article.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Contact us page: a Send us a message form with name, email, phone and message fields beside the Contact details, a Find us section with a map and the address, and the footer.",
-      "h": 1382,
-      "src": "/img/work/boxes/pages/contact.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Price list page: a Print this price list button above eight tables, one for each category, with the columns product, SKU, pack, price per pack, bulk price and best price, and the footer.",
-      "h": 2507,
-      "src": "/img/work/boxes/pages/price-list.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Shop all packaging page: ten category tiles, then eight rows of four product cards, each row headed by its category with a link to view all of it, and the footer.",
-      "h": 4441,
-      "src": "/img/work/boxes/pages/shop.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Mailing bags & envelopes category: a heading and introduction, a sidebar of the eight categories and the two collections, the line Showing 4 products, four product cards with SKU, pack size, price ex VAT and an Add to basket button, and the footer.",
-      "h": 1375,
-      "src": "/img/work/boxes/pages/category.webp",
-      "w": 960
-    },
-    {
-      "alt": "The crash-lock mailer box page: a photograph, SKU BX-CL220 and Pack of 50, an In stock line, a Bulk discounts table of 1 to 3 packs at £29.50, 4 to 11 at £27.25 and 12 or more at £24.50, the price £29.50 ex VAT, a quantity box and an Add to basket button, tabs for Description, Specification and Delivery & returns, You may also need with three product cards, and the footer.",
-      "h": 1427,
-      "src": "/img/work/boxes/pages/product.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Search page for mailer: a search box and 9 results, each labelled Product, Category, Collection, Page or Journal, the first three showing SKU, pack size and price ex VAT, and the footer.",
-      "h": 1279,
-      "src": "/img/work/boxes/pages/search.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Trade accounts page: a banner with a photograph of a woman packing boxes, three columns headed Who can apply, How 30-day terms work and Your account manager, a Benefits panel, What happens next as four numbered steps, an Apply for a trade account form, and the footer.",
-      "h": 1999,
-      "src": "/img/work/boxes/pages/trade-accounts.webp",
-      "w": 960
-    },
-    {
-      "alt": "Your basket with one line, the crash-lock mailer box at £24.50 a pack for 12 packs and £294.00, and a summary with free delivery, VAT of £58.80 and a total of £352.80, above a Place a trade order form with name, company, email, phone, delivery postcode, purchase order reference and notes fields, and the footer.",
-      "h": 1099,
-      "src": "/img/work/boxes/pages/basket.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Custom printing page: a banner with a photograph, then What we print on, a Minimum quantities table, Artwork guidance, How it works as steps, an Ask about custom printing form, and the footer.",
-      "h": 2238,
-      "src": "/img/work/boxes/pages/custom-printing.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Privacy notice page: a heading, a notice headed This is a demonstration website, a last updated line, seven headed sections of text from Who we are to Your rights, and the footer.",
-      "h": 1615,
-      "src": "/img/work/boxes/pages/legal.webp",
-      "w": 960
-    },
-    {
-      "alt": "The Page not found page: the heading We could not find that page, a search box, links to Shop all packaging, Delivery & returns, Contact us and Home, and the footer.",
-      "h": 663,
-      "src": "/img/work/boxes/pages/not-found.webp",
-      "w": 960
-    }
-  ]} />}>
-
-The theme has 18 page templates and I've shown one of each type in the order that the header and footer list them. That makes 17 images as Custom printing and Bespoke boxes are built the same way. The categories and the two collections share a template as do Privacy, Terms of sale and Accessibility. If you click on any one you'll see the full page.
-
-They're all built from the same set of components.
+Boxes needs the site to bring in orders, trade accounts and enquiries about packaging that is printed or made to measure. Each of the three has a form, and the site saves what a visitor sends, so staff can read it in WordPress. Nothing counts the orders or the enquiries yet. The counts are planned, with a target for each once there are numbers to compare it with.
 
 </Scene>
 
-<Scene num="04" label="Components" title="The product grid is one component, and it's on the home page and on every product page." side="left" visual={<PageStacks title="Template parts" description="Two stacks of the main template parts. The home page runs site header, hero carousel, category tiles, benefits list, product grid, article grid and site footer. The crash-lock mailer box page runs site header, product picture, stock status, add to basket, product tabs, product grid and site footer. The product grid, which draws the product cards, is marked in both." heading="Two pages, one product grid" focal="product-grid" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="Most visitors come to buy, and some want an account or something made for them." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/boxes/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Online sellers", text: "They find a box in the right size, and see its price at the quantity they need." },
+  { name: "Shops and cafés", text: "They find bags and cups, and see the pack size and whether it's in stock." },
+  { name: "Regular buyers", text: "They print the price list, and apply for a trade account." },
+  { name: "Made-to-order buyers", text: "They ask for packaging with their design on it, or a box made to size." },
+  { name: "The shop's staff", text: "They change prices and stock, and read the orders and the enquiries." },
+]} />}>
+
+The orders come from small businesses, and they need a size, a pack and a price before they put anything in the basket. The accounts and the enquiries come from people who buy often or need something made. The shop's staff are in the table too, because every price and stock level that a buyer reads comes from them, and most of the later steps are for them.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="Products get the most room, with a page for each of the 32." side="right" visual={<BoxesSiteMap />}>
+
+The site map follows from the goals and the audience. Products are what most visitors come for, so each one has its own page, and the home page leads to them through eight categories. Regular buyers get every price on one page, the Price list, and the header links to Trade accounts. Custom printing and Bespoke boxes sit beside the categories on the home page. The blue line is the way a buyer could go, from the home page to Boxes & cartons and on to a mailer box.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="Two Authors will write the Journal, and an Editor will look after the prices." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/boxes/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Boxes"]} rows={[
+  { name: "Visitor", text: "Reads the site, fills a basket and sends an order or an enquiry." },
+  { name: "Author", text: "Writes articles for the Journal and pages for new products, and sends each one to an Editor." },
+  { name: "Editor", text: "Publishes the articles and the products, keeps prices and stock up to date, and reads the orders." },
+  { name: "Administrator", text: "Gives each person their role, and looks after the shop's settings, such as its opening hours." },
+]} />}>
+
+The products and pages on the site map need people to look after them, and Boxes will use WordPress's own roles for that. The four articles in the Journal are credited to a packaging technologist and the lead of the customer team, so those two will be Authors. By default WordPress lets [an Author publish their own articles](https://wordpress.org/documentation/article/roles-and-capabilities/), and the plan takes that away, so an Editor will read each article before visitors do.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a product goes live, an Editor will check its price, its pack and its stock." side="right" visual={<PublishWorkflow draft={["An Author will write the product's page"]} review={[
+  "The price matches the first bulk price",
+  "Pack and size match the specification",
+  "The stock note agrees with the stock level",
+]} publish={["Visitors will see the product"]} />}>
+
+A buyer orders by price, pack and size, so an Editor will give a product three checks before publishing it. Each check compares two boxes on the form that have to agree. Staff type the price for one pack twice, for example, as the price per pack and as the first bulk price. The product's card shows one and the price list shows the other. An Editor will run the checks on a new product when an Author sends it, and on their own changes before publishing them.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="Each product has one photograph, and a customer's artwork will stay with its enquiry." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/boxes/sketch/step-assets.svg", w: 264 }} caption="The planned rules for images and artwork" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "Photographs", text: "A product's photograph is square, and shows the product on a plain background." },
+  { name: "File names", text: "A photograph has the same name as its product, such as kraft-paper-tape." },
+  { name: "Alt text", text: "A product needs alt text, the description read out to people who can't see the photograph, before it goes live." },
+  { name: "Artwork", text: "A customer's PDF, SVG or EPS file, of up to 10 MB, is kept with the enquiry it came with." },
+]} />}>
+
+The Editor's checks cover a product's details, and its photograph is part of the same record. The product's page, its card, the basket and the search results all take the photograph from there. The Custom printing form has a box for the customer's artwork, but the demo doesn't upload the file, so keeping it with the enquiry is part of the plan. The rules are enough while the site's content has 42 images. A digital asset management system (DAM), a library that staff search for files, would come in when there are too many to look through.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="The home page and every product page show products on the same card." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts. The home page has a header, a main banner, collection tiles, category tiles, a benefits strip, product cards, a sustainability panel, Journal articles and a footer. The mailer box page has a header, a photograph and summary, a stock line, bulk prices, an Add to basket button, description tabs, product cards and a footer. The product cards, highlighted, are on both pages." heading="The home page and a product" focal="Product cards" pages={[
   {
     "name": "Home",
     "components": [
-      "site-header",
-      "hero-carousel",
-      "category-tiles",
-      "benefits-list",
-      "product-grid",
-      "article-grid",
-      "site-footer"
+      "Header",
+      "Main banner",
+      "Collection tiles",
+      "Category tiles",
+      "Benefits strip",
+      "Product cards",
+      "Sustainability panel",
+      "Journal articles",
+      "Footer"
     ]
   },
   {
-    "name": "Crash-lock mailer box",
+    "name": "Mailer box",
     "components": [
-      "site-header",
-      "product-picture",
-      "stock-status",
-      "add-to-basket",
-      "product-tabs",
-      "product-grid",
-      "site-footer"
+      "Header",
+      "Photograph and summary",
+      "Stock line",
+      "Bulk prices",
+      "Add to basket",
+      "Description tabs",
+      "Product cards",
+      "Footer"
     ]
   }
 ]} />}>
 
-I wrote the [product grid](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/template-parts/product-grid.php) once which draws a [product card](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/template-parts/product-card.php) for each product (image, SKU, pack size, price per pack, stock level and an Add to basket button). The home page uses it for the four best sellers and a product page uses it for You may also need. The shop page, the eight categories and the two collections all use it too which means the same cards are appearing on 44 of the 63 pages. It's one of 34 [template parts](https://github.com/poly-glot/boxes/tree/4b2b5a8/wp-content/themes/boxes/template-parts) in the theme.
-
-What staff edit is the product behind it.
+The build starts from the site map, and every page on it is made of reusable parts, or components. I built the pages in plain HTML first, with a Node.js script that filled them from one list of products, and I loaded the same list into WordPress. The product card shows the photograph, the pack, the price and the stock, and its button adds the product to the basket. It's on 44 of the 63 pages, including every category page and every product page.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="Staff change a price and its three bulk prices in one record, and every page that shows them follows." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Boxes site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/boxes-editing.mp4", poster: "/video/boxes-editing.webp", captions: "/video/boxes-editing.vtt" }} />}>
+<Mechanism dark label="03 - Process: Editorial control" title="One visit to a product's form changes its page, its category and the price list." drawing={<OneForm label="Drawing of one product: a single form in WordPress fills three places, the product's own page, its card on the category page and its row in the price list." name="One form in WordPress" note="for each product" places={[{ icon: "page", name: "The product's page", note: "Shows the price at all three quantities" }, { icon: "cards", name: "The category page", note: "Shows the price of one pack on the product's card" }, { icon: "list", name: "The price list", note: "Shows the price at all three quantities in one row" }]} />} film={<CaseVideo autoPlay label="A member of staff edits the Boxes site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/boxes-editing.mp4", poster: "/video/boxes-editing.webp", captions: "/video/boxes-editing.vtt" }} />}>A product's form has ten fields, such as Pack, Price per pack and Stock. The bulk prices are rows, each with a number of packs and a price, so staff can change where a price drops as well as how far. The basket reads the same form. It runs in the buyer's browser, in JavaScript, and works out the price again whenever the quantity changes. An order sends the products and the quantities without their prices, and the server prices it again from the product's saved prices when it arrives. The film shows a mailer box's price per pack and its three bulk prices changed in one visit to the form, then the new prices on its own page, its category page and the price list.</Mechanism>
 
-If you work at Boxes you open a product from the list in WordPress, change its price per pack and its three bulk prices and press Update. It's [all one record](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L29-L90), with the SKU, the pack size, the stock level and the three other products to suggest in there as well. The crash-lock mailer box is on eight pages and you'd see the new prices on every one of them straight away. Those are its own page, Boxes & cartons, Best sellers, Shop all packaging, the home page, the Price list and the pages of two products that suggest it. The search and the basket read the same record from [one file that the theme builds](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/search-index.php#L3-L21). You edit categories and collections the same way, and you only have to type the phone number and address in once, in Shop settings. You sign in at the Cloud Run address because the public address only passes one cookie through to WordPress.
+<Lesson label="04 - What Boxes got" title="Buyers see the price at the quantity they need, and staff set the prices in each product's form.">The shop, the basket, the product forms and the record of each order are built. An email to confirm an order, a basket that takes its delivery charge and VAT rate from the shop's settings, the roles, the Editor's three checks, the rules for images and artwork and a count for each goal are planned, and none is switched on.</Lesson>
 
-Then I checked how it held up on a phone and with a keyboard.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="Axe finds nothing on the 12 pages I checked, and the site doesn't set a cookie." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 93 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.6 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.003" },
-        { label: "Page weight", value: "561 KiB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.003" },
-        { label: "Page weight", value: "762 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Checked on the live site"
-  checks={[
-    { label: "Axe, WCAG 2.2 AA", value: "No violations on 12 pages" },
-    { label: "At 320 px wide", value: "No sideways scrolling on 11 pages" },
-    { label: "Cookies set", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of three mobile runs."
-/>}>
-
-I ran axe over 12 pages on the live site and got nothing, no WCAG 2.2 AA violations on any of them. The 12 were the home page, the shop, a category, a product, the price list, custom printing, trade accounts, the basket, search, an article, contact and the 404. Squeezed down to 320 pixels wide, none of the 11 pages I opened scrolled sideways. Tab down a product page and Add to basket is 20 presses away, and Enter puts it in. The basket lives in local storage, so the site never sets a cookie ([the privacy notice](https://boxes.junaid.guru/privacy/) says that too).
-
-None of that is checked before a deploy, though.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the catalogue back the way the code has it." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the seed job, which writes the products, pages and settings back the way the code has them, and then updates Firebase Hosting." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a product",
-    "steps": [
-      {
-        "title": "WordPress",
-        "lines": [
-          "Staff edit a product"
-        ]
-      },
-      {
-        "title": "Update",
-        "lines": [
-          "Saved straight to",
-          "the database"
-        ]
-      },
-      {
-        "title": "Visitors",
-        "lines": [
-          "see it straight away"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "Cloud Run",
-        "lines": [
-          "GitHub builds",
-          "the new site"
-        ]
-      },
-      {
-        "title": "Seed job",
-        "lines": [
-          "Puts the products back",
-          "the way the code has them"
-        ],
-        "focal": true
-      }
-    ]
-  }
-]} />}>
-
-There's no page cache in front of WordPress so when staff go and press Update the next person to view that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/boxes/blob/4b2b5a8/.github/workflows/deploy.yaml#L15-L40), which builds the site and then deploys it to Cloud Run on push to main. It then runs the seed as a job before updating Firebase Hosting (the public address). The seed will look each product up by its SKU and [write back](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/seed/seed.php#L484-L514) the prices, bulk prices, descriptions and photos from the catalogue file. It does the same for the pages and the Shop settings so anything that staff have changed on those is gone once the next deploy happens. Orders and enquiries are not touched at all.
-
-There are a few gaps here, which I've put at the end.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="The delivery charge is typed into the browser as well as the settings, and nothing sends an email." side="left">
-
-Here's what happens to an order. The basket adds up delivery and VAT in the browser, using [£7.95, £150 and 20% typed straight into its script](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/assets/js/basket.js#L2-L4). The server adds them up again from Shop settings, and that's the total the order stores. The two agree until staff change a setting, and then the basket shows one total and the order stores another. The order form says [we send a confirmation](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L101) and the thank-you page says [we'll reply by email](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/themes/boxes/inc/constants.php#L63), but there's no code in the theme that sends anything, so the order just sits in WordPress until somebody opens it. The price per pack and the first bulk price are [two separate fields](https://github.com/poly-glot/boxes/blob/4b2b5a8/wp-content/yacf/products.yml#L41-L47) as well, and nothing checks they match.
-
-There's no payment, no customer account and the stock level doesn't go down when someone orders. There's no test in the repo at all so nothing actually checks that the PHP and the JavaScript come up with the same total.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="The host's one cookie settled how the basket works." side="left">
-
-Firebase Hosting only passes one cookie through to WordPress so a basket in a cookie wouldn't have got to it and that ruled out a shop plugin before I'd even looked at one. I kept the basket in the browser's local storage (which was where the static version already had it) and the four script files just went over to WordPress with no changes at all. That's a big part of why the WordPress version was running about six hours after the first static page.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Boxes stands" unnumbered>
-
-<div>
-
-What I'd do is stop the basket keeping its own copy of the delivery charge, the free delivery figure and VAT, get the shop an email for every order, and write one test that makes JavaScript and PHP agree on the same total.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="63">pages, each built in plain HTML first and then in WordPress</Stat>
+  <Stat value="32">products, each with a page of its own and a price at three quantities</Stat>
+  <Stat value="44">pages that show products on the same card, from the home page to every product page</Stat>
+  <Stat value="100">for accessibility on the live home page, out of 100, in Lighthouse on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the crash-lock mailer box and look at the bulk prices: £29.50 a pack for 1 to 3, £27.25 for 4 to 11 and £24.50 for 12 or more. Add 12 to your basket and the total comes to £352.80 with VAT.</ClosingCopy>
+  <ClosingCopy>Put 4 packs of the crash-lock mailer box in your basket, then 12, and see the price change.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://boxes.junaid.guru/" external>Open Boxes <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/boxes" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

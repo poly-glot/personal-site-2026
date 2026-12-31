@@ -9,7 +9,7 @@ import BrowserThumb from "@/components/hero/BrowserThumb/BrowserThumb.tsx";
 import CaseVideo from "@/islands/CaseVideo.tsx";
 import Lightbox from "@/islands/Lightbox.tsx";
 import { Github } from "@/components/Icons/Icons.tsx";
-import type { ComponentChildren, ComponentType } from "preact";
+import { type ComponentChildren, type ComponentType, h } from "preact";
 import styles from "./WorkDetail.module.css";
 
 const bodyModules = import.meta.glob("../../content/work/*.mdx", {
@@ -198,7 +198,7 @@ function OverviewFact(
   return (
     <div class={styles.overviewFact}>
       <dt>{label}</dt>
-      <dd>{children}</dd>
+      {h("dd", null, children)}
     </div>
   );
 }

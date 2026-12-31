@@ -2,14 +2,13 @@
 id: bhx-travel
 order: 19
 name: BHX Travel
-tagline: I built the website for BHX Travel, a minibus hire firm in Birmingham, where groups ask for a quote and the owners edit their own pages.
-summary: BHX Travel hires out minibuses and coaches with a driver. The owners change the site's four pages themselves in Builder.io, and each request from the quote form lands in their inbox.
+tagline: A website for a minibus hire firm in Birmingham, designed around the groups who need a price for their trip and the owners who quote for each one.
+summary: BHX Travel hires out minibuses and coaches with a driver. I built its four pages around a form that asks for the details of a trip and emails them to the owners.
 story:
-  Audience: It's for groups in and around Birmingham planning a day trip, a night out, a match or a run to the airport, and for the owners who price every job by hand.
-  Outcome: "A group can request a quote from either the home page or the contact page and that request ends up in the owners' inbox. The owners edit all four pages themselves via Builder.io (from eight components that I created) and a change is live within 15 seconds. It's on Vercel (every push to main gets deployed) and I wrote a weekly backup of the content."
+  Audience: Groups in and around Birmingham who need a minibus or a coach with a driver, and the owners who quote for each trip and edit the site.
 client: BHX Travel, minibus hire in Birmingham
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Next.js
   - React
@@ -26,245 +25,144 @@ source: "https://github.com/poly-glot/bhxtravel"
 abstract: PLANE
 tone: "linear-gradient(135deg, #e5262620, #1a1a1a08)"
 cover: /img/work/bhx-travel.webp
+heroPicture:
+  alt: BHX Travel home page
+  src: /img/work/bhx-travel/board/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import BhxEditorBlocks from "@/components/diagrams/BhxEditorBlocks.tsx";
 import BhxSiteMap from "@/components/diagrams/BhxSiteMap.tsx";
 import GoLive from "@/components/diagrams/GoLive.tsx";
-import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="A group planning a trip wants to know the price, and each trip gets its own quote."
+  src="/img/work/bhx-travel/quote-form.webp"
+  w={1120}
+  h={1270}
+  full="/img/work/bhx-travel/pages/contact.webp"
+  alt="The top of the quote form on a phone: a choice of one way or return, then boxes for the pickup point, the drop-off point, the departure date and the departure time, with the return date greyed out."
+>BHX Travel is a business in Hall Green, Birmingham, that hires out minibuses and coaches with a driver. People come to the site with a trip in mind, such as an airport run, a night out or a football match, and they want to know what it would cost. The owners give each group a price for its own trip, so they first need the pickup, the destination, the dates and the number of passengers. They also wanted to be able to change the pages themselves.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can see what's on offer, check the size of the minibuses and ask for a quote."
+  note="The site doesn't show a price or take a booking. The owners read your request, price the trip and get in touch."
+  address="bhxtravel.com"
+  laptop="A laptop turns to the viewer and plays a walkthrough of BHX Travel as you scroll: a click on Services in the menu, the Services page, the About page with the sizes of minibus, and the quote form"
+  screens={[
+    { name: "See what's on offer", src: "/img/work/bhx-travel/board/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.247, y: 0.161 } } } },
+    { name: "See what's on offer", src: "/img/work/bhx-travel/tour/services.webp", shot: { w: 1600, h: 1580, scroll: 1 } },
+    { name: "Check the fleet", src: "/img/work/bhx-travel/tour/about.webp", shot: { w: 1600, h: 1290, scroll: 1 } },
+    { name: "Ask for a quote", src: "/img/work/bhx-travel/tour/quote.webp", shot: { w: 1600, h: 940, cursor: { from: { x: 0.6, y: 0.6 }, to: { x: 0.31, y: 0.199 } } } },
+  ]}
+>
+  <TourStep name="See what's on offer" href="https://bhxtravel.com/services" action="See the eight services on the live site" src="/img/work/bhx-travel/tour/services.webp" w={1600} h={1580} alt="The Services page: a banner with a grey minibus, then Day Trips beside a photograph of a camper van on a desert road, and Airport Transfers beside a photograph of people boarding a plane.">You read about eight services, from day trips to airport transfers.</TourStep>
+  <TourStep name="Check the fleet" href="https://bhxtravel.com/about" action="Read about the fleet on the live site" src="/img/work/bhx-travel/tour/about.webp" w={1600} h={1290} alt="The About page: a banner with a black and a silver minibus, then the text about the firm, which lists minibuses with 9, 11, 14 and 16 seats.">You see that the minibuses have 9, 11, 14 or 16 seats, so you know which would fit your group.</TourStep>
+  <TourStep name="Ask for a quote" href="https://bhxtravel.com/contact-us" action="See the quote form on the live site" src="/img/work/bhx-travel/tour/quote.webp" w={1600} h={940} alt="The quote form: one way or return, the pickup and drop-off points, the dates and times, a name, an email address, a phone number, the number of passengers, the luggage, the reason for the trip and how you heard about the firm.">You enter where you're going, when, and how many of you there are, and the owners get it by email.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="A group planning a trip wants a price, and the owners wanted to change their own pages." side="right" bleed enlargeable={false} visual={<LaptopScene address="bhxtravel.com" label="A laptop showing the BHX Travel home page turns to the viewer, then shuts as you scroll" screens={[{ name: "BHX Travel home page", note: "", src: "/img/work/bhx-travel/board/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with what visitors and the owners need." side="left" enlargeable={false} visual={<ProcessMoments study="bhx-travel" consultationName="Planning" goalsAlt="A person points at a whiteboard that lists three goals: quotes, calls and updates." />}>
 
-BHX Travel hire out their minibuses and coaches with a driver based in Hall Green, Birmingham. The owners price every journey by hand. There's no price list on the site and there's nothing to book. What a group gets is a form which asks for the pickup, the drop off, the dates and how many are going and it emails the answers to the owners.
+The site had two needs to meet. Visitors want the price of a trip, and the owners wanted to be able to change the pages themselves. The steps below start from those needs, and go through the site map and who does what to the blocks each page is made of. The owners place those blocks in Builder.io, the site's content management system (CMS).
 
-The owners wanted to be able to change their own pages without having to call me, so I built it in [Next.js](https://github.com/poly-glot/bhxtravel/tree/f2b9d80/src) and kept the pages in Builder.io (a visual editor). The first [commit](https://github.com/poly-glot/bhxtravel/commit/f541e57) was 23 October 2022. The home page is the one in the picture and how I planned the rest of the site is just below.
+The four pages, the quote form and the blocks are built and live. Where I'd add something, such as a rule for file names, I say that it's my suggestion.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Four pages behind four menu links, and a button to ask for a quote at the bottom of every one." side="left" visual={<BhxSiteMap />}>
-
-Here is the whole site on one map. There are four pages and each of them ends with a button for Contact Us. Home is the long one with six sections and the first section has the same button. The eight cards in Our Services each go to their own place on the Services page. The blue line shows the way a visitor goes from Our Services to Services and on to Contact Us. That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="All four pages, from the home page to the contact page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every page on the BHX Travel site" screens={[
-  {
-    "alt": "The BHX Travel home page: a header with the address, phone number and office hours above a red menu bar, a banner headed Call now to book your minibus and coach hire with driver beside a white minibus, an Enquiry form, a photo of a coach with a paragraph about the firm, Our services as eight white cards on a purple band, four customer reviews with five stars each, seven client logos, and a dark footer with a quotation button.",
-    "h": 2974,
-    "src": "/img/work/bhx-travel/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About page: a banner with two minibuses, five paragraphs about the firm and the 8 to 16 seat fleet, a Click Here to Request a Quotation button, the Our services band of eight cards, and the footer.",
-    "h": 1857,
-    "src": "/img/work/bhx-travel/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Services page: a banner with a grey minibus, then eight services one under another, each with a photo on the left and a heading and paragraph on the right, from Day Trips to Taxi Birmingham, and the footer.",
-    "h": 3612,
-    "src": "/img/work/bhx-travel/pages/services.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Contact page: a banner with a silver minibus and the phone number and email address, the quote form with one way or return, pickup, drop off, dates, name, email, phone, passengers, luggage and reason for the trip, and the footer.",
-    "h": 1477,
-    "src": "/img/work/bhx-travel/pages/contact.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="The site has three goals: quote requests, phone calls and pages the owners can change." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/bhx-travel/sketch/step-goals.svg", w: 264 }} caption="The three goals, and what the site does for each" columns={["Goal", "What the site does for it"]} rows={[
+  { name: "Quote requests", text: "The form emails each request to the owners, with the pickup and the destination in the subject line." },
+  { name: "Phone calls", text: "The number is at the top and the bottom of every page." },
+  { name: "Page updates", text: "The four pages, the header and the footer are all kept in Builder.io, where the owners edit them." },
 ]} />}>
 
-The menu items are Home, About, Services and Contact and the images follow the same pattern. Home is the longest at 4,461 pixels on a 1440 wide screen and contains the enquiry form, the eight services, four customer reviews and seven client logos. Contact has the same form again under a banner. If you click on any one of them you'll see the full page. They're all built from the same set of components.
+The first two goals are what the site asks a visitor to do, and the third is what the owners wanted. The site can show evidence for the quote requests, because each one arrives as an email, with how the visitor heard about BHX Travel if they chose an answer. It can't do that for a phone call, which leaves no record on the site. My suggestion is to count the emails each month and note the calls beside them.
 
 </Scene>
 
-<Scene num="04" label="Components" title="The quote form is one component, and the home page and the contact page both use it." side="left" visual={<PageStacks title="Editor blocks" description="Two stacks of editor blocks. The home page runs Header Contact, Navigation, Social, List, Cta, Heading, QuoteForm and Icon. The contact page runs Header Contact, Navigation, Social and QuoteForm. QuoteForm, which holds the enquiry form, is marked in both." heading="Two pages, one quote form" focal="QuoteForm" pages={[
-  {
-    "name": "Home",
-    "components": [
-      "Header Contact",
-      "Navigation",
-      "Social",
-      "List",
-      "Cta",
-      "Heading",
-      "QuoteForm",
-      "Icon"
-    ]
-  },
-  {
-    "name": "Contact",
-    "components": [
-      "Header Contact",
-      "Navigation",
-      "Social",
-      "QuoteForm"
-    ]
-  }
+<Scene brief num="03" label="03 - Process: Audience" title="A visitor is arranging a trip for a group, and the trips are of different kinds." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/bhx-travel/sketch/step-audience.svg", w: 264 }} caption="Who the site is for, going by the trips it offers" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Friends and families", text: "They arrange a day trip, a night out, or a hen or stag party." },
+  { name: "Sports fans", text: "They look for a way to get a group to a match." },
+  { name: "Airport travellers", text: "They ask for a transfer, and say how much luggage they have." },
+  { name: "Organisations", text: "They look for transport to a corporate event." },
+  { name: "The owners", text: "They quote for each trip and keep the pages up to date." },
 ]} />}>
 
-I wrote out the eight components in React and [registered them with Builder.io](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/src/pages/_app.tsx#L6-L13) (Navigation, Header Contact, Social, Heading, List, Cta, Icon and QuoteForm). Everything else on the page is one of Builder's own blocks (text, image, columns etc). The home page uses all eight and Contact uses four, both pulling in the form from the [same file](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/src/components/QuoteForm/index.tsx).
+I took the groups in the table from the site's own lists: the eight services on the Services page, and the 15 reasons for a trip in the quote form, such as a wedding, a festival or a theme park. A quote request comes from whoever is arranging one of those trips. The owners are in the table too, because the requests go to them and they edit the pages, and most of the later steps are for them.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="The owners build pages from my eight blocks, and Our services is one entry that shows on two pages." side="right" enlargeable={false} visual={<BhxEditorBlocks />}>
+<Scene brief num="04" label="03 - Process: Content architecture" title="The quote form is on two of the four pages, and the other two link to it." side="right" visual={<BhxSiteMap />}>
 
-The pages aren't in the code. The Next.js app [pulls each page in from Builder.io](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/src/pages/%5B%5B...page%5D%5D.tsx#L11-L35) as it builds it. The owners just drag blocks onto a page, edit the text and publish. The header and footer are themselves entries which appear on all four pages. Our services is an entry too and is on both the home and About pages so one edit to that affects both. There's one gap in how the contact details are shared which I've put at the end.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The home page loads quickly on a desktop, and axe finds the same three problems on all four pages." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 84 },
-        { label: "Accessibility", value: 87 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "3.9 s" },
-        { label: "Blocking time", value: "50 ms" },
-        { label: "Layout shift", value: "0.002" },
-        { label: "Page weight", value: "506 KiB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 87 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.011" },
-        { label: "Page weight", value: "798 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Checked on the live site"
-  checks={[
-    { label: "Axe, WCAG 2.2 AA", value: "3 problems on every page" },
-    { label: "Narrowest width", value: "320 px, no sideways scroll" },
-    { label: "Cookies set", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three runs each for mobile and desktop."
-/>}>
-
-Lighthouse gives the home page 99 for performance on a desktop but only 84 on a phone because the biggest thing on the screen takes 3.9 seconds to show up, and accessibility is 87 on both.
-
-Here is what axe found on all four pages at 1440 and at 390 wide. It was the same three problems on every one. White text on the red menu bar is 4.38 to 1 where it needs 4.5 and the light blue headings are 2.01 to 1. The page has no lang attribute and the eight social links and the logo have no names for a screen reader. Nothing sets a cookie and nothing scrolls sideways at 320 wide. None of that is checked before a page goes live, which is next.
+The site map follows from the goals and the audience. Someone who already knows what they want can ask for a quote on the home page, because the form is there too. Someone who is still choosing can start from the eight cards under Our services, which lead to the Services page, or read about the fleet on About. The blue line is the way from those cards to Services, and then to the form on the contact page.
 
 </Scene>
 
+<Scene brief num="05" label="03 - Process: Roles" title="The owners place and fill in the blocks, and I write the blocks in the code." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/bhx-travel/sketch/step-roles.svg", w: 264 }} caption="Who does what" columns={["Who", "What they do"]} rows={[
+  { name: "Visitor", text: "Reads the site and asks for a quote." },
+  { name: "The owners", text: "Place the blocks in Builder.io, change their words and pictures, and answer each request." },
+  { name: "Developer", text: "I write the blocks, and choose which settings each one has." },
+]} />}>
 
-<Scene num="07" label="Going live" title="A published page goes live within 15 seconds, with no deploy." side="right" visual={<GoLive title="Going live" description="Two columns. When the owners press publish in Builder.io, Vercel rebuilds the page on the first visit after it is 15 seconds old, and the visit after that gets the new page. Every Friday at 23:00 UTC a GitHub workflow exports all the content from Builder.io and keeps it as a download for 90 days." heading="How a page goes live, and how it's copied away" columns={[
+The four pages are looked after by the owners, and the blocks they're made of are looked after by me. Builder.io has roles of its own that fit that split, and each sets what a person can change. [Its Editor role](https://www.builder.io/c/docs/guides/roles-and-permissions) lets someone edit the content and move the blocks, and leaves out the styling and the code. That's the role I'd suggest for everyday editing.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="The site checks each quote request, then emails it to the owners." side="right" visual={<GoLive title="How a page goes live and how a quote request arrives" description="Two columns. When the owners press publish in Builder.io, Vercel, which hosts the site, makes a new copy of the page on the first visit after the old copy is 15 seconds old, and later visitors see the new page. When a group fills in the quote form, the site checks the answers and writes an email, and the owners get the email and price the trip. The owners' step is highlighted." heading="How a page goes live and a request arrives" columns={[
   {
-    "caption": "Owners publish a page",
+    "caption": "The owners change a page",
     "steps": [
       {
         "title": "Builder.io",
         "lines": [
-          "Owners press publish"
+          "The owners edit it",
+          "and press publish"
         ]
       },
       {
         "title": "Vercel",
         "lines": [
-          "After 15 seconds the",
-          "next visit rebuilds it"
+          "The host makes a new",
+          "copy of the page"
         ]
       },
       {
         "title": "Visitors",
         "lines": [
-          "The visit after that",
-          "gets the new page"
+          "See the new page",
+          "from then on"
         ]
       }
     ]
   },
   {
-    "caption": "Every Friday",
+    "caption": "A group asks for a quote",
     "steps": [
       {
-        "title": "GitHub",
+        "title": "Quote form",
         "lines": [
-          "Starts at 23:00 UTC"
+          "The group enters",
+          "the trip's details"
         ]
       },
       {
-        "title": "Builder.io",
+        "title": "The site",
         "lines": [
-          "The CLI exports",
-          "all the content"
+          "Checks the answers",
+          "and sends an email"
         ]
       },
       {
-        "title": "Backup",
+        "title": "The owners",
         "lines": [
-          "Kept for 90 days",
-          "as a download"
+          "Read the email and",
+          "price the trip"
         ],
         "focal": true
       }
@@ -272,46 +170,42 @@ Here is what axe found on all four pages at 1440 and at 390 wide. It was the sam
   }
 ]} />}>
 
-Next.js builds every page as a static file and Vercel keeps it. When an owner publishes it, the page stays as it is until it's [15 seconds old](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/src/pages/%5B%5B...page%5D%5D.tsx#L32). The next visit after that will rebuild it and the one after that will get the new one. A page that's brand new in the editor doesn't need a deploy at all as it gets built the first time someone asks for it. Code changes go out with every push to main as [Vercel deploys on every commit](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/README.md?plain=1#L59-L60).
-
-I also put together a [workflow](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/.github/workflows/backup.yml#L5-L30) that will export all the content from Builder.io every Friday and keep it for 90 days. That way a new developer can import it into a free Builder.io space and get going. There's another gap there which I've put at the end.
+When a group sends the quote form, the site checks that the trip's details are filled in before it emails them to the owners. A page goes the other way, from the owners to visitors. Vercel, the company that hosts the site, keeps a finished copy of each page. I set it to [make a new copy](https://nextjs.org/docs/pages/building-your-application/data-fetching/incremental-static-regeneration) on the first visit after the old one is 15 seconds old, so later visitors see the owners' change.
 
 </Scene>
 
-<SceneRow>
+<Scene brief num="07" label="03 - Process: Assets" title="The photographs are kept in Builder.io, and the icons are in the code." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/bhx-travel/sketch/step-assets.svg", w: 264 }} caption="Where the pictures are kept, and a rule I'd suggest" columns={["Item", "How it works"]} rows={[
+  { name: "Photographs", text: "In Builder.io, where the owners upload one and place it on a page." },
+  { name: "Logos", text: "In Builder.io too: BHX Travel's own, and the seven under Clients we worked with on the home page." },
+  { name: "Icons", text: "In the code. The owners choose one of 19 by name." },
+  { name: "File names", note: "My suggestion", text: "A name says what the picture shows, such as silver-minibus." },
+]} />}>
 
-<Scene num="08" label="What remains open" title="The quote form rejects an empty email, and the backup has stopped." side="left">
-
-Email isn't marked as required on the form but [the server does check it as an email address](https://github.com/poly-glot/bhxtravel/blob/f2b9d80/src/model.ts#L11) even if it's left blank. A group that just leaves it blank therefore gets "Invalid email" and the owners get nothing. The terms link takes you to /terms-conditions which is a 404 page and the server never checks the terms box.
-
-GitHub has switched off the weekly backup for inactivity and there are no backups saved on GitHub. On the pages the Corporate Events card won't scroll to its service as the target has a space at the end of its name. Four of the eight cards in Our Services are using the text from another card. The About and Contact pages have the phone number as 0752888868 (one digit short of the one in the header). The header and footer each have their own copy of the contact details so a new number goes in twice.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="I left Next.js on latest for three years, and the lock file changed by about 25,700 lines when I came back." side="left">
-
-I came back to the site on 15 February 2026 and Next.js was still on "latest" after three years. It took three commits to [move it to version 14](https://github.com/poly-glot/bhxtravel/commit/6630b7b) and the first one changed about 25,700 lines of package-lock.json. The export script came out too and the build was fixed to accept /api/quote. I swapped SendGrid for [Resend](https://github.com/poly-glot/bhxtravel/commit/a37e954) and set Node to 22 as well.
+The owners change the pictures on a page as well as its words, so the photographs are kept where the owners edit. The icons are different, because each one is drawn in the code, so a new one comes through me. The site has 22 photographs and logos, which is few enough to look through by eye. The rule I'd suggest for file names is for when the owners add more.
 
 </Scene>
 
-</SceneRow>
+<Scene brief num="08" label="03 - Process: Components" title="I wrote eight blocks for the site, and the quote form is one of them." side="right" visual={<BhxEditorBlocks />}>
 
-<Chapter label="Closing" title="Where BHX Travel stands" unnumbered>
+The pages on the site map are made of reusable blocks, or components, and these eight are the ones I wrote. The picture shows the label the owners see on each block, so the button is labelled Cta, short for call to action, and the quote form is labelled QuoteForm. The three in blue are in the header or the footer, which are each kept once and shown on all four pages. The other five go on the pages, beside Builder.io's own blocks for text, images and columns.
 
-<div>
+</Scene>
 
-Next I'd let the server take an empty email, and after that I'd write the terms page the form links to and switch the backup workflow back on.
+<Mechanism dark label="03 - Process: Editorial control" title="The owners choose where the quote form goes, and the code sets what it asks." drawing={<OneForm label="Drawing of the quote form: one block, written in the code, is used in three places, the home page, the contact page and the email that reaches the owners' inbox." name="One quote form" note="written in the code" places={[{ icon: "page", name: "The home page", note: "Shows the form under the banner" }, { icon: "page", name: "The contact page", note: "Shows the same form" }, { icon: "list", name: "The owners' inbox", note: "Gets the answers as an email" }]} />}>Each of my eight blocks has a short list of settings, and I chose what goes on each list. A heading has its words, one of six levels and one of five colours, and its font comes from the code. A button has its words and its link. The quote form can go on any page, and its 14 questions are in the code. The email to the owners lists the same answers, so when a question changes, I change the form and the email together. Builder.io's own blocks have styling controls as well, which is why I'd suggest its Editor role, the one that leaves styling out.</Mechanism>
 
-</div>
+<Lesson label="04 - What BHX Travel got" title="A group can ask for a quote from the home page, and the owners get the trip's details in one email.">The four pages, the eight blocks, the quote form and its email are built and live. The Editor role, the monthly count of requests and calls, and the rule for file names are my suggestions for what to add next.</Lesson>
 
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="4">pages on the live site, with the quote form on two of them</Stat>
+  <Stat value="8">blocks that I wrote for the owners to use in Builder.io</Stat>
+  <Stat value="14">questions in the quote form, two of them only for a return trip</Stat>
+  <Stat value="15 s">how old a page gets before the next visit makes a new copy of it</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the home page and pick Return in the enquiry form: the return date and time come on, and they stay greyed out for a one way trip. The Submit Enquiry button stays off until you tick the terms.</ClosingCopy>
+  <ClosingCopy>Open the home page and choose Return in the quote form, and the return date and time switch on.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://bhxtravel.com/" external>Open BHX Travel <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/bhxtravel" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>
