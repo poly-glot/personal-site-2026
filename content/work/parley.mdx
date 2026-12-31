@@ -2,14 +2,13 @@
 id: parley
 order: 15
 name: Parley
-tagline: This is the site I built for Parley (which is a communications agency in London that doesn't actually exist) so that people caught up in an international story can see what it has done before and who would do the work.
-summary: Parley is the website of an imaginary London communications agency, for clients caught up in complex international issues and the law firms that refer them. I built it in WordPress, so that each case study is filed under one of five regions and Parley's own staff can keep the site up to date.
+tagline: A website for an imaginary communications agency, designed around the clients who want to see its work in their region and the staff who write about that work without naming a client.
+summary: Parley is the website of an imaginary London communications agency, for clients caught up in international issues. I made the site in plain HTML first, then built it again in WordPress, where each case study describes its client in one line and gives no name.
 story:
-  Audience: It's for foundations, family businesses, campaigners and public figures caught up in international issues, and for the law firms and agencies that refer them.
-  Outcome: There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page carousel, the Our Work page and the case study itself all take it from there. I moved it into WordPress in one commit, on 27th September. It's on Cloud Run and GitHub deploys it.
-client: Parley, an imaginary brand
+  Audience: Foundations, family businesses, campaigners and public figures caught up in an international story, the law firms that refer them, and the staff who edit the site.
+client: Parley, an imaginary agency
 kind: study
-layout: chapters
+layout: overview
 stack:
   - WordPress
   - PHP
@@ -26,356 +25,169 @@ source: "https://github.com/poly-glot/parley"
 abstract: MAP
 tone: "linear-gradient(135deg, #16299c22, #ffffff05)"
 cover: /img/work/parley.webp
+heroPicture:
+  alt: Parley home page
+  src: /img/work/parley/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import ParleySiteMap from "@/components/diagrams/ParleySiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="People caught up in an international story want to see what an agency has done before."
+  src="/img/work/parley/region-band.webp"
+  w={1120}
+  h={1270}
+  alt="The Latin America section of the Our Work page on a small screen: the coordinates of Bogotá over the region's name, the line A regional think tank, Bogotá, a paragraph about Parley's work in the region and a Read the case study link, with a faded photograph of a city square behind them."
+>Parley is an imaginary communications agency in London for foundations, family businesses, campaigners and public figures. They need to see what Parley has done in their part of the world and who would do the work. Many of them come through a law firm, which needs to see the same before it refers a client. Parley's staff need to write about that work without giving a client's name, and a message sent to Parley needs to stay private.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can find your region, see who would do the work and get in touch."
+  note="Parley is a demo, so the form saves your message and doesn't email anyone. The newsletter box keeps nothing today, and the 24-hour number isn't a real one."
+  address="parley.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Parley as you scroll: a click on Our Work in the menu, a click on the Latin America case study, the facts and results at its top, the Team page and the message form on the Contact page"
+  screens={[
+    { name: "Find your region", src: "/img/work/parley/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.533, y: 0.033 } } } },
+    { name: "Find your region", src: "/img/work/parley/tour/work.webp", shot: { w: 1600, h: 1500, scroll: 1, click: true, cursor: { from: { x: 0.533, y: 0.033 }, to: { x: 0.12, y: 0.885 } } } },
+    { name: "Find your region", src: "/img/work/parley/tour/case-study.webp", shot: { w: 1600, h: 1210, scroll: 1 } },
+    { name: "Meet the team", src: "/img/work/parley/tour/team.webp", shot: { w: 1600, h: 1300, scroll: 1, cursor: { from: { x: 0.5, y: 0.8 }, to: { x: 0.123, y: 0.376 } } } },
+    { name: "Send a message", src: "/img/work/parley/tour/enquiry.webp", shot: { w: 1600, h: 1500, scroll: 1, click: true, cursor: { from: { x: 0.6, y: 0.4 }, to: { x: 0.113, y: 0.919 } } } },
+  ]}
+>
+  <TourStep name="Find your region" href="https://parley.junaid.guru/work/" action="See the five regions on the live site" src="/img/work/parley/tour/case-study.webp" w={1600} h={1210} alt="The top of the Latin America case study: the title Setting the record straight on land reform and the line A regional think tank, Bogotá, over the region, the services and the duration, and three results.">You choose your region from five and read what Parley did for a client there.</TourStep>
+  <TourStep name="Meet the team" href="https://parley.junaid.guru/team/" action="Meet the team on the live site" src="/img/work/parley/tour/team.webp" w={1600} h={1300} alt="The Our team page: black and white portraits of Eleanor Marsh, Tunde Adeyemi-Clarke, Priya Raman, Kasia Nowak, Rafael Duarte and Oliver Grant, each under their name and role.">You see the six people who would do the work, each with their role.</TourStep>
+  <TourStep name="Send a message" href="https://parley.junaid.guru/contact/" action="See the message form on the live site" src="/img/work/parley/tour/enquiry.webp" w={1600} h={1500} alt="The Contact page: a message form that asks what you need help with, whether you were referred and what is happening, beside a blue panel with a 24-hour phone number.">You say what's happening, and the site saves your message where only staff can read it.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="People caught up in an international story want to see what an agency has done before." side="right" bleed enlargeable={false} visual={<LaptopScene address="parley.junaid.guru" label="A laptop showing the Parley home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Parley home page", note: "", src: "/img/work/parley/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with goals and ends with forms for staff." side="left" enlargeable={false} visual={<ProcessMoments study="parley" goalsAlt="A person points at a whiteboard that lists four goals: enquiries, calls, referrals and subscribers." />}>
 
-Parley is all invented, though if it were real it would be a very small agency in London that foundations, family businesses and campaigners would go to when there was an international story about them and that law firms would send their clients to. Eleanor Marsh started it in 2019 (she's also made up) and there are six of them. The work is all filed under one of five regions. All the people and all the clients are made up.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. The site map, the staff's roles and the workflow follow from those answers. The build then goes in stages, from reusable parts to the forms in the content management system (CMS).
 
-I built it from a static site that I'd already made. The [entire theme](https://github.com/poly-glot/parley/tree/ac98229/wp-content/themes/parley) went into WordPress in [one commit](https://github.com/poly-glot/parley/commit/8dd2804) on 27th September. The home page is the one in the picture, and how I planned the rest of the site is just below.
+Parley is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components and the forms are built. The roles, the workflow, the rules for images and the count for each goal are plans, and none is switched on in the demo.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Our Work has one case study for each of the five regions Parley covers." side="left" visual={<ParleySiteMap />}>
-
-I pulled all 45 pages out onto a site map before I built any of them. The top menu has six links: About, Services, Our Work, Team, Dispatches and Contact. Dispatches is what Parley refers to as their articles. Our Work is the largest section of the map and contains the five regions (Latin America, Africa, Europe, the Middle East and Asia) with a case study for each region, the case study being led by the coordinates of a city in that region. The blue line is one route a client could take from Our Work through to the Latin America case study and then on to Contact.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 15 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Parley site" screens={[
-  {
-    "alt": "The Parley home page: a night photograph of the Houses of Parliament with the heading Earn trust. Win the argument. and two buttons, a blue A different kind of agency panel, an Our work carousel opening on Latin America, a Services carousel of icons with View details buttons, Latest thinking with four dispatches, a blue Something brewing band, and the footer.",
-    "h": 2756,
-    "src": "/img/work/parley/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About page: a dark photographed header with a tagline, the Parley mark beside an introduction, Where PR, digital and diplomacy meet with a three-circle Venn diagram, What sets us apart, Who we're not for, The benefits of a boutique agency, Our standards, three values on a grey band, a blue Something brewing band with a Talk to us button, and the footer.",
-    "h": 3175,
-    "src": "/img/work/parley/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Services page: a pale header with the heading and a tagline, seven services in alternating rows, each with a circular icon, a heading, a paragraph and a View details button, from Media relations to Design & development, a blue Something brewing band with a Talk to us button, and the footer.",
-    "h": 2527,
-    "src": "/img/work/parley/pages/services.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Media relations service page: an icon, heading and tagline, an introduction, a blue band over a photograph titled Why press releases don't work any more, How Parley is different, a What's included checklist in three columns, How we work in four numbered steps, three collapsed questions, a blue Got a story that needs telling band, and the footer.",
-    "h": 3111,
-    "src": "/img/work/parley/pages/service.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our work page: a blue header band with the heading and a tagline, a short introduction, five regional sections with a faded photograph on the right, Latin America, Africa, Europe, Middle East and Asia, each with coordinates, a paragraph and a Read the case study link, a blue Something brewing band with a Talk to us button, and the footer.",
-    "h": 2796,
-    "src": "/img/work/parley/pages/work.webp",
-    "w": 960
-  },
-  {
-    "alt": "A case study, Setting the record straight on land reform: a photograph header with the title over it, region, services and duration details, three figures, The challenge, Our approach and The outcome, a client quotation, a Next case study link, a blue Something brewing band with a Talk to us button, and the footer.",
-    "h": 2042,
-    "src": "/img/work/parley/pages/case-study.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our team page: a blue header band with the heading and a tagline, a large statement about the team's backgrounds, a grey section with six black and white portraits in a grid, each with a name and role, a blue Work with us band with a Send us your CV button, and the footer.",
-    "h": 1869,
-    "src": "/img/work/parley/pages/team.webp",
-    "w": 960
-  },
-  {
-    "alt": "Eleanor Marsh's page: a blue Our team header band, a black and white portrait with social icons beside her name, role and languages, a biography in four paragraphs, a Back to the team button, a blue Something brewing band with a Talk to us button, and the footer.",
-    "h": 1201,
-    "src": "/img/work/parley/pages/member.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Dispatches page: a heading with a short introduction, category filters beside a search box, a featured dispatch with a photograph of a phone and a blue panel with a Continue reading button, eight dispatch cards in two staggered columns, each with a date, a photograph, a title, a summary and a category label, and the footer.",
-    "h": 2382,
-    "src": "/img/work/parley/pages/dispatches.webp",
-    "w": 960
-  },
-  {
-    "alt": "A dispatch, The first 48 hours: a crisis checklist for boards: a wide photograph of dining chairs, the title with author, date and reading time, share icons, an article with a pull quotation and twelve numbered steps, A final word, a More dispatches card, a blue Enjoyed this band with a Subscribe button, and the footer.",
-    "h": 3452,
-    "src": "/img/work/parley/pages/dispatch.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Crisis page: a heading with a short line beneath, a row of category filters (All, Advocacy, Crisis, Digital, International affairs, Media) beside a search box, two dispatch cards in a staggered layout, each with a date, a photograph, a title, a summary and a category label, and the footer.",
-    "h": 1031,
-    "src": "/img/work/parley/pages/category.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Contact page: a blue header band with a tagline, a Send us a message form with text fields, two drop-down menus, a message box, a consent tick box and a Send message button, a blue Facing a crisis right now panel with a phone number, an Our office panel with contact details, and the footer.",
-    "h": 1401,
-    "src": "/img/work/parley/pages/contact.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Privacy policy page: a pale header with the heading, one short paragraph saying this is a demonstration site, that the enquiry form keeps messages privately and emails no one and that the newsletter box keeps nothing, and the footer.",
-    "h": 713,
-    "src": "/img/work/parley/pages/legal.webp",
-    "w": 960
-  },
-  {
-    "alt": "The search results page for crisis: a heading with the search term beneath it, a row of category filters beside a search box holding the word crisis, one result card with a date, a photograph of dining chairs, a title, a summary and a category label, and the footer.",
-    "h": 1031,
-    "src": "/img/work/parley/pages/search.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Page not found page: a large heading reading This page has left the room with a line beneath it, a Back to home button and a Read Dispatches button, and the footer.",
-    "h": 651,
-    "src": "/img/work/parley/pages/not-found.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="The site has four goals, and a count is planned for each." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/parley/sketch/step-goals.svg", w: 264 }} caption="The four goals, and how each will be counted" columns={["Goal", "How Parley will know"]} rows={[
+  { name: "Enquiries", text: "Today the site saves each enquiry with its topic, such as media relations. It will count them by topic." },
+  { name: "Crisis calls", text: "Nothing counts calls today. The site will count taps on the crisis number on the Contact page." },
+  { name: "Referrals", text: "Today the form asks who referred you, such as a law firm, and saves the answer. The site will count the referrals." },
+  { name: "Subscribers", text: "The newsletter box keeps nothing today. It will save each address, and the site will count them." },
 ]} />}>
 
-The main menu has six links: About, Services, Our Work, Team, Dispatches and Contact. There are seven services, five case studies (one for each region), six people on the team and nine dispatches in five categories. Most pages share a template with others so I've shown one of each kind, 15 in all, including search and the page you get when there isn't one. If you click on one you'll see the full page.
-
-They're all built from 32 component stylesheets.
+Parley needs the site to bring in enquiries, calls from people in a crisis, referrals from law firms and other agencies, and subscribers to its monthly email. Today the site saves each enquiry, with what the person needs help with and who referred them, and it counts nothing. All four counts are planned. A tap on the phone number will show that someone meant to call, and won't prove that they did.
 
 </Scene>
 
-<Scene num="04" label="Components" title="A service page and a case study end on the same closing band." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Media relations service runs site header, page hero, introduction, panel, what is included, steps, questions, call to action band and site footer. The Land reform case study runs site header, page hero, case study body, call to action band and site footer. The call to action band is marked in both." heading="Two pages, one closing band" focal="cta-band" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="A client, a law firm and someone in a crisis each look for something different." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/parley/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Clients", text: "They find their region, read what Parley did there and see who would do the work." },
+  { name: "Law firms and agencies", text: "They check that Parley has handled a similar case before they refer a client." },
+  { name: "People in a crisis", text: "They find the 24-hour number on the Contact page and call it." },
+  { name: "Readers", text: "They read the team's articles and subscribe to the monthly email." },
+  { name: "Parley's staff", text: "They keep the case studies, services, team and articles up to date." },
+]} />}>
+
+Each goal depends on a different visitor: an enquiry comes from a client, a referral from a law firm and a subscription from someone who reads Parley's articles. The site map has to give each of them a way in. Parley's staff are in the table too, because they use the CMS every day. Case studies and articles are what they'll add most often, and most of the later steps are about those two.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="Our Work is the largest section, with one case study for each of five regions." side="right" visual={<ParleySiteMap />}>
+
+The site map follows from the goals and the audience. Clients and law firms both look for past work, so each of the five regions Parley covers has a case study, headed by the coordinates of a city there. Team and Contact lead to the people and the enquiry form, and Dispatches is Parley's name for its articles. The blue line is one route a client could take, from Our Work to the Latin America case study, and then to Contact.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="The two partners will be the Editors, who publish the pages and read the enquiries." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/parley/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Parley"]} rows={[
+  { name: "Visitor", text: "Reads the site and sends an enquiry." },
+  { name: "Author", text: "Writes case studies and articles, and sends each one to an Editor." },
+  { name: "Editor", text: "Checks and publishes them, keeps the services and team pages up to date, and answers enquiries." },
+  { name: "Administrator", text: "Gives each person their role, and looks after the site's settings, such as the phone number." },
+]} />}>
+
+The pages on the site map need people to look after them. The Contact page promises that a partner will reply to each message, so the two partners will be Editors. That is the WordPress role that lets them read the enquiries, which [an Author can't open](https://wordpress.org/documentation/article/roles-and-capabilities/). By default WordPress lets an Author publish their own work, and the plan takes that away, so a partner will read each article and case study before visitors do.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a case study goes live, an Editor will check that it doesn't name the client." side="right" visual={<PublishWorkflow draft={["An Author will write the case study"]} review={[
+  "The client has agreed to what it says",
+  "Nothing in it gives the client's name",
+  "The figures match the client's records",
+]} publish={["Visitors will see the case study"]} />}>
+
+Of everything an Editor will publish, a case study needs the most care, because it's about a client. The Our Work page says that its case studies are shared with permission, and that details are changed where safety or confidentiality requires. Two of the three checks hold Parley to that. The third is on the results at the top of the page, because a law firm may rely on them. When a partner writes a case study, the other partner will check it.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="The photograph on a case study shows a place, and never the client." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/parley/sketch/step-assets.svg", w: 264 }} caption="The planned rules for images" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "Case studies", text: "The photograph shows a place in the region, and no one connected with the case." },
+  { name: "File names", text: "A name starts with what the image is for, such as region, team or post." },
+  { name: "Credits", text: "A photograph that needs a credit goes on the Image credits page, with its author and licence." },
+  { name: "Alt text", text: "Every image that tells the reader something needs alt text, the description read out to people who can't see it." },
+]} />}>
+
+The Editor's checks cover the words, and a photograph could identify a client as well. The five case studies on the site each have a photograph of a place, such as a port for the Middle East, and the plan makes that a rule. The four rules in the table are enough while the site's content has 23 images. A digital asset management system (DAM) would come in when there are too many images to find by name.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="A service page and a case study both end with an invitation to talk to Parley." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts. The Media relations service page has a header, a title, an introduction, a panel on Parley's approach, a list of what is included, the steps, questions, a closing band and a footer. The Land reform case study has a header, a title and photograph, the facts, the results, the story, the client's quote, a link to the next case study, a closing band and a footer. The closing band, highlighted, invites the visitor to talk to Parley, and both pages have it." heading="A service and a case study" focal="Closing band" pages={[
   {
     "name": "Media relations",
     "components": [
-      "site-header",
-      "hero-page",
-      "intro-copy",
-      "service-panel",
-      "service-included",
-      "service-steps",
-      "service-faq",
-      "cta-band",
-      "site-footer"
+      "Header",
+      "Title",
+      "Introduction",
+      "Parley's approach",
+      "What's included",
+      "Steps",
+      "Questions",
+      "Closing band",
+      "Footer"
     ]
   },
   {
     "name": "Land reform",
     "components": [
-      "site-header",
-      "hero-page",
-      "case-study-body",
-      "cta-band",
-      "site-footer"
+      "Header",
+      "Title and photograph",
+      "Facts",
+      "Results",
+      "Story",
+      "Client's quote",
+      "Next case study",
+      "Closing band",
+      "Footer"
     ]
   }
 ]} />}>
 
-The case study page and the service page are both constructed from the [template parts](https://github.com/poly-glot/parley/tree/ac98229/wp-content/themes/parley/template-parts) and the 32 component stylesheets. A service page has an intro, a panel, what's included, the steps and the typical questions people will have. A case study has a single body with the facts, the results and a quote. They both end with the same band which asks you to get in touch. The text in that band comes from Site settings and a service can of course [replace it with its own](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L161-L180).
+The build starts from the site map, and every page on it is made of reusable parts, or components. I built the site in plain HTML first, so the design was settled before WordPress came into it. A service page and a case study have different parts in the middle and the same closing band at the foot, with a button to the Contact page. Each service gives the band a heading of its own, such as "Facing a difficult story?" on the crisis service.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="Staff pick a region once, and the home page, Our Work and the case study all show it." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Parley site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/parley-editing.mp4", poster: "/video/parley-editing.webp", captions: "/video/parley-editing.vtt" }} />}>
+<Mechanism dark label="03 - Process: Editorial control" title="One change to a client's description reaches the home page, Our Work and the case study." drawing={<OneForm label="Drawing of one case study: a single form in WordPress fills three places, the home page, the Our Work page and the case study's own page." name="One form in WordPress" note="for each case study" places={[{ icon: "cards", name: "The home page", note: "Shows the client's description on a slide" }, { icon: "list", name: "The Our Work page", note: "Shows it beside the region's name" }, { icon: "page", name: "The case study's own page", note: "Shows it under the title" }]} />} film={<CaseVideo autoPlay label="A member of staff edits the Parley site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/parley-editing.mp4", poster: "/video/parley-editing.webp", captions: "/video/parley-editing.vtt" }} />}>A case study describes its client in one line, such as "A regional think tank, Bogotá", and gives no name. That line is one of 13 boxes in the case study's form, with others such as Region, Services and Duration. The Our Work page and the case study both take the line from there, and so does the home page, where a carousel shows the first four case studies. The form leaves out WordPress's own page editor, so staff write the text and the order of the page's parts stays as it is in the code. The film shows the description of the Latin America client changed in the form, then the new words on the home page, on Our Work and on the case study's own page.</Mechanism>
 
-If I'd typed Latin America in four places then inevitably one of them would have been wrong. So it's a [single box](https://github.com/poly-glot/parley/blob/ac98229/wp-content/yacf/work.yml#L15-L20) in the case study, and the label at the top of the case study, the band on Our Work, the slide on the home page and the dot under that slide all read it. Each region's name is only ever [written once in the theme](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L3-L9). I've done the same with services (a case study links to the ones it's used and displays their names) and with authors (the byline and role on a dispatch come from that author's record on the team).
+<Lesson label="04 - What Parley got" title="Clients can see what Parley did in their region, and no case study names a client.">The site and the forms that staff use are built, and each enquiry is saved where only staff can read it. An email to tell the partners about an enquiry, the roles, the Editor's three checks, the rules for images and a count for each goal are planned, and none is switched on.</Lesson>
 
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="One stylesheet of its own and two scripts, but nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 98 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "1.0 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.009" },
-        { label: "Page weight", value: "277 KiB" },
-      ],
-    },
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 85 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "3.3 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "171 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Before a deploy"
-  checks={[
-    { label: "Tests in the repo", value: "None" },
-    { label: "Accessibility checks", value: "None in the pipeline" },
-    { label: "Scripts in the theme", value: "2" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the median of three desktop runs and of five mobile runs."
-/>}>
-
-The CSS used to be 41 separate files and the page would have to wait for each one individually. The build now [combines them into one stylesheet](https://github.com/poly-glot/parley/blob/ac98229/Dockerfile#L5-L6) so the page just has to wait for that one and the fonts. There are only two scripts (the menu and the one that runs the two carousels on the home page). On a phone the biggest thing on the page appears at 3.3 seconds. There's no test in the repo and nothing checks a page prior to a deploy. The site's own accessibility page says no automatic check runs when the site is updated.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the pages, services, case studies, team, dispatches and settings back the way the code has them." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a page",
-    "steps": [
-      {
-        "title": "WordPress",
-        "lines": [
-          "Staff edit a page"
-        ]
-      },
-      {
-        "title": "Update",
-        "lines": [
-          "Saved straight to",
-          "the database"
-        ]
-      },
-      {
-        "title": "Visitors",
-        "lines": [
-          "see it straight away"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "Cloud Run",
-        "lines": [
-          "GitHub builds",
-          "the new site"
-        ]
-      },
-      {
-        "title": "Seed job",
-        "lines": [
-          "Puts the pages back",
-          "the way the code has them"
-        ],
-        "focal": true
-      }
-    ]
-  }
-]} />}>
-
-There's no page cache in front of WordPress so when staff press Update the next person to open that page sees the change. My changes go through [GitHub](https://github.com/poly-glot/parley/blob/ac98229/.github/workflows/deploy.yaml#L15-L34), which builds the site and deploys it to Cloud Run when I push to main, and then runs the bootstrap job. I added the step for that job so the seed would [run on every deploy](https://github.com/poly-glot/parley/commit/b21a584). [The seed](https://github.com/poly-glot/parley/blob/ac98229/wp-content/seed/seed.php#L42-L57) writes back the pages, the services, the case studies, the team, the dispatches and the settings the way the code has them, so anything staff changed in those is undone by the next deploy. The enquiries are left alone.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="Every enquiry is kept, but nobody is told one has arrived." side="left">
-
-No-one is ever told when a message comes in. Anything you send via the contact form gets stored in WordPress as a [private record](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L231-L236) and just sits there. The contact page makes that clear before you hit send. The newsletter box keeps nothing at all and that's explicitly stated. I only check the topic and the consent box in your browser so the server will take the message without those. I've never got round to the service pages (they don't actually list the case studies that used them, even though the case studies themselves know which services they used).
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="A list staff pick from should live in one place." side="left">
-
-The five regions are listed twice actually: once [in the theme](https://github.com/poly-glot/parley/blob/ac98229/wp-content/themes/parley/functions.php#L3-L9) as the names you see on the page, and once in the [case study form](https://github.com/poly-glot/parley/blob/ac98229/wp-content/yacf/work.yml#L16) as the list staff pick from. Adding a sixth would mean changing both and doing a deploy and if I missed one the two wouldn't agree. I only picked it up as I was going through the fields one at a time for this bit. Next time I'd have a list like that in one place.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Parley stands" unnumbered>
-
-<div>
-
-What I'd do is have the form send an email when an enquiry comes in, check the topic and the consent on the server as well, and have each service page list the case studies that used it.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="45">pages on the site map, from the home page to the page for a wrong address</Stat>
+  <Stat value="5">case studies, one for each region, with the client described in one line on each</Stat>
+  <Stat value="22">pages that end with a button to the Contact page, including every service, case study and team profile</Stat>
+  <Stat value="100">for accessibility on the live home page, out of 100, in Lighthouse on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the home page and look at the first slide, Latin America. Click through and the case study says Latin America at the top, and so does its band on Our Work.</ClosingCopy>
+  <ClosingCopy>Choose Our Work from the menu, find Latin America and read the line that describes the client.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://parley.junaid.guru/" external>Open Parley <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/parley" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

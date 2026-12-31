@@ -42,7 +42,11 @@ function Phase(
 }
 
 export default function ProcessMoments(
-  { goalsAlt, study }: { goalsAlt: string; study: string },
+  { consultationName = "Consultation", goalsAlt, study }: {
+    consultationName?: string;
+    goalsAlt: string;
+    study: string;
+  },
 ) {
   const sketches = `/img/work/${study}/sketch`;
   const arrow = `${sketches}/moment-arrow.svg`;
@@ -53,7 +57,7 @@ export default function ProcessMoments(
       <div class={styles.momentRow}>
         <Phase
           area={styles.consultation}
-          name="Consultation"
+          name={consultationName}
           sentence="Goals come first, then audience, content architecture, roles, workflow and assets."
         />
         <Moment

@@ -434,7 +434,7 @@ function MenuWires() {
         <Wire
           d={stub(JUMP_X, bandBaseline(section) - 5, BAND_X)}
           from="dot"
-          key={section}
+          key={`jump-${section}`}
         />
       ))}
       {TRUNK_FROM.map((index) => (
@@ -534,7 +534,7 @@ function Pins() {
       ))}
       {OFFICES.map((office, index) => (
         <Label
-          key={office.city}
+          key={office.label}
           kind="note"
           text={office.label}
           x={PIN_LABEL_X}

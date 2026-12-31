@@ -571,7 +571,7 @@ export default function AirportSiteMap() {
 
       {STICKERS.map((sticker) => (
         <Sticker
-          key={sticker.page}
+          key={sticker.lines.join(" ")}
           lines={sticker.lines}
           x={STICKER_X}
           y={PAGE_Y[sticker.page] - STICKER_RISE}

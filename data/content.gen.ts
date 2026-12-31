@@ -1228,18 +1228,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 10,
     "name": "Amazing Landing",
     "tagline":
-      "This is the skincare quiz I built for Azadi (a brand that doesn't actually exist) so a woman can answer three questions and walk into her nearest boutique with a voucher for a free trial.",
+      "A skincare quiz that matches a woman to one product, by rules that staff set.",
     "summary":
-      "Amazing Landing is a promotion for a skincare brand that doesn't exist. A woman answers three questions, gets one product recommended and a voucher naming the nearest of eight boutiques, where she can collect a free trial. I first built it in 2015, then rebuilt it in 2026 next to the original and gave the staff an admin to run it.",
+      "Amazing Landing is a skincare quiz for an imaginary brand. A woman answers three questions, gets one product recommended and takes a voucher to her nearest boutique, and staff choose what the quiz recommends in an admin I built for them.",
     "story": {
       "Audience":
-        "It's for women of all ages who are shopping for skincare, and also for the staff who run the promotion.",
-      "Outcome":
-        "There are three questions and they lead her to one of four ranges, and the voucher says which of the eight boutiques is nearest to her. Staff can change the boutiques, the products and the questions in an admin and they can export every entry. It shows in about a second on a desktop and five seconds on a phone, though a keyboard can't answer the desktop questions yet. It's on Cloud Run and Firebase Hosting and GitHub deploys it.",
+        "Women of all ages who are choosing skincare, the boutique staff who take their vouchers, and the staff who run the promotion.",
     },
     "client": "Azadi Cosmetics, an imaginary brand",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
     "stack": [
       "Vite",
       "Web Animations API",
@@ -1270,18 +1268,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 11,
     "name": "Meridian Airport",
     "tagline":
-      "This is the website I made for Meridian, an airport in Birmingham that doesn't actually exist, so people can check their flight's on time before they've even left home.",
+      "An imaginary airport's website, for passengers about to leave home and the staff who build its pages.",
     "summary":
-      "Meridian Airport is the website of an imaginary airport with two terminals in Birmingham. Its staff build the pages in Drupal and travellers get them from a Next.js app.",
+      "Meridian Airport is the website of an imaginary airport in Birmingham. I made its 29 pages in plain HTML first, then built them again from 48 components, with Drupal for editing and Next.js for the pages that visitors see.",
     "story": {
       "Audience":
-        "It's for anyone flying out of Birmingham, and for whoever's giving them a lift to the airport.",
-      "Outcome":
-        "You can get to the flights, the travel notices, the security queues, parking and directions straight from the home page on your phone or on a desktop. There are 29 pages which are put together from a set of 48 components I wrote and every pull request checks them all for accessibility at two different widths. The staff build and edit the pages themselves and anything they save is live straight away. Both halves are hosted on Cloud Run and GitHub deploys them.",
+        "People flying from Birmingham, drivers who need to park, people meeting a flight, passengers who need assistance, and the staff who edit the site.",
     },
-    "client": "Meridian Airport, an imaginary brand",
+    "client": "Meridian Airport, an imaginary airport",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Meridian Airport home page",
+      "src": "/img/work/airport-drupal/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "Drupal",
       "Next.js",
@@ -1346,18 +1348,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 13,
     "name": "Wealth",
     "tagline":
-      "This is the site I built for Wealth (an investment manager in London that doesn't actually exist) so that the people who are choosing where to put their pension fund can see who is looking after it.",
+      "A website for an imaginary investment manager, designed around the investors who want to know who would manage their money and the staff who keep each strategy up to date.",
     "summary":
-      "Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
+      "Wealth is the website of an imaginary investment manager in London. I made its 26 pages in plain HTML first, then built them again in WordPress, where a strategy's list of managers also feeds each manager's own page.",
     "story": {
       "Audience":
-        "It's for professional investors (pension funds, charities, family offices etc) and the advisers who work with them.",
-      "Outcome":
-        "There are four strategies and six people. Each strategy page will state who is managing it and each person's page will list what they are managing. Staff only enter that once on the strategy so there's no potential for the two to disagree. I built all 26 pages in plain HTML prior to porting them over to WordPress. It's currently running on Cloud Run and is deployed via GitHub.",
+        "Pension schemes and charities choosing who invests their money, the advisers who help them, journalists, and the staff who edit the site.",
     },
-    "client": "Wealth Asset Management, an imaginary brand",
+    "client": "Wealth Asset Management, an imaginary investment manager",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Wealth home page",
+      "src": "/img/work/wealth/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
@@ -1422,18 +1428,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 15,
     "name": "Parley",
     "tagline":
-      "This is the site I built for Parley (which is a communications agency in London that doesn't actually exist) so that people caught up in an international story can see what it has done before and who would do the work.",
+      "A website for an imaginary communications agency, designed around the clients who want to see its work in their region and the staff who write about that work without naming a client.",
     "summary":
-      "Parley is the website of an imaginary London communications agency, for clients caught up in complex international issues and the law firms that refer them. I built it in WordPress, so that each case study is filed under one of five regions and Parley's own staff can keep the site up to date.",
+      "Parley is the website of an imaginary London communications agency, for clients caught up in international issues. I made the site in plain HTML first, then built it again in WordPress, where each case study describes its client in one line and gives no name.",
     "story": {
       "Audience":
-        "It's for foundations, family businesses, campaigners and public figures caught up in international issues, and for the law firms and agencies that refer them.",
-      "Outcome":
-        "There are seven services, five case studies (one for each region), six people and nine dispatches. Each case study is filed under its region once and the home page carousel, the Our Work page and the case study itself all take it from there. I moved it into WordPress in one commit, on 27th September. It's on Cloud Run and GitHub deploys it.",
+        "Foundations, family businesses, campaigners and public figures caught up in an international story, the law firms that refer them, and the staff who edit the site.",
     },
-    "client": "Parley, an imaginary brand",
+    "client": "Parley, an imaginary agency",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Parley home page",
+      "src": "/img/work/parley/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
@@ -1458,18 +1468,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 16,
     "name": "Ferrow & Lisle",
     "tagline":
-      "This is the site I built for Ferrow & Lisle (which is a law firm in London and New York that doesn't actually exist) so that someone caught up in a dispute that crosses borders can find the right lawyer and ring the firm at any hour.",
+      "A website for an imaginary law firm, designed for people who need a lawyer at any hour and the staff who keep each lawyer's page.",
     "summary":
-      "Ferrow & Lisle is the website of an imaginary law firm that handles cross-border disputes. I built it in WordPress, kept the layout of an existing theme, and replaced everything in it that identified a real organisation with the firm's own name, words and pictures.",
+      "Ferrow & Lisle is the website of an imaginary law firm that handles disputes across borders. I built its 33 pages in WordPress on the layout of an existing theme, and staff fill in one form for each lawyer.",
     "story": {
       "Audience":
-        "It's for companies, states and individuals caught up in international disputes.",
-      "Outcome":
-        "There are six practice areas, four professionals, four white papers, five engagements and six news articles. The 24/7 hotline is entered once and sits at the top of every page. I didn't build the theme from scratch: I took an existing one and swapped out everything that identified a real firm, all in one evening. It's on Cloud Run and GitHub deploys it.",
+        "Companies, states and individuals in an international dispute, people who read the firm's articles, and the staff who edit the site.",
     },
-    "client": "Ferrow & Lisle, an imaginary brand",
+    "client": "Ferrow & Lisle, an imaginary law firm",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Ferrow & Lisle home page",
+      "src": "/img/work/legal/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
@@ -1494,18 +1508,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 17,
     "name": "Boxes",
     "tagline":
-      "This is the site I built for Boxes (which is a packaging shop in Northampton that doesn't actually exist) so that a small business can see what a pack costs at the quantity it wants and send in a trade order without paying by card.",
+      "An online shop for an imaginary packaging supplier, designed around small businesses that want the price at the quantity they need and the staff who set those prices.",
     "summary":
-      "Boxes isn't a real shop. It's a made-up packaging supplier that sells boxes, mailers, bags and tape to small businesses by the pack, and the price per pack drops the more a buyer orders. I built the website in WordPress with no shop plugin, so the basket lives in the browser and the server works the price out again when an order lands.",
+      "Boxes is the online shop of an imaginary packaging supplier. I made its 63 pages in plain HTML first, then built them again in WordPress, where staff fill in one form for each product.",
     "story": {
       "Audience":
-        "Small businesses, mostly. The kind that buy their packaging by the pack, on the high street or online, and come back for more every few weeks.",
-      "Outcome":
-        "Put 12 packs in the basket and the price per pack drops, and it updates while you type. A trade order goes through without a card. Behind that there are 63 pages cut from 34 template parts, and a product only gets entered once. Axe finds nothing on the 12 pages I checked and the site doesn't set a single cookie, but nothing checks the delivery figures in the basket against Shop settings. It's on Cloud Run and GitHub deploys it.",
+        "Small businesses that buy packaging by the pack, regular buyers who want a trade account, and the staff who edit the site.",
     },
-    "client": "Boxes, an imaginary brand",
+    "client": "Boxes, an imaginary packaging supplier",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Boxes home page",
+      "src": "/img/work/boxes/tour/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
@@ -1566,18 +1584,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 19,
     "name": "BHX Travel",
     "tagline":
-      "I built the website for BHX Travel, a minibus hire firm in Birmingham, where groups ask for a quote and the owners edit their own pages.",
+      "A website for a minibus hire firm in Birmingham, designed around the groups who need a price for their trip and the owners who quote for each one.",
     "summary":
-      "BHX Travel hires out minibuses and coaches with a driver. The owners change the site's four pages themselves in Builder.io, and each request from the quote form lands in their inbox.",
+      "BHX Travel hires out minibuses and coaches with a driver. I built its four pages around a form that asks for the details of a trip and emails them to the owners.",
     "story": {
       "Audience":
-        "It's for groups in and around Birmingham planning a day trip, a night out, a match or a run to the airport, and for the owners who price every job by hand.",
-      "Outcome":
-        "A group can request a quote from either the home page or the contact page and that request ends up in the owners' inbox. The owners edit all four pages themselves via Builder.io (from eight components that I created) and a change is live within 15 seconds. It's on Vercel (every push to main gets deployed) and I wrote a weekly backup of the content.",
+        "Groups in and around Birmingham who need a minibus or a coach with a driver, and the owners who quote for each trip and edit the site.",
     },
     "client": "BHX Travel, minibus hire in Birmingham",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "BHX Travel home page",
+      "src": "/img/work/bhx-travel/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "Next.js",
       "React",

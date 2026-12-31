@@ -105,7 +105,7 @@ so fix this file.
   each thing a visitor can do. `Mechanism` explains one hard problem with one
   drawing, and `dark` marks the most important one. On a client study `Lesson`,
   the orange box, says what the client got at the end (requested 31 December
-  2026 for `academy.mdx`; `halveron.mdx` does the same). `hooklab.mdx` and
+  2026 for `academy.mdx`; the nine CMS studies do the same). `hooklab.mdx` and
   `zig-directory.mdx` still use it for what I learned. `Numbers` holds four
   measured figures. `Posts` lists the blog posts that carry the detail.
   `Closing` ends the page.
@@ -144,19 +144,18 @@ so fix this file.
 - DO: **Use `<Scene brief>` for checkered sections in an overview page**, with
   the shared diagrams from `components/diagrams/` or a `PlanTable` on the black
   half and one short paragraph on the other, swapping `side` each time
-  (requested 31 December 2026, `academy.mdx` and `halveron.mdx` are the
-  examples).
+  (requested 31 December 2026; the nine CMS studies are the examples).
 - NEVER: **Let a drawing set a `<Scene brief>` section's height.** A stage
   drawing is as wide as its column, so a squarer one makes its section taller
   than the rest (the Halveron site map measured 961px against 688 at 2056px).
   `Scene.module.css` caps it at 41.0625rem, the height of the Academy site map
-  at that width, and at the stage's height on a screen 780px tall or less.
+  at that width, and at the stage's height on a screen 1000px tall or less.
   Enlarge still shows it full size.
 - DO: **Give a `<Scene brief>` section without a diagram a sketch**, a static
   SVG file in `static/img/work/<id>/sketch/`, because a table alone shows the
   reader no picture. It is a white line on the black half, with the diagram blue
   for the one focal thing. `ProcessMoments` and `PlanTable`'s `picture` are the
-  two uses (approved 31 December 2026, `academy.mdx` and `halveron.mdx`).
+  two uses (approved 31 December 2026; the nine CMS studies use both).
   `PlanTable`'s `picture` sits left of the table on a wide stage, beside the
   caption on a laptop and above the table on a phone, because stacked above the
   table it made the Assets section 73px taller than its neighbours at 1440px.

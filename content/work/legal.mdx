@@ -2,14 +2,13 @@
 id: legal
 order: 16
 name: Ferrow & Lisle
-tagline: This is the site I built for Ferrow & Lisle (which is a law firm in London and New York that doesn't actually exist) so that someone caught up in a dispute that crosses borders can find the right lawyer and ring the firm at any hour.
-summary: Ferrow & Lisle is the website of an imaginary law firm that handles cross-border disputes. I built it in WordPress, kept the layout of an existing theme, and replaced everything in it that identified a real organisation with the firm's own name, words and pictures.
+tagline: A website for an imaginary law firm, designed for people who need a lawyer at any hour and the staff who keep each lawyer's page.
+summary: Ferrow & Lisle is the website of an imaginary law firm that handles disputes across borders. I built its 33 pages in WordPress on the layout of an existing theme, and staff fill in one form for each lawyer.
 story:
-  Audience: It's for companies, states and individuals caught up in international disputes.
-  Outcome: "There are six practice areas, four professionals, four white papers, five engagements and six news articles. The 24/7 hotline is entered once and sits at the top of every page. I didn't build the theme from scratch: I took an existing one and swapped out everything that identified a real firm, all in one evening. It's on Cloud Run and GitHub deploys it."
-client: Ferrow & Lisle, an imaginary brand
+  Audience: Companies, states and individuals in an international dispute, people who read the firm's articles, and the staff who edit the site.
+client: "Ferrow & Lisle, an imaginary law firm"
 kind: study
-layout: chapters
+layout: overview
 stack:
   - WordPress
   - PHP
@@ -26,345 +25,166 @@ source: "https://github.com/poly-glot/legal"
 abstract: MAP
 tone: "linear-gradient(135deg, #00145e22, #ffffff05)"
 cover: /img/work/legal.webp
+heroPicture:
+  alt: Ferrow & Lisle home page
+  src: /img/work/legal/home.webp
+  w: 1600
+  h: 900
 ---
 
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import LegalSiteMap from "@/components/diagrams/LegalSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="People in a dispute want to read about the lawyers before they call one."
+  src="/img/work/legal/lawyers-list.webp"
+  w={1120}
+  h={1270}
+  alt="The Our Professionals list on the home page on a small screen: black and white portraits of Eleanor Lisle, Senior Partner, Marcus Ferrow, Managing Partner, and Priya Raman, Partner."
+>Ferrow & Lisle is an imaginary law firm with offices in London and New York. It acts for companies, states and individuals in disputes that cross borders, such as a contract claim, a fraud investigation or the recovery of stolen money. Someone in that position needs to see whether the firm takes on their kind of dispute and who its lawyers are. Some disputes can't wait for office hours, so they also need to reach the firm at night. The staff need each lawyer's job title and the firm's hotline number to be right wherever the site shows them.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can find your kind of dispute, read about the lawyers and call the firm."
+  note="Ferrow & Lisle is a demo, so the hotline number isn't real and the enquiry form saves your message without telling anyone. The newsletter form doesn't save your address."
+  address="legal.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Ferrow & Lisle as you scroll: a click on Our Practices, a click on International Arbitration, that practice area's page, a click on Eleanor Lisle's portrait, her page with its Send Email button, and the hotline number at the top of the Contact page"
+  screens={[
+    { name: "Find your dispute", src: "/img/work/legal/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.75 }, to: { x: 0.238, y: 0.6 } } } },
+    { name: "Find your dispute", src: "/img/work/legal/tour/practices.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.238, y: 0.6 }, to: { x: 0.241, y: 0.4 } } } },
+    { name: "Find your dispute", src: "/img/work/legal/tour/arbitration.webp", shot: { w: 1600, h: 1100, scroll: 1 } },
+    { name: "Meet the lawyers", src: "/img/work/legal/tour/people.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.8 }, to: { x: 0.213, y: 0.56 } } } },
+    { name: "Meet the lawyers", src: "/img/work/legal/tour/lawyer.webp", shot: { w: 1600, h: 900, cursor: { from: { x: 0.213, y: 0.56 }, to: { x: 0.787, y: 0.83 } } } },
+    { name: "Call or write", src: "/img/work/legal/tour/contact.webp", shot: { w: 1600, h: 900, cursor: { from: { x: 0.6, y: 0.5 }, to: { x: 0.925, y: 0.036 } } } },
+  ]}
+>
+  <TourStep name="Find your dispute" href="https://legal.junaid.guru/#practice-areas" action="See the six practice areas on the live site" src="/img/work/legal/tour/practices.webp" w={1600} h={900} alt="Our Practices on the home page: six tiles with icons for International Arbitration, Commercial Disputes, Investigations and White-Collar Defence, Regulatory and Government Affairs, Public International Law, and Asset Tracing and Recovery.">You choose from six practice areas, which are the kinds of dispute the firm takes on.</TourStep>
+  <TourStep name="Meet the lawyers" href="https://legal.junaid.guru/people/eleanor-lisle/" action="Meet Eleanor on the live site" src="/img/work/legal/tour/lawyer.webp" w={1600} h={900} alt="Eleanor Lisle's page: her name and her job title of Senior Partner over two paragraphs of biography and three past cases, beside her black and white portrait and a Send Email button.">You read about a lawyer's background and past cases, and email them from the same page.</TourStep>
+  <TourStep name="Call or write" href="https://legal.junaid.guru/contact/" action="See the Contact page on the live site" src="/img/work/legal/tour/contact.webp" w={1600} h={900} alt="The Contact page: the 24/7 Hotline number at the top right, over an enquiry form with boxes for a name, an email address, a subject and a message, beside the addresses and phone numbers of the London and New York offices.">You call the 24/7 hotline from the top of any page, or you write to the firm.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Someone caught up in a dispute that crosses borders wants a lawyer they can ring at any hour." side="right" bleed enlargeable={false} visual={<LaptopScene address="legal.junaid.guru" label="A laptop showing the Ferrow & Lisle home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Ferrow & Lisle home page", note: "", src: "/img/work/legal/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with the goals and ends with the forms." side="left" enlargeable={false} visual={<ProcessMoments study="legal" goalsAlt="A person points at a whiteboard that lists four goals: calls, enquiries, emails and subscribers." />}>
 
-Ferrow & Lisle is all made up. If it were real it would be a London and New York based law firm taking on cross border disputes (arbitration, investigations, getting assets back). The clients would be companies, states and individuals. All the people, the cases and the news are made up.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. The site map, the staff's roles and the workflow follow from those answers. The build then goes in stages, from reusable parts to the forms in the content management system (CMS).
 
-My first attempt was with a [completely new theme](https://github.com/poly-glot/legal/commit/5ebe39c) and 48 minutes later I had thrown that out and reverted back to the [original theme](https://github.com/poly-glot/legal/commit/7c0cc15) (the one it was meant to replace) with the firm's own name, logo, words and pictures where the old ones had been. All of it took me about two hours on 27th September. The home page is the one in the picture, and how I planned the rest of the site is just below.
+Ferrow & Lisle is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components and the forms are built. The roles, the workflow, the rules for files and the count for each goal are plans, and none is set up in the demo.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Each of the six practice areas and four professionals has a page of its own." side="left" visual={<LegalSiteMap />}>
-
-I drew out all 33 pages on a site map prior to building any of them. There are seven items in the top menu: Home, Practice Areas, Our People, Global Presence, News, Media and Contact. Three of those don't open a page, which are Practice Areas, Our People and Global Presence, and they jump down to a section of the home page instead. The home page is the long one and behind it there's a page for each of the six practice areas and each of the four professionals. The blue line is one route a client could take, from the home page to International Arbitration and then on to Eleanor Lisle.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 14 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Ferrow & Lisle site" screens={[
-  {
-    "alt": "The Ferrow & Lisle home page: a header with a 24/7 Hotline box, a dark night photograph of a London bridge headed Counsel for disputes that cross borders, three news cards, Our practices as six icon cards, a newsletter band, Our professionals with four portraits, Global presence with a map, Latest news photo tiles, a Contact us form, and the footer.",
-    "h": 3814,
-    "src": "/img/work/legal/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Practice Areas page: a dark banner, six photo tiles of a London bridge at night, each with a date and a practice name, in three rows of alternating widths, and the footer.",
-    "h": 1294,
-    "src": "/img/work/legal/pages/practice-areas.webp",
-    "w": 960
-  },
-  {
-    "alt": "The International Arbitration page: a dark banner, four paragraphs of introduction, Recent highlights with four bullet points, a sidebar listing the six practices with icons, Our specialists with three small portraits (Eleanor Lisle, Marcus Ferrow and Priya Raman), and the footer.",
-    "h": 1457,
-    "src": "/img/work/legal/pages/practice-area.webp",
-    "w": 960
-  },
-  {
-    "alt": "Eleanor Lisle's page: a dark banner with her name and the title Senior Partner, two paragraphs of biography and a Representative matters list of three bullets, beside her black-and-white portrait with a Send email button, and the footer.",
-    "h": 761,
-    "src": "/img/work/legal/pages/professional.webp",
-    "w": 960
-  },
-  {
-    "alt": "The News page: a dark banner with the subtitle Insight and updates from our offices worldwide, six photo tiles with dates and headlines in alternating wide and narrow rows, and the footer.",
-    "h": 1294,
-    "src": "/img/work/legal/pages/news.webp",
-    "w": 960
-  },
-  {
-    "alt": "A news article, Enforcing awards against state assets: a practical primer: a dark banner with the headline and date, three paragraphs of text beside a Media menu listing News, White papers and Engagements, share buttons, Previous and Next links, a newsletter subscription band, and the footer.",
-    "h": 1027,
-    "src": "/img/work/legal/pages/article.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Litigation news tag page: a dark banner, two photo tiles with dates and headlines, one of a columned courthouse and one of glass towers, and the footer.",
-    "h": 755,
-    "src": "/img/work/legal/pages/news-tag.webp",
-    "w": 960
-  },
-  {
-    "alt": "The White Papers page: a dark banner with the subtitle Research and analysis from the firm, a list of four white paper titles in capitals, and the footer.",
-    "h": 629,
-    "src": "/img/work/legal/pages/white-papers.webp",
-    "w": 960
-  },
-  {
-    "alt": "A white paper, Emergency Arbitration in Practice: a dark banner with the title, three paragraphs beside a Media menu listing News, White papers and Engagements, and the footer.",
-    "h": 695,
-    "src": "/img/work/legal/pages/white-paper.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Engagements page: a dark banner with the subtitle A selection of representative matters, a list of five engagement titles in capitals, and the footer.",
-    "h": 660,
-    "src": "/img/work/legal/pages/engagements.webp",
-    "w": 960
-  },
-  {
-    "alt": "An engagement, Treaty claim for a North American energy investor: a dark banner with the title, three short paragraphs beside a Media menu listing News, White papers and Engagements, and the footer.",
-    "h": 647,
-    "src": "/img/work/legal/pages/engagement.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Contact page: a dark banner, a Contact us form with name, email, subject and message fields and a Send message button, beside London and New York addresses with phone numbers, and the footer.",
-    "h": 795,
-    "src": "/img/work/legal/pages/contact.webp",
-    "w": 960
-  },
-  {
-    "alt": "The search results page for arbitration: a dark banner, seven photo tiles with dates and titles in rows of alternating widths, the last one alone, and the footer.",
-    "h": 1431,
-    "src": "/img/work/legal/pages/search.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Page not found page: a dark banner, a white panel headed Oops! That page can't be found with a line saying nothing was found at this location, and the footer.",
-    "h": 635,
-    "src": "/img/work/legal/pages/not-found.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="The site has four goals, and three of them are ways to reach a lawyer." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/legal/sketch/step-goals.svg", w: 264 }} caption="The four goals, and the planned count for each" columns={["Goal", "How the firm will know"]} rows={[
+  { name: "Calls", text: "The plan is to count clicks on the hotline number, which is already a link that starts a call on a phone." },
+  { name: "Enquiries", text: "The site saves each enquiry from the contact form. A count is planned." },
+  { name: "Emails", text: "The plan is to count clicks on Send Email, the button already on each lawyer's page." },
+  { name: "Subscribers", text: "The newsletter form saves nothing yet. The plan is to connect a mailing list and count the people on it." },
 ]} />}>
 
-The main menu has seven links: Home, Practice Areas (all six in a dropdown), Our People, Global Presence, News, Media and Contact. Our People and Global Presence are sections of the home page and Media takes you to White Papers and Engagements. I've shown one of each type of page (14 in total including search and the 404 page). If you click on any one you'll see the full page.
-
-Apart from a small brand stylesheet the CSS is the original theme's own (Bootstrap 3 and all).
+Ferrow & Lisle needs the site to bring in calls, enquiries and emails from people with a dispute, and subscribers to its newsletter who may need a lawyer later. A call and an email both happen outside the site, so the plan is to count clicks on the links that start them. A click shows that someone was interested, and doesn't prove that they called or wrote.
 
 </Scene>
 
-<Scene num="04" label="Components" title="A practice area and a white paper both open with the header that carries the hotline." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The International Arbitration practice area runs site header, page banner, practice sidebar, professionals sidebar and site footer. The Emergency arbitration white paper runs site header, page banner, media sidebar and site footer. The site header, which carries the 24/7 hotline, is marked in both." heading="Two pages, one header with the hotline" focal="site-header" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="Some visitors need a lawyer now, and others come to read." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/legal/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Companies", text: "They find the practice area for their dispute, read about the lawyers and send an enquiry." },
+  { name: "States", text: "They read about the firm's work on treaties and email the partner who leads it." },
+  { name: "Individuals", text: "They may be facing an investigation, so they look for the hotline number and call." },
+  { name: "Readers", text: "They read the news and the white papers, the firm's guides to one legal subject." },
+  { name: "The firm's staff", text: "They keep the lawyers, the past cases, the articles and the hotline number up to date." },
+]} />}>
+
+Each goal depends on a visitor doing something. Companies, states and individuals arrive with a dispute, and they are the people who will call, write or email. Readers come for the articles, and the newsletter is for them. The staff are in the table too, because they use the CMS every day, and most of the later steps are for them.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="The home page links to a page for each of the six practice areas and four lawyers." side="right" visual={<LegalSiteMap />}>
+
+The site map follows from the goals and the audience. Someone with a dispute needs the right practice area and then a lawyer, so the home page lists the six practice areas and the four lawyers. News and Media are for the readers, and Media holds the white papers and the engagements, which are the firm's past cases. The blue line is the way a client could go, from the home page to International Arbitration and then to Eleanor Lisle.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="The firm's lawyers will write the articles, and an Editor will publish them." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/legal/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Ferrow & Lisle"]} rows={[
+  { name: "Visitor", text: "Reads the site, and calls, writes or emails." },
+  { name: "Author", text: "Writes news articles and white papers, and sends each one to an Editor." },
+  { name: "Editor", text: "Publishes the articles, and keeps the lawyers, practice areas and past cases up to date." },
+  { name: "Administrator", text: "Gives each person their role, and changes the hotline number and the office details." },
+]} />}>
+
+The pages on the site map need people to look after them, and Ferrow & Lisle will use WordPress's own roles for that. Most of the news articles and all of the white papers explain a point of law, so the firm's four lawyers will be the Authors. By default WordPress lets [an Author publish their own articles](https://wordpress.org/documentation/article/roles-and-capabilities/), and the plan takes that away, so an Editor will read each article before visitors do.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a page goes live, an Editor will check that it doesn't give a client away." side="right" visual={<PublishWorkflow draft={["An Author will write the article"]} review={[
+  "No client is named without their consent",
+  "A case reads the same on every page",
+  "Job titles match each lawyer's form",
+]} publish={["Visitors will see the page"]} />}>
+
+People bring a law firm their private business, so the first of an Editor's three checks is about clients' names, and no past case on the site names one today. The check on cases is there because most of the cases on the Engagements page are described again on a practice area's page, in text that staff type separately. The form for each lawyer fills in their job title on the home page and on their own page, and nowhere else, so an Editor will compare a title typed into an article with the form.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="The rules for images will protect clients as well." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/legal/sketch/step-assets.svg", w: 264 }} caption="The planned rules for images and files" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "Photographs", text: "An article's photograph shows a place, and no client or client's building." },
+  { name: "Portraits", text: "Each portrait is black and white, with the face near the middle, because the site crops them all to one shape." },
+  { name: "Alt text", text: "Every image that tells the reader something needs alt text, the description read out to people who can't see it." },
+  { name: "vCards", text: "Each lawyer will get a vCard, a file that saves their details to a phone. Their form has a box for it." },
+]} />}>
+
+An Editor's checks cover a page's words, and a photograph can give a client away too, so images will have rules of their own. The portraits were loaded with the site's code, and a box for the portrait on each lawyer's form is planned. The four rules are enough while the site's content has ten images. A digital asset management system (DAM) would come in when there are too many to keep track of by hand.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="The hotline number is in the header, because a caller can arrive on any page." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts. The International Arbitration page has a header with the hotline, a title banner, an introduction, recent highlights, a list of practice areas, a list of three lawyers and a footer. Eleanor Lisle's page has a header with the hotline, a title banner, a biography, past cases, a portrait, a Send Email button and a footer. The header with the hotline, highlighted, is on both pages." heading="A practice area and a lawyer" focal="Header with hotline" pages={[
   {
     "name": "International Arbitration",
     "components": [
-      "site-header",
-      "page-banner",
-      "practice-sidebar",
-      "professionals-sidebar",
-      "site-footer"
+      "Header with hotline",
+      "Title banner",
+      "Introduction",
+      "Recent highlights",
+      "List of practice areas",
+      "List of three lawyers",
+      "Footer"
     ]
   },
   {
-    "name": "Emergency arbitration",
+    "name": "Eleanor Lisle",
     "components": [
-      "site-header",
-      "page-banner",
-      "media-sidebar",
-      "site-footer"
+      "Header with hotline",
+      "Title banner",
+      "Biography",
+      "Past cases",
+      "Portrait",
+      "Send Email button",
+      "Footer"
     ]
   }
 ]} />}>
 
-The practice area page and the white paper page are both constructed from [template parts](https://github.com/poly-glot/legal/tree/2aea4e0/wp-content/themes/legal/template-parts). The practice area page has an intro and recent highlights, with all six practice areas and Our Specialists on the side. The white paper page has its text and a side column with links to News, White Papers and Engagements. They both start with the same header and the 24/7 hotline [appears in it twice](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/site-header.php#L5-L57) (once in the bar you see on desktop, once in the bar at the top of the phone header).
+The build starts from the site map, and every page on it is made of reusable parts, or components. The layout comes from an existing WordPress theme, and I replaced its logo, icons, words and pictures with the firm's own. The header takes the hotline number from a setting, so the number isn't written into the theme's code. Every practice area page has the same parts, with the same three lawyers in its list.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="Staff enter a lawyer once, and the home page, the practice areas and their own page read that record." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Ferrow & Lisle site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/legal-editing.mp4", poster: "/video/legal-editing.webp", captions: "/video/legal-editing.vtt" }} />}>
+<Mechanism dark label="03 - Process: Editorial control" title="The header reads the hotline number from one setting, and each lawyer has a form." drawing={<OneForm label="Drawing of two forms in WordPress, one for each lawyer and one for the hotline, that fill three places: the lawyer's card on the home page, the lawyer's own page and the header." name="Two forms in WordPress" note="one for each lawyer, one for the hotline" places={[{ icon: "cards", name: "The home page", note: "Shows the lawyer's job title on their card" }, { icon: "page", name: "The lawyer's own page", note: "Shows the job title and the biography" }, { icon: "list", name: "The header", note: "Shows the hotline number" }]} />} film={<CaseVideo autoPlay label="A member of staff edits the Ferrow & Lisle site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/legal-editing.mp4", poster: "/video/legal-editing.webp", captions: "/video/legal-editing.vtt" }} />}>Each lawyer has a form with their name and five boxes, such as Job title, Email and Bio. The home page and the lawyer's own page both take the job title from that form. The hotline number is one box in Site settings, a second form, and the header reads it from there. Each office's phone number has a box of its own in the same form, so staff can change the hotline and leave the offices' numbers alone. The film shows Eleanor Lisle's job title and biography changed in her form, then the new title on her card on the home page and on her own page. After that it shows a new hotline number saved in Site settings and the same number in the header of the home page.</Mechanism>
 
-I didn't want lawyers' details typed out on every page they appear on so each professional is [one record](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/yacf/professionals.yml#L15-L34) containing their job title, email, biography and the matters they've worked on. The home page has them listed under Our Professionals, each practice area has Our Specialists down the side and of course each individual has their own page all from that one record. The hotline is the same really: it's typed in once in [Site settings](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/yacf/settings.yml#L11-L19) and then appears on every page.
+<Lesson label="04 - What Ferrow & Lisle got" title="Visitors can email a lawyer from their page, and the hotline has its own setting.">The site, the forms that staff use and the record of each enquiry are built. An email to tell the firm about an enquiry, the newsletter's mailing list, the portrait box, the roles, the Editor's three checks, the rules for images and files and a count for each goal are planned, and none is switched on.</Lesson>
 
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The home page video is most of the weight, and nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 96 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "2595 KiB" },
-      ],
-    },
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 89 },
-        { label: "Accessibility", value: 92 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 92 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "3.2 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "2784 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Before a deploy"
-  checks={[
-    { label: "Tests in the repo", value: "None" },
-    { label: "Accessibility checks", value: "None in the pipeline" },
-    { label: "Meta descriptions", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the median of three desktop runs and of five mobile runs."
-/>}>
-
-The top video on the home page is 1,873 KiB of the 2,595 KiB that the page weighs on a desktop. There is no meta description on any page (hence the 92 for SEO) and the home page has seven main headings rather than one. On a phone some of the text is too faint and some of the links are too small to tap. There is no test in the repo and nothing validates a page prior to it going live.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words and menus back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push to main, GitHub builds the site, deploys it to Cloud Run and runs the bootstrap job, which puts the practice areas, people, white papers, engagements, news and settings back the way the code has them and rebuilds the menus." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a page",
-    "steps": [
-      {
-        "title": "WordPress",
-        "lines": [
-          "Staff edit a page"
-        ]
-      },
-      {
-        "title": "Update",
-        "lines": [
-          "Saved straight to",
-          "the database"
-        ]
-      },
-      {
-        "title": "Visitors",
-        "lines": [
-          "see it straight away"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "Cloud Run",
-        "lines": [
-          "GitHub builds",
-          "the new site"
-        ]
-      },
-      {
-        "title": "Seed job",
-        "lines": [
-          "Puts the pages back",
-          "the way the code has them"
-        ],
-        "focal": true
-      }
-    ]
-  }
-]} />}>
-
-There's no page cache in front of WordPress so when staff go and press Update the very next person to view that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/legal/blob/2aea4e0/.github/workflows/deploy.yaml#L15-L34), which then builds the site and deploys it to Cloud Run on push to main and then runs the bootstrap job. The seed writes back the practice areas, the people, the white papers, the engagements, the news and the settings exactly as the code has them. It also [deletes and rebuilds all three menus](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/seed/seed.php#L139-L149) so anything that staff have changed in those is lost on the next deploy. The enquiries are left untouched.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="The enquiry form says saved even when nothing was saved." side="left">
-
-An enquiry is saved as a private record and no one is informed, as the form states. Only the browser asks for a name and an email though. The server [doesn't check any of it](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/functions.php#L123-L156) so it would save a record with every field empty, and it will tell you your details have been saved even if the save has failed. The newsletter box does absolutely nothing and unlike Parley's it doesn't tell you that. Our Specialists shows the [same first three people](https://github.com/poly-glot/legal/blob/2aea4e0/wp-content/themes/legal/template-parts/professionals-sidebar.php#L2-L8) on every practice area regardless of who in fact is working on it. And the share counts on a news article are just numbers that someone has typed in.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="Keeping an old theme means keeping its faults." side="left">
-
-When I brought the old theme back I got all its faults with it and didn't actually go through and note the problems until I wrote this. The home page has seven main headings for starters and the share buttons on an article do nothing at all, they just display a number. It was still faster than building a theme from scratch. The next time though I would go through an old theme and make a list of its problems before I would agree to keep it.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Ferrow & Lisle stands" unnumbered>
-
-<div>
-
-What I'd do is have the server check the form and only say sent once it's saved, send an email when an enquiry comes in, give every page a meta description and bring the home page down to one main heading.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="33">pages, including one for each practice area, lawyer, article, white paper and past case</Stat>
+  <Stat value="10">pages for practice areas and lawyers, each linked from the home page</Stat>
+  <Stat value="37">descriptions of the firm's past work, and none of them names the client</Stat>
+  <Stat value="96">for accessibility on the live home page on a desktop, out of 100, in Lighthouse, Google's automated page test, on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open any page and look at the top: the 24/7 hotline is there (top right on a desktop), from the one setting. Then open Eleanor Lisle under Our People, and go to International Arbitration, where she's first in Our Specialists.</ClosingCopy>
+  <ClosingCopy>Open Our People in the menu, choose Eleanor Lisle, and find the hotline number above her name.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://legal.junaid.guru/" external>Open Ferrow & Lisle <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/legal" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

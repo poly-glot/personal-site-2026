@@ -523,6 +523,14 @@ h1.overviewName {
   width: 100%;
 }
 
+.heroLink {
+  display: block;
+}
+
+.heroLink:focus-visible {
+  border-radius: 0;
+}
+
 .film media-controller:not([mediahasplayed]) {
   background-color: var(--rule-2);
 }
