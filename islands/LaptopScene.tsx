@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { LaptopScene as Stage } from "@/src/laptop/scene.ts";
 import {
+  interpolate,
   OPEN_STILL_TIME,
   poseAt,
+  railStopsAt,
   SHOT_STILL_TIME,
   shotFrameAt,
   shotProgressAt,
   SHUT_TIME,
+  stepStartsAt,
   timeAt,
   TOUR_STILL_TIME,
   tourEnd,
@@ -50,6 +53,12 @@ function stillTimeFor(tour: boolean, walkthrough: boolean): number {
   return tour ? TOUR_STILL_TIME : OPEN_STILL_TIME;
 }
 
+function stepTops(steps: HTMLElement[]): number[] {
+  return steps.map((step) =>
+    step.querySelector("figcaption")?.getBoundingClientRect().top ?? 0
+  );
+}
+
 export default function LaptopScene(
   { address, label, screens, walkthrough }: LaptopSceneProps,
 ) {
@@ -88,6 +97,9 @@ export default function LaptopScene(
     const steps = Array.from(
       section.querySelectorAll<HTMLElement>("[data-step]"),
     );
+    const starts = walkthrough ? stepStartsAt(screens) : [];
+    const played = [0, ...starts, 1];
+    let rail = played;
 
     const scrollTime = () => {
       const { height, top } = section.getBoundingClientRect();
@@ -137,7 +149,7 @@ export default function LaptopScene(
       shown = shown < 0 ? target : shown + (target - shown) * EASE;
       if (tour) showScreen(shown);
       stage.render(tour ? tourPoseAt(shown) : poseAt(shown));
-      const position = shown / endTime;
+      const position = interpolate(shown / endTime, played, rail);
       slider.value = String(Math.round(position * SLIDER_STEPS));
       slider.style.setProperty("--played", `${(position * 100).toFixed(2)}%`);
       if (Math.abs(target - shown) > SETTLE) schedule();
@@ -146,11 +158,17 @@ export default function LaptopScene(
     const resize = () => {
       if (!stage) return;
       stage.resize(canvas.clientWidth, canvas.clientHeight);
+      rail = [
+        0,
+        ...railStopsAt(starts, stepTops(steps), slider.offsetHeight),
+        1,
+      ];
       schedule();
     };
 
     const scrub = () => {
-      scrubTime = (Number(slider.value) / SLIDER_STEPS) * endTime;
+      const position = Number(slider.value) / SLIDER_STEPS;
+      scrubTime = interpolate(position, rail, played) * endTime;
       schedule();
     };
 

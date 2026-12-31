@@ -15,6 +15,8 @@
   .tour:has(.stage) {
     --box: min(var(--stage-h) * 1.176, var(--stage-w) / 0.95);
     --eye: calc(var(--stage-h) * 0.5);
+    --last: calc(var(--list-h) - var(--last-h));
+    --last-h: 204px;
     --leading: 1.5;
     --list-h: calc(var(--view-h) - var(--stage-h));
     --list-left: 0px;
@@ -22,12 +24,11 @@
     --list-w: 100%;
     --name: var(--fs-xl);
     --number-h: 11px;
+    --pitch: calc((var(--last) - var(--step-top)) / (var(--steps) - 1));
     --rail-h: calc(
-      (var(--second) + var(--number-h) + 12px - var(--rail-top)) / var(--switch)
+      (var(--last) + var(--number-h) + 12px - var(--rail-top)) / var(--switch)
     );
     --rail-top: calc(var(--step-top) + var(--number-h) + 32px);
-    --second: calc(var(--list-h) - var(--second-h));
-    --second-h: 204px;
     --stage-h: 90vw;
     --stage-w: calc(100cqw + var(--bleed-left) + var(--bleed-right));
     --step-top: var(--s-3);
@@ -97,11 +98,11 @@
 
 @media (scripting: enabled) and (min-width: 1080px) {
   .tour:has(.stage) {
+    --last-h: 149px;
     --list-h: 24rem;
     --list-left: 62cqw;
     --list-top: calc(var(--eye) - var(--box) * 0.26);
     --list-w: 38cqw;
-    --second-h: 149px;
     --stage-h: max(33rem, var(--view-h));
     --stage-w: calc(58cqw + var(--bleed-left));
     --step-top: 0px;
@@ -142,12 +143,10 @@
       left: var(--list-left);
       padding-top: 0;
       position: absolute;
-      top: calc(var(--list-top) + var(--step-top));
+      top: calc(
+        var(--list-top) + var(--step-top) + var(--at, 0) * var(--pitch)
+      );
       width: var(--list-w);
-    }
-
-    .step + .step .caption {
-      top: calc(var(--list-top) + var(--second));
     }
   }
 }
@@ -162,10 +161,10 @@
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference)
     and (max-width: 1079px) and (min-height: 38rem) and (max-height: 47rem) {
   .tour:has(.stage) {
+    --last-h: 184px;
     --leading: 1.4;
     --name: var(--fs-lg);
     --number-h: 0px;
-    --second-h: 184px;
     --stage-h: min(90vw, var(--view-h) - 344px);
     --step-top: var(--s-2);
   }
@@ -223,16 +222,14 @@
       padding-top: 0;
       pointer-events: none;
       position: absolute;
-      top: calc(var(--list-top) + var(--step-top));
+      top: calc(
+        var(--list-top) + var(--step-top) + var(--at, 0) * var(--pitch)
+      );
       width: var(--list-w);
     }
 
     .caption > * {
       pointer-events: auto;
-    }
-
-    .step + .step .caption {
-      top: calc(var(--list-top) + var(--second));
     }
 
     .step[data-on="false"] :is(h3, p) {
@@ -254,6 +251,67 @@
       width: 24px;
       writing-mode: vertical-lr;
     }
+  }
+}
+
+@media (scripting: enabled) and (min-width: 1080px) {
+  .many:has(.stage) {
+    --last-h: 125px;
+    --list-h: min(36rem, var(--view-h) - var(--s-3));
+    --list-top: calc((var(--stage-h) - var(--list-h)) / 2);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) {
+  .many:has(.stage) {
+    --name-h: 2.75rem;
+    --open-h: 7.5rem;
+    --pitch: min(
+      3.75rem,
+      (var(--list-h) - var(--step-top) - var(--open-h)) / var(--steps)
+    );
+    --stage-h: min(
+      90vw,
+      var(--view-h) - var(--step-top) - var(--steps) * var(--name-h)
+        - var(--open-h)
+    );
+
+    .caption {
+      transition: translate 200ms ease;
+    }
+
+    .caption > :not(h3) {
+      transition: opacity 200ms ease;
+    }
+
+    .step[data-on="true"] ~ .step .caption {
+      translate: 0 var(--open-h);
+    }
+
+    .step:not([data-on="true"], :has(.caption :focus-visible))
+      .caption
+      > :not(h3) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .step:not([data-on="true"]):has(.caption :focus-visible) .caption {
+      background: var(--bg);
+      z-index: 1;
+    }
+
+    .rail {
+      display: none;
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) and (max-height: 47rem) {
+  .many:has(.stage) {
+    --name-h: 2.25rem;
+    --open-h: 7rem;
   }
 }
 

@@ -1,7 +1,7 @@
 import { type ComponentChildren, h } from "preact";
 import { Link } from "@/components/Prose/proseComponents.tsx";
 import LaptopScene from "@/islands/LaptopScene.tsx";
-import { secondStepAt } from "@/src/laptop/timeline.ts";
+import { stepStartsAt } from "@/src/laptop/timeline.ts";
 import type { LaptopScreen, Picture } from "@/src/types.ts";
 import { linkedPost } from "./linkedPost.ts";
 import styles from "./overview.module.css";
@@ -100,14 +100,21 @@ export function ProductTour(
     screens: LaptopScreen[];
   },
 ) {
-  const timing = `--shots: ${screens.length}; --switch: ${
-    secondStepAt(screens)
-  }`;
+  const starts = stepStartsAt(screens);
+  const timing = `--shots: ${screens.length}; --steps: ${
+    starts.length + 1
+  }; --switch: ${starts.at(-1)}`;
+  const places = starts.map((_, index) =>
+    `.${tourStyles.step}:nth-of-type(${index + 2}) { --at: ${index + 1} }`
+  );
+  const placement = starts.length > 1
+    ? `${tourStyles.tour} ${tourStyles.many}`
+    : tourStyles.tour;
 
   return (
     <Product {...opening}>
-      <style>{`.${tourStyles.tour} { ${timing} }`}</style>
-      <div class={tourStyles.tour} data-scene>
+      <style>{`.${tourStyles.tour} { ${timing} } ${places.join(" ")}`}</style>
+      <div class={placement} data-scene>
         <div class={tourStyles.frame}>
           <LaptopScene
             address={address}
@@ -144,9 +151,10 @@ export function TourStep(
 }
 
 export function Mechanism(
-  { children, dark, drawing, label, title }: Slot & Titled & {
+  { children, dark, drawing, film, label, title }: Slot & Titled & {
     dark?: boolean;
     drawing: ComponentChildren;
+    film?: ComponentChildren;
   },
 ) {
   return (
@@ -158,6 +166,7 @@ export function Mechanism(
         <Opening label={label} title={title}>{children}</Opening>
       </div>
       {drawing}
+      {film && <div class={styles.film}>{film}</div>}
     </section>
   );
 }

@@ -72,8 +72,8 @@ h2.heading {
 }
 
 .product {
+  border-top: 1px solid var(--rule);
   counter-reset: screen;
-  padding-top: 0;
 }
 
 .screen {
@@ -121,6 +121,16 @@ h2.heading {
   padding: var(--s-5) 0;
 }
 
+section[data-scene] + .darkBand {
+  --bleed-panel-border: 1px solid var(--rule);
+}
+
+.film {
+  aspect-ratio: 8 / 5;
+  margin-top: var(--s-5);
+  position: relative;
+}
+
 .lesson {
   background: var(--accent);
   color: var(--on-accent);
@@ -129,12 +139,20 @@ h2.heading {
   row-gap: var(--s-3);
 }
 
+.darkBand + .lesson {
+  margin-top: var(--s-5);
+}
+
 .lesson > :is(h2, p) {
   color: inherit;
 }
 
 .numbers {
   padding: var(--s-5) 0 0;
+}
+
+.numbers:not(:has(+ .posts)) {
+  padding-bottom: var(--s-5);
 }
 
 .numbers dl {
@@ -256,7 +274,7 @@ h2.heading {
   }
 
   .product {
-    padding-bottom: var(--s-6);
+    padding: var(--s-6) 0;
   }
 
   .screen {
@@ -281,6 +299,10 @@ h2.heading {
     align-self: end;
   }
 
+  .darkBand + .lesson {
+    margin-top: var(--s-6);
+  }
+
   .lesson {
     grid-template-columns:
       calc((100% + 2 * var(--s-5)) * 0.62 - var(--s-5)) minmax(0, 1fr);
@@ -297,6 +319,10 @@ h2.heading {
 
   .lesson .text {
     align-self: end;
+  }
+
+  .numbers:not(:has(+ .posts)) {
+    padding-bottom: var(--s-6);
   }
 
   .numbers dl {
@@ -345,6 +371,16 @@ h2.heading {
     column-gap: var(--s-3);
     grid-template-columns: minmax(0, 1fr) auto;
     padding: var(--s-2) 0;
+  }
+}
+
+@media (min-width: 1080px) {
+  .product:has(+ section[data-scene]) {
+    padding-bottom: 0;
+  }
+
+  .product:has(+ section[data-scene]) > div:last-child {
+    --stage-w: calc(50cqw + var(--bleed-left));
   }
 }
 

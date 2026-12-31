@@ -10,7 +10,7 @@ export default function MergedSearch() {
       <End name="Your sentence">
         <SpeechBubble />
       </End>
-      <ul class={styles.searches}>
+      <ul class={styles.branches}>
         <li>
           <Icon>
             <circle cx="10.5" cy="10.5" r="7" />

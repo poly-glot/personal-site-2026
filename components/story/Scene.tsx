@@ -6,6 +6,7 @@ import styles from "./Scene.module.css";
 interface SceneProps {
   children: ComponentChildren;
   bleed?: boolean;
+  brief?: boolean;
   enlargeable?: boolean;
   label: string;
   num: string;
@@ -19,6 +20,7 @@ interface SceneProps {
 export default function Scene(
   {
     bleed,
+    brief,
     children,
     enlargeable = true,
     label,
@@ -35,26 +37,31 @@ export default function Scene(
     : side === "left"
     ? styles.textLeft
     : styles.textRight;
-  const tone = Number(num) % 2 === 1 ? "black" : "graphite";
+  const tone = brief || Number(num) % 2 === 1 ? "black" : "graphite";
+  const sceneClass = [styles.scene, sideClass, brief && styles.brief]
+    .filter(Boolean)
+    .join(" ");
   const canEnlarge = enlargeable && visual !== undefined;
   const id = `scene-${num}`;
 
   return (
     <section
-      class={`${styles.scene} ${sideClass}`}
+      class={sceneClass}
       data-scene
       id={id}
     >
       <div class={styles.text} data-story-text>
         <a class={styles.anchor} href={`#${id}`}>
-          <SectionEyebrow
-            num={`${num}.`}
-            label={label}
-            variant="sans"
-            align="baseline"
-            numTone="muted"
-            rule={false}
-          />
+          {brief ? <span class="eyebrow">{label}</span> : (
+            <SectionEyebrow
+              num={`${num}.`}
+              label={label}
+              variant="sans"
+              align="baseline"
+              numTone="muted"
+              rule={false}
+            />
+          )}
         </a>
         <h2 class={`${styles.title} display`}>{title}</h2>
         <div class={styles.body}>{children}</div>
@@ -70,7 +77,7 @@ export default function Scene(
             <StoryStage
               bleed={bleed}
               enlargeable={canEnlarge}
-              glyph={num}
+              glyph={brief ? undefined : num}
               steps={steps}
               tone={tone}
             >

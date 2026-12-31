@@ -62,6 +62,7 @@ export interface WorkProject {
   role?: string;
   kind?: WorkKind;
   layout?: WorkLayout;
+  heroPicture?: Picture;
   heroTheme?: WorkHeroTheme;
   stack: string[];
   domains: string[];

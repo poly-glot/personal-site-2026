@@ -3,14 +3,16 @@ import type { LaptopScreen } from "@/src/types.ts";
 import {
   clickAgeAt,
   cursorAt,
+  interpolate,
   OPEN_STILL_TIME,
   poseAt,
+  railStopsAt,
   scrolledAt,
-  secondStepAt,
   SHOT_STILL_TIME,
   shotFrameAt,
   shotProgressAt,
   SHUT_TIME,
+  stepStartsAt,
   timeAt,
   TOUR_STILL_TIME,
   tourEnd,
@@ -135,9 +137,11 @@ Deno.test("the lazy laptop modules never import the timeline", async () => {
 });
 
 Deno.test("the second step starts halfway through the blend into its first shot", () => {
-  const time = secondStepAt(WALKTHROUGH) * tourEnd(WALKTHROUGH.length);
+  const starts = stepStartsAt(WALKTHROUGH);
+  const time = starts[0] * tourEnd(WALKTHROUGH.length);
   const { blend, index } = tourScreenAt(time, WALKTHROUGH.length, [true, true]);
 
+  assertEquals(starts.length, 1);
   assertEquals(index, 1);
   assertAlmostEquals(blend, 0.5);
 });
@@ -152,4 +156,46 @@ Deno.test("the still walkthrough shows the first shot with the cursor at rest", 
     target.x,
   );
   assertAlmostEquals(clickAgeAt(progress), 0);
+});
+
+Deno.test("every step starts halfway through the blend into its own shot", () => {
+  const screens = ["Endpoints", "Requests", "Script", "Reports"].map((
+    name,
+  ) => ({
+    name,
+    shot: { click: true, h: 1000, w: 1600 },
+    src: name,
+  }));
+  const clicks = screens.map(() => true);
+
+  const starts = stepStartsAt(screens);
+  const frames = starts.map((start) =>
+    tourScreenAt(start * tourEnd(screens.length), screens.length, clicks)
+  );
+
+  assertEquals(frames.map(({ index }) => index), [0, 1, 2]);
+  frames.forEach(({ blend }) => assertAlmostEquals(blend, 0.5));
+});
+
+Deno.test("the rail reaches each step's caption when that step starts", () => {
+  const starts = [0.4, 0.6, 0.8];
+  const stops = railStopsAt(starts, [0, 100, 200, 300], 400);
+  const played = [0, ...starts, 1];
+  const rail = [0, ...stops, 1];
+
+  [0.3, 0.55, 0.8].forEach((stop, index) =>
+    assertAlmostEquals(stops[index], stop)
+  );
+  assertAlmostEquals(interpolate(0.5, played, rail), 0.425);
+  assertAlmostEquals(interpolate(0.425, rail, played), 0.5);
+  assertAlmostEquals(interpolate(0, played, rail), 0);
+  assertAlmostEquals(interpolate(1, played, rail), 1);
+});
+
+Deno.test("the rail follows the timing alone with two steps or with no height", () => {
+  const starts = [0.4, 0.6, 0.8];
+
+  assertEquals(railStopsAt([0.6], [0, 235], 338), [0.6]);
+  assertEquals(railStopsAt(starts, [0, 100, 200, 300], 0), starts);
+  assertEquals(railStopsAt(starts, [0, 0, 0, 0], 400), starts);
 });

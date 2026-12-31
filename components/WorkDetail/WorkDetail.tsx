@@ -1,4 +1,4 @@
-import type { WorkProject } from "@/src/types.ts";
+import type { Picture, WorkProject } from "@/src/types.ts";
 import { workContextLabel } from "@/data/content.ts";
 import { domainHref, stackHref } from "@/data/taxonomy.ts";
 import { proseComponents } from "@/components/Prose/proseComponents.tsx";
@@ -207,6 +207,21 @@ function keepArticleWithNextWord(text: string): string {
   return text.replace(/ (an?) /g, " $1\u00a0");
 }
 
+function OverviewPicture({ alt, h, src, w }: Picture) {
+  return (
+    <div class={`${styles.stage} bleed-panel`}>
+      <img
+        alt={alt}
+        class={styles.heroPicture}
+        fetchpriority="high"
+        height={h}
+        src={src}
+        width={w}
+      />
+    </div>
+  );
+}
+
 function OverviewHero({ project }: ProjectSlot) {
   return (
     <>
@@ -231,6 +246,7 @@ function OverviewHero({ project }: ProjectSlot) {
           </div>
         </div>
       )}
+      {project.heroPicture && <OverviewPicture {...project.heroPicture} />}
       <dl class={styles.overviewFacts}>
         <OverviewFact label="Client">
           {clientLine(project)}

@@ -116,13 +116,45 @@ export function tourTimeAt(
   return TURN_END * turning + (tourEnd(screens) - TURN_END) * touring;
 }
 
-export function secondStepAt(screens: readonly LaptopScreen[]): number {
-  const next = screens.findIndex(({ name }) => name !== screens[0].name);
-  const lastOfFirstStep = next - 1;
-  const halfBlended = (blendFrom(screens[lastOfFirstStep].shot?.click) + 1) / 2;
-  const time = TURN_END + SCREEN_HOLD * (lastOfFirstStep + halfBlended);
+export function stepStartsAt(screens: readonly LaptopScreen[]): number[] {
+  const end = tourEnd(screens.length);
 
-  return time / tourEnd(screens.length);
+  return screens.slice(1).flatMap(({ name }, index) => {
+    const previous = screens[index];
+    if (previous.name === name) return [];
+
+    const halfBlended = (blendFrom(previous.shot?.click) + 1) / 2;
+    return (TURN_END + SCREEN_HOLD * (index + halfBlended)) / end;
+  });
+}
+
+export function railStopsAt(
+  starts: readonly number[],
+  tops: readonly number[],
+  railHeight: number,
+): readonly number[] {
+  const lastStart = starts[starts.length - 1];
+  const lastTop = tops[tops.length - 1];
+  const stops = tops.slice(1).map((top) =>
+    lastStart - (lastTop - top) / railHeight
+  );
+  const descending = [...stops, 1].every((stop, index) =>
+    stop > (stops[index - 1] ?? 0)
+  );
+
+  return descending ? stops : starts;
+}
+
+export function interpolate(
+  value: number,
+  from: readonly number[],
+  to: readonly number[],
+): number {
+  const passed = from.findLastIndex((knot) => knot <= value);
+  const start = clamp(passed, 0, from.length - 2);
+  const amount = span(value, from[start], from[start + 1]);
+
+  return to[start] + (to[start + 1] - to[start]) * amount;
 }
 
 export function shotProgressAt(time: number, index: number): number {

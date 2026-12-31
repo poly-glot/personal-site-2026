@@ -6,6 +6,7 @@ import {
 import type {
   BlogAbstract,
   BlogPost,
+  Picture,
   WorkAbstract,
   WorkHeroTheme,
   WorkKind,
@@ -69,6 +70,7 @@ async function readProject(path: string): Promise<WorkProject> {
     role: fm.role as string | undefined,
     kind: fm.kind as WorkKind | undefined,
     layout: fm.layout as WorkLayout | undefined,
+    heroPicture: fm.heroPicture as Picture | undefined,
     heroTheme: fm.heroTheme as WorkHeroTheme | undefined,
     stack: fm.stack as string[],
     domains: fm.domains as string[],

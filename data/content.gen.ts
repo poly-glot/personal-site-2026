@@ -1306,18 +1306,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 12,
     "name": "Academy",
     "tagline":
-      "This is the site I built for Academy (a training body in Birmingham that doesn't actually exist) so people working on contracts and suppliers can work out which of its certificates they might want.",
+      "A website for an imaginary training body, designed around the visitors who compare its five certificates and the staff who fill in its forms.",
     "summary":
-      "Academy is the website of an imaginary business-education body. I made its 26 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
+      "Academy is the website of an imaginary training body. I made its 26 pages in plain HTML first, then built them again in WordPress, where staff fill in one form for each certificate.",
     "story": {
       "Audience":
-        "It's aimed at the people who actually do the contracts and suppliers work, and at the managers who decide where to send them for training.",
-      "Outcome":
-        "There are five certificates and each one has its own page. The information you'd want to compare them on is in the exact same place on each page. I built all 26 pages in plain HTML first and then rebuilt them in WordPress with the identical stylesheets, so the staff can change the copy and images without having to touch the design at all. It's on Cloud Run and GitHub deploys it.",
+        "People who write contracts and choose suppliers, the managers who send them on training, and the staff who edit the site.",
     },
-    "client": "Academy, an imaginary brand",
+    "client": "Academy, an imaginary training body",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Academy home page",
+      "src": "/img/work/academy/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
@@ -1378,18 +1382,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 14,
     "name": "Halveron",
     "tagline":
-      "This is the site I built for Halveron (which is a consultancy in Oxfordshire that doesn't actually exist) so that people who run service operations can find out who would be able to help them and how.",
+      "A website for an imaginary operations consultancy, designed around the leaders who want to know who would help them and the staff who keep each person's details up to date.",
     "summary":
-      "Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress so its staff can change the content.",
+      "Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress, where staff fill in one form for each person.",
     "story": {
       "Audience":
-        "It's for operations leaders in UK service businesses, for anyone looking at a training course, the members of the forum and people looking for a job there.",
-      "Outcome":
-        "There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every contact box, author box and team card pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.",
+        "Operations leaders who want help, people choosing a training course, forum members, people looking for a job, and the staff who edit the site.",
     },
-    "client": "Halveron Consulting, an imaginary brand",
+    "client": "Halveron Consulting, an imaginary consultancy",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Halveron home page",
+      "src": "/img/work/halveron/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "WordPress",
       "PHP",
