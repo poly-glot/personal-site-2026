@@ -105,8 +105,9 @@ so fix this file.
   each thing a visitor can do. `Mechanism` explains one hard problem with one
   drawing, and `dark` marks the most important one. On a client study `Lesson`,
   the orange box, says what the client got at the end (requested 31 December
-  2026 for `academy.mdx`; the nine CMS studies do the same). `hooklab.mdx` and
-  `zig-directory.mdx` still use it for what I learned. `Numbers` holds four
+  2026 for `academy.mdx`; the nine CMS studies do the same). `zig-directory.mdx`
+  has no client, so its box says what its users got. `hooklab.mdx` still uses it
+  for what I learned, until its rebuilt page is released. `Numbers` holds four
   measured figures. `Posts` lists the blog posts that carry the detail.
   `Closing` ends the page.
 - DO: **Use `ProductTour` with one `TourStep` for each thing a visitor can do,
