@@ -207,17 +207,37 @@ function keepArticleWithNextWord(text: string): string {
   return text.replace(/ (an?) /g, " $1\u00a0");
 }
 
-function OverviewPicture({ alt, h, src, w }: Picture) {
+function OverviewPicture(
+  { picture, project }: ProjectSlot & { picture: Picture },
+) {
+  const image = (
+    <img
+      alt={picture.alt}
+      class={styles.heroPicture}
+      fetchpriority="high"
+      height={picture.h}
+      src={picture.src}
+      width={picture.w}
+    />
+  );
+
   return (
     <div class={`${styles.stage} bleed-panel`}>
-      <img
-        alt={alt}
-        class={styles.heroPicture}
-        fetchpriority="high"
-        height={h}
-        src={src}
-        width={w}
-      />
+      {isLive(project)
+        ? (
+          <a
+            class={styles.heroLink}
+            href={project.href}
+            rel="noopener"
+            target="_blank"
+          >
+            {image}
+            <span class="sr-only">
+              Open {project.name} (opens in a new tab)
+            </span>
+          </a>
+        )
+        : image}
     </div>
   );
 }
@@ -246,7 +266,9 @@ function OverviewHero({ project }: ProjectSlot) {
           </div>
         </div>
       )}
-      {project.heroPicture && <OverviewPicture {...project.heroPicture} />}
+      {project.heroPicture && (
+        <OverviewPicture picture={project.heroPicture} project={project} />
+      )}
       <dl class={styles.overviewFacts}>
         <OverviewFact label="Client">
           {clientLine(project)}
