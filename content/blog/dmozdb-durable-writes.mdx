@@ -1,0 +1,126 @@
+---
+id: dmozdb-durable-writes
+title: How my database keeps every write durable without syncing each one
+deck: dmozdb answers a write only once it's on disk. Doing that link by link made large requests slow, so I moved the wait to the end of the request. This is how that works, and what dmozdb does when a sync fails.
+teaser: Why dmozdb waits for the disk once per request instead of once per write, what that did for large requests, and what it does when a sync fails.
+date: "2026-12-30"
+year: 2026
+topics:
+  - Architecture
+  - Performance
+  - Open Source
+abstract: GRID
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+import BarChart from "@/components/diagrams/BarChart.tsx";
+import LogRecovery from "@/components/diagrams/LogRecovery.tsx";
+import SyncPerRequest from "@/components/diagrams/SyncPerRequest.tsx";
+
+[DMOZSTYLE](/work/zig-directory/) is my web directory of 3 million links, built from the final archive of DMOZ, the old Open Directory Project. It runs on dmozdb, a database I wrote in Zig, and dmozdb keeps its data in [zigstore](https://github.com/poly-glot/zigstore), a storage engine I wrote for it that also runs the server and its request threads. When the website adds a link, dmozdb answers `ok` only once that link is on disk, so it's still there after a crash or a power cut.
+
+A database can keep that promise without a sync for every link, because the promise is about the answer, and a request with 1,000 links in it only gets one answer. dmozdb used to wait for a sync after each link. Now it waits once, after the last one, and a request that size finishes about 14 times sooner in my benchmark. I'll start with what has to happen before dmozdb answers, then show where the wait was and where I moved it, and finish with what happens when a sync fails or the power goes.
+
+## What happens before dmozdb answers {#before-the-answer}
+
+Every write goes into a log first, and that log is what makes it durable. The links themselves are in [a B+ tree of 16 KiB pages](/blog/zig-bplus-tree/), and adding one link changes several of those pages. Syncing them all for each write would cost more than syncing one entry at the end of a file, so the pages are written later.
+
+Each write goes through [the same function in zigstore](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/commit.zig#L98-L126). It adds an entry for the write to the log's buffer in memory, and then applies the write to the indexes, which are also in memory. A background thread writes the buffer to the log file and calls `fdatasync`. zigstore [won't write a page](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/engine.zig#L659-L670) until the log entries behind it are on disk, because otherwise a crash could leave a change that no entry explains. Putting the log entry on disk before the page is write-ahead logging. Letting one sync cover several commits is group commit, and sharing the sync is the essential part of group commit.
+
+[The function that handles a request](https://github.com/poly-glot/zig-directory/blob/main/src/directory.zig#L236-L259) waits for the sync as its last step. `deferred_durable_seq` is the number of the last log entry the request added:
+
+```zig
+directory.await_durable(deferred_durable_seq.?);
+return written;
+```
+
+The response is already complete when `await_durable` is called, and `written` is its length. zigstore only sends the response once this function has returned. [One of the tests](https://github.com/poly-glot/zig-directory/blob/main/src/binary_protocol.zig#L3113-L3156) sends 50 new links in one request through this function, and checks that every log entry has been synced when it returns.
+
+The promise covers the request that made the change, which is never answered before the sync. Other requests can see a new link as soon as it's in memory, which is slightly before it's on disk. If the power went in that gap, the link would be lost, and another request might already have seen it. A write that builds on that link is safe, because its own log entry comes later and it isn't answered until both are on disk. I accept the gap for a request that changes nothing, because the most it can do is report a change that's then lost. A system that acts on what it reads would have to hold each read until the entries behind it were on disk, and its reads would then wait for syncs as well.
+
+## Why a sync for every link was slow {#sync-per-link}
+
+A sync for every link was slow because each one had to finish before the next link could start. The function that adds a link to the log also waited for that link to be synced, so [a request with 1,000 links paid for 1,000 syncs](https://github.com/poly-glot/zig-directory/commit/b9106b2cbcc9f3a0240f0e9a8d8532a6d4370009). In [the public repository's benchmark](https://github.com/poly-glot/zig-directory/blob/main/bench/baseline-2026-10-17-summary.md#group-commit-perfgroup-commit-2026-10-17), that request took 306 ms.
+
+A lock made it worse when several requests were writing. dmozdb has [one write lock](https://github.com/poly-glot/zig-directory/blob/main/src/operations/operations_link.zig#L33-L44), which it holds while it checks a link, works out the change and commits it. I [added it on 17 October 2026](https://github.com/poly-glot/zig-directory/commit/b7a1140dc8261989ad762c3988678882f2611410) because a link could pass the check that its category exists while another request was deleting that category. The wait for the disk was inside the commit, so it was also inside the lock. While one request waited for a sync, no other request could add an entry for that sync to include.
+
+The lock has to cover the check and the change. It doesn't have to cover the wait, because once an entry has its place in the log, no later write can get in front of it.
+
+## Waiting once for the whole request {#one-wait}
+
+Later the same day I moved the wait out of the lock and to the end of the request. Inside a request, [a commit](https://github.com/poly-glot/zig-directory/blob/main/src/directory.zig#L971-L998) now records its number in the log and returns:
+
+```zig
+if (deferred_durable_seq) |pending| {
+    assert(seq > pending);
+    deferred_durable_seq = seq;
+    return;
+}
+self.await_durable(seq);
+```
+
+Only the highest number is kept. The log is written in order, so when that entry is on disk, every entry before it is as well. The last line is for a commit made outside a request, which still waits on its own.
+
+<Wide>
+  <SyncPerRequest />
+</Wide>
+
+The background thread doesn't wait for the request to finish. It [writes whatever has collected](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/wal.zig#L464-L507) every 2 ms, or sooner if there are 256 entries or a request is waiting, and new entries go into a second buffer while it does. A request with 1,000 links therefore has several syncs behind it, but it waits once, for the last one, because most of them happen while it's still working.
+
+The benchmark was run before and after this change on the same day, against a test store of 50,000 links. This is the median time for one bulk import request with 1,000 links:
+
+<BarChart
+  readings={[
+    { amount: 306, label: "A sync for every link", value: "306 ms" },
+    {
+      amount: 21.8,
+      chosen: true,
+      label: "One wait for the request",
+      value: "21.8 ms",
+    },
+  ]}
+/>
+
+The run sends five of those requests one after another. Its rate, measured over all 5,000 links, went from 3,180 links a second to 45,454.
+
+A second test puts 10 links in each request, and its rate went from 4,278 links a second to 22,222, about five times faster, because up to ten waits in a request became one. It used four connections, but the server had two threads for requests, so it never worked on more than two requests at once. A quarter of the links in that test are duplicates, which dmozdb turns away without a sync.
+
+On the live site, the requests that gain are the ones where an admin approves or deletes [up to 200 links at once](https://github.com/poly-glot/zig-directory/blob/main/web/routes/admin/api/bulk-status.ts). The program that loads the DMOZ archive into an empty database gains nothing. It calls the database code directly instead of sending requests, so it [still waits for every link](https://github.com/poly-glot/zig-directory/blob/main/src/import_main.zig#L245-L249).
+
+A request that adds a single link gains little as well, because it still has to wait for a sync. In production two threads handle requests, because zigstore starts [one for every two](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/run.zig#L46) in dmozdb's [thread setting of four](https://github.com/poly-glot/zig-directory/blob/main/deployment/base/statefulset.yaml#L46-L47), and that setting starts no others. Each takes one request at a time, so a write can share its sync with one other request at most. The same two threads serve the reads, and [a thread that's waiting for the disk](https://github.com/poly-glot/zig-directory/blob/main/docs/architecture.md#inline-processing-on-the-epoll-thread) can't serve anything else.
+
+## What happens when a sync fails {#failed-sync}
+
+If a sync of the log fails, dmozdb stops the whole process. By that point the change is already in memory, where other requests can see it, and it might not be on disk. dmozdb could try to undo it, but later writes may have been built on it. [It aborts instead](https://github.com/poly-glot/zig-directory/blob/main/src/directory.zig#L1000-L1014), so that the next start loads only what's on disk:
+
+```zig
+wal.awaitDurable(seq) catch abort_on_wal_flush_failure();
+```
+
+It doesn't try the sync again either. After one failure, zigstore writes nothing more to the log, because the next batch could overwrite the failed one and a later sync could then succeed with entries missing. PostgreSQL also [crashes by default when it can't sync its data files](https://www.postgresql.org/docs/current/runtime-config-error-handling.html#GUC-DATA-SYNC-RETRY), since on some systems a second attempt can report success after the data has been lost.
+
+Stopping the process takes the directory offline, because there's one copy of dmozdb in production. An ordinary restart takes [about a minute](https://github.com/poly-glot/zig-directory/blob/main/docs/operations.md#what-a-backend-restart-looks-like), and until dmozdb is back the website can only show popular pages from the website's own cache. The caller loses its connection without an answer, and the write may or may not have reached the disk. Once dmozdb is back, sending a new link again can't add it twice, because a URL it already has is refused as a duplicate. That refusal doesn't wait for a sync, so it isn't a confirmation that the link is on disk. [An approval or a move](https://github.com/poly-glot/zig-directory/blob/main/src/operations/operations_link.zig#L192-L366) that's sent twice leaves the link with the same status and category, and a second delete gets a "not found" error. I'd still choose a minute offline over a directory that shows links it's about to lose.
+
+## What dmozdb accepts when it restarts {#recovery}
+
+After a crash, dmozdb can throw away an entry if the request that wrote it was never answered, but it must keep every entry whose request got an answer. When it starts, it applies every entry in the log that's newer than its last checkpoint, which is when the changed pages were last written to disk. If the power went while one of those pages was being written, zigstore restores it first from [a full copy](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/page_cache.zig#L234-L280) that it syncs to a separate file before it touches the page. The difficult part is a log entry whose checksum doesn't match, because that can mean two different things.
+
+On a disk that keeps what it has reported as synced, a power cut can only damage the last batch, because zigstore doesn't start writing the next one until the sync has returned. If that sync never returned, no request with an entry in the batch has been answered, so dmozdb can cut it off and carry on. A disk that loses synced data is covered below. Damage further back means the disk has lost something that was already synced, and somebody may have been told it was saved, so dmozdb [refuses to start](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/wal.zig#L584-L631).
+
+<Wide>
+  <LogRecovery />
+</Wide>
+
+It tells the two apart by counting the valid entries it finds after the damage. With 256 or fewer, it assumes the damage is in the last batch. With more, it refuses to start. Having 256 entries waiting triggers an early write, but it doesn't limit a batch to 256, because entries keep collecting while the batch before is being synced. A power cut in the middle of a larger batch could therefore make dmozdb refuse to start when nothing confirmed was lost. In the other direction, if a failing disk damaged an older entry with 256 or fewer valid ones after it, dmozdb would cut them all off with only a warning in its log, even though the requests that wrote them may already have been answered.
+
+zigstore has tests for [a batch that was cut short](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/wal.zig#L1189), [damage further back](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/wal.zig#L1219) and [a sync that fails](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/wal.zig#L1313). dmozdb has [one that closes the store without a checkpoint](https://github.com/poly-glot/zig-directory/blob/main/src/e2e_test.zig#L620-L650), opens it again and looks for the link it added. None of them cuts the power. They show how the code handles a write that failed or was damaged, but not whether a disk has kept everything it reported as synced.
+
+## When one wait is enough {#when-its-enough}
+
+I'd wait once per request wherever a request carries many writes and gets one answer, because the disk does far less work and the caller gets the same promise. What you accept is that another request can see one of those writes shortly before it's on disk. Waiting once doesn't help when every request carries one write. There the gain has to come from many requests sharing a sync, and dmozdb can't do much of that with two threads that stop while they wait.
+
+That's acceptable today because links are rarely added, and the requests with many links in them come from an admin approving or deleting in bulk. I'd change it if reads got slower while links were being added. I'd look for that in [the database time the website logs for each request](https://github.com/poly-glot/zig-directory/blob/main/docs/operations.md#reading-the-logs), because dmozdb only starts [its own timer](https://github.com/poly-glot/zigstore/blob/v4.0.1/src/protocol/framing.zig#L263-L268) when a thread picks a request up. With that change, a thread would put the finished response aside, carry on with other requests, and send the response once its entry was on disk. zigstore already supports that. The cost is more to get right, because dmozdb would have to tell zigstore which entry each response depends on.
+
+"On disk" also means one disk, because dmozdb runs as a single copy on a single volume. There's [no scheduled backup](https://github.com/poly-glot/zig-directory/blob/main/docs/operations.md), and I haven't rehearsed restoring the one I took by hand on 29 November 2026.
+
+If your own import is slow, count its syncs before you change how you store the data. I keep that count in the test from the first section, which sends 50 new links in one request and also checks that they took fewer than 50 syncs. It fails if somebody moves the wait back inside the loop.

@@ -2,14 +2,13 @@
 id: halveron
 order: 14
 name: Halveron
-tagline: This is the site I built for Halveron (which is a consultancy in Oxfordshire that doesn't actually exist) so that people who run service operations can find out who would be able to help them and how.
-summary: Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress so its staff can change the content.
+tagline: A website for an imaginary operations consultancy, designed around the leaders who want to know who would help them and the staff who keep each person's details up to date.
+summary: Halveron is the website of an imaginary operations and customer-experience consultancy. I made its 57 pages in plain HTML first, then built them again in WordPress, where staff fill in one form for each person.
 story:
-  Audience: It's for operations leaders in UK service businesses, for anyone looking at a training course, the members of the forum and people looking for a job there.
-  Outcome: There are eight capabilities, eight sectors, five courses and 13 articles across 57 pages. Each person is entered once and every contact box, author box and team card pulls them from that one record. I built all 57 pages in plain HTML prior to porting them over to WordPress that very same evening. It's on Cloud Run and GitHub deploys it.
-client: Halveron Consulting, an imaginary brand
+  Audience: Operations leaders who want help, people choosing a training course, forum members, people looking for a job, and the staff who edit the site.
+client: Halveron Consulting, an imaginary consultancy
 kind: study
-layout: chapters
+layout: overview
 stack:
   - WordPress
   - PHP
@@ -26,415 +25,169 @@ source: "https://github.com/poly-glot/halveron"
 abstract: DOTS
 tone: "linear-gradient(135deg, #39207c22, #ffffff05)"
 cover: /img/work/halveron.webp
+heroPicture:
+  alt: Halveron home page
+  src: /img/work/halveron/home.webp
+  w: 1600
+  h: 900
 ---
 
-
 import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import CaseVideo from "@/islands/CaseVideo.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
+import PlanTable from "@/components/story/PlanTable.tsx";
 import HalveronSiteMap from "@/components/diagrams/HalveronSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
 import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import PublishWorkflow from "@/components/diagrams/PublishWorkflow.tsx";
+import OneForm from "@/components/overview/drawings/OneForm.tsx";
+import ProcessMoments from "@/components/overview/drawings/ProcessMoments.tsx";
+import CaseVideo from "@/islands/CaseVideo.tsx";
 
-<Study>
+<Brief
+  label="01 - The brief"
+  title="Operations leaders want to know who they would deal with before they get in touch."
+  src="/img/work/halveron/contact-box.webp"
+  w={1120}
+  h={1270}
+  alt="The contact box on the Utilities page on a small screen: Let us help you, Talk to Ruth, over a portrait of Ruth Calloway, her role of Managing Director, her phone number, her email address and a Contact Ruth button."
+>Halveron is an imaginary consultancy in Woodstock, Oxfordshire, that helps banks, insurers, utilities and public services run their customer operations. An operations leader needs to see who would help with their sector and how to reach that person. Halveron also runs training courses and a forum, and it hires consultants, so the site has to work for the people who come for those. The staff need each person's role, phone number and email address to be right on every page that shows them.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Editing"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="02 - Outcome"
+  title="You can find your sector, see who would help you and send an enquiry."
+  note="Halveron is a demo, so the enquiry form saves your message and doesn't email anyone. The two white papers have no file to download."
+  address="halveron.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Halveron as you scroll: a click on Our Sectors in the menu, a click on Utilities, the Utilities page, the box with Ruth Calloway's contact details and the enquiry form"
+  screens={[
+    { name: "Find your sector", src: "/img/work/halveron/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.224, y: 0.168 } } } },
+    { name: "Find your sector", src: "/img/work/halveron/tour/sectors.webp", shot: { w: 1600, h: 1250, scroll: 1, click: true, cursor: { from: { x: 0.224, y: 0.168 }, to: { x: 0.713, y: 0.894 } } } },
+    { name: "Find your sector", src: "/img/work/halveron/tour/utilities.webp", shot: { w: 1600, h: 1100, scroll: 1 } },
+    { name: "Meet the person", src: "/img/work/halveron/tour/person.webp", shot: { w: 1600, h: 900, cursor: { from: { x: 0.5, y: 0.7 }, to: { x: 0.72, y: 0.44 } } } },
+    { name: "Enquire", src: "/img/work/halveron/tour/enquiry.webp", shot: { w: 1600, h: 1000, scroll: 1, click: true, cursor: { from: { x: 0.6, y: 0.4 }, to: { x: 0.317, y: 0.957 } } } },
+  ]}
+>
+  <TourStep name="Find your sector" href="https://halveron.junaid.guru/sectors/" action="See the eight sectors on the live site" src="/img/work/halveron/tour/utilities.webp" w={1600} h={1100} alt="The Utilities page: the heading Utilities over a photograph of an engineer at a water works, beside a purple panel that introduces Halveron's work with water and energy companies.">You choose your sector from eight and read how Halveron would help.</TourStep>
+  <TourStep name="Meet the person" href="https://halveron.junaid.guru/sectors/utilities/" action="Meet Ruth on the live site" src="/img/work/halveron/tour/person.webp" w={1600} h={900} alt="The middle of the Utilities page: the text under A framework for delivering results, beside the Talk to Ruth box with Ruth Calloway's portrait, role, phone number and email address.">You see who to talk to about utilities, with her role, phone number and email address.</TourStep>
+  <TourStep name="Enquire" href="https://halveron.junaid.guru/sectors/utilities/#enquiry-title" action="See the enquiry form on the live site" src="/img/work/halveron/tour/enquiry.webp" w={1600} h={1000} alt="The enquiry form on the Utilities page: boxes for a name, a company, an email address, a phone number and a message, over a notice that messages are saved privately and no one is notified.">You write to Halveron from the same page, and your message is saved with the sector you were reading about.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Operations leaders want to know who they'd be dealing with before they pick up the phone." side="right" bleed enlargeable={false} visual={<LaptopScene address="halveron.junaid.guru" label="A laptop showing the Halveron home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Halveron home page", note: "", src: "/img/work/halveron/home.webp" }]} />}>
+<Scene brief num="01" label="03 - Process" title="The process starts with goals and ends with the staff's forms." side="left" enlargeable={false} visual={<ProcessMoments study="halveron" goalsAlt="A person points at a whiteboard that lists four goals: enquiries, bookings, members and applicants." />}>
 
-Halveron is of course all made up, but if it were real it would be a consultancy in Woodstock helping banks, insurers, utilities and public sector bodies work out how to run their customer service with less waste. They do the consulting, they run the training courses and they have a forum where operations leaders get together three times a year. So the site has four sets of visitors and each set has their own section. All the people and the clients are made up.
+Before I build anything, a consultation settles what the organisation needs the site to do and who will use it. The site map, the staff's roles and the workflow follow from those answers. The build then goes in stages, from reusable parts to the forms in the content management system (CMS).
 
-I built all 57 pages in [plain HTML](https://github.com/poly-glot/halveron/tree/4a3ecd9/static) first and then ported them all over to [WordPress](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron) that very same evening. The home page is the one in the picture, and how I planned the rest of the site is just below.
+Halveron is imaginary, so I set the brief and answered the consultation's questions myself. The site map, the components and the forms are built. The roles, the workflow, the rules for files and the count for each goal are plans, and the demo has one Administrator account.
 
 </Scene>
 
-<Scene num="02" label="Content architecture" title="Each of the four kinds of visitor has a section of their own." side="left" visual={<HalveronSiteMap />}>
-
-I drew out all 57 pages on a site map prior to building any of them. There are eight sections in the top menu: Our Capabilities, Our Sectors, Our Thinking, About Us, Training, Careers, Forum and Conference. Four of those are for one type of visitor each and Our Sectors is the one for the leader who's looking for help. The blue line is one route a leader could take, from the Utilities sector to a case study on complaints at a water utility and then on to Contact.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 23 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Halveron site" screens={[
-  {
-    "alt": "The Halveron home page: the headline Serve well. Run well. over a photograph of a man in an office, with a purple panel below it, We help service organisations do the right work, three feature cards with photographs, Discover our capabilities with eight tabs, Halveron training courses, Some of the organisations we work with, Halveron Thinking with three articles, the newsletter band, and the footer.",
-    "h": 3742,
-    "src": "/img/work/halveron/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our capabilities page: a grey banner with a circular diagram titled The Halveron method beside an introduction, eight capability cards with icons in three rows, each with a summary and View more, the newsletter band, and the footer.",
-    "h": 2035,
-    "src": "/img/work/halveron/pages/capabilities.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Multichannel customer experience page: a grey banner over a photograph of a woman wearing a headset beside a purple panel, A framework for delivering results in two columns with a Talk to Anjali contact panel, a pull quote, Our approach with four steps, Latest related content with three articles, the newsletter band, and the footer.",
-    "h": 2497,
-    "src": "/img/work/halveron/pages/capability.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our sectors page: a grey banner with a large introduction, eight sector cards with photographs in three rows, each with a summary and View more, the newsletter band, and the footer.",
-    "h": 1911,
-    "src": "/img/work/halveron/pages/sectors.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Banking page: a grey banner over a photograph of two women at a table beside a purple panel, A framework for delivering results with a Talk to Marcus contact panel, a pull quote, a Would you like to get in touch with us? form, client logos, Case studies with four cards, Latest related content with three articles, the newsletter band, and the footer.",
-    "h": 3300,
-    "src": "/img/work/halveron/pages/sector.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our Thinking page: a grey banner with a slider of featured articles, Latest news, In brief and White papers with three, three and two cards, Latest case studies with four cards, each section with a View all button, the newsletter band, and the footer.",
-    "h": 2607,
-    "src": "/img/work/halveron/pages/thinking.webp",
-    "w": 960
-  },
-  {
-    "alt": "The News and insights page: a grey banner with a slider of featured articles, five filter buttons from All to In brief, thirteen article cards with photographs and dates, the newsletter band, and the footer.",
-    "h": 2906,
-    "src": "/img/work/halveron/pages/news.webp",
-    "w": 960
-  },
-  {
-    "alt": "A case study, Understanding the customer journey at a mutual insurer: a grey banner over a photograph of a woman at a desk, The challenge, What we did, The result with three figures, a pull quote, an author panel and Related capabilities, Latest related content with three articles, the newsletter band, and the footer.",
-    "h": 2923,
-    "src": "/img/work/halveron/pages/insight.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Category: Case study page: a grey banner, four case study cards with photographs, dates and Find out how we did it links, the newsletter band, and the footer.",
-    "h": 1603,
-    "src": "/img/work/halveron/pages/category.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About us page: an introduction under Who we are and how we work in two columns, a teal Our values band with a slider, Management team with six portrait cards, Advisory panel with three portrait cards, Corporate social responsibility with an Ask about our community work button, the newsletter band, and the footer.",
-    "h": 2917,
-    "src": "/img/work/halveron/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Halveron Learning & Development page: a dark banner over a photograph with three tabs and a short introduction, Halveron training courses on purple with Open training and three course cards beside Custom training, Organisations we have trained logos, Our training facts, Accrediting and academic partners, Latest training news, the newsletter band, and the footer.",
-    "h": 3727,
-    "src": "/img/work/halveron/pages/training.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Halveron Learning & Development open training page: a dark banner with three tabs, an introduction beside Learning and development enquiries, Open training with three course cards, Custom training with two cards, each with View course details and book, the newsletter band, and the footer.",
-    "h": 2191,
-    "src": "/img/work/halveron/pages/courses.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Lean Practitioner course page: a grey banner, a photograph of a training room beside a Tom Whitlock contact panel, a description, six course facts including price and location, Who it is for, Modules with six expandable items, Latest related content with three articles, the newsletter band, and the footer.",
-    "h": 2549,
-    "src": "/img/work/halveron/pages/course.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Halveron Careers page: a dark banner with three tabs and a quotation, What we're looking for and What it is like to work here on purple beside Start the conversation with a Contact our careers team button, a teal Hear from our people band with three quotes, Business schools and graduates, Latest careers news with three articles, the newsletter band, and the footer.",
-    "h": 3067,
-    "src": "/img/work/halveron/pages/careers.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Current opportunities page: a dark banner with three tabs, We have the following opportunities: on purple with six expandable roles, the first open with its duties and an Apply for this role button, Latest careers news with three articles, the newsletter band, and the footer.",
-    "h": 2525,
-    "src": "/img/work/halveron/pages/opportunities.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Halveron Forum page: a dark banner with four tabs and the next meeting date, Lean Service Forum beside Contact us with Daniel Fry, Next event with one card, Past events with two cards, Apply for membership, Lean Service Forum members logos, Latest forum news with three articles, the newsletter band, and the footer.",
-    "h": 3419,
-    "src": "/img/work/halveron/pages/forum.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Lean Service Forum at Northwyn Rail event page: a banner over a photograph, an introduction with Agenda of six timed items, beside date, time, host and venue details, a Back to the Forum link, the newsletter band, and the footer.",
-    "h": 1459,
-    "src": "/img/work/halveron/pages/event.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Halveron Conference page: a dark banner over a photograph of a street with four tabs and the 2027 date and venue, What does it take to run a service people trust? on purple, Speakers include three speakers beside Tickets available now, a teal The venue band, Past conferences, Contact the organisers, the newsletter band, and the footer.",
-    "h": 3531,
-    "src": "/img/work/halveron/pages/conference.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Contact us page: a grey banner with telephone and email details, Head office with an address, How to find us by car and by train, a Would you like to get in touch with us? form with a Send my message button, a map, the newsletter band, and the footer.",
-    "h": 2277,
-    "src": "/img/work/halveron/pages/contact.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Privacy notice page: a grey banner, a notice that the site is a demonstration, then sections from Who is responsible for your data to Changes to this notice, and the footer.",
-    "h": 2193,
-    "src": "/img/work/halveron/pages/legal.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Sitemap page: a grey banner, then link lists under Main pages, Our capabilities, Our sectors, Our thinking, Training, Careers, Forum and events, Conference and Legal and accessibility, and the footer.",
-    "h": 1690,
-    "src": "/img/work/halveron/pages/sitemap.webp",
-    "w": 960
-  },
-  {
-    "alt": "The search results page for demand: a grey banner, a teal search bar, We found 9 results for demand, nine result cards each with a type label and View more, and the footer.",
-    "h": 2293,
-    "src": "/img/work/halveron/pages/search.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Page not found page: a grey banner with the line We cannot find that page, a short explanation with Go to the home page and Browse our capabilities buttons, and the footer.",
-    "h": 798,
-    "src": "/img/work/halveron/pages/not-found.webp",
-    "w": 960
-  }
+<Scene brief num="02" label="03 - Process: Goals" title="The site has four goals, and each will have one count." side="right" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/halveron/sketch/step-goals.svg", w: 264 }} caption="The four goals, and how each will be counted" columns={["Goal", "How Halveron will know"]} rows={[
+  { name: "Enquiries", text: "The site saves each enquiry with the page it was sent from. A count for each page is planned." },
+  { name: "Course bookings", text: "The site will count clicks on Contact us, the button on each course page that opens an email to the training team." },
+  { name: "Forum members", text: "The site will count clicks on Apply to join the forum, which opens an email." },
+  { name: "Job applicants", text: "The site will count clicks on Apply for this role, which opens an email with the job's title as its subject." },
 ]} />}>
 
-The main menu has eight links: four for clients (Capabilities, Sectors, Thinking and About) and four for everyone else (Training, Careers, the Forum and the Conference). There are eight capabilities and eight sectors with a page for each, and 13 articles under Our Thinking. Most of the pages are the same template with different content so I've shown one of each type. If you click on one you'll see the full page.
-
-They're all built from 39 component stylesheets.
+Halveron needs the site to bring in enquiries, course bookings, forum members and people to hire. An enquiry is sent on the site, so the site can count it. The other three are sent by email, so the site will count clicks on the button that opens it. A click shows that someone was interested, and doesn't prove that they sent the email.
 
 </Scene>
 
-<Scene num="04" label="Components" title="A capability page and a sector page share the box with the person to talk to." side="left" visual={<PageStacks title="Template parts" description="Two stacks of parts. The Customer experience capability page has a site header, page header, framework, person aside, approach grid, related content, newsletter and site footer. The Banking sector page has a site header, page header, framework, person aside, enquiry form, client carousel, insight grid, related content, newsletter and site footer. The person aside, highlighted, is the box with the person to talk to, and both pages have it." heading="A capability and a sector" focal="person-aside" pages={[
+<Scene brief num="03" label="03 - Process: Audience" title="Each goal depends on a different kind of visitor." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/halveron/sketch/step-audience.svg", w: 264 }} caption="Who the site is for" columns={["Who", "What they need to do on the site"]} rows={[
+  { name: "Operations leaders", text: "They find their sector, see who would help them and send an enquiry." },
+  { name: "People choosing a course", text: "They see who each of the five courses is for, how long it takes and who to contact." },
+  { name: "Forum members", text: "They see when the forum next meets and how to join." },
+  { name: "Job seekers", text: "They read what it's like to work at Halveron and apply for one of its six jobs." },
+  { name: "Halveron's staff", text: "They keep the people, courses, events and articles up to date." },
+]} />}>
+
+An enquiry comes from an operations leader and a booking comes from someone choosing a course, so the site map has to give each kind of visitor a way in. Halveron's staff are in the table too, because they use the CMS every day, and most of the later steps are for them.
+
+</Scene>
+
+<Scene brief num="04" label="03 - Process: Content architecture" title="Each of the four kinds of visitor has a section in the menu." side="right" visual={<HalveronSiteMap />}>
+
+The site map follows from the goals and the audience. Our Sectors is for operations leaders, and Training, Forum and Careers are for the other three. The menu's other four sections hold Halveron's capabilities, which are the kinds of work it does for clients, such as process improvement, and its articles, its people and its conference. The blue line is the way a leader could go, from the Utilities page to a case study about complaints at a water company, and then to Contact.
+
+</Scene>
+
+<Scene brief num="05" label="03 - Process: Roles" title="The management team will write the articles, and an Editor will publish them." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/halveron/sketch/step-roles.svg", w: 264 }} caption="The four planned roles" columns={["Role", "What they will do at Halveron"]} rows={[
+  { name: "Visitor", text: "Reads the site and sends an enquiry." },
+  { name: "Author", text: "Writes articles for Our Thinking, and sends each one to an Editor." },
+  { name: "Editor", text: "Publishes the articles, and keeps the people, courses, events and jobs up to date." },
+  { name: "Administrator", text: "Gives each person their role, and looks after the site's settings, such as the main phone number." },
+]} />}>
+
+The pages on the site map need people to look after them, and Halveron will use WordPress's own roles for that. The 13 articles in Our Thinking are credited to the six people on the management team, so those six will be Authors. By default WordPress lets [an Author publish their own articles](https://wordpress.org/documentation/article/roles-and-capabilities/), and the plan takes that away, so an Editor will read each article before visitors do.
+
+</Scene>
+
+<Scene brief num="06" label="03 - Process: Workflow" title="Before a page goes live, an Editor will check the person it tells visitors to contact." side="right" visual={<PublishWorkflow draft={["An Author will write the article"]} review={[
+  "The contact box names the right person",
+  "Their phone number and email address work",
+  "Roles in the text match the person's form",
+]} publish={["Visitors will see the page"]} />}>
+
+An article names its author, and a sector or a course page names the person to contact, so an Editor will give a page three checks about that person before publishing it. The check on roles in the text is there because a role typed into a sentence doesn't change when the person's form does. An Editor will run the checks on an Author's article when it arrives for review, and on their own changes before publishing them.
+
+</Scene>
+
+<Scene brief num="07" label="03 - Process: Assets" title="Each portrait is kept with its person, and each logo with its organisation." side="left" enlargeable={false} visual={<PlanTable picture={{ alt: "", h: 146, src: "/img/work/halveron/sketch/step-assets.svg", w: 264 }} caption="The planned rules for images and documents" columns={["Rule", "What it will ask for"]} rows={[
+  { name: "Folders", text: "Page photographs and white papers each have a folder of their own." },
+  { name: "File names", text: "A name starts with what the file is for, such as sector, article or event." },
+  { name: "Alt text", text: "Every image that tells the reader something needs alt text, the description read out to people who can't see it, before an Editor publishes its page." },
+  { name: "White papers", text: "The PDF is uploaded before the white paper's page goes live." },
+]} />}>
+
+The Editor's checks cover a person's details, and the person's portrait is part of the same record. A page that shows someone takes the portrait from there, and a client's logo comes from the client's record in the same way. The four rules in the table are planned for the rest of the files, and they're enough while the site's content has 73 images. A digital asset management system (DAM) would come in when there are too many images to find by folder.
+
+</Scene>
+
+<Scene brief num="08" label="03 - Process: Components" title="Capability and sector pages share seven parts, and one is the box with the person to contact." side="right" visual={<PageStacks title="Shared parts" description="Two stacks of parts. The Customer experience capability page has a header, a title and photograph, the main text, a contact box, approach steps, related articles, a newsletter sign-up and a footer. The Banking sector page has a header, a title and photograph, the main text, a contact box, an enquiry form, client logos, case studies, related articles, a newsletter sign-up and a footer. The contact box, highlighted, names the person to contact, and both pages have it." heading="A capability and a sector" focal="Contact box" pages={[
   {
     "name": "Customer experience",
     "components": [
-      "site-header",
-      "page-header",
-      "framework",
-      "person-aside",
-      "approach-grid",
-      "related",
-      "newsletter",
-      "site-footer"
+      "Header",
+      "Title and photograph",
+      "Main text",
+      "Contact box",
+      "Approach steps",
+      "Related articles",
+      "Newsletter sign-up",
+      "Footer"
     ]
   },
   {
     "name": "Banking",
     "components": [
-      "site-header",
-      "page-header",
-      "framework",
-      "person-aside",
-      "enquiry-form",
-      "client-carousel",
-      "insight-grid",
-      "related",
-      "newsletter",
-      "site-footer"
+      "Header",
+      "Title and photograph",
+      "Main text",
+      "Contact box",
+      "Enquiry form",
+      "Client logos",
+      "Case studies",
+      "Related articles",
+      "Newsletter sign-up",
+      "Footer"
     ]
   }
 ]} />}>
 
-The capability page and the sector page are both constructed from [template parts](https://github.com/poly-glot/halveron/tree/4a3ecd9/wp-content/themes/halveron/template-parts), styled by the 39 component stylesheets. They both have the framework piece in the middle, which contains a box with the person to talk to (their photo, phone number and email). The rest of it is different of course: a capability has its approach steps, a sector has its enquiry form, its clients and its case studies.
-
-Neither page has that person actually typed into it.
+The build starts from the site map, and every page on it is made of reusable parts, or components. I built the pages in plain HTML first, so the design was settled before WordPress came into it, and the WordPress pages use the same parts. The contact box is on every capability and sector page. A sector page then adds its enquiry form, its clients and its case studies.
 
 </Scene>
 
-<Scene num="05" label="Editing" title="Staff enter a person once, and every box that shows them agrees." side="right" enlargeable={false} visual={<CaseVideo autoPlay label="A member of staff edits the Halveron site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/halveron-editing.mp4", poster: "/video/halveron-editing.webp", captions: "/video/halveron-editing.vtt" }} />}>
+<Mechanism dark label="03 - Process: Editorial control" title="One change to a person's role reaches an article, a sector page and the About page." drawing={<OneForm label="Drawing of one person: a single form in WordPress fills three places, the author box on an article, the contact box on a sector page and the team card on the About page." name="One form in WordPress" note="for each person" places={[{ icon: "page", name: "An article", note: "Shows the person as its author" }, { icon: "list", name: "A sector page", note: "Shows them as the person to talk to" }, { icon: "cards", name: "The About page", note: "Shows them on a card with the rest of the team" }]} />} film={<CaseVideo autoPlay label="A member of staff edits the Halveron site in WordPress, then opens the pages the change reaches, played at double speed" video={{ src: "/video/halveron-editing.mp4", poster: "/video/halveron-editing.webp", captions: "/video/halveron-editing.vtt" }} />}>Each person has a form with their name, their portrait and eight boxes, such as Role, Phone and Email. On an article or a sector page, staff choose the person from a list, and the page takes the portrait, the role, the phone number and the email address from that form. The form leaves out WordPress's own editor, so the layout, the colours and the fonts stay as they are in the code. The film shows Ruth Calloway's role changed in her form, then the new role in an article's author box, in the Talk to Ruth box on the Utilities page and on her card on the About page.</Mechanism>
 
-I didn't want someone's phone number being typed in over and over on different pages so each individual is one record in WordPress with their role, phone number, email address, photo and a line about how they work. A capability, a sector, a course or an article just pulls someone off that list and the [About page](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/page-about.php#L8) pulls in everyone from the same records. Same with organisations (each one is one record with its logo and what kind of organisation it is) and the client logos on the home and training pages are [all pulled from that](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/inc/helpers.php#L206-L215).
+<Lesson label="04 - What Halveron got" title="Visitors can see who to contact, and staff fill in one form for each person.">The site, the forms that staff use and the record of each enquiry are built. An email to tell staff about an enquiry, the roles, the Editor's three checks, the rules for images and documents and a count for each goal are planned, and none is switched on.</Lesson>
 
-After that it's just a matter of can people actually use it?
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="Every page has a meta description, but nothing checks a page before it goes live." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.005" },
-        { label: "Page weight", value: "337 KiB" },
-      ],
-    },
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 88 },
-        { label: "Accessibility", value: 100 },
-        { label: "Best practices", value: 100 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.6 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.138" },
-        { label: "Page weight", value: "295 KiB" },
-      ],
-    },
-  ]}
-  checksLabel="Before a deploy"
-  checks={[
-    { label: "Tests in the repo", value: "None" },
-    { label: "Accessibility checks", value: "None in the pipeline" },
-    { label: "Scripts in the theme", value: "3" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of five mobile runs."
-/>}>
-
-The only scripts in the theme are the menu, the search panel and the carousel (three in total) and every page has a [meta description](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/themes/halveron/inc/helpers.php#L314-L349), so the home page scores 100 for SEO. On a phone the page shifts by 0.138 as it loads (just over the 0.1 that's considered good). There's no test in the repo and nothing at all checks a page prior to a deploy. The accessibility statement on the site says screen reader testing hasn't been completed yet.
-
-There's absolutely nothing to stop a change going live.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="A save goes live straight away, and the next deploy puts the old words back." side="right" visual={<GoLive title="Going live" description="Two columns. When staff press Update in WordPress, the change is saved and visitors see it straight away. When I push code to the main branch, GitHub builds the site for Cloud Run and then the seed job puts the pages, capabilities, sectors, articles, people and settings back the way the code has them, which is the step that undoes what staff changed." heading="Two ways a change goes live" columns={[
-  {
-    "caption": "Staff change a page",
-    "steps": [
-      {
-        "title": "WordPress",
-        "lines": [
-          "Staff edit a page"
-        ]
-      },
-      {
-        "title": "Update",
-        "lines": [
-          "Saved straight to",
-          "the database"
-        ]
-      },
-      {
-        "title": "Visitors",
-        "lines": [
-          "see it straight away"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "I push a change",
-    "steps": [
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push code"
-        ]
-      },
-      {
-        "title": "Cloud Run",
-        "lines": [
-          "GitHub builds",
-          "the new site"
-        ]
-      },
-      {
-        "title": "Seed job",
-        "lines": [
-          "Puts the pages back",
-          "the way the code has them"
-        ],
-        "focal": true
-      }
-    ]
-  }
-]} />}>
-
-There's no page cache in front of WordPress so when staff go and press Update the very next person to view that page will see the change. My changes go through [GitHub](https://github.com/poly-glot/halveron/blob/4a3ecd9/.github/workflows/deploy.yaml#L15-L34), which then builds the site and deploys it to Cloud Run whenever I push to main. After that it runs [the seed](https://github.com/poly-glot/halveron/blob/4a3ecd9/wp-content/seed/seed.php#L70-L93). The seed writes out the pages, the capabilities, the sectors, the articles, the people and the settings exactly as the code has them so any changes that staff have made to those get rolled back on the next deploy. The enquiries are not touched as the seed doesn't know about them.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="The forms keep enquiries but tell no one, and the white papers have nothing to download." side="left">
-
-When someone fills in one of the enquiry forms it gets saved in WordPress as a private record. No email is sent so it just sits there in the system until someone happens to come along and look at it. The newsletter box doesn't keep anything at all. The two white papers ask for your details before the download but there isn't actually a file to download. The Latest related content at the bottom of a page is also picked by hand, so it's only as latest as the last time someone picked it.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="Every box in a form needs a page that shows it." side="left">
-
-Every article has a Sectors box in WordPress and the seed fills that out, but nothing on the site actually reads it. If the staff change the sector of an article then nothing changes anywhere. I only discovered that when I went through the fields one at a time for this piece. Next time I'd make sure that every box in a form has a page that shows it prior to the form going in.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Halveron stands" unnumbered>
-
-<div>
-
-What I'd do is have the forms send an email when an enquiry comes in and either put the white papers up or take the download forms off them.
-
-</div>
-
-</Chapter>
+<Numbers label="05 - In numbers" long>
+  <Stat value="57">pages, each built in plain HTML first and then in WordPress</Stat>
+  <Stat value="23">pages with a box that names the person to contact, including every capability, sector and course page</Stat>
+  <Stat value="13">articles, each with its author's role, phone number and email address beside it</Stat>
+  <Stat value="100">for accessibility on the live home page, out of 100, in Lighthouse on 14 December 2026</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Go to Our Sectors and open Utilities. Ruth's in the Talk to Ruth box, and she's the same Ruth you'll find on the About page.</ClosingCopy>
+  <ClosingCopy>Open Utilities under Our Sectors and find Ruth Calloway, then find her again on the About Us page.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://halveron.junaid.guru/" external>Open Halveron <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/halveron" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

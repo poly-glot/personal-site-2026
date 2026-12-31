@@ -90,6 +90,83 @@ so fix this file.
   and rules. On inverted ink bands use `--accent-on-band`: orange in light mode
   (10:1 on black), the band's ink in dark mode, where the band turns light.
 
+## Product case studies
+
+- DO: **Give a product case study `layout: overview`** (approved 30 December
+  2026). People who are not engineers read it as well as people who are, so it
+  says less and shows more. `zig-directory.mdx` is the example.
+- DO: **Let the frontmatter fill the hero.** The `tagline` is the statement
+  beside the name, the film rests on its poster in the accent tint, and the
+  three facts are the client, the audience (`story`) and the stack. A product
+  without a film sets `heroPicture` (`alt`, `src`, `w`, `h`) and the picture
+  takes the film's place in the band.
+- DO: **Use each block for its one job**, in this order: `Brief` says why the
+  product exists, with one picture. `Product` shows it, one `ProductScreen` for
+  each thing a visitor can do. `Mechanism` explains one hard problem with one
+  drawing, and `dark` marks the most important one. On a client study `Lesson`,
+  the orange box, says what the client got at the end (requested 31 December
+  2026 for `academy.mdx`; `halveron.mdx` does the same). `hooklab.mdx` and
+  `zig-directory.mdx` still use it for what I learned. `Numbers` holds four
+  measured figures. `Posts` lists the blog posts that carry the detail.
+  `Closing` ends the page.
+- DO: **Use `ProductTour` with one `TourStep` for each thing a visitor can do,
+  in place of `Product`,** when the product is a public site worth walking
+  through (approved 30 December 2026; `zig-directory.mdx` has two steps,
+  `hooklab.mdx` has four). The laptop keeps one distance and never zooms,
+  because readers can open the live site from the link in each step. Each entry
+  in `screens` is one shot, and its `name` is the step it belongs to. A cursor
+  position is a fraction of the page area under the address bar, which is 16:9:
+  on a 1600 by 1000 picture, divide the target's y by 900. Without WebGL 2 or
+  JavaScript the steps fall back to the `ProductScreen` layout.
+- DO: **Keep each caption to two lines in a tour of three or more steps.** The
+  captions share one column beside the laptop. Below 1080px only the current
+  step shows its caption and link, the other steps show their names, and the
+  rail is hidden.
+- DO: **Take the tour's timing from `src/laptop/timeline.ts`.** `ProductTour`
+  works out `--shots`, `--steps`, `--switch` and each step's `--at` from it and
+  writes them in a `<style>` element, the one place a component sets custom
+  properties on the server. The section then has its full height before the
+  laptop starts, so nothing below it moves.
+- NEVER: **Import `timeline.ts` from `src/laptop/scene.ts` or `screen.ts`.** The
+  `LaptopScene` island loads both lazily. A module they share with the island
+  makes Rollup split the island in two, and Fresh then leaves out its stylesheet
+  in the production build only, so every laptop page loses its layout while the
+  dev server looks right. Pass the values in, as `shotFrameAt` does.
+- NEVER: **Put engineering detail in the page.** Write it as a blog post and add
+  the post's id to `Posts`. An id that does not exist stops the page from
+  rendering.
+- DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
+  `components/overview/drawings/`, so that it restacks on a phone. It keeps the
+  diagram colours: ink for structure, muted for what is secondary, the diagram
+  blue for the one focal idea, and a dashed outline for something absent. These
+  drawings are the one exception to building diagrams from
+  `components/diagrams/parts.tsx`.
+- DO: **Use `<Scene brief>` for checkered sections in an overview page**, with
+  the shared diagrams from `components/diagrams/` or a `PlanTable` on the black
+  half and one short paragraph on the other, swapping `side` each time
+  (requested 31 December 2026, `academy.mdx` and `halveron.mdx` are the
+  examples).
+- NEVER: **Let a drawing set a `<Scene brief>` section's height.** A stage
+  drawing is as wide as its column, so a squarer one makes its section taller
+  than the rest (the Halveron site map measured 961px against 688 at 2056px).
+  `Scene.module.css` caps it at 41.0625rem, the height of the Academy site map
+  at that width, and at the stage's height on a screen 780px tall or less.
+  Enlarge still shows it full size.
+- DO: **Give a `<Scene brief>` section without a diagram a sketch**, a static
+  SVG file in `static/img/work/<id>/sketch/`, because a table alone shows the
+  reader no picture. It is a white line on the black half, with the diagram blue
+  for the one focal thing. `ProcessMoments` and `PlanTable`'s `picture` are the
+  two uses (approved 31 December 2026, `academy.mdx` and `halveron.mdx`).
+  `PlanTable`'s `picture` sits left of the table on a wide stage, beside the
+  caption on a laptop and above the table on a phone, because stacked above the
+  table it made the Assets section 73px taller than its neighbours at 1440px.
+  The files are drawn by `scripts/sketch/`, redrawn with
+  `python3 scripts/sketch/export.py`, and never edited by hand. The export
+  writes one set for each study, with its own goals.
+- DO: **Give `Numbers` the `long` prop when a figure has five or more
+  characters**, such as 632,471. A figure of eight or more characters does not
+  fit four across at 1100px, so shorten it.
+
 ## Text children
 
 - DO: **Build elements that receive MDX text with `h()`, not JSX.** The prose

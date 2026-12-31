@@ -67,7 +67,7 @@ export default function StoryStage(
     bleed?: boolean;
     children?: ComponentChildren;
     enlargeable?: boolean;
-    glyph: string;
+    glyph?: string;
     steps?: string[];
     tone: "black" | "graphite";
   },
@@ -119,7 +119,7 @@ export default function StoryStage(
       data-tone={tone}
       ref={rootRef}
     >
-      <span class={styles.glyph} aria-hidden="true">{glyph}</span>
+      {glyph && <span class={styles.glyph} aria-hidden="true">{glyph}</span>}
       <div class={styles.figure}>
         {children}
         {steps !== undefined && (

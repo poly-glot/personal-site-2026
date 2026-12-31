@@ -4,6 +4,11 @@ Every diagram is built from `components/diagrams/parts.tsx`. The parts own the
 type, the spacing and the colour. A diagram file holds content and positions,
 and never imports `diagram.module.css` or sets a font size.
 
+There are two exceptions, both under "Product case studies" in
+[`web.md`](web.md). A drawing inside a case study's `Mechanism` block is HTML so
+that it restacks on a phone. A sketch in a `<Scene brief>` section is a
+hand-drawn picture kept as a static SVG file, and it keeps the diagram colours.
+
 ## Size classes
 
 - DO: **Draw new diagrams on a `Panel`.** A panel is 520 units wide and never
@@ -26,6 +31,18 @@ and never imports `diagram.module.css` or sets a font size.
   side-by-side width and its 55px above and below. Without it the panels stack
   in the text column and touch the paragraph above, which is what the host-vote
   diagram did (feedback/img_25).
+- DO: **Let `Panel` draw its own frame, and keep the frame unclipped.** The
+  frame is a stroke on the edge of the `viewBox`, so a panel scaled below 1 ends
+  on a fraction of a pixel and any clip can cut the stroke off. At 1280px the
+  bottom rule of the `ZigRanking` pair measured `#FCFCFC` against `#E9E9E9` for
+  its sides. The SVG and the figure's scroller each clipped it, so removing one
+  changed nothing. The SVG now lets it overflow, the figure scrolls only below
+  1080px, where 1px of padding keeps the edge inside, and the stroke snaps to
+  whole pixels on 1x and 2x screens. At other ratios snapping draws some sides
+  thicker than others, so there it stays smooth.
+- NEVER: **Swap the frame for a CSS border or outline on the SVG.** In the story
+  stage the SVG's box is taller than its drawing, so the line would frame empty
+  space.
 - NEVER: **Let a canvas scale its type up.** The first OpenGuessr diagrams drew
   640 units in a 688px column. Names rendered at 30px, above the page's 26px
   `h2`, while the same names in a pair rendered at 23px.

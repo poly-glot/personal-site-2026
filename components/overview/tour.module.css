@@ -1,0 +1,359 @@
+.stage,
+.rail {
+  display: none;
+}
+
+.live {
+  font-weight: 500;
+  grid-column: 2;
+  justify-self: start;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+@media (scripting: enabled) {
+  .tour:has(.stage) {
+    --box: min(var(--stage-h) * 1.176, var(--stage-w) / 0.95);
+    --eye: calc(var(--stage-h) * 0.5);
+    --last: calc(var(--list-h) - var(--last-h));
+    --last-h: 204px;
+    --leading: 1.5;
+    --list-h: calc(var(--view-h) - var(--stage-h));
+    --list-left: 0px;
+    --list-top: var(--stage-h);
+    --list-w: 100%;
+    --name: var(--fs-xl);
+    --number-h: 11px;
+    --pitch: calc((var(--last) - var(--step-top)) / (var(--steps) - 1));
+    --rail-h: calc(
+      (var(--last) + var(--number-h) + 12px - var(--rail-top)) / var(--switch)
+    );
+    --rail-top: calc(var(--step-top) + var(--number-h) + 32px);
+    --stage-h: 90vw;
+    --stage-w: calc(100cqw + var(--bleed-left) + var(--bleed-right));
+    --step-top: var(--s-3);
+    --view-h: calc(100svh - var(--header-h) - 1px);
+    container-type: inline-size;
+    margin-top: var(--s-4);
+
+    .frame {
+      position: relative;
+    }
+
+    .stage {
+      background: var(--stage-black);
+      display: block;
+      height: var(--stage-h);
+      margin-left: calc(-1 * var(--bleed-left));
+      overflow: clip;
+      position: relative;
+      width: var(--stage-w);
+    }
+
+    .stage canvas {
+      display: block;
+      height: var(--box);
+      left: 0;
+      mask-image: linear-gradient(var(--stage-black) 76%, transparent 85.5%);
+      position: absolute;
+      top: calc(var(--eye) - var(--box) * 0.46);
+      width: calc(100% + var(--box) * 0.03);
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      margin-top: 0;
+      row-gap: var(--s-3);
+    }
+
+    .step + .step {
+      margin-top: var(--s-4);
+    }
+
+    .step::after {
+      content: none;
+    }
+
+    .caption {
+      order: -1;
+      padding-top: var(--s-3);
+    }
+
+    .caption::before {
+      background: var(--bg);
+      box-shadow: 0 0 0 4px var(--bg);
+      line-height: 1.5;
+    }
+
+    .caption h3 {
+      font-size: var(--name);
+    }
+
+    .caption p {
+      line-height: var(--leading);
+    }
+  }
+}
+
+@media (scripting: enabled) and (min-width: 1080px) {
+  .tour:has(.stage) {
+    --last-h: 149px;
+    --list-h: 24rem;
+    --list-left: 62cqw;
+    --list-top: calc(var(--eye) - var(--box) * 0.26);
+    --list-w: 38cqw;
+    --stage-h: max(33rem, var(--view-h));
+    --stage-w: calc(58cqw + var(--bleed-left));
+    --step-top: 0px;
+    margin-top: var(--s-5);
+
+    .frame {
+      column-gap: var(--s-4);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stage {
+      grid-column: 1 / -1;
+    }
+
+    .step,
+    .step + .step {
+      margin-top: var(--s-5);
+      position: static;
+    }
+
+    .zoom::before {
+      content: counter(screen);
+      display: block;
+      font-family: var(--ff-mono);
+      font-size: var(--fs-body);
+      font-weight: 500;
+      padding-bottom: var(--s-1);
+    }
+
+    .zoom img {
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .caption {
+      left: var(--list-left);
+      padding-top: 0;
+      position: absolute;
+      top: calc(
+        var(--list-top) + var(--step-top) + var(--at, 0) * var(--pitch)
+      );
+      width: var(--list-w);
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) {
+  .tour:has(.stage) {
+    --stage-h: min(90vw, var(--view-h) - 376px);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) and (max-height: 47rem) {
+  .tour:has(.stage) {
+    --last-h: 184px;
+    --leading: 1.4;
+    --name: var(--fs-lg);
+    --number-h: 0px;
+    --stage-h: min(90vw, var(--view-h) - 344px);
+    --step-top: var(--s-2);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (min-height: 38rem) {
+  .tour:has(.stage) {
+    height: calc(100svh + var(--shots) * 50svh);
+
+    .frame {
+      display: block;
+      height: var(--view-h);
+      position: sticky;
+      top: calc(var(--header-h) + 1px);
+    }
+
+    .step {
+      position: static;
+    }
+
+    .zoom {
+      height: calc(var(--box) * 0.381);
+      left: calc(var(--stage-w) / 2 - var(--bleed-left) + var(--box) * 0.015);
+      pointer-events: none;
+      position: absolute;
+      top: calc(var(--eye) - var(--box) * 0.058);
+      translate: -50% -50%;
+      width: calc(var(--box) * 0.555);
+      z-index: 1;
+    }
+
+    .zoom::before {
+      content: none;
+    }
+
+    .zoom img {
+      aspect-ratio: auto;
+      background: var(--stage-black);
+      border: 0;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .zoom:not(:focus-visible) img {
+      opacity: 0;
+    }
+
+    .step[data-on="true"] .zoom {
+      pointer-events: auto;
+    }
+
+    .caption {
+      left: var(--list-left);
+      padding-top: 0;
+      pointer-events: none;
+      position: absolute;
+      top: calc(
+        var(--list-top) + var(--step-top) + var(--at, 0) * var(--pitch)
+      );
+      width: var(--list-w);
+    }
+
+    .caption > * {
+      pointer-events: auto;
+    }
+
+    .step[data-on="false"] :is(h3, p) {
+      color: var(--muted);
+    }
+
+    .rail {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      display: block;
+      height: var(--rail-h);
+      left: calc(var(--list-left) - 7px);
+      margin: 0;
+      padding: 0;
+      position: absolute;
+      top: calc(var(--list-top) + var(--rail-top));
+      width: 24px;
+      writing-mode: vertical-lr;
+    }
+  }
+}
+
+@media (scripting: enabled) and (min-width: 1080px) {
+  .many:has(.stage) {
+    --last-h: 125px;
+    --list-h: min(36rem, var(--view-h) - var(--s-3));
+    --list-top: calc((var(--stage-h) - var(--list-h)) / 2);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) {
+  .many:has(.stage) {
+    --name-h: 2.75rem;
+    --open-h: 7.5rem;
+    --pitch: min(
+      3.75rem,
+      (var(--list-h) - var(--step-top) - var(--open-h)) / var(--steps)
+    );
+    --stage-h: min(
+      90vw,
+      var(--view-h) - var(--step-top) - var(--steps) * var(--name-h)
+        - var(--open-h)
+    );
+
+    .caption {
+      transition: translate 200ms ease;
+    }
+
+    .caption > :not(h3) {
+      transition: opacity 200ms ease;
+    }
+
+    .step[data-on="true"] ~ .step .caption {
+      translate: 0 var(--open-h);
+    }
+
+    .step:not([data-on="true"], :has(.caption :focus-visible))
+      .caption
+      > :not(h3) {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .step:not([data-on="true"]):has(.caption :focus-visible) .caption {
+      background: var(--bg);
+      z-index: 1;
+    }
+
+    .rail {
+      display: none;
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference)
+    and (max-width: 1079px) and (min-height: 38rem) and (max-height: 47rem) {
+  .many:has(.stage) {
+    --name-h: 2.25rem;
+    --open-h: 7rem;
+  }
+}
+
+.rail:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.rail::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    var(--fg) var(--played, 0%),
+    var(--rule-2) var(--played, 0%)
+  );
+  height: 100%;
+  width: 3px;
+}
+
+.rail::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--fg);
+  border: 0;
+  border-radius: 0;
+  height: var(--s-2);
+  margin-left: -5px;
+  width: var(--s-2);
+}
+
+.rail::-moz-range-track {
+  background: var(--rule-2);
+  height: 100%;
+  width: 3px;
+}
+
+.rail::-moz-range-progress {
+  background: var(--fg);
+  width: 3px;
+}
+
+.rail::-moz-range-thumb {
+  background: var(--fg);
+  border: 0;
+  border-radius: 0;
+  height: var(--s-2);
+  width: var(--s-2);
+}

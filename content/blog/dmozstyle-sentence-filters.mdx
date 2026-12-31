@@ -1,0 +1,126 @@
+---
+id: dmozstyle-sentence-filters
+title: How I turn a sentence into search filters with lookup tables
+deck: My web directory reads a sentence with lookup tables and shows what it understood as labels you can remove. This is how it works, what the labels can put right and what they can't.
+teaser: How DMOZSTYLE turns a sentence into search filters with lookup tables, and what the removable labels can and can't put right.
+date: "2026-12-30"
+year: 2026
+topics:
+  - Architecture
+  - Performance
+abstract: SIGN
+tone: "linear-gradient(135deg, #2193b022, #65656511)"
+---
+
+import FactsAndPhrases from "@/components/diagrams/FactsAndPhrases.tsx";
+import RemoveOneLabel from "@/components/diagrams/RemoveOneLabel.tsx";
+
+You can turn a sentence into search filters with lookup tables instead of a language model, as long as the visitor can see how it was read and undo it. My web directory, [DMOZSTYLE](/work/zig-directory/), works this way. It holds 3 million links, and a search for [art in Japan about Buddhism](https://directory.junaid.guru/search?q=art+in+japan+about+buddhism) shows three labels above the results: Tied to Japan, About Buddhism and Mentioning art. Each label is a filter, and clicking it removes the filter.
+
+I'll follow that sentence through the code. It starts before anybody searches, with what the directory stores about each link. Then I'll go through how the words are matched, which phrases are too weak to become a filter, and what the labels can and can't put right.
+
+A sentence that names nothing the directory can filter on goes to the ranked search instead, which [orders links by how well their words and their meaning match](/blog/dmozstyle-rank-fusion/), and which I chose [after testing the alternatives](/blog/dmozstyle-search-tests/).
+
+## What the directory knows about each link {#facts}
+
+The directory works out what a link is about when the link is saved, so a search only has to look up the answer. That's why the search can find links that don't use the visitor's words. The search for art in Japan about Buddhism returned eight links on 30 December 2026, and none of them has all three of the words "art", "Japan" and "Buddhism" in its title, address or description. One is the Nezu Institute of Fine Arts, which uses neither "Japan" nor "Buddhism".
+
+A link can be tied to a country in three ways: by the ending of its address, by a category named after the country, or by a place in its title or description. dmozdb, the database I wrote for the directory, works out the country from the address and from the category. [The website reads the text](https://github.com/poly-glot/zig-directory/blob/main/web/lib/entities.ts#L601-L627) for places, and for the people, organisations and religions it mentions:
+
+- People and organisations come from [bert-base-NER](https://huggingface.co/Xenova/bert-base-NER), a small model that marks the names in a piece of text.
+- Places come from the same model and from the capitalised words in the text, and are looked up in the place table, which has 36,465 names, most of them from [GeoNames](https://www.geonames.org/).
+- Religions come from a list of words for 11 religions. "Buddhist", "Zen" and "dharma" all count as Buddhism.
+
+When somebody submits a link, the website sends it to dmozdb to be saved. It then works out the facts from the title and description and sends them in a second write. An edited link goes through the same steps, and dmozdb deletes its old facts in the same write as the new text. The 3 million imported links got theirs from a script that does the same work for every link in the database. If the model fails, the link stays saved without the facts from its text, and nothing tries again until the link is edited or I rerun the script.
+
+A larger model would have read some of the text better. I compared this mix with Qwen3-8B on [300 labelled links](https://github.com/poly-glot/zig-directory/blob/main/eval/graphrag/README.md?plain=1#L148-L201), whose right answers were written by Claude, and scored the countries each one found. The larger model's F1 score was 0.93 against 0.82, because it could use the context around a place name, which a table can't. It was also better on people, and worse on religions and organisations. In that test it averaged about a second for each link, against 25 milliseconds. At those rates, one machine would need about 36 days for 3 million links instead of 21 hours, so I kept the small model and the tables.
+
+## How the words are matched {#matching}
+
+No model reads the sentence itself. The website splits it into lower-case words and goes through them from left to right, trying the longest phrase first at each word. [This is the check](https://github.com/poly-glot/zig-directory/blob/main/web/routes/search/_lib/targets.ts#L328-L344) that decides what a phrase is. `span` is the phrase as a list of words, `single` is true when there's only one, and `DOMAIN` is the pattern of a web address such as tripod.com. `names` holds what dmozdb found for each phrase: `categoryId` is a category with that name, and `namesSomeone` is true when a link's text names a person or an organisation that way. `words` is the whole sentence as a list, and `start` and `end` are where the phrase begins and ends in it. `cued` is true when a word such as "in" points to the phrase, and `distinctive` is true when it has at least two words and one of them is uncommon in the directory:
+
+```ts
+if (single && DOMAIN.test(phrase)) return { kind: "site", value: phrase };
+
+const country = vocabulary.countryOf(phrase);
+if (country) return { kind: "country", value: country };
+
+const religion = single ? vocabulary.religionOf(phrase) : undefined;
+if (religion) return { kind: "religion", value: religion };
+
+const match = names.get(phrase);
+if (!match) return undefined;
+
+const distinct = distinctive(span, vocabulary);
+if (match.categoryId && (distinct || cued(words, start, end))) {
+  return { kind: "category", value: "", categoryId: match.categoryId };
+}
+if (match.namesSomeone && distinct) return { kind: "name", value: phrase };
+return undefined;
+```
+
+The checks run in the order shown and the first that matches decides, so "japan" becomes a country even though the directory has categories called Japan.
+
+`vocabulary` is in the website's memory, and it includes the 454 country names from the place table, 87 nationalities and the names of the 11 religions. Categories, people and organisations are in dmozdb, so the website sends it the phrases worth asking about in one request before the checks run.
+
+In the example, "japan" is a country and "buddhism" is a religion. "In" and "about" are on a list of words that are dropped after the checks, so "in" can point to a phrase first. That leaves "art", and a word that's left over has to appear in the link's title, address or description. All of it goes to dmozdb as one query, shown here without its empty fields:
+
+```ts
+{ country: "JP", religions: ["buddhism"], words: "art", allWords: true }
+```
+
+A link has to match every part of the query. The Nezu Institute does, because its description ends with "Buddhist art. Located in Tokyo." The place table has Tokyo in Japan, "Buddhist" counts as Buddhism, and "art" is there as a whole word, which "Arts" in the title isn't:
+
+<Wide>
+
+<FactsAndPhrases />
+
+</Wide>
+
+## Which phrases are too weak to be a filter {#evidence}
+
+A phrase needs enough evidence before it becomes a filter, because a wrong filter hides every link that doesn't match it. How much it needs depends on the kind of filter:
+
+- A site only needs its web address, and a country or a religion only needs to match a name exactly.
+- A category becomes a filter in one of two ways. Either a word points to it, as in "links in jazz" or "the jazz category", or its name has at least two words and one of them is uncommon, as in "pink floyd". The common words are the ones that appeared in lower case at least 25 times in the links' titles and descriptions when I made the list.
+- A person or an organisation always needs at least two words, one of them uncommon. "Web design" stays as words, even if a link has it as somebody's name.
+- A role is a kind of person, such as "politicians", and stands for a list of category names. It's checked last, and it becomes a filter only when no other search word is left. "Biographies of politicians" becomes a filter, because words such as "biographies" don't count, and "jazz saxophonists" stays as two words because of "jazz".
+- A misspelt country or religion is an uncommon word of five letters or more that's one or two edits from the nearest name. It needs a word such as "in" before it, or at least one other filter and no words left over. "Sites in pakiztan" and "pakiztan islem" are both corrected, and "pakiztan cricket" is left alone.
+
+The rule for people and organisations also keeps out some of the model's mistakes. It has marked Perl as a person or an organisation on [340 links](https://directory.junaid.guru/search?q=name%3APerl). A search for "perl" never becomes that filter, because one word isn't enough.
+
+Countries have a weaker rule, and it does go wrong. A search for ["turkey recipes"](https://directory.junaid.guru/search?q=turkey+recipes) is tied to Türkiye. It finds 30 links, and by my count 14 of them are about the bird, because the place table also gives the country for "Turkey" in their titles and descriptions. I could ask for "in" before a country too, but then "jazz festival france" would lose its filter. I accept the mistake because the label makes it obvious, and a link beside it searches for both words instead.
+
+## What a label can undo {#labels}
+
+A label lets the visitor undo a wrong reading with one click. Each one links to the same search without that filter. The filters that stay are written out as operators, which set them directly, so only the leftover words are read again. Removing Tied to Japan goes to `religion:buddhism art`.
+
+Removing the label isn't always enough. Without the country, "turkey recipes" becomes a search for "recipes". A second link beside the labels, "Search the words instead", sends the whole sentence to the ranked search.
+
+Neither link helps when the sentence was read correctly and the directory is wrong about a link. The first result for [sites in Pakistan](https://directory.junaid.guru/search?q=sites+in+pakistan) is Villa Godi Malinverni, which is in Italy. Its description names a painter called Battista del Moro, and the place table has Moro as a city in Pakistan, so that's the likely cause. The label says Tied to Pakistan, and nothing on the page says why this link is there.
+
+Roles have a similar problem, because a role matches any category that has one of its names, under any topic. The first three results for [biographies of politicians](https://directory.junaid.guru/search?q=biographies+of+politicians) are about a card game called President.
+
+The facts that come from the text are wrong often enough to matter. On the same 300 links, 89% of the countries the site read from the text were right, and it found 75% of the ones it should have. People are less reliable. It found 98% of them, but only 54% of what it marked as a person was one. The repository records no check of the right answers by a person, so I'd treat the figures as a guide. I have no figure for how often a sentence is read correctly.
+
+## When removing a label asks for too much {#too-broad}
+
+Removing a label widens the search, and it can widen it past what dmozdb will answer. Without Tied to Japan, the example finds 52 links, and without Mentioning art it finds 122. Without About Buddhism, the visitor gets no results and a message that asks for a narrower search:
+
+<RemoveOneLabel />
+
+That search gets no answer because "art" is such a common word. dmozdb doesn't read the list of links for a word that's in more than 20,000 of them, which limits the work that one common word can cause. Instead, it finds the links that match the other filters and looks for the word in each one, up to [a limit of 4,096 links](https://github.com/poly-glot/zig-directory/blob/main/src/operations/operations_facts.zig#L78-L87). The 2,880 links about Buddhism can all be checked, and the 107,100 tied to Japan can't.
+
+I set the limit of 4,096 for the worst case, where every check reads from disk. I assumed a quarter of a millisecond for each read, which makes about a second, and these searches have a budget of 1.5 seconds. When the index of words is already in memory it's far quicker, and 2,263 checks took 4.4 milliseconds on a store of 92,000 links.
+
+The visitor carries the cost, because they used a label the page offered and got no results. The page says how many links it found, and an exact count needs the whole list for "art", which is over the limit of 20,000, or a check of every link tied to Japan, which is over the limit of 4,096. If dmozdb stopped after the first 4,096, the count would be a minimum, and its reply has no way to mark it as one. It refuses the search instead.
+
+## When I'd use lookup tables or a model {#when}
+
+I'd use lookup tables again in a directory or a catalogue like this one, where people filter by things that have names. DMOZSTYLE has six kinds of filter: sites, countries, categories, religions, roles, and one for people and organisations. A table gives the same answer every time, and I can trace a wrong one to a rule or a row. The cost is that I have to maintain the rules, and each new kind of filter needs its own.
+
+Lookup tables stop working when the meaning is in the grammar. A search for "art not in japan" is tied to Japan and has to mention "art" and "not", which is the opposite of what was asked.
+
+The site logs every search, but I haven't counted how many are like that. If there were enough to be worth a slower search, I'd have a model turn the sentence into the same six filters. Every search would then wait for a model, and I'd have to run it or pay for it. I'd keep the labels, because a model can misread a sentence too, and the code that makes them only needs the list of filters.
+
+Whether tables or a model read the sentence, I'd check the stored facts first, against a few hundred items with the right answers written down. That takes longer than testing a few sentences, but visitors can see how their sentence was read and correct it, and nothing on the page tells them that a fact is wrong.

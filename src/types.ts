@@ -31,7 +31,7 @@ export type WorkAbstract =
 
 export type WorkKind = "study" | "client";
 
-export type WorkLayout = "prose" | "chapters";
+export type WorkLayout = "prose" | "chapters" | "overview";
 export type WorkHeroTheme = "dark";
 
 export interface BlogPost {
@@ -62,6 +62,7 @@ export interface WorkProject {
   role?: string;
   kind?: WorkKind;
   layout?: WorkLayout;
+  heroPicture?: Picture;
   heroTheme?: WorkHeroTheme;
   stack: string[];
   domains: string[];
@@ -152,9 +153,29 @@ export interface ChangeStep {
 
 export type Shade = (u: number, v: number) => number;
 
+export interface CursorPath {
+  from?: Point;
+  to: Point;
+}
+
+export interface LaptopShot {
+  click?: boolean;
+  cursor?: CursorPath;
+  h: number;
+  scroll?: number;
+  w: number;
+}
+
+export interface LaptopShotFrame {
+  clickAge: number;
+  cursor?: Point;
+  scrolled: number;
+}
+
 export interface LaptopScreen {
   name: string;
-  note: string;
+  note?: string;
+  shot?: LaptopShot;
   src: string;
 }
 

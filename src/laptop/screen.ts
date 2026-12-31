@@ -1,8 +1,19 @@
+import type {
+  LaptopScreen,
+  LaptopShot,
+  LaptopShotFrame,
+  Point,
+} from "@/src/types.ts";
+
+export type PagePainter = (frame: LaptopShotFrame) => HTMLCanvasElement;
+
 const PAGE_WIDTH = 1920;
 const PAGE_HEIGHT = 1200;
 const CORNER_RADIUS = 26;
 const MENU_BAR = 44;
 const TOOLBAR = 76;
+const PAGE_TOP = MENU_BAR + TOOLBAR;
+const PAGE_VISIBLE = PAGE_HEIGHT - PAGE_TOP;
 export const UI_FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
 const MENU_WORDS = [
   "Browser",
@@ -15,6 +26,10 @@ const MENU_WORDS = [
   "Help",
 ];
 const TRAFFIC_LIGHTS = ["#ff5f57", "#febc2e", "#28c840"];
+const CURSOR_SCALE = 5;
+const CURSOR_OUTLINE = new Path2D(
+  "M0 0 0 17 4 13 7 20 10 19 7 12 12 12Z",
+);
 
 function drawMenuBar(context: CanvasRenderingContext2D): void {
   context.fillStyle = "#1b1b1d";
@@ -68,11 +83,15 @@ function drawPage(
   context: CanvasRenderingContext2D,
   page: HTMLImageElement,
 ): void {
-  const top = MENU_BAR + TOOLBAR;
-  const height = PAGE_HEIGHT - top;
-  const width = page.width * (height / page.height);
+  const width = page.width * (PAGE_VISIBLE / page.height);
   context.imageSmoothingQuality = "high";
-  context.drawImage(page, (PAGE_WIDTH - width) / 2, top, width, height);
+  context.drawImage(
+    page,
+    (PAGE_WIDTH - width) / 2,
+    PAGE_TOP,
+    width,
+    PAGE_VISIBLE,
+  );
 }
 
 function paintDesktop(
@@ -97,16 +116,104 @@ function paintDesktop(
   return canvas;
 }
 
-export function loadScreen(
-  source: string,
-  address: string,
-): Promise<HTMLCanvasElement> {
+function drawClick(
+  context: CanvasRenderingContext2D,
+  { x, y }: Point,
+  age: number,
+  colour: string,
+): void {
+  context.save();
+  context.fillStyle = colour;
+  context.lineWidth = 6 + 10 * (1 - age);
+  context.strokeStyle = colour;
+
+  context.beginPath();
+  context.arc(x, y, 18 + 72 * age, 0, Math.PI * 2);
+  context.globalAlpha = 0.3 * (1 - age);
+  context.fill();
+  context.globalAlpha = 1 - age * age;
+  context.stroke();
+  context.restore();
+}
+
+function drawCursor(context: CanvasRenderingContext2D, { x, y }: Point): void {
+  context.save();
+  context.translate(x, y);
+  context.scale(CURSOR_SCALE, CURSOR_SCALE);
+
+  context.lineJoin = "round";
+  context.lineWidth = 2.6;
+  context.shadowBlur = 14;
+  context.shadowColor = "rgba(0, 0, 0, 0.35)";
+  context.strokeStyle = "#ffffff";
+  context.stroke(CURSOR_OUTLINE);
+
+  context.fillStyle = "#111111";
+  context.shadowColor = "transparent";
+  context.fill(CURSOR_OUTLINE);
+  context.restore();
+}
+
+function shotPainter(
+  desktop: HTMLCanvasElement,
+  page: HTMLImageElement,
+  { h, w }: LaptopShot,
+): PagePainter {
+  const context = desktop.getContext("2d");
+  if (context === null) throw new Error("2D canvas is unavailable");
+
+  const height = h * (PAGE_WIDTH / w);
+  const hidden = Math.max(height - PAGE_VISIBLE, 0);
+  const clickColour = getComputedStyle(document.documentElement)
+    .getPropertyValue("--diagram");
+
+  return ({ clickAge, cursor, scrolled }) => {
+    context.save();
+    context.beginPath();
+    context.rect(0, PAGE_TOP, PAGE_WIDTH, PAGE_VISIBLE);
+    context.clip();
+    context.drawImage(
+      page,
+      0,
+      PAGE_TOP - scrolled * hidden,
+      PAGE_WIDTH,
+      height,
+    );
+
+    if (cursor) {
+      const tip = {
+        x: cursor.x * PAGE_WIDTH,
+        y: PAGE_TOP + cursor.y * PAGE_VISIBLE,
+      };
+
+      if (clickAge > 0 && clickAge < 1) {
+        drawClick(context, tip, clickAge, clickColour);
+      }
+      drawCursor(context, tip);
+    }
+
+    context.restore();
+    return desktop;
+  };
+}
+
+function loadImage(source: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(paintDesktop(image, address));
+    image.onload = () => resolve(image);
     image.onerror = () => reject(new Error(`Could not load ${source}`));
     image.src = source;
   });
+}
+
+export async function loadScreen(
+  { shot, src }: LaptopScreen,
+  address: string,
+): Promise<PagePainter> {
+  const page = await loadImage(src);
+  const desktop = paintDesktop(page, address);
+
+  return shot ? shotPainter(desktop, page, shot) : () => desktop;
 }
 
 export function blankScreen(): HTMLCanvasElement {

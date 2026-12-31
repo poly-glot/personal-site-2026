@@ -303,3 +303,49 @@
     padding: 0;
   }
 }
+
+@media (min-width: 1080px) {
+  .brief {
+    --scene-h: min(
+      100svh - var(--header-h) - var(--scene-peek),
+      43rem
+    );
+  }
+
+  .brief .text {
+    align-self: center;
+  }
+
+  .brief .body > * {
+    text-wrap: balance;
+  }
+
+  .brief.textLeft .text {
+    padding-left: 0;
+  }
+
+  .brief.textRight .text {
+    padding-right: 0;
+  }
+
+  .brief .stageSticky {
+    display: grid;
+    height: auto;
+    min-height: var(--scene-h);
+    position: static;
+  }
+
+  .brief .stageSticky > * {
+    padding-inline: var(--s-4);
+  }
+
+  .brief .visual figure > svg {
+    max-height: 41.0625rem;
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 780px) {
+  .brief .visual figure > svg {
+    max-height: calc(var(--scene-h) - 2 * var(--s-3) - var(--s-4));
+  }
+}

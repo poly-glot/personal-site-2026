@@ -14,10 +14,10 @@ import {
 } from "./parts.tsx";
 
 const MERGE_TEXT =
-  "Step one, the website turns the search query into an embedding of 384 dimensions with bge-small-en-v1.5. dmozdb then builds three shortlists: keyword, the 200 links whose words match best; semantic, the 200 links nearest to the search query; and categories, the links filed under the 3 categories nearest to the search query. The three lists join into one merge by reciprocal rank fusion, drawn as the subject: each list gives a link 1 divided by 60 plus its rank, and the scores are added. The merged order is the results page.";
+  "Step one, the website turns the search query into an embedding of 384 dimensions with bge-small-en-v1.5. dmozdb then builds three shortlists: keyword, the 200 links whose words match best; semantic, the 200 links nearest to the search query; and categories, the 200 best links filed under the 3 categories nearest to the search query. The three lists join into one merge by reciprocal rank fusion, drawn as the subject: each list gives a link 1 divided by 60 plus its rank, and the scores are added. The results follow the merged order, with at most two links from each site.";
 
 const SEARCH_TEXT =
-  "Step two, a real search. These are the ten links the public search returned for buddhist art in japan on 24 November 2026, in order. Nine matched the keywords of the search query. Buddha Image Archive, ranked seventh, was found by semantic search alone, so it reached the results only through the semantic list, drawn as the subject.";
+  "Step two, a real search. These are the first ten links in the ranked list for buddhist art in japan on 24 November 2026, in order. Nine have a word of the search query in their title, address or description. Buddha Image Archive, ranked seventh and drawn as the subject, has none of them, so the keyword list cannot have found it.";
 
 const ARROW_GAP = 2;
 const PANEL_INNER = 478;
@@ -27,19 +27,19 @@ const COLUMNS_LEFT = X + (PANEL_INNER - (3 * COLUMN_W + 2 * S2)) / 2;
 const CENTRE = COLUMNS_LEFT + COLUMN_W + S2 + COLUMN_W / 2;
 
 const WEBSITE_LINES = [
-  "Turns the search query into an embedding of 384",
-  "dimensions with bge-small-en-v1.5, in about 8 ms.",
+  "Turns the search query into an embedding",
+  "of 384 dimensions, and sends both to dmozdb.",
 ];
 const COLUMNS = [
-  { lines: ["200 best", "keyword matches"], title: "Keyword" },
+  { lines: ["200 best", "matches"], title: "Keyword" },
   { lines: ["200 nearest", "links"], title: "Semantic" },
-  { lines: ["Links in the 3", "nearest ones"], title: "Categories" },
+  { lines: ["200 best in the", "3 nearest"], title: "Categories" },
 ];
 const MERGE_LINES = [
   "Each list gives a link 1 ÷ (60 + its rank),",
   "and the scores are added.",
 ];
-const RESULTS_LINES = ["The links in that order, read from the store."];
+const RESULTS_LINES = ["That order, with at most two links from each site."];
 
 const WEBSITE_Y = S5;
 const WEBSITE_BOTTOM = WEBSITE_Y + nodeHeight(WEBSITE_LINES);
@@ -59,7 +59,7 @@ const FOUND = [
   { title: "Urthona Magazine" },
   { title: "Nezu Institute of Fine Arts" },
   { title: "Japanese Art in the Asia Society Collection" },
-  { semanticOnly: true, title: "Buddha Image Archive" },
+  { hasNoQueryWord: true, title: "Buddha Image Archive" },
   { title: "Shinto and Buddhist Corner" },
   { title: "Buddhist Temples" },
   { title: "Japanese Art" },
@@ -154,13 +154,13 @@ function RealSearch() {
       heading="Top ten for “buddhist art in japan”"
       height={HEIGHT}
       step={2}
-      title="The ten links returned for buddhist art in japan, and what found each"
+      title="The ten links returned for buddhist art in japan, and which contain a query word"
     >
       <Label kind="caption" text="Link" x={TITLE_X} y={CAPTION_Y} />
       <Label
         anchor="end"
         kind="caption"
-        text="Found by"
+        text="Query word in its text"
         x={TAG_X}
         y={CAPTION_Y}
       />
@@ -172,7 +172,7 @@ function RealSearch() {
           <g key={link.title}>
             <Chip
               h={S4}
-              tone={link.semanticOnly ? "focal" : undefined}
+              tone={link.hasNoQueryWord ? "focal" : undefined}
               w={PANEL_INNER}
               x={X}
               y={rowY}
@@ -182,7 +182,7 @@ function RealSearch() {
             <Label
               anchor="end"
               kind="caption"
-              text={link.semanticOnly ? "Semantic only" : "Keyword"}
+              text={link.hasNoQueryWord ? "None" : "Yes"}
               x={TAG_X}
               y={textY}
             />
