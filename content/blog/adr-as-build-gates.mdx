@@ -18,11 +18,16 @@ import DecisionLedger from "@/components/diagrams/DecisionLedger.tsx";
 [HookLab](https://hooklab.junaid.guru/) ([Case Study](/work/hooklab/)) is a
 webhook inspector I built. Webhooks are those automatic messages one service sends to
 another, and you give the service one of your HookLab endpoints as the address
-to send them to. If you go by the README a guest gets three endpoints, but it's
-really ten, as that's what the access rule on the database lets them create. I
-put the limit up on 6 April when I changed the rule, and the browser code and
-the test for the rule went in with it, but I forgot about the README and there
-was nothing to remind me, so it's said three ever since.
+to send them to. When I wrote this in November the README said a guest gets
+three endpoints, but it was really ten, as that's what the access rule on the
+database let them create. I'd put the limit up on 6 April when I changed the
+rule, and the browser code and the test for the rule went in with it, but I
+forgot about the README and there was nothing to remind me, so it had said three
+ever since. I [fixed the README](https://github.com/poly-glot/hooklab/commit/aeac2c9) in
+December, and the limit is now
+[enforced on the server](https://github.com/poly-glot/hooklab/commit/e18bdaa) and not in
+the database rule. The HookLab parts of this post describe how it was before
+that.
 
 The reasons behind a limit like that are what an architecture decision record
 (ADR) is for. Michael Nygard [proposed the format in
@@ -77,17 +82,18 @@ README itself lists eight modules when the repository in fact has 12.
 
 I couldn't find anything in the first panel that had drifted, and I think that's
 down to each of those decisions having a check that fails when it breaks.
-Something still has to run the check though. HookLab's rules tests only run when
-I start them on my laptop because I left them out of the automatic checks that
-run on every push.
+Something still has to run the check though. HookLab's rules tests only ran when
+I started them on my laptop because I'd left them out of the automatic checks.
+They've [run on every pull
+request](https://github.com/poly-glot/hooklab/commit/26a9b03) since 13 December.
 
 ## The guest limit, written in four places {#four-places}
 
-Even when I do run them the rules tests only check one of the places where the
-guest limit is actually written down. It's in the database rule, it's in the
-test, it's in the browser code and it's in the README. I changed the first three
-of those in one commit. No test or tool ever looks at the README and that's how
-I missed it.
+Even when I did run them the rules tests only checked one of the places where
+the guest limit was actually written down. It was in the database rule, it was
+in the test, it was in the browser code and it was in the README. I changed the
+first three of those in one commit. No test or tool ever looked at the README
+and that's how I missed it.
 
 The limit was previously three. HookLab gives every new guest six demo endpoints
 so under the old limit they were all over the limit before they'd even started
@@ -96,13 +102,17 @@ endpoint of their own. The
 [fix](https://github.com/poly-glot/hooklab/commit/6418dec84a4242bd3aea1b3a1d9904d195c03762)
 was to increase the limit to ten (six demo endpoints plus four of the guest's
 own). That's the bit of reasoning that would have been in the ADR. The README
-needs to be fixed in a different way. I can just stop repeating the number in
-the README and point to the rule, or I can add a test that will fail if the
-README and the rule don't match.
+needed a different fix. I could have stopped repeating the number in there and
+pointed to the code, or added a test that fails if the two don't match. All I
+did was correct the number, so there's still nothing to tell me if it goes wrong
+again. The limit itself is now [one line in the server's
+settings](https://github.com/poly-glot/hooklab/blob/b325ea8/server/config.ts#L196) and a
+[test](https://github.com/poly-glot/hooklab/blob/b325ea8/server/routes/__tests__/endpoints-quota.test.ts#L9-L24)
+checks that a guest who already has ten is refused another.
 
 ## Two small checks {#two-small-checks}
 
-The rules test that guards the limit is what Thoughtworks refer to as an
+The test that guards the limit is what Thoughtworks refer to as an
 [architectural fitness
 function](https://www.thoughtworks.com/insights/articles/fitness-function-driven-development)
 (i.e. a test of how close the system is to an architectural goal). They don't
@@ -183,7 +193,7 @@ Pick one number or permission that your README promises. Either point the README
 at the code that enforces it or write a test that will fail when the two
 disagree. I found four of my own to fix. The codebase setting in OpenGuessr
 comes first as it's the one that if left out can delete another app's functions.
-HookLab's README should point at the rule and stop reiterating the limit and its
-rules tests should be running as part of the automatic checks on every push.
+HookLab's README had the wrong number in it and its rules tests weren't part of
+the automatic checks, and I've fixed both of those since I first wrote this.
 OpenGuessr's promise needs a test that will fail if any player is able to read
 an upcoming answer and the firebase-cloud README needs its module list updated.

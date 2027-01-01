@@ -16,7 +16,7 @@ interface Decision {
 
 const WITH_CHECK: readonly Decision[] = [
   {
-    check: "HookLab: a rules test puts a guest at the limit, expects a refusal",
+    check: "HookLab: a test puts a guest at the limit, expects a refusal",
     decision: "Guests get 10 endpoints",
   },
   {
@@ -35,7 +35,7 @@ const WITH_CHECK: readonly Decision[] = [
 
 const WITHOUT_CHECK: readonly Decision[] = [
   {
-    check: "HookLab README: nothing tests it, and the rules say 10",
+    check: "HookLab README: nothing tested it, and the limit was 10",
     decision: "Guests get 3 endpoints",
   },
   {

@@ -106,10 +106,9 @@ so fix this file.
   drawing, and `dark` marks the most important one. On a client study `Lesson`,
   the orange box, says what the client got at the end (requested 31 December
   2026 for `academy.mdx`; the nine CMS studies do the same). `zig-directory.mdx`
-  has no client, so its box says what its users got. `hooklab.mdx` still uses it
-  for what I learned, until its rebuilt page is released. `Numbers` holds four
-  measured figures. `Posts` lists the blog posts that carry the detail.
-  `Closing` ends the page.
+  and `hooklab.mdx` have no client, so their boxes say what their users got.
+  `Numbers` holds four measured figures. `Posts` lists the blog posts that carry
+  the detail. `Closing` ends the page.
 - DO: **Use `ProductTour` with one `TourStep` for each thing a visitor can do,
   in place of `Product`,** when the product is a public site worth walking
   through (approved 30 December 2026; `zig-directory.mdx` has two steps,

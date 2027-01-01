@@ -1,0 +1,117 @@
+---
+id: hooklab-script-sandbox
+title: Why HookLab runs each stranger's script in its own process
+deck: HookLab lets anyone write the script that answers a webhook. A Worker kept those scripts away from my server's data but couldn't limit their memory, so each script now runs in a process of its own.
+teaser: What a Deno Worker couldn't limit when it ran a stranger's script, what a separate process limits instead, and what still isn't limited for each script.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Platform
+  - Engineering Culture
+abstract: GATE
+tone: "linear-gradient(135deg, #2193b022, #65656511)"
+---
+
+import HookOwnProcess from "@/components/diagrams/HookOwnProcess.tsx";
+import HookTimers from "@/components/diagrams/HookTimers.tsx";
+
+[HookLab](/work/hooklab/) is a webhook inspector I built. You point a service such as Stripe or GitHub at one of your HookLab endpoints, look at the requests it sends, and write a short script that decides the response. You don't need an account for any of that, so my server runs JavaScript written by people I know nothing about.
+
+A limit on a script like that only holds if it's enforced somewhere the script can't reach. HookLab used to run each script in a Deno Worker, which is a thread inside the server's own process. The Worker's permissions kept scripts away from the server's data, but nothing limited their memory, so one script could stop the whole server. On 1 January 2027 I [moved each script](https://github.com/poly-glot/hooklab/commit/129f1fa) into a process of its own.
+
+I'll start with what a script could reach without a sandbox, and how permissions prevent it. Then I'll go through what the Worker couldn't limit, what the separate process does about it, and what still isn't limited for each script.
+
+## What a script could reach without a sandbox {#without-a-sandbox}
+
+Without a sandbox, a script could use everything the server itself can use. [The server runs](https://github.com/poly-glot/hooklab/blob/b325ea8/Dockerfile#L20-L25) as a Deno process with access to the network, its environment variables and the files in `/app`, the folder that holds its code. One of those variables is the API key that HookLab sends email with.
+
+Network access would do the most damage, because of where the server runs. Any code in a Cloud Run container can [ask Google's metadata server](https://docs.cloud.google.com/run/docs/container-contract) for the service account's access token, which is how [HookLab gets its own](https://github.com/poly-glot/hooklab/blob/b325ea8/server/services/firebase-admin.ts#L58-L88). That account can [read and write the Firestore database](https://github.com/poly-glot/firebase-cloud/blob/main/terraform/apps/hooklab.tf#L20-L28) that stores every user's requests.
+
+So a script starts with no permissions at all. Deno denies anything that isn't allowed by a flag when a program starts, which covers the network, reading and writing files, environment variables, other programs, native code and system information. This is the command that [starts each script](https://github.com/poly-glot/hooklab/blob/b325ea8/server/workers/run-script.sh):
+
+```sh
+exec nice -n 10 deno run \
+  --no-config \
+  --no-lock \
+  --no-npm \
+  --no-prompt \
+  --no-remote \
+  --v8-flags="--max-old-space-size=$heap_limit_in_mib" \
+  "$(dirname "$0")/script-process.ts"
+```
+
+There's no `--allow` flag in it. `--no-prompt` makes Deno refuse a permission instead of asking for it, and `--no-remote` and `--no-npm` stop a script from importing code from the internet.
+
+## Why hiding Deno and fetch isn't enough {#hidden-names}
+
+The permissions keep a script away from the server's data because Deno checks them inside the runtime, where the script's JavaScript can't change them. HookLab also hides names such as `Deno` and `fetch`, and that isn't enough on its own. It [wraps each script](https://github.com/poly-glot/hooklab/blob/b325ea8/server/workers/script-process.ts#L94-L106) in a function that sets 13 of those names to `undefined`. The wrapper is JavaScript that shares a global object with the script, so a script can get round anything the wrapper hides.
+
+I had this wrong until [13 December 2026](https://github.com/poly-glot/hooklab/commit/26a9b0383471495f656eb4b810c9330f00780267). One of my tests expected `Deno` and `fetch` to be undefined even for a script that had reached the real global object, and both of them are there.
+
+The [test that replaced it](https://github.com/poly-glot/hooklab/blob/b325ea8/server/workers/__tests__/script-process.test.ts#L26-L66) reaches the real names first, and then tries to use each of the seven permissions. Every attempt has to fail with `NotCapable`, the error Deno throws when a permission is missing. The test goes round the hidden names, so a pass shows that the permissions block those calls by themselves. On every pull request it runs against the newest Deno 2, while [production is pinned](https://github.com/poly-glot/hooklab/blob/b325ea8/Dockerfile#L4) to 2.5.6, so it can warn me before an upgrade but it doesn't test the version that's running.
+
+## What a Worker couldn't limit {#worker-limits}
+
+The Worker had the same seven permissions switched off, and they held there too. What it couldn't limit was how much a script used, because a Worker shares a process and its memory with the server. [The options for a Deno Worker](https://docs.deno.com/api/web/~/WorkerOptions) cover its permissions and have no setting for memory or CPU.
+
+I recorded what that meant on Deno 2.5.6 in [the spec for that version](https://github.com/poly-glot/hooklab/blob/c4bf045/specs/011-sandboxed-script-execution.md#what-deno-cannot-limit). When a script used up the memory that V8, Deno's JavaScript engine, allows for objects and strings, the whole server process exited. The server's handler for a Worker that fails never ran. Every other request on that server would fail too, and HookLab only records a request after its script has finished, so those webhooks wouldn't have appeared in the inspector at all.
+
+Stopping a Worker was slow as well. Deno waited about 2 seconds before it stopped a script in an endless loop, and it has no event to say that a Worker has really stopped. HookLab runs at most 20 scripts at once on each instance, or running copy, of the server. Each of those 20 places had to stay taken for 2.5 seconds after its script had finished, and no other script could use it in that time.
+
+<Wide>
+  <HookOwnProcess />
+</Wide>
+
+## One process for each script {#one-process}
+
+A script that fills its heap now ends only its own process, and the server keeps answering. The heap is the memory V8 uses for JavaScript objects and strings, and each script gets 64 MiB of it. It also runs at a lower priority, which is the `nice -n 10` in the command, so the server gets the CPU first.
+
+[The tests](https://github.com/poly-glot/hooklab/blob/b325ea8/server/routes/__tests__/webhooks-hostile-scripts.test.ts) run six hostile scripts, including one that fills the heap, one that aborts its process and one that never finishes. They send a webhook to a second, healthy endpoint while each script is running and again afterwards, and both have to get their normal response.
+
+To start a process, the server needs permission to run another program, which it didn't have before. That permission has to be narrow, because code in the server that could start Deno itself could start it with every permission. The server is allowed to run [one file](https://github.com/poly-glot/hooklab/blob/b325ea8/Dockerfile#L24), `run-script.sh`, which ignores its arguments and always starts the same program with the same flags. The server has no permission to write files, so it can't change that one.
+
+A new process also finds nothing that an earlier script left behind. Deno gives a script `caches` and `localStorage` without asking for a permission, and keeps their data in folders that every script would share. `run-script.sh` points those folders at a path that can't exist, so opening either store fails.
+
+The cost is a slower start, which the sender waits for. In the production image, limited to 1 CPU and 512 MiB, [the median of 100 runs](https://github.com/poly-glot/hooklab/blob/b325ea8/specs/011-sandboxed-script-execution.md#cost) was 15 ms with a Worker and 20 ms with a process. The same container went from 8 scripts a second to between 42 and 46, because a place is free as soon as its process has ended.
+
+## Stopping a script that never finishes {#two-timers}
+
+A script that never finishes is stopped by the server, because a timer inside the script's own process can't be relied on to do it. There is a timer there, and it [races the script](https://github.com/poly-glot/hooklab/blob/b325ea8/server/workers/script-process.ts#L113-L126) for 5 seconds. That works for a script waiting on a promise that never settles. A script in an endless loop never gives the timer a turn.
+
+The timer that covers every script is [in the server](https://github.com/poly-glot/hooklab/blob/b325ea8/server/services/script-runner.ts#L117-L121). After 10 seconds it calls `kill`, which sends the process `SIGKILL`, a signal that a program can't catch or ignore:
+
+```ts
+const timeout = setTimeout(() => {
+  timedOut = true;
+  kill(process);
+}, SCRIPT_GLOBAL_TIMEOUT);
+```
+
+<HookTimers />
+
+The 5-second timer only starts counting at the script's first `await`, so a loop that takes 6 seconds and then returns isn't stopped. The 10 seconds on the server is the only time limit that applies to every script.
+
+## Checking what a script sends back {#reply}
+
+The server checks a script's result itself, because a script can write anything it likes to its own output. The process sends back one line of JSON. The server reads up to 2.2 million characters of it, and then [checks the status, the headers and the body](https://github.com/poly-glot/hooklab/blob/b325ea8/server/services/script-runner.ts#L45-L77), which can be 1 MiB at most. It removes headers such as `Set-Cookie`, `WWW-Authenticate`, `Refresh` and `Content-Length`. `Location` is allowed on purpose, because a webhook may answer with a redirect.
+
+The response can still be a web page, and a webhook address is on the same domain as HookLab itself. The server therefore adds `Content-Security-Policy: sandbox` to every response under `/w/`, [after the script's own headers](https://github.com/poly-glot/hooklab/blob/b325ea8/server/main.ts#L42-L43). A browser that opens a webhook address shows the page without running its scripts, and treats it as a separate origin from the app.
+
+## What isn't limited for each script {#still-open}
+
+The heap limit covers JavaScript objects and strings. Memory outside the heap, which typed arrays use, is bounded by the container that the server shares with its scripts, and not for each script. A memory limit from the operating system for each process, or a container for each script, would bound it.
+
+`run-script.sh` also sets `oom_score_adj`, which tells the Linux kernel to end a script before the server when a container runs out of memory. In [a test container](https://github.com/poly-glot/hooklab/blob/b325ea8/specs/011-sandboxed-script-execution.md#limits-on-one-process), the server kept answering with that setting and was stopped without it. Cloud Run may refuse the setting, and memory outside the heap hasn't been tested there.
+
+The heap limit has been tested on Cloud Run, on HookLab's staging version on 1 January 2027. Twenty scripts filled their heaps at the same time, each one was stopped, and the server kept answering. Its health checks slowed to between 3 and 5 seconds for a moment.
+
+The 20 places are shared by all the endpoints on an instance. A webhook that arrives when they're all taken gets a 503 and a header that says to try again in 3 seconds. A limit on the places that one endpoint can hold would keep some free for the others. HookLab does limit how many webhooks an endpoint can receive, and I've written about [how it counts those](/blog/hooklab-webhook-checks/).
+
+Webhook addresses are also still on HookLab's own domain. The sandbox policy separates a page from the app once the browser has it. [The complete fix](https://github.com/poly-glot/hooklab/blob/b325ea8/specs/006-webhook-receiver.md#why-replies-are-sandboxed) is a separate domain for webhooks, which needs a change to the hosting.
+
+## When a Worker is enough {#when-its-enough}
+
+A Worker with its permissions switched off is enough when you trust the code not to use up the server's memory, or when you can afford to lose every request on that server if it does. It starts sooner, and the server never needs permission to run another program. Neither condition holds when strangers write the code and other people's requests are on the same server.
+
+If you run other people's code, list what it could reach and what it could use up, including memory and CPU, and write down what limits each one. Where a limit is enforced by code the script can reach, or by a timer on the script's own thread, write a test that gets round that limit and see what still holds. Where nothing limits it, run a script that uses as much as it can, in a copy of production, and see what stops.

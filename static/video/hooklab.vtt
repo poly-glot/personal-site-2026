@@ -25,7 +25,7 @@ Save it, and test it.
 Every script is a stranger's code.
 
 00:00:37.000 --> 00:00:40.886
-So each one runs in its own Deno worker, with its permissions revoked.
+So each one runs in its own Deno process, with its permissions revoked.
 
 00:00:41.800 --> 00:00:45.487
 Quotas apply from day one, and deploys have no key to leak.
