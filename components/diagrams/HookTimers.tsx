@@ -13,9 +13,9 @@ import {
 const DESCRIPTION =
   "A time axis from 0 to 10 seconds. A dashed blue line at 5 seconds marks the timer in the script's process, and a dashed blue line at 10 seconds marks the timer on the server. A script waiting on a promise is stopped at 5 seconds. A loop that never waits, drawn as the subject, runs past 5 seconds and is stopped at 10 seconds by the timer on the server. Either way the sender gets status 500.";
 
-const WORKER_TIMER = 5;
+const PROCESS_TIMER = 5;
 const SERVER_TIMER = 10;
-const TICKS = [0, WORKER_TIMER, SERVER_TIMER];
+const TICKS = [0, PROCESS_TIMER, SERVER_TIMER];
 const SECOND_W = 37;
 const ORIGIN_X = S3 + S2;
 const BAR_H = S4;
@@ -80,7 +80,7 @@ export default function HookTimers() {
         label="Timer in the process"
         labelY={TIMER_LABEL_Y}
         top={BOUNDARY_TOP}
-        x={at(WORKER_TIMER)}
+        x={at(PROCESS_TIMER)}
       />
       <Boundary
         bottom={AXIS_Y}
@@ -92,7 +92,7 @@ export default function HookTimers() {
       <Row
         caption="Script waiting on a promise"
         captionY={FIRST_CAPTION_Y}
-        seconds={WORKER_TIMER}
+        seconds={PROCESS_TIMER}
         stopped="Stopped at 5 s"
       />
       <Row

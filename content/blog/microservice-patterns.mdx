@@ -95,7 +95,7 @@ Every request now depends on the gateway. If it fails, the whole shop is unavail
 
 <ShopGateway />
 
-[HookLab](/work/hooklab/), my tool for testing webhooks, has a simple version of this. Firebase Hosting receives every request and [uses the path](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68) to decide whether to send it to my server or return a page. It doesn't check who the user is, so my server still does that.
+[HookLab](/work/hooklab/), my tool for testing webhooks, has a simple version of this. Firebase Hosting receives every request and [uses the path](https://github.com/poly-glot/hooklab/blob/b325ea8/firebase.json#L59-L74) to decide whether to send it to my server or return a page. It doesn't check who the user is, so my server still does that.
 
 ### 6. Aggregator {#aggregator}
 
