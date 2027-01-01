@@ -34,7 +34,7 @@ To measure that, the test creates real orders through the site's checkout, and t
 - 20 a second for 5 seconds: none refused, 60 milliseconds.
 - 50 a second for 3 seconds: 57 of 150 refused, 0.24 seconds.
 
-The test sent each refused message again after five seconds, and every one of those orders then got its tickets. In the test, a burst made numbers arrive late and didn't lose any. Stripe chooses its own times to send a message again, so the wait for a refused order could be longer.
+The test sent each refused message again after five seconds, and every one of those orders then got its tickets. None of the numbers were lost in the test, although the burst made some of them arrive late. Stripe chooses its own times to send a message again, so the wait for a refused order could be longer.
 
 While the database has capacity to spare, the count moves about 30 times a second. At 20 orders a second most orders find it free. When 160 arrive together, the last of them has to lose again and again while the others take their turns, and 10 attempts aren't enough for all of them. At 50 a second the orders arrive faster than the count can move, so they pile up in the same way.
 

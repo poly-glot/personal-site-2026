@@ -16,7 +16,7 @@ import Scorecard from "@/components/diagrams/Scorecard.tsx";
 
 [Outrun Extinction](/work/outrun/) is a campaign page I built for an imaginary charity run. It's one long page where text and figures fade in as you scroll to them. On 14 December 2026, Lighthouse gave it 96 out of 100 for accessibility because some of its text was too pale. When I ran [axe](https://github.com/dequelabs/axe-core) myself, it found nothing wrong with that text, although Lighthouse runs its accessibility checks [with axe](https://developer.chrome.com/docs/lighthouse/accessibility/scoring).
 
-The same rules gave two results because an audit only judges the page in the state it finds it. Lighthouse measured the text before it had faded in, and my own script scrolled to it first.
+The same rules gave two results because each audit checked the page in a different state. Lighthouse measured the text before it had faded in, and my own script scrolled to it first.
 
 I'll show where the 96 comes from and how the script settles the page before it measures. Then I'll go through a fault that an audit could only see on one page in four, and the checks in the script for faults of that kind.
 

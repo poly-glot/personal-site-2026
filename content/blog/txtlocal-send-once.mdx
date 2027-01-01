@@ -1,7 +1,7 @@
 ---
 id: txtlocal-send-once
 title: How txtlocal avoids sending the same text twice
-deck: A worker can call AWS and then die before it saves the answer, so it can't know whether the text went out. When you send from the console, txtlocal records each attempt before it makes the call and doesn't repeat it, because a lost text can be refunded and a second copy can't be taken back.
+deck: A worker can call AWS and then die before it saves the answer, so it can't know whether the text went out. When you send from the console, txtlocal records each attempt before it makes the call and doesn't repeat it.
 teaser: Why the worker in my texting app writes two records before it sends a text, and why a repeated job doesn't retry one that AWS might already have.
 date: "2027-01-01"
 year: 2027
@@ -76,7 +76,7 @@ An answer that says no is different. If AWS rejects the number, for example, the
 
 The sender gets their money back for a text that stays unanswered. A job that runs every minute looks for sends that have made no progress for an hour, and refunds the texts in them that aren't recorded as accepted by AWS. [The refund](/blog/txtlocal-balance/) can only be written once for each send.
 
-Both the customer and txtlocal can pay for this rule. The customer might never get the text, and nobody sends it again for them. If AWS did send it, txtlocal has refunded a text that it still has to pay for. When I wrote the worker I decided that a text which might have reached AWS wouldn't be sent again, because a lost text gets refunded and a double one can't be taken back.
+Both the customer and txtlocal can pay for this rule. The customer might never get the text, and nobody sends it again for them. If AWS did send it, txtlocal has refunded a text that it still has to pay for. When I wrote the worker I decided that a text which might have reached AWS wouldn't be sent again. txtlocal can refund a lost text, but it has no way of taking back a second copy.
 
 [The data model spec](https://github.com/poly-glot/txtlocal/blob/c1b2120/specs/01-dynamodb-data-model.md?plain=1#L733-L737) still describes an older rule, where a worker that crashed during the call sends the text again after 60 seconds. The code linked in this post doesn't do that.
 

@@ -99,6 +99,6 @@ Next I'd like a test click on a timer. Each night would then have at least one c
 
 ## What the tests still assume {#real-record}
 
-If I'd looked at one real log line before I wrote the sample, I'd have built the count on what CloudFront keeps. The job had been live for three days before I looked at one, and by then the zeros looked like quiet nights.
+If I'd looked at one real log line before I wrote the sample, I'd have built the count on what CloudFront keeps. The job had been live for three days before I looked at one, and the zeros it had written by then looked like nights with no clicks.
 
 The sample log hasn't changed, and it still has the segment in it. The test that came with the fix covers the row that CloudFront writes for an ordinary click, and it's still a row typed into the code. No automated test reads a real log, so the tests would pass again if CloudFront changed what it writes. The repository has [a script](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/qa/README.md#L87-L96) that makes real clicks and then reads them back from the real log. It hasn't been run against the live site.

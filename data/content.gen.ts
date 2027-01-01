@@ -1652,7 +1652,7 @@ export const POSTS: BlogPost[] = [
     "id": "txtlocal-send-once",
     "title": "How txtlocal avoids sending the same text twice",
     "deck":
-      "A worker can call AWS and then die before it saves the answer, so it can't know whether the text went out. When you send from the console, txtlocal records each attempt before it makes the call and doesn't repeat it, because a lost text can be refunded and a second copy can't be taken back.",
+      "A worker can call AWS and then die before it saves the answer, so it can't know whether the text went out. When you send from the console, txtlocal records each attempt before it makes the call and doesn't repeat it.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [

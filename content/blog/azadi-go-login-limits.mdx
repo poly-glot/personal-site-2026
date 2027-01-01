@@ -16,7 +16,7 @@ import AzadiRequestGuard from "@/components/diagrams/AzadiRequestGuard.tsx";
 
 [Azadi](/work/azadi-go/) is a car finance portal I built for an imaginary brand. Its customers need it a couple of times a year, so I didn't give them a password to remember. They log in with their agreement number, their date of birth and their postcode.
 
-A password is meant to be a secret, and those three details aren't. Someone else might know all of them. The portal therefore limits how many times anyone can guess, and how long a login lasts.
+Unlike a password, those three details aren't secret. Someone else might know all of them. The portal therefore limits how many times anyone can guess, and how long a login lasts.
 
 I built the portal in Spring Boot, Go and Helidon, and the code here is from the [Go build](https://github.com/poly-glot/azadi-go). I'll go through the two counts on the login, then what a logged-in customer can do, and then where the sessions are kept.
 
