@@ -1,0 +1,77 @@
+---
+id: donation-ticket-counter
+title: How many orders one ticket counter can take
+deck: Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second, and refused 5 of 40 when they arrived in the same instant.
+teaser: What happened when I sent 160 orders to one DynamoDB counter in the same instant, and what eight counters changed.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Performance
+  - Architecture
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #2193b022, #1c90e311)"
+---
+
+import DonationBurst from "@/components/diagrams/DonationBurst.tsx";
+
+[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Every paid order moves one count of tickets sold, and the count decides the order's ticket numbers. Only one order can move it at a time.
+
+On 19 September 2026 I tested that count on the live site. At a steady 20 orders a second nothing was refused, but when 40 orders arrived in the same instant, 5 of them were. I'll show those results first, then why my local tests gave a different answer, and then what eight counters changed and what they cost.
+
+## Every paid order changes the same count {#one-count}
+
+When Stripe confirms a payment, a function reads the count, works out the order's numbers and saves both in one DynamoDB transaction. The transaction only succeeds if the count hasn't moved since it was read. [How Charity Raffle gives out ticket numbers with no gaps](/blog/donation-ticket-numbers/) goes through that code.
+
+An order that loses the race waits for a random few milliseconds and tries again, up to 10 times. If it loses all 10, the function returns an error, and Stripe sends the message again later. I'll call that order refused. It's been paid for and it isn't lost, but the supporter has to wait for the next message before they get their numbers.
+
+## Orders that arrive together get refused {#bursts}
+
+To measure that, [the test](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/stripe-webhook/tests/stress.rs#L552-L584) creates real orders through the site's checkout, and then sends the signed message that Stripe would send for each one. No card was charged, and each order was for one £1 ticket. On the live raffle, which has one counter, the first delivery went like this:
+
+- 40 orders in the same instant: 5 refused, and a typical wait of 1.3 seconds for the numbers.
+- 80 in the same instant: 14 refused, 1.3 seconds.
+- 160 in the same instant: 43 refused, 2.6 seconds.
+- 20 a second for 5 seconds: none refused, 60 milliseconds.
+- 50 a second for 3 seconds: 57 of 150 refused, 0.24 seconds.
+
+The test sent each refused message again after five seconds, and every one of those orders then got its tickets. A burst makes numbers arrive late, and it doesn't lose any.
+
+The count moves about 30 times a second. At 20 orders a second most orders find it free. When 160 arrive together, the last of them has to lose again and again while the others take their turns, and 10 attempts aren't enough for all of them. At 50 a second the orders arrive faster than the count can move, so they pile up in the same way.
+
+## My local tests hid the limit {#local-tests}
+
+My first figures came from a local copy of DynamoDB, and they were better than the live ones. Locally, all 80 orders in a burst of 80 got their tickets at the first delivery. On the live site, 14 of 80 were refused.
+
+The [README from that morning](https://github.com/poly-glot/donation/blob/bea9098/README.md#scalability) has the reason. A transaction takes a few milliseconds on the local copy, and twenty to forty on the real service. Each order holds up the others for longer, so more of them run out of attempts.
+
+The local copy did refuse orders once the burst was big enough, 60 out of 160. I ran the test on the live site the same day, and the README now uses those results.
+
+## Eight counters took every burst {#eight-counters}
+
+A raffle can now be created with [several counters](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L128-L143) instead of one. Each counter owns an equal share of the raffle's limit. The order's id decides which counter it uses, and if that one is full it moves to the next, so eight counters have about an eighth of the orders competing for each.
+
+I ran the same bursts against a demo raffle with eight counters. It accepted all 40, all 80 and all 160 at the first delivery, and at 160 the typical wait fell from 2.6 seconds to 0.48.
+
+<DonationBurst />
+
+The supporters and the charity carry the cost of that:
+
+- There are eight runs of numbers, so a ticket reads 3-412 where it used to read 412. Both parts are needed to find it.
+- Up to 152 tickets can be left unsold when the raffle reaches its limit, because an order's tickets all have to come from one counter.
+- The draw has [one more step](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L63-L74) to turn its random number into a counter and a ticket, and the daily check has eight runs to read.
+
+## The database runs out first on a long sale {#database-limit}
+
+Eight counters don't help a sale that goes on for longer, because the database reaches its own limit first. The table is fixed at the 25 read and 25 write units that Amazon gives away free, and one sale takes several writes. That keeps up with about one sale a second.
+
+DynamoDB saves up to [five minutes of unused capacity](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html), which covers a burst of about 300 sales. The eight-counter raffle showed what happens after that. Its last run was 50 orders a second, straight after 380 other sales, and 43 of those 150 orders were refused.
+
+For a busy launch, the [README's advice](https://github.com/poly-glot/donation/blob/ab7d60c/README.md#where-the-ceilings-are) is to raise the capacity by hand for those hours and lower it again afterwards. It puts the cost at a few pounds.
+
+## The live raffle has one counter {#one-counter}
+
+The live raffle still has one counter, and its tickets have one run of numbers. The README puts a charity's busiest minute at a few sales a second, and one counter handles about 30. The number of counters is a field on the form that creates a raffle, and it can't be changed afterwards.
+
+To go past that on one raffle, [the README describes a queue](https://github.com/poly-glot/donation/blob/ab7d60c/README.md#reaching-200-paid-orders-a-second) that hands each raffle's orders to one worker in batches of ten. It would keep a single run of numbers. It's written down and not built yet, and it's the next thing I want to build.
+
+Until then, the limit on the live raffle is the one I measured: no refusals at a steady 20 orders a second, and 5 out of 40 when they arrive in the same instant. Those orders were all made up, for one ticket each.

@@ -2,14 +2,13 @@
 id: txtlocal
 order: 6
 name: txtlocal
-tagline: Business texting on AWS for small teams who pay per text in pounds, built so that a text goes out once and the balance is correct.
-summary: txtlocal is a texting platform for small teams. You send a text or a campaign, you answer the replies from a shared inbox and you pay per text from a balance in pounds. You can also send from your own code. It's on AWS Lambda and DynamoDB. The bulk of my work was around ensuring that a retried job would never send a text twice and that every change to the balance was counted exactly once.
+tagline: A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and the console shows the price before you send.
+summary: txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts from the console wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.
 story:
-  Audience: Made for small teams (a shop, a clinic front desk etc) who text their customers and pay per message.
-  Outcome: A shop signs up, gets £2 to try it with and sends its first texts out from the console. Later on their developer will then link that same account up to their own code via the API. Regardless of how it's sent out, a retried text only ever gets sent once and the balance is in whole micro-pounds.
+  Audience: Small teams, such as a shop or a clinic's front desk, who text their customers and pay per message.
 client: My own product
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Python
   - FastAPI
@@ -33,160 +32,67 @@ tone: "linear-gradient(135deg, #2657c422, #ffffff05)"
 cover: /img/work/txtlocal.webp
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import Shot from "@/components/story/Shot.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import TextPath from "@/components/diagrams/TextPath.tsx";
-import ReserveSettle from "@/components/diagrams/ReserveSettle.tsx";
-import TopUpOnce from "@/components/diagrams/TopUpOnce.tsx";
-import SendPolicy from "@/components/diagrams/SendPolicy.tsx";
-import SendOnce from "@/components/diagrams/SendOnce.tsx";
+import TxtSentOnce from "@/components/overview/drawings/TxtSentOnce.tsx";
+import TxtSplitPrice from "@/components/overview/drawings/TxtSplitPrice.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="A small team needs to text its customers and know the price first."
+  src="/img/work/txtlocal/quote-detail.webp"
+  w={504}
+  h={252}
+  full="/img/work/txtlocal/quick-sms-quote.webp"
+  alt="Detail of the Quick SMS screen: a box headed Confirm SMS Send, with 1 recipient, immediate delivery and a cost of £0.0427, above Close and Send buttons."
+>A shop texts to say an order has shipped, and a clinic's front desk texts to move an appointment. I built txtlocal so that teams like these can see the price before they send, read the replies in one place and pay per text. It has no connection with Textlocal, the UK texting company.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "The product"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "Where each part runs"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "The money"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Reserve, then settle"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Top-ups"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "The send policy"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "Send once"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-10",
-    "num": "10",
-    "label": "What I learnt"
-  }
-]} />
+<ProductTour
+  label="The product"
+  title="Four screens: the balance, a text, the replies and the API."
+  note="The live site uses a stand-in for the phone network, so you can try it without a text reaching anybody's phone."
+  address="txtlocal.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of txtlocal as you scroll: the home screen with its balance, a click on Send under the price of a text, a conversation in the shared inbox and the API reference"
+  screens={[
+    { name: "Home", src: "/img/work/txtlocal/home-dashboard.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.5, y: 0.7 }, to: { x: 0.042, y: 0.251 } } } },
+    { name: "Quick SMS", src: "/img/work/txtlocal/quick-sms-quote.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.042, y: 0.251 }, to: { x: 0.622, y: 0.657 } } } },
+    { name: "Messenger", src: "/img/work/txtlocal/messenger-thread.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.622, y: 0.657 }, to: { x: 0.055, y: 0.697 } } } },
+    { name: "API", src: "/img/work/txtlocal/api-documentation.webp", shot: { w: 1600, h: 1000, cursor: { from: { x: 0.055, y: 0.697 }, to: { x: 0.281, y: 0.293 } } } },
+  ]}
+>
+  <TourStep name="Home" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/home-dashboard.webp" w={1600} h={1000} alt="The Home screen: a balance of £2.00 at the top, a form for a test message with a phone preview, and a count of 14 trial days left.">You start with £2 of credit and 14 days to use it.</TourStep>
+  <TourStep name="Quick SMS" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/quick-sms-quote.webp" w={1600} h={1000} alt="The Quick SMS screen under a box headed Confirm SMS Send, which lists 1 recipient, immediate delivery and a cost of £0.0427.">You write a text, then see who it goes to and what it costs before you send it.</TourStep>
+  <TourStep name="Messenger" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/messenger-thread.webp" w={1600} h={1000} alt="The Messenger screen: an inbox with two conversations, and the open one shows an appointment reminder and a customer's reply asking to move it to Thursday.">You answer replies from an inbox that the whole team shares.</TourStep>
+  <TourStep name="API" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/api-documentation.webp" w={1600} h={1000} alt="The API Documentation screen: the account endpoint with a table of the seven fields it returns, and the balance endpoint below it.">Your developer can look up the endpoints and connect your own software.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="txtlocal lets small teams text their customers and pay for each text in pounds." side="left" visual={<Shot src="/img/work/txtlocal/landing-hero.webp" w={1600} h={1000} alt='The txtlocal landing page with the headline "Send SMS your customers actually read", Start free and View on GitHub buttons, and an Order updates card' />}>
+<Mechanism dark label="Sending once" title="The queue can repeat a job without sending its text again." drawing={<TxtSentOnce />}>A text from the console waits in a queue as a job for a worker, the program that sends it. The queue can hand over the same job twice, and AWS, which carries the texts, would send both. So the worker records its attempt before it sends the text, and a second copy that finds the record stops. If the worker fails while it's sending, the text isn't tried again and its price is refunded later.</Mechanism>
 
-I built txtlocal for small teams that text their customers (a shop texting their customers to say their order has been dispatched, a front desk texting to move an appointment etc). You top up a balance in pounds and each text is drawn from that. The bulk of my effort went into getting each text sent just once and maintaining that balance correctly. It's my own project, [free and open source](https://github.com/poly-glot/txtlocal). The name is very close to Textlocal (the UK SMS company) but has nothing at all to do with them.
+<Mechanism label="The balance" title="When a send finishes, the texts that didn't go are refunded." drawing={<TxtSplitPrice />}>When you confirm a send in the console, txtlocal takes its full price from the balance, so two sends can't spend the same money. When AWS has answered for every text in it, the price of any that AWS didn't accept goes back in one refund. The drawing shows an example of 10 UK texts at £0.0427 each.</Mechanism>
 
-</Scene>
+<Lesson label="What txtlocal's users got" title="A small team can text its customers, share the replies and see the price before it presses Send.">There's no contract, and the £2 of trial credit covers 46 short UK texts. When a send from the console finishes, any text that AWS didn't accept is refunded.</Lesson>
 
-<Scene num="02" label="The product" title="Top up, write a text, see the price, then send." side="right" bleed enlargeable={false} visual={<LaptopScene address="txtlocal.junaid.guru" label="A laptop turns to the viewer and shows four txtlocal screens in turn as you scroll: the home page, Quick SMS, the Messenger inbox and the API reference" screens={[
-    { name: "Home", note: "Your balance and the trial days you have left", src: "/img/work/txtlocal/home-dashboard.webp" },
-    { name: "Quick SMS", note: "The price shows before you press Send", src: "/img/work/txtlocal/quick-sms-quote.webp" },
-    { name: "Messenger", note: "Replies land in one shared inbox", src: "/img/work/txtlocal/messenger-thread.webp" },
-    { name: "API reference", note: "Every endpoint, with its fields", src: "/img/work/txtlocal/api-documentation.webp" }
-]} />}>
+<Numbers label="In numbers" long>
+  <Stat value="£0.0427">for a short UK text, of up to 160 characters</Stat>
+  <Stat value="£2">of credit to try it with, for the first 14 days</Stat>
+  <Stat value="7">checks on every number in a Quick SMS before its text is queued</Stat>
+  <Stat value="500">texts a day at most for each account, by default</Stat>
+</Numbers>
 
-A new account comes with £2 of trial credit which you can use in the first 14 days. After that you top up via card through Stripe. You type in a number or select from a list and prior to anything going you see exactly how many people it's going to, when it's going and what it's going to cost. All the replies come back into one inbox which the whole team can read. Developers get an API so they can send texts, read their history and manage their lists from their own code.
-
-These screens are running via txtlocal's fake gateway so none of those texts have actually gone to a phone.
-
-</Scene>
-
-<Scene num="03" label="Where each part runs" title="A send goes from the console to a queue, then to a worker that hands it to AWS." side="left" visual={<TextPath />}>
-
-The API and the workers are all small functions on AWS Lambda and there's one DynamoDB table (shared with two other apps). Pressing send in the console doesn't actually send anything. The API function prices it, takes the money and puts the texts on a queue, and then a send worker picks them up and gives them to [the gateway](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py#L82-L92). The gateway is the only thing that's allowed to pass a text to AWS. Delivery reports and replies come back in the other direction.
-
-</Scene>
-
-<Scene num="04" label="The money" title="Every amount is a whole number of micro-pounds." side="right" visual={<Shot src="/img/work/txtlocal/quick-sms-quote.webp" w={1600} h={1000} alt='The Quick SMS form under a Confirm SMS Send dialog listing 1 recipient, immediate delivery and £0.0427 cost deducted, with Close and Send buttons' />}>
-
-A UK text comes to £0.0427 and you can't express that as a whole number of pence. All balances, prices and refunds in txtlocal are therefore stored in [micro-pounds](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/shared/money.py#L4-L7) (millionths of a pound) as whole numbers. That text is 42,700 and the £2 trial is 2,000,000. Nothing that changes a balance needs the computer to round decimals. Stripe operates in pence so the only place where the conversion occurs is where we're talking to Stripe.
-
-</Scene>
-
-<Scene num="05" label="Reserve, then settle" title="Confirming a campaign reserves its full price, and the unsent part comes back." side="left" visual={<ReserveSettle />}>
-
-When you confirm a campaign txtlocal immediately [reserves the full quote](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L405-L419) from your balance. That's [one DynamoDB transaction with two writes](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L248-L251), both of which happen or neither of which does. The first one takes the money (only if you have sufficient balance to cover it). The second one writes the row to the ledger. So you can't have two sends at the same time both spending the same pounds. Once every text in the campaign has either gone through or failed, txtlocal will [settle it](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436). It keeps the price of the texts that AWS accepted and refunds the rest with a single refund row.
-
-</Scene>
-
-<Scene num="06" label="Top-ups" title="A Stripe payment adds to the balance once, even when Stripe sends it twice." side="right" visual={<TopUpOnce />}>
-
-When you top up Stripe sends txtlocal a signed message (a webhook) and it can send the same one more than once. The code [checks the signature](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/gateway.py#L281-L300) and will reject anything more than 5 minutes old so an old copy can't be re-sent later. Then [one transaction](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L355-L385) records the payment's event id, adds the money and writes the ledger row. If that id is already recorded then the whole transaction fails and the balance remains as it was. There's [a test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/tests/test_dynamo_repo.py#L191) which sends the same event twice, and the money goes in once.
-
-</Scene>
-
-<Scene num="07" label="The send policy" title="Seven checks stand between a quick send and the gateway." side="left" visual={<SendPolicy />}>
-
-Before a quick send or API send even gets to the gateway, every number is checked against [the send policy](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/policy.py#L93-L151). It will reject a country that txtlocal doesn't send to, a number that's opted out and an account that's past its trial and has never topped up. It will also reject a send that would cost more than the balance or one that's past the account's daily cap (which is 500 by default). The sender has to be eligible for that country so a brand name that's still awaiting approval can't be used at that point. In sandbox mode the number has to be one that the account has verified.
-
-</Scene>
-
-<Scene num="08" label="Send once" title="The send worker can get the same text twice, but it only sends it once." side="right" visual={<SendOnce />}>
-
-The queue guarantees every job gets delivered at least once (which will be twice in some cases) and AWS can't tell the difference between a repeat and a new message. The worker therefore [claims the message](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L329-L365) prior to making the call to AWS. One transaction writes the message row and a marker for that send and number and fails if the marker is already there. The worker then [marks the row as attempted](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L402-L416) (and only if no-one else has). From that point the message is considered "maybe sent" and will never be tried again. A repeat job will find the claim and stop (unless the first worker has already died before it gets that far). [A test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_service.py#L226) will run the same job twice and will see one call to the gateway.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="09" label="What remains open" title="Big campaigns are slow, and the API can't schedule a text yet." side="left">
-
-The data model spec has the send worker working at around 5 texts per second so 10k texts takes about 30 mins. The landing page says you can schedule a text up to 90 days in advance but the API as it stands will just [reject any schedule](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/developer/service.py#L238-L243). A worker can also crash after it marks a text as attempted. The retry won't re-send that text as AWS may have it already. It will be refunded once the campaign has been stuck for an hour. Each ledger row has a note of the balance after it (calculated before the write), so two debits at the same time can leave the balance note incorrect, but the balance itself is always exact.
-
-</Scene>
-
-<Scene num="10" label="What I learnt" title="The code ended up stricter than the spec, and the spec wasn't updated." side="left">
-
-The data model spec allows a crashed worker to re-send a text once after 60 seconds. When I wrote the worker I decided that a text which may have in fact reached AWS would never be re-sent, because a lost text gets refunded and you can't take back a double text. The spec still says 60 seconds. The README says a failed delivery is refunded which the code doesn't do (AWS charge for it anyway). If I'd updated the docs in the same commit as the code they'd have stayed consistent.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="What I'll do next" unnumbered>
-
-<div>
-
-Next up I want the specs and the landing page to tell you what the code actually does. Then I'd like to add scheduling to the API and give txtlocal its own table so that we can have more instances of the send worker running at the same time.
-
-</div>
-
-</Chapter>
+<Posts
+  label="The engineering"
+  title="Read the technical detail in these posts."
+  ids={[
+    "txtlocal-send-once",
+    "txtlocal-balance",
+    "txtlocal-send-policy",
+    "monolith-or-microservices",
+  ]}
+/>
 
 <Closing label="Try it">
-  <ClosingCopy>Open up txtlocal and have a look at the send policy in the source.</ClosingCopy>
+  <ClosingCopy>Open txtlocal and see what a text to your customers would cost.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://txtlocal.junaid.guru/" external>Open txtlocal <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/txtlocal" external>Source on GitHub</ClosingLink>
     <ClosingLink href="#film">Watch the film <span aria-hidden="true">↑</span></ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

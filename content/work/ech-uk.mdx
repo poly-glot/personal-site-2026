@@ -2,14 +2,13 @@
 id: ech-uk
 order: 21
 name: Elite Care Homes
-tagline: I built the website for Elite Care Homes, a care home in Birmingham, in 2014 so that a family choosing care for someone they love could read about it on a phone.
+tagline: A website for a residential care home in Birmingham, built in 2014 so that families choosing care for someone they love can read about it, see the house and call from a phone.
 summary: Elite Care Homes runs residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website is 12 plain HTML pages with no CMS that rearrange themselves for a phone.
 story:
-  Audience: It's for the parents and relatives choosing a care home, and for the social workers and local authorities who help them.
-  Outcome: "There are 12 pages that explain the care, show the home and say what the company believes in. On a phone the menu folds into one button and the phone number is a link you can tap to call. There's no CMS and no library, and the files are on Firebase Hosting."
+  Audience: Parents and relatives choosing a care home, and the social workers and local authorities who help them.
 client: Elite Care Homes Ltd
 kind: study
-layout: chapters
+layout: overview
 stack:
   - HTML5
   - CSS
@@ -23,374 +22,70 @@ href: "https://ech.junaid.guru/"
 abstract: GRID
 tone: "linear-gradient(135deg, #00a3e022, #ffffff05)"
 cover: /img/work/ech-uk.webp
+heroPicture:
+  alt: Elite Care Homes home page
+  src: /img/work/ech-uk/board/home.webp
+  w: 1600
+  h: 900
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import EchSiteMap from "@/components/diagrams/EchSiteMap.tsx";
-import GoLive from "@/components/diagrams/GoLive.tsx";
-import PageStacks from "@/components/diagrams/PageStacks.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import EchMenuOrder from "@/components/overview/drawings/EchMenuOrder.tsx";
+import EchSamePage from "@/components/overview/drawings/EchSamePage.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="Families need plain answers when they choose a care home."
+  src="/img/work/ech-uk/decisions.webp"
+  w={1140}
+  h={570}
+  full="/img/work/ech-uk/decisions.webp"
+  alt="The Decisions section of the About page: a yellow panel that says choosing the right care can be difficult, especially the first time, beside a black sign with three arrows pointing in different directions."
+>Elite Care Homes provides residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website is mostly for parents and relatives looking for a home for someone they can no longer look after. They need to read about the care, see the house and find the phone number, at a desk or on a phone.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "On a phone"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
-
-<Scene num="01" label="The brief" title="Choosing a care home for someone you love, you want plain answers you can read on your phone." side="right" bleed enlargeable={false} visual={<LaptopScene address="ech.junaid.guru" label="A laptop showing the Elite Care Homes home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Elite Care Homes home page", note: "", src: "/img/work/ech-uk/board/home.webp" }]} />}>
-
-Elite Care Homes Ltd runs a care home in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. I built the website back in 2014. Most of the people using it were parents and relatives looking for a place for someone they couldn't look after any more, and the rest were social workers and local authorities.
-
-Some of them would be looking at it on a phone so the pages had to work on both a small and a large screen. They tell you about the care, they show you the home and they tell you what the company stands for. That's the home page in the picture and I've just sketched out the rest of the site below that.
-
-</Scene>
-
-<Scene num="02" label="Content architecture" title="Every item on the menu is a page and there are four more after Services." side="left" visual={<EchSiteMap />}>
-
-I drew all 13 pages on a site map before I built any of them and 12 of those are pages you can actually read (the 404 page is on top). Every item in the menu is a page of its own. They go in the order a family would ask: who the company is first, what it believes, the care it gives, where your relative would live and then what's coming next. Behind Services there are four further pages. The home page links through to About, Our Ethos, Homes and Future Plans and the blue line shows one route a family could take from there to Homes.
-
-That's the plan, and these are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 10 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Elite Care Homes site" screens={[
-  {
-    "alt": "The Elite Care Homes home page: a blue panel headed 24 hour residential care service beside a photo of a carer and a resident at a table, Services with four short descriptions, a purple Our Ethos band, Our Homes with two photo tiles, Our Philosophy in blue, black and pink columns, and the footer with the phone number and address.",
-    "h": 2135,
-    "src": "/img/work/ech-uk/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About page: a blue panel saying who the homes are for beside a photo, sections headed We believe and Decisions, Our Homes with photo tiles, and the footer with the phone number and address.",
-    "h": 2027,
-    "src": "/img/work/ech-uk/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Our Ethos page: a title bar, then six lines whose large first letters spell PERSON, and the footer.",
-    "h": 1047,
-    "src": "/img/work/ech-uk/pages/ethos.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Philosophy page: a dark title bar, three columns headed Dignity in blue, Respect in black and Choice in pink with a paragraph under each, and the footer.",
-    "h": 600,
-    "src": "/img/work/ech-uk/pages/philosophy.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Services page: a title bar, one line about 24 hour residential care for adults aged 18 to 64, four service descriptions in two columns, and the footer.",
-    "h": 861,
-    "src": "/img/work/ech-uk/pages/services.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Respite Care page: four tabs for respite care, principles of care, activities and learning disabilities, then the text of the current one, and the footer.",
-    "h": 721,
-    "src": "/img/work/ech-uk/pages/service.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Homes page: a blue panel describing Moseley Gardens beside a photo of the house, two paragraphs about the rooms and the No 50 bus, a gallery of eight photos in two columns, and the footer.",
-    "h": 1983,
-    "src": "/img/work/ech-uk/pages/homes.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Future Plans page: a blue panel describing a 67-bedroom nursing home and a 17-bedroom hospice beside a drawing, then a gallery of architect's drawings in two columns, and the footer.",
-    "h": 2138,
-    "src": "/img/work/ech-uk/pages/future.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Cookie Policy page: a title bar, a short explanation of cookies, a table of four Google Analytics cookies with their type and description, and the footer.",
-    "h": 738,
-    "src": "/img/work/ech-uk/pages/cookie-policy.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Page not found page, which Firebase Hosting generates: a white card headed 404 with a line saying the file was not found on this website.",
-    "h": 600,
-    "src": "/img/work/ech-uk/pages/not-found.webp",
-    "w": 960
-  }
-]} />}>
-
-I've shown one of each kind of page, in the order of the menu. The four service pages look the same so one of them does for all four, and the cookie policy and Firebase's own 404 page make up the ten. Click on any of them and you'll see the full page.
-
-The company's strapline was Dignity, Respect, Choice and I gave each of those words a colour. Dignity is bright blue, Respect is black and Choice is pink, and on the home page and the About page the word choice is pink as well. Headings are in Open Sans and the reading text is in Droid Serif, and both come from Google Fonts.
-
-</Scene>
-
-<Scene num="04" label="Components" title="Every page opens with the same menu and closes with the same footer." side="left" visual={<PageStacks title="Page parts" description="Two stacks of parts. The Homes page runs site header, introduction band, text section, photo gallery and site footer. The Respite Care page runs site header, service tabs, text section and site footer. The site footer, which carries the phone number and the address, is marked in both." heading="Two pages, one footer with the phone number" focal="Site footer" pages={[
-  {
-    "name": "Homes",
-    "components": [
-      "Site header",
-      "Introduction band",
-      "Text section",
-      "Photo gallery",
-      "Site footer"
-    ]
-  },
-  {
-    "name": "Respite Care",
-    "components": [
-      "Site header",
-      "Service tabs",
-      "Text section",
-      "Site footer"
-    ]
-  }
-]} />}>
-
-The Homes page and a service page are built from the same pieces. They both start with the menu and end with the footer. In between those the Homes page has a blue band and eight photos and the service page has a row of tabs. The footer is identical on every page. It has the phone number as a link, the office address (with a link to a map) and the cookie policy. Each of the 12 pages has its own copy of the footer and of the menu. Next up is what the menu and the phone number do on a phone.
-
-</Scene>
-
-<Scene num="05" label="On a phone" title="On a phone the menu collapses down to a single button and the phone number is a link you can tap." side="right" enlargeable={false} visual={<GoLive title="On a phone" description="Two columns. To find a page, you tap Menu, one small function adds the class active to the list of pages, and the seven pages open over the page. To ring the office, the footer on every page has the phone number as a tel link, and tapping it starts the call." heading="Two taps on a phone" columns={[
-  {
-    "caption": "Find a page",
-    "steps": [
-      {
-        "title": "Menu button",
-        "lines": [
-          "You tap Menu in",
-          "the fixed header"
-        ],
-        "focal": true
-      },
-      {
-        "title": "One function",
-        "lines": [
-          "Adds the class active",
-          "to the list of pages"
-        ]
-      },
-      {
-        "title": "Seven pages",
-        "lines": [
-          "The list opens over",
-          "the page"
-        ]
-      }
-    ]
-  },
-  {
-    "caption": "Ring the office",
-    "steps": [
-      {
-        "title": "Footer",
-        "lines": [
-          "On every page"
-        ]
-      },
-      {
-        "title": "Phone link",
-        "lines": [
-          "A tel link to the",
-          "office number"
-        ]
-      },
-      {
-        "title": "Your phone",
-        "lines": [
-          "Starts the call"
-        ]
-      }
-    ]
-  }
-]} />}>
-
-The layout is a 12 column fluid grid set in percentages and it stops at 1,100 pixels wide. On a phone (767 pixels or less) the columns stack and the menu becomes a fixed header with a Menu button. You tap that and one tiny bit of JavaScript adds a class to the list of pages, which then opens over the page. It's the only JavaScript on the site apart from a script that teaches Internet Explorer 8 and earlier the new HTML5 elements.
-
-On big screens (1,400 pixels wide and up) the text gets bigger. Every page ends with the phone number as a link so on a phone you can tap it to call. Next up, the score.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The pages load very quickly, but you can't zoom in on any of them." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 92 },
-        { label: "Accessibility", value: 68 },
-        { label: "Best practices", value: 96 },
-        { label: "SEO", value: 91 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "2.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.017" },
-        { label: "Page weight", value: "172 KiB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 99 },
-        { label: "Accessibility", value: 63 },
-        { label: "Best practices", value: 96 },
-        { label: "SEO", value: 91 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.8 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0.014" },
-        { label: "Page weight", value: "233 KiB" },
-      ],
-    },
+<ProductTour
+  label="The site"
+  title="A family can read about the beliefs, the care and the house."
+  note="Each of the three has its own page, and the menu on every page links to it."
+  address="ech.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of the Elite Care Homes site as you scroll: a click on Philosophy, a click on Services, a click on Respite Care, a click on Homes and the photographs of the house"
+  screens={[
+    { name: "Philosophy", src: "/img/work/ech-uk/board/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.5, y: 0.6 }, to: { x: 0.608, y: 0.044 } } } },
+    { name: "Philosophy", src: "/img/work/ech-uk/tour/philosophy.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.608, y: 0.044 }, to: { x: 0.676, y: 0.044 } } } },
+    { name: "Services", src: "/img/work/ech-uk/tour/services.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.676, y: 0.044 }, to: { x: 0.195, y: 0.741 } } } },
+    { name: "Services", src: "/img/work/ech-uk/tour/respite-care.webp", shot: { w: 1600, h: 1095, click: true, cursor: { from: { x: 0.195, y: 0.741 }, to: { x: 0.731, y: 0.044 } } } },
+    { name: "Homes", src: "/img/work/ech-uk/tour/homes.webp", shot: { w: 1600, h: 1840, scroll: 1 } },
   ]}
-  checksLabel="On all 12 pages"
-  checks={[
-    { label: "Axe at 1440 and 320 wide", value: "Problems on every page" },
-    { label: "Images with alt text", value: "3 of 32" },
-    { label: "Sideways scroll at 320 wide", value: "None" },
+>
+  <TourStep name="Philosophy" href="https://ech.junaid.guru/philosophy.html" action="Open the Philosophy page" src="/img/work/ech-uk/tour/philosophy.webp" w={1600} h={900} alt="The Philosophy page: three columns headed Dignity in blue, Respect in black and Choice in pink, with a paragraph under each.">You read what the company means by dignity, respect and choice.</TourStep>
+  <TourStep name="Services" href="https://ech.junaid.guru/services.html" action="Open the Services page" src="/img/work/ech-uk/tour/services.webp" w={1600} h={1000} alt="The Services page: a blue panel about 24 hour residential care for adults aged 18 to 64, above four short descriptions that each link to a page.">You choose one of four topics, such as respite care, and read about it in full.</TourStep>
+  <TourStep name="Homes" href="https://ech.junaid.guru/homes.html" action="Open the Homes page" src="/img/work/ech-uk/homes-photos.webp" w={1600} h={1000} alt="Part of the Homes page: four photographs in two rows, of the red brick front of the house, two views of a lounge and a fitted kitchen.">You look at photographs of the house and open a map that shows where it is.</TourStep>
+</ProductTour>
+
+<Mechanism dark label="On a phone" title="Each page rearranges itself to fit the screen." drawing={<EchSamePage />}>Some families would read the site at a desk and others on a phone, so I built one set of pages that works on both. On a wide screen, seven links run along the top and the photographs are two to a row. On a phone the links fold into a Menu button, the photographs are one to a row, and a tap on the phone number starts a call.</Mechanism>
+
+<Mechanism label="The pages" title="The menu follows the questions a family asks." drawing={<EchMenuOrder />}>After the home page, the menu goes in the order a family would ask: who the company is, what it believes, the care it gives, where your relative would live and what comes next. The Services page leads to four more pages, so a family can read as much about the care as they need.</Mechanism>
+
+<Lesson label="What Elite Care Homes got" title="Families can read about the care, see the house and call the office from a phone.">Every page ends with the office's phone number and a link that shows its address on a map. Social workers and local authorities can read the same pages.</Lesson>
+
+<Numbers label="In numbers" long>
+  <Stat value="12">pages to read, and seven of them are in the menu</Stat>
+  <Stat value="8">photographs on the Homes page</Stat>
+  <Stat value="320">pixels wide, and no page scrolled sideways, measured on a local copy on 1 January 2027</Stat>
+  <Stat value="172">KiB to open the home page on a phone, measured on a local copy on 14 December 2026</Stat>
+</Numbers>
+
+<Posts
+  label="The engineering"
+  title="Read the technical detail in these posts."
+  ids={[
+    "ech-uk-one-set-of-pages",
+    "ech-uk-plain-html",
   ]}
-  source="Lighthouse 12.8 on a local copy of the home page, 14 December 2026: the median of three mobile runs and of three desktop runs."
-/>}>
-
-It's all plain files so the home page is about 230 KiB on a desktop. I've resized the photos to fit the page and three of the smaller images are embedded into the stylesheet so they don't need a request of their own. Accessibility is the poor score, and that's down to decisions I made back in 2014. Every page tells the phone not to allow you to zoom in. Of the 32 images 29 have no alt text and axe finds text that's too faint on all 12 pages. Nothing scrolls sideways at 320 pixels wide though.
-
-</Scene>
-
-<Scene num="07" label="Going live" title="I push to main and a workflow then puts the files up on Firebase Hosting." side="right" visual={<GoLive title="Going live" description="Two columns. When I change a page, I push to main and a GitHub workflow deploys the ech folder to the Firebase Hosting site ech-junaid. When someone opens a page, their browser asks Firebase Hosting, which serves the file as it is." heading="Two ways a page moves" columns={[
-  {
-    "caption": "I change a page",
-    "steps": [
-      {
-        "title": "ech folder",
-        "lines": [
-          "I edit the HTML",
-          "and the CSS"
-        ]
-      },
-      {
-        "title": "Main branch",
-        "lines": [
-          "I push to GitHub"
-        ]
-      },
-      {
-        "title": "Firebase Hosting",
-        "lines": [
-          "The workflow deploys",
-          "the folder to ech-junaid"
-        ],
-        "focal": true
-      }
-    ]
-  },
-  {
-    "caption": "Someone opens a page",
-    "steps": [
-      {
-        "title": "Browser",
-        "lines": [
-          "Asks for a page"
-        ]
-      },
-      {
-        "title": "Firebase Hosting",
-        "lines": [
-          "Serves the file",
-          "as it is"
-        ]
-      },
-      {
-        "title": "The page",
-        "lines": [
-          "Plain HTML, CSS",
-          "and JavaScript"
-        ]
-      }
-    ]
-  }
-]} />}>
-
-There's no server code behind any of the pages so all the site needs is a place to keep files. I keep them in the ech folder of static-sites, a private repository that holds a few small sites of mine. When I push a change on main a GitHub workflow signs in to Google (there's no stored key) and deploys the folder to a Firebase Hosting site called ech-junaid. That folder and the workflow went in on 16 November 2026.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="The cookie policy lists four Google Analytics cookies and none of the pages sets any." side="left">
-
-UK sites were required to tell users about their cookies from May 2012 and this site's cookie policy lists four Google Analytics cookies and what each one does. None of the 12 pages loads Google Analytics, though, and when I went through each one I got no cookies at all. The Future Plans page still has the new nursing home expected to open in mid June 2014 and I can't tell from the site if it did. Every page has its own copy of the menu and the footer too, so changing a menu item means editing all 12 files.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="One set of pages and a few breakpoints did the work of a separate mobile site." side="left">
-
-In 2014 a lot of small business sites gave phones the desktop page or sent them to a separate mobile site. I went down the route of one set of pages with a fluid grid and a few breakpoints and that's the bit of the site that has aged the best. The same 12 files still work on a 320 pixel wide screen.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Elite Care Homes stands" unnumbered>
-
-<div>
-
-What I'd do is turn zoom back on, write alt text for the 29 images that have none, and put the menu and the footer in one place so a change is made once. I'd also either take the cookie policy down or add the analytics it describes.
-
-</div>
-
-</Chapter>
+/>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the site on a phone and tap Menu to see all seven pages. Then scroll to the bottom of any page, where the phone number and the office address are.</ClosingCopy>
+  <ClosingCopy>Open the site on a phone and tap Menu to see its seven pages.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://ech.junaid.guru/" external>Open Elite Care Homes <span aria-hidden="true">→</span></ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

@@ -1,0 +1,62 @@
+---
+id: azadi-go-login-limits
+title: How Azadi logs customers in without a password
+deck: Azadi's customers log in with three details that other people might know. The portal limits how often anyone can guess them and how long a login lasts, and it counts both within one running copy.
+teaser: How a car finance portal limits wrong guesses when there's no password, and where it keeps the counts and the sessions.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Platform
+abstract: GATE
+tone: "linear-gradient(135deg, #2193b022, #65656511)"
+---
+
+import AzadiRequestGuard from "@/components/diagrams/AzadiRequestGuard.tsx";
+
+[Azadi](/work/azadi-go/) is a car finance portal I built for an imaginary brand. Its customers need it a couple of times a year, so I didn't give them a password to remember. They log in with their agreement number, their date of birth and their postcode.
+
+A password is meant to be a secret, and those three details aren't. Someone else might know all of them. The portal therefore has to limit how many times anyone can guess, and how much a login gives them once they're in.
+
+I built the portal in Spring Boot, Go and Helidon, and the code here is from the [Go build](https://github.com/poly-glot/azadi-go). I'll go through the two counts on the login, then what a logged-in customer can do, and then where the counts and the sessions are kept.
+
+## Two counts on every login {#two-counts}
+
+The portal counts wrong tries against the agreement, and it counts all tries against the caller. The first count is the one that protects a customer. These lines are from [the tracker](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/auth/tracker.go#L43-L55) that keeps it, where the maximum is five tries and the lock lasts 30 minutes:
+
+```go
+a.count++
+if a.count >= maxAttempts {
+	a.lockUntil = time.Now().Add(lockDuration)
+}
+```
+
+The portal [checks for a lock](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/auth/provider.go#L40-L43) before it looks at the details, so a locked agreement refuses the right ones too. A successful login sets the count back to nothing. The count belongs to the agreement because guesses can come from many addresses, and the [OWASP guidance on logins](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#account-lockout) recommends it for that reason.
+
+The login page shows one message, "Invalid credentials", for every failure. A wrong postcode, an agreement that doesn't exist and a locked agreement all look the same, so a stranger doesn't learn which detail to change.
+
+The customer carries the cost of this. Somebody who mistypes their postcode five times has to wait half an hour. A longer lock or a lower limit would stop more guesses and shut out more customers.
+
+The second count covers tries that are spread over several agreements, which the first one can't see. Each caller gets [five logins every 15 minutes](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/auth/ratelimit.go#L24-L34), right or wrong, and the sixth is refused with "Too many requests".
+
+## What a login gives you {#session}
+
+The counts cover the login itself. After it, the session is short and the browser holds very little. The [cookie](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/auth/session.go#L79-L93) holds a random session ID, which is encrypted, and nothing about the customer. The customer's name and agreement number stay on the server.
+
+A session ends 15 minutes after the login, however busy the customer is. That keeps a borrowed or forgotten session short, and it also means that somebody who is halfway through a form at that moment has to log in again. Each customer has [one session at a time](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/auth/session.go#L68-L77), so logging in on a second device ends the first.
+
+Every form sent from the account then passes [three checks](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/server/server.go#L149-L155) before it reaches its page, and the diagram shows their order.
+
+<AzadiRequestGuard />
+
+The limits come first, so a caller who sends too many requests is refused before the portal looks at the rest of the request. Payments have a limit of their own, which is lower than the one for ordinary pages.
+
+## Where the counts and sessions are kept {#memory}
+
+The counts and the sessions are kept in the server's memory, so the limits are counted within one running copy of the server. That keeps every check fast, because none of them waits for the database. Each map of counts or sessions is shared between requests, so each has a mutex around it.
+
+CI runs the tests [with Go's race detector](https://github.com/poly-glot/azadi-go/blob/7971f69/.github/workflows/ci.yml#L53) before every release, which looks for two requests changing the same memory at once. There are 231 tests, and 36 of them are skipped there because they need a database emulator. The tests for the counts and the sessions are among the 195 that do run.
+
+The cost falls on a customer when the portal is busy. Helidon only ever runs one instance, but Cloud Run can start more than one of the Go and Spring Boot builds, and a customer whose next request goes to a different instance is logged out.
+
+Next I want to keep the sessions where every instance can see them. A customer would then stay logged in whichever instance answers, and each page would need a trip to that shared store before it could load.

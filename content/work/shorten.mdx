@@ -2,14 +2,13 @@
 id: shorten
 order: 7
 name: Shorten
-tagline: A link shortener where a single short link can send people to different URLs depending on their country and device.
-summary: Shorten is a link shortener with no sign up and no charge. You give it a URL and a few rules and the one short link can then send Androids in one country to one place, iPhones to a second and everyone else to a third. Each click is at most one database read and zero reads if CloudFront (Amazon's network in front of the app) already has the answer in its cache.
+tagline: A link shortener that sends each visitor to the right page for their country and device, with no account required. One short link holds up to 20 rules, and you can change them later.
+summary: Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge, and a click needs one database read at most.
 story:
-  Audience: Anyone who shares one link with people on different phones and in different countries and doesn't want to sign up for an account.
-  Outcome: One short link takes each group of visitors to the page that's appropriate for them and you can of course change where that link goes months later should you wish to with the secret you've saved.
+  Audience: Anyone who shares one link with people in different countries, or on different phones, and doesn't want to open an account.
 client: My own product
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Rust
   - AWS Lambda
@@ -23,160 +22,75 @@ year: 2026
 url: shorten.junaid.guru
 href: "https://shorten.junaid.guru/"
 source: "https://github.com/poly-glot/shorten"
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #1c90e322, #ffffff05)"
 cover: /img/work/shorten.webp
-heroTheme: dark
 video:
   src: /video/shorten.mp4
   poster: /video/shorten.webp
   captions: /video/shorten.vtt
-abstract: BLOCKS
-tone: "linear-gradient(135deg, #1c90e322, #ffffff05)"
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import Shot from "@/components/story/Shot.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import ShortenRedirectRead from "@/components/diagrams/ShortenRedirectRead.tsx";
-import ShortenRedirectPath from "@/components/diagrams/ShortenRedirectPath.tsx";
-import ShortenNightlyCount from "@/components/diagrams/ShortenNightlyCount.tsx";
-import ShortenLogSegment from "@/components/diagrams/ShortenLogSegment.tsx";
+import ShortenLabels from "@/components/overview/drawings/ShortenLabels.tsx";
+import ShortenNight from "@/components/overview/drawings/ShortenNight.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="One link often has to reach people who need different pages."
+  src="/img/work/shorten/rule-detail.webp"
+  w={816}
+  h={364}
+  full="/img/work/shorten/rule-builder.webp"
+  bleed
+  alt="Detail of the rule form: Rule 1 is for the country IN and the platform android, and it sends those visitors to junaid.guru/work/."
+>An app has one page on Google Play and another on the App Store, and somebody at a desk needs a website. A poster or a text message has room for one link, so the link has to choose the page.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "The product"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "One read per click"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "The segment"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "Counting clicks"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "The missing segment"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="The product"
+  title="You set the rules, share the link, and come back to change it."
+  note="You can do all of it without an account."
+  address="shorten.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Shorten as you scroll: a click on the android box of a rule, a click on Create short link, a click on a saved link and a click on the Analytics tab"
+  screens={[
+    { name: "Rules", src: "/img/work/shorten/rule-builder.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.5, y: 0.55 }, to: { x: 0.2606, y: 0.798 } } } },
+    { name: "Link", src: "/img/work/shorten/link-created.webp", shot: { w: 1600, h: 1000, click: true, scroll: 1, cursor: { from: { x: 0.2606, y: 0.798 }, to: { x: 0.3, y: 0.706 } } } },
+    { name: "Your links", src: "/img/work/shorten/saved-links.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.3, y: 0.706 }, to: { x: 0.375, y: 0.453 } } } },
+    { name: "Analytics", src: "/img/work/shorten/analytics-empty.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.375, y: 0.453 }, to: { x: 0.3925, y: 0.411 } } } },
+  ]}
+>
+  <TourStep name="Rules" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/rule-builder.webp" w={1600} h={1000} alt="The Create screen: a rule with boxes for countries, regions, platforms and devices, and the page those visitors go to.">You say which countries and devices go to which page.</TourStep>
+  <TourStep name="Link" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/link-created.webp" w={1600} h={1000} alt="The Create screen after a link is made: the short link with a Copy link button, and a secret that is shown once.">You get a short link to share, and a secret that lets you change it later.</TourStep>
+  <TourStep name="Your links" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/saved-links.webp" w={1600} h={1000} alt="The Manage screen: a list of the links that were made on this device, with one link in it.">You open a saved link on the same device and change where it goes.</TourStep>
+  <TourStep name="Analytics" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/analytics-empty.webp" w={1600} h={1000} alt="The Analytics screen of a new link: no clicks in the last 90 days, and a note that today's clicks appear tomorrow.">You see how many clicks the link got on each of the last 90 days.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Shorten sends Android, iPhone and desktop visitors to different places from one short link." side="left" visual={<Shot src="/img/work/shorten/rule-builder.webp" w={1600} h={1000} alt="Rule 1 with Countries IN, android ticked and the target https://junaid.guru/work/, its one-line summary underneath, and the start of Rule 2 below." />}>
+<Mechanism dark label="The hard part" title="A saved answer is only reused for the same kind of visitor." drawing={<ShortenLabels />}>Shorten runs behind CloudFront, Amazon's network, which keeps a copy of each answer for up to five minutes. An iPhone mustn't get the copy that was made for an Android phone. So each click gets a label first, and CloudFront only reuses a copy that has the same label.</Mechanism>
 
-Shorten is a link shortener that I built, [the code is on GitHub](https://github.com/poly-glot/shorten). You put in a URL and you get a shortened link back, but you can also add rules to it. So one link can be configured to take an Android in India to the Play Store, an iPhone to the App Store and everyone else to your site. There's no account, no sign in required. You're given a secret along with the link and that secret can be used by whoever has it to change the link at a later date.
+<Mechanism label="Counting clicks" title="Clicks are counted once a night, from a log that's already there." drawing={<ShortenNight />}>CloudFront can answer a click by itself, so the app doesn't see every one. CloudFront's log does. A job reads that log each night and saves one total for each link, so today's clicks appear tomorrow. The total doesn't show where the clicks came from yet.</Mechanism>
 
-Anyone can use it for nothing so I had to keep every click incredibly cheap and that's most of this really. Firstly though, here's what it looks like.
+<Lesson label="What Shorten's users got" title="One short link can take each visitor to the page for their country and device.">Making one takes an address and no account. Whoever keeps the secret can change where the link goes months later, and see how many clicks it got each day.</Lesson>
 
-</Scene>
+<Numbers label="In numbers">
+  <Stat value="20">rules that one link can hold</Stat>
+  <Stat value="1">database read for a click, at most</Stat>
+  <Stat value="5">years before a link expires</Stat>
+  <Stat value="90">days of clicks you can look back on</Stat>
+</Numbers>
 
-<Scene num="02" label="The product" title="Make a link, keep the secret, then come back and change it." side="right" bleed enlargeable={false} visual={<LaptopScene address="shorten.junaid.guru" label="A laptop turns to the viewer and shows four Shorten screens in turn as you scroll: the rule builder, the new link and its secret, the saved links and the analytics tab" screens={[
-    { name: "Create a link", note: "Add rules and pick where each one sends people", src: "/img/work/shorten/rule-builder.webp" },
-    { name: "The secret", note: "Copy the short link and the secret, which is only shown once", src: "/img/work/shorten/link-created.webp" },
-    { name: "Your links", note: "Open a link again on the same device", src: "/img/work/shorten/saved-links.webp" },
-    { name: "Analytics", note: "See how many clicks a link got each day", src: "/img/work/shorten/analytics-empty.webp" }
-]} />}>
-
-You start on Create a link. You enter in the web address that everyone gets by default and then you add rules (up to 20 of them). Each rule can pick out countries, regions, platforms and devices and anything you leave blank will match everyone. The rules are checked top to bottom and the first one that applies wins. When you press Create short link you get the link and a management secret and the page tells you it's only ever shown once as the server only stores a hash of it. Your browser will store the link and its secret on that device so you can open it again from Your links under Manage a link. A link lasts 5 years and the Analytics tab will show you the clicks for each day over the previous 90 days.
-
-Every click on one of those links has to be dealt with in some way and I wanted that to cost as little as possible.
-
-</Scene>
-
-<Scene num="03" label="One read per click" title="A click costs at most one read of the database and nothing else." side="left" visual={<ShortenRedirectRead />}>
-
-A short link is shorten.junaid.guru followed by a ten character code. If CloudFront doesn't already have the answer in its cache then a tiny Rust program on AWS Lambda is invoked to answer the click. That's the redirect function. It has one rule: [one read of one row](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/CLAUDE.md#L181-L184) in DynamoDB (Amazon's database) and that's it. It doesn't increment a click counter and it doesn't look up anything else. It [checks the code first](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L133-L136) so any path that isn't ten of the right characters is simply dead before it ever gets to the database. It then [reads the link](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/link.rs#L184-L188), goes down the rules to find the one that applies to your country and your device and then redirects you with a 302 (a temporary redirect) which is [marked to be cached for 5 minutes](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L24). I didn't go with a 301 (the permanent redirect) as [browsers will cache those for good](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L205-L206) and you're allowed to change where your link goes. A code that doesn't exist or a link that's past its 5 year life gets [the same short not found page](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L21) every time and that page is never stored.
-
-On paper that's [between nothing and 40p a month](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L283-L285) for 1,000 links and 50,000 clicks. A single read on every click still adds up on a busy link though, so the next job was to make sure most clicks didn't even get to the redirect function.
-
-</Scene>
-
-<Scene num="04" label="The segment" title="One short string describes the visitor, and it picks both the rule and the stored answer." side="right" visual={<ShortenRedirectPath />}>
-
-CloudFront sits in front of the redirect function and can hold a copy of each answer. The problem is that the answer is going to be different depending on who is clicking. An Android phone in India shouldn't be getting the copy that was generated for an iPhone. So I wrote [a very small edge function](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/edge/segment.js) that runs on CloudFront prior to it going to look for a copy. It reads the 8 headers that CloudFront adds about you (your country, your region, Android or iOS, phone or tablet or computer or TV) and reduces them down to a single string like IN|MH|android|mobile, which I called the segment. Anything it can't work out becomes XX or other and it [checks for a tablet before a phone](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L139-L141) as an iPad can say it's both. It then takes the entire query string and [replaces it with s= and the segment](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/edge/segment.js#L55). I wanted one value to do three jobs. CloudFront's cache is [set up to store its copies](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L159-L170) under the link plus s and nothing else so the next Android phone in Maharashtra should get the stored 302 without having to go through the redirect function or the database. When there's no copy then the redirect function will read the same s to pick the rule. And it was meant to be in the CloudFront logs for the click counting later on.
-
-There was one oddity. A Lambda function URL [will reject a plain |](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/CLAUDE.md#L215-L220) in the query string prior to the redirect function even getting involved, so the edge function writes it as %7C and [the redirect function reads both](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L56-L62).
-
-That leaves the counting and a click that never makes it to the redirect function can't be counted by it.
-
-</Scene>
-
-<Scene num="05" label="Counting clicks" title="Clicks are counted once a night from CloudFront's own log." side="left" visual={<ShortenNightlyCount />}>
-
-The redirect function itself never writes anything so it can't be used for counting. CloudFront does maintain an access log of every request though (including the ones it serves from its copy) so I use that as my source. Every night at [02:15 UTC](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L249) [one Athena query](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/athena.rs#L27-L37) (the SQL query that runs over the logs) reads the previous day's logs and another Lambda function then writes the results back as one row per link per day. It writes [five rows per second](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L15) and no more, which is a third of the [15 writes per second](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L62-L64) that the table gets as a whole (I share the table with another of my apps and it has an alarm if the writes get throttled). If the same night is run twice it just [writes the same numbers again](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/link.rs#L20-L21) rather than doubling them.
-
-The Top segments table on the Analytics tab was going to use the segment from that log to show you where the clicks came from.
-
-</Scene>
-
-<Scene num="06" label="The missing segment" title="CloudFront's log kept the query string the visitor sent, and the segment wasn't in it." side="right" visual={<ShortenLogSegment />}>
-
-On 18 September I [checked a real log](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L331-L342) and the segment wasn't in there. CloudFront logs the query string as it comes in from the visitor and the edge function then alters it. A normal click would just show up in the log as a dash. Two test clicks (with query strings ?s=zzzz and ?foo=bar) were logged exactly as they were. The nightly run was simply discarding every row that didn't have a valid segment in it (which was all of them) so it was reporting 0 links and 0 clicks and no alarm. I [changed it that same day](https://github.com/poly-glot/shorten/commit/eb9af1506ceba2a859a8f5032d573a5f7d900c3b) so that it only discards a row if the path isn't a code. A click with no segment now gets counted under XX|XX|other|other (the unknown segment) and the run reports those separately from the rows it discards. The daily totals then add up.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="07" label="What remains open" title="Segments, same-day clicks and campaign tags don't work yet, and some failures wouldn't set off an alarm." side="left">
-
-Top segments currently only shows the unknown segment. [The fix in the spec](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L339-L342) is to simply take the segment from CloudFront logs themselves (the country from an additional log field and the platform/device from the browser's user agent which is already present on every line). Clicks come in the following day and to get them in under a minute would require CloudFront's real time logs (which you pay for). The edge function also replaces the entire query string so a tag such as utm_source never makes it to where the link actually goes.
-
-There are [three alarms](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L252-L256) and they go off if a function crashes or times out. If the redirect function got pointed at the wrong table it'd [just send back an error page for every link](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L142-L146) and none of them would go off, and a night that counted nothing wouldn't set one off either.
-
-No-one can make more than [30 links a day from a single IP](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/ratelimit.rs#L9). That's the only rate limit there is. You can point a link at any public website and at the moment I've got no way of taking one down. If you edit a link CloudFront doesn't get rid of its old copies so you could still be sent to the old one until that copy expires (each one is marked to last five minutes). GitHub ran [135 Rust tests and 67 JS tests](https://github.com/poly-glot/shorten/actions/runs/35394780158) on the last push, but only [one of the seven scripts](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/qa/README.md#L11-L13) I wrote to test the deployed stack has actually been run against it.
-
-</Scene>
-
-<Scene num="08" label="What I learned" title="My sample log had the segment in it, and the real log never did." side="left">
-
-I wrote the nightly count against [a sample log file](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/tests/rollup.rs#L29-L50) that I'd created myself and put the segment in the query strings as that's what I expected CloudFront to write. [The tests ran against that and passed](https://github.com/poly-glot/shorten/actions/runs/35031222222). The stack had been live since 15 September but the first real log I looked at was on the 18th and by that point the count was already coming out as zero, which looked just like a quiet night. If I'd have pulled one real log line before I'd created the sample I'd have built the count on what CloudFront actually does keep.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Shorten stands" unnumbered>
-
-<div>
-
-Next I'd like a test click on a timer with its own alarm as at the moment a night with zero clicks and a night where the count has broken are indistinguishable.
-
-</div>
-
-</Chapter>
+<Posts
+  label="The engineering"
+  title="Read the technical detail in these posts."
+  ids={[
+    "shorten-cached-redirects",
+    "shorten-click-counts",
+    "shorten-no-accounts",
+  ]}
+/>
 
 <Closing label="Try it">
-  <ClosingCopy>If you'd like to give it a go, make a link with one rule on it and then open it on your phone.</ClosingCopy>
+  <ClosingCopy>Make a link with a rule for your phone, then open it on your phone.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://shorten.junaid.guru/" external>Open Shorten <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/shorten" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

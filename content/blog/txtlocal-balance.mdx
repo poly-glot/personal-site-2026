@@ -1,0 +1,90 @@
+---
+id: txtlocal-balance
+title: How txtlocal counts a payment or a refund only once
+deck: Stripe can report the same payment twice, and a job that gives a refund can run twice. txtlocal builds the key of each record from the event it describes and writes it in the same transaction as the balance, so a repeat of either one leaves the balance as it was.
+teaser: How my texting app takes the price of a send, refunds the unsent part and adds a card payment, without counting a repeat.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Engineering Culture
+abstract: GRID
+tone: "linear-gradient(135deg, #2193b022, #01010108)"
+---
+
+import ReserveSettle from "@/components/diagrams/ReserveSettle.tsx";
+import TopUpOnce from "@/components/diagrams/TopUpOnce.tsx";
+
+[txtlocal](/work/txtlocal/) is my app for sending business texts. Each account has a balance in pounds, texts are paid for from it, and a card payment tops it up. Several parts of the app change that balance, and some of them can run twice for the same event. Stripe can report one payment more than once, and a job that settles a send can be repeated after a crash.
+
+A repeated payment or refund doesn't change the balance, because its record has a key made from the event itself. That record and the new balance are written in one transaction, and the database refuses a key that's already there. I'll start with how the amounts are stored, then follow the money for one send, from the price to the refund, and then a card payment. The last part is what this method doesn't cover.
+
+## Amounts are whole numbers {#micro-pounds}
+
+Balances, prices and refunds are stored as whole numbers of [micro-pounds](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/shared/money.py#L4-L7), which are millionths of a pound. A UK text costs £0.0427, and that isn't a whole number of pence. In micro-pounds it's 42,700, and the £2 of credit that a new account gets is 2,000,000.
+
+Adding, subtracting and comparing whole numbers is exact, so taking a price or giving a refund doesn't round the balance. Stripe works in pence, and the code converts an amount only where it talks to Stripe.
+
+## The price is taken before anything is sent {#reserve}
+
+txtlocal takes the full price of a send when you confirm it, because the texts go out later. They wait in a queue, and a second send could be confirmed before the first one has finished. If the money were taken text by text, both sends could pass the balance check and there might not be enough for both.
+
+[The debit](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L248-L251) is a DynamoDB transaction with two writes. One takes the money, and the other adds a row to the ledger, which is the account's list of everything that changed its balance. Either both happen or neither does. The first write has a condition and an update:
+
+```python
+DEBIT_BALANCE = "SET balanceMicro = balanceMicro - :amount"
+DEBIT_IF_COVERED = "balanceMicro >= :amount"
+```
+
+DynamoDB checks the condition and changes the balance in the same step. The code doesn't read the balance, subtract from it and write the answer back, so two sends confirmed together can't both spend the same pounds. The one that arrives second is checked against what the first one left.
+
+The cost falls on the customer, whose money is held for texts that haven't gone yet. If you schedule a send for next month, its whole price leaves your balance today. Cancelling it before it starts refunds that price.
+
+## The refund can only be written once {#settle}
+
+For a send from the console, the unsent part goes back when AWS has accepted or refused every text in it. txtlocal keeps the price of the texts that AWS accepted and [refunds the rest](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/service.py#L421-L436) in one row. Let's say a send has 10 texts and AWS accepts 9 of them:
+
+<ReserveSettle />
+
+Settling can be attempted more than once. The worker that handles the last text settles the send, and a separate job settles any send that has made no progress for an hour. If one of them stops between giving the refund and recording that the send is settled, the next attempt starts again.
+
+[The key of the ledger row](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L177-L188) makes the second attempt harmless. For a refund, `entry.ref` is the id of the send:
+
+```python
+case LedgerKind.REFUND:
+    if entry.ref is None:
+        raise Internal(REFUND_WITHOUT_REF)
+    return f"{sort_ts(minted_at(entry.ref))}#{entry.ref}"
+case LedgerKind.ADJUSTMENT | LedgerKind.RENTAL | LedgerKind.SEND | LedgerKind.TOPUP:
+    return f"{sort_ts(entry.created_at)}#{entry.entry_id}"
+```
+
+`minted_at` reads the time that's stored inside the id, so the key contains nothing about when the refund was made. Every attempt to refund the same send produces the same key. The row is written on the condition that the key is new, and when that condition fails, the credit to the balance fails with it.
+
+The refund works with one price per text, which is the average for the send. That's exact when every text costs the same, as in the example. In a send to countries with different prices, a text that didn't go is refunded at the average.
+
+A text that AWS accepts and then can't deliver isn't refunded, because AWS has already charged for it.
+
+## A payment is recorded by its event id {#top-ups}
+
+A card payment reaches txtlocal as a webhook, and Stripe says that an endpoint [might receive the same event more than once](https://docs.stripe.com/webhooks). The server first [checks the signature](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/gateway.py#L281-L300), and refuses anything signed more than five minutes ago, so an old copy of a message can't be sent in again later.
+
+[One transaction](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/repo.py#L355-L385) then records the event's id, adds the money, writes the ledger row and marks the top-up as paid. A top-up's ledger row gets a new key each time, as the code above shows, so the row with the event's id is the one that stops a repeat.
+
+<TopUpOnce />
+
+[A test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/billing/tests/test_dynamo_repo.py#L191-L228) sends the same event twice to a real DynamoDB table running locally. It expects the money to go in once and the ledger to have one row. The event ids are kept for 30 days, and Stripe retries a live event for up to three.
+
+Saving the id in a separate write would leave a gap on one side or the other. If it's saved first, a crash before the credit loses the customer's payment, because the repeat is ignored. If it's saved last, a crash before it counts the payment twice.
+
+## What the keys don't cover {#limits}
+
+The guarantee covers refunds and card payments. The debit for a send is outside it, because its ledger row gets a new id each time and nothing in the key says which send it was for.
+
+The ledger also isn't what the balance is worked out from. Each row has a note of the balance after it, and the code works that note out from a balance it read before the write. Two debits at the same time can leave one of the notes wrong. The balance itself is still exact, because DynamoDB does that subtraction. The limit is that the notes can't be used to check the balance row by row, and the amounts have to be added up instead.
+
+## Choosing the key {#choosing-the-key}
+
+The useful question for each change to a balance is what makes it the same change as before. A payment is the same if the event id is the same. A refund is the same if it's for the same send, whichever job gives it. A key made from the current time or a random id can't answer that question, because it's new on every attempt.
+
+The record and the change also have to be in one transaction, which needs both of them to be in the same database. When the change happens somewhere else, such as a text sent through AWS, that isn't possible, and [the worker has to record the attempt first](/blog/txtlocal-send-once/) and accept that it might never learn the result.

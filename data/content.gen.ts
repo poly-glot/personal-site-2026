@@ -80,6 +80,111 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "azadi-go-card-and-bank-details",
+    "title": "What Azadi stores about a card and a bank account",
+    "deck":
+      "Azadi's server never receives a card number, and it encrypts bank details before it saves them. I've gone through what it keeps of each, what it can show without decrypting anything, and which part of a payment is still to be built.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 4,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #02292011)",
+    "teaser":
+      "How a car finance portal takes a card without receiving its number, and stores a bank account with only six digits readable.",
+    "toc": [
+      {
+        "id": "card",
+        "text": "The card number goes straight to Stripe",
+      },
+      {
+        "id": "paid",
+        "text": "Stripe's message decides that a payment is paid",
+      },
+      {
+        "id": "bank",
+        "text": "Bank details are encrypted before they're saved",
+      },
+      {
+        "id": "read-back",
+        "text": "The portal never reads the full number back",
+      },
+      {
+        "id": "not-yet",
+        "text": "Taking the payment is still to be built",
+      },
+    ],
+  },
+  {
+    "id": "azadi-go-login-limits",
+    "title": "How Azadi logs customers in without a password",
+    "deck":
+      "Azadi's customers log in with three details that other people might know. The portal limits how often anyone can guess them and how long a login lasts, and it counts both within one running copy.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Platform",
+    ],
+    "readMin": 4,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "How a car finance portal limits wrong guesses when there's no password, and where it keeps the counts and the sessions.",
+    "toc": [
+      {
+        "id": "two-counts",
+        "text": "Two counts on every login",
+      },
+      {
+        "id": "session",
+        "text": "What a login gives you",
+      },
+      {
+        "id": "memory",
+        "text": "Where the counts and sessions are kept",
+      },
+    ],
+  },
+  {
+    "id": "azadi-go-three-runtimes",
+    "title":
+      "What changed when I built one portal in Spring Boot, Go and Helidon",
+    "deck":
+      "I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already fixed somewhere else.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Performance",
+      "Platform",
+    ],
+    "readMin": 6,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #03222811)",
+    "teaser":
+      "One customer portal built in Spring Boot, Go and Helidon and measured on Cloud Run, and why the bill and the first page hardly changed.",
+    "toc": [
+      {
+        "id": "builds",
+        "text": "How the three builds differ",
+      },
+      {
+        "id": "busy-hour",
+        "text": "What a busy hour costs",
+      },
+      {
+        "id": "first-page",
+        "text": "Why the first page took five seconds on all of them",
+      },
+      {
+        "id": "measure-first",
+        "text": "What I'd measure first",
+      },
+    ],
+  },
+  {
     "id": "c2pa-ai-act",
     "title":
       "What the EU AI Act says about marking AI content, and how I did it with C2PA",
@@ -124,6 +229,122 @@ export const POSTS: BlogPost[] = [
       {
         "id": "before-you-build",
         "text": "What I'd settle before building this for a product",
+      },
+    ],
+  },
+  {
+    "id": "crea8ive-page-templates",
+    "title": "How four templates drew 38 of a site's 52 pages",
+    "deck":
+      "Most of the Crea8ive Design site comes from four PHP templates. A template can only vary what its pages are able to hand to it, and the browser title shows what happens when they can't.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 5,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #1565c020, #f8a41d0a)",
+    "teaser":
+      "How a PHP site kept 52 pages in step with four templates, and why all of those pages share one title.",
+    "toc": [
+      {
+        "id": "page-file",
+        "text": "A page file names its section and its template",
+      },
+      {
+        "id": "data",
+        "text": "The packages are data",
+      },
+      {
+        "id": "conditions",
+        "text": "The headings are conditions",
+      },
+      {
+        "id": "title",
+        "text": "The title is printed before the page runs",
+      },
+      {
+        "id": "when",
+        "text": "When a condition belongs in the data",
+      },
+    ],
+  },
+  {
+    "id": "crea8ive-rounded-corners",
+    "title": "How I built rounded boxes before every browser could draw them",
+    "deck":
+      "The Crea8ive Design site had to look right in Internet Explorer 6, which couldn't round a corner. I built each box from three images, and only the middle one repeats, so the box fits any amount of text.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Engineering Culture",
+    ],
+    "readMin": 4,
+    "abstract": "FIG",
+    "tone": "linear-gradient(135deg, #1565c020, #f8a41d0a)",
+    "teaser":
+      "How three images make a rounded box that grows with its text, what each new width costs, and the CSS property that replaced them.",
+    "toc": [
+      {
+        "id": "three-images",
+        "text": "Only the middle image repeats",
+      },
+      {
+        "id": "widths",
+        "text": "Every width needs its own images",
+      },
+      {
+        "id": "ie6",
+        "text": "Internet Explorer 6 needed a patch",
+      },
+      {
+        "id": "now",
+        "text": "What CSS has in its place",
+      },
+    ],
+  },
+  {
+    "id": "crea8ive-saved-pages",
+    "title": "How I keep an old PHP site online without a PHP server",
+    "deck":
+      "I keep the Crea8ive Design site online by running its PHP once at each deploy and saving every page as HTML. That works when every visitor gets the same page, and when the list of pages to save comes from the site's own links.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Platform",
+    ],
+    "readMin": 6,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #1565c020, #f8a41d0a)",
+    "teaser":
+      "How a deploy saves an old PHP site as HTML, why the list of pages misses 41 addresses, and what saving the pages doesn't fix.",
+    "toc": [
+      {
+        "id": "same-page",
+        "text": "Every visitor gets the same page",
+      },
+      {
+        "id": "deploy",
+        "text": "The deploy runs the PHP once for each page",
+      },
+      {
+        "id": "list",
+        "text": "The list of pages comes from the files",
+      },
+      {
+        "id": "links",
+        "text": "Following the links finds the pages that are missing",
+      },
+      {
+        "id": "not-fixed",
+        "text": "What saving the pages doesn't fix",
+      },
+      {
+        "id": "when",
+        "text": "When a site can be saved like this",
       },
     ],
   },
@@ -333,6 +554,196 @@ export const POSTS: BlogPost[] = [
       {
         "id": "when",
         "text": "When I'd use lookup tables or a model",
+      },
+    ],
+  },
+  {
+    "id": "donation-fair-draw",
+    "title": "How Charity Raffle keeps its draw fair",
+    "deck":
+      "A raffle draw picks a random number, and most of the work is around that line. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Process",
+    ],
+    "readMin": 4,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #1c90e322, #f8a41d11)",
+    "teaser":
+      "How my raffle app fixes the entries before it picks a winner, gives every ticket the same chance, and checks who can run the draw.",
+    "toc": [
+      {
+        "id": "fixed-entries",
+        "text": "The entries are fixed before the first pick",
+      },
+      {
+        "id": "same-chance",
+        "text": "Every ticket has the same chance",
+      },
+      {
+        "id": "who-can-run-it",
+        "text": "The function checks who is asking",
+      },
+      {
+        "id": "limits",
+        "text": "What the design leaves out",
+      },
+    ],
+  },
+  {
+    "id": "donation-ticket-counter",
+    "title": "How many orders one ticket counter can take",
+    "deck":
+      "Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second, and refused 5 of 40 when they arrived in the same instant.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Performance",
+      "Architecture",
+    ],
+    "readMin": 5,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #1c90e311)",
+    "teaser":
+      "What happened when I sent 160 orders to one DynamoDB counter in the same instant, and what eight counters changed.",
+    "toc": [
+      {
+        "id": "one-count",
+        "text": "Every paid order changes the same count",
+      },
+      {
+        "id": "bursts",
+        "text": "Orders that arrive together get refused",
+      },
+      {
+        "id": "local-tests",
+        "text": "My local tests hid the limit",
+      },
+      {
+        "id": "eight-counters",
+        "text": "Eight counters took every burst",
+      },
+      {
+        "id": "database-limit",
+        "text": "The database runs out first on a long sale",
+      },
+      {
+        "id": "one-counter",
+        "text": "The live raffle has one counter",
+      },
+    ],
+  },
+  {
+    "id": "donation-ticket-numbers",
+    "title": "How Charity Raffle gives out ticket numbers with no gaps",
+    "deck":
+      "Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each paid order its numbers, and a daily check looks for anything it missed.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 6,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #1c90e322, #65656511)",
+    "teaser":
+      "How one DynamoDB transaction gives each paid raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.",
+    "toc": [
+      {
+        "id": "after-payment",
+        "text": "Tickets only exist after the payment",
+      },
+      {
+        "id": "same-count",
+        "text": "Two orders can read the same count",
+      },
+      {
+        "id": "one-transaction",
+        "text": "One transaction makes three changes",
+      },
+      {
+        "id": "retries",
+        "text": "An order that loses tries again",
+      },
+      {
+        "id": "daily-check",
+        "text": "A daily check reads the ledger",
+      },
+      {
+        "id": "turns",
+        "text": "The orders take turns",
+      },
+    ],
+  },
+  {
+    "id": "ech-uk-one-set-of-pages",
+    "title": "How one set of pages fits phones and desktops on a 2014 site",
+    "deck":
+      "In 2014 a lot of small businesses gave phones the desktop page or sent them to a separate mobile site. I built one set of pages for Elite Care Homes instead, and one breakpoint does most of the work.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Performance",
+    ],
+    "readMin": 5,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #00a3e022, #ffffff05)",
+    "teaser":
+      "How one breakpoint, a grid set in percentages and one small function let the same 12 pages work on a phone and on a desktop.",
+    "toc": [
+      {
+        "id": "one-breakpoint",
+        "text": "One breakpoint switches the layout",
+      },
+      {
+        "id": "download",
+        "text": "A phone doesn't download what it won't show",
+      },
+      {
+        "id": "menu",
+        "text": "The menu needed a second copy and a function",
+      },
+      {
+        "id": "result",
+        "text": "What one set of pages gave the site",
+      },
+    ],
+  },
+  {
+    "id": "ech-uk-plain-html",
+    "title": "How a 12-page website works without a CMS",
+    "deck":
+      "Elite Care Homes is 12 plain HTML files, with no CMS, no build step and no server code. That leaves almost nothing to run, and it puts the menu and the footer in 12 places.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Process",
+    ],
+    "readMin": 5,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #00a3e022, #65656511)",
+    "teaser":
+      "What 12 plain HTML files save you from running, what the repeated menu and footer cost, and the one change that would fix it.",
+    "toc": [
+      {
+        "id": "nothing-runs",
+        "text": "Nothing runs when somebody opens a page",
+      },
+      {
+        "id": "twelve-copies",
+        "text": "The menu and the footer are in all 12 files",
+      },
+      {
+        "id": "drift",
+        "text": "The copies have drifted apart",
+      },
+      {
+        "id": "one-file",
+        "text": "One file for the menu and one for the footer",
       },
     ],
   },
@@ -765,6 +1176,213 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "openguessr-round-end",
+    "title": "How OpenGuessr ends a round when no server is watching the clock",
+    "deck":
+      "A round of my geography game lasts 60 seconds, but its server code only runs when somebody calls it. The players' browsers ask for the round to end, and the server decides whether it's time.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Open Source",
+    ],
+    "readMin": 6,
+    "abstract": "MAP",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "How a multiplayer game on Cloud Functions ends each round for everybody at once, and what happens when a player leaves.",
+    "toc": [
+      {
+        "id": "result-with-the-guess",
+        "text": "The result used to arrive with the guess",
+      },
+      {
+        "id": "three-endings",
+        "text": "Three events can end a round",
+      },
+      {
+        "id": "server-decides",
+        "text": "The browser asks and the server decides",
+      },
+      {
+        "id": "host-vote",
+        "text": "The vote for a new host works the same way",
+      },
+      {
+        "id": "leaving",
+        "text": "A player who leaves still counts",
+      },
+      {
+        "id": "when",
+        "text": "When I'd schedule the ending instead",
+      },
+    ],
+  },
+  {
+    "id": "openguessr-street-view",
+    "title": "Why I replaced the embedded Street View in my geography game",
+    "deck":
+      "The Street View frame that Google lets you embed shows the address of the street, and it has no setting to hide it. I moved the game to Google's JavaScript API, where each control can be switched off.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Open Source",
+    ],
+    "readMin": 4,
+    "abstract": "MAP",
+    "tone": "linear-gradient(135deg, #f8a41d22, #2193b011)",
+    "teaser":
+      "What an embedded Street View frame gives away in a guessing game, and what changed when I moved to the Maps JavaScript API.",
+    "toc": [
+      {
+        "id": "embedded-frame",
+        "text": "The embedded frame showed the address",
+      },
+      {
+        "id": "settings",
+        "text": "The JavaScript API has a setting for each control",
+      },
+      {
+        "id": "cost",
+        "text": "What the change costs",
+      },
+      {
+        "id": "other-ways",
+        "text": "The picture was only one way to the answer",
+      },
+      {
+        "id": "when",
+        "text": "When the embedded frame is enough",
+      },
+    ],
+  },
+  {
+    "id": "outrun-accessibility-audits",
+    "title": "Why two accessibility audits disagreed about the same page",
+    "deck":
+      "Lighthouse marks the Outrun Extinction page down for contrast, and axe finds nothing wrong with it. They measured the page at different moments, and axe once missed a button that was hidden under the logo.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Engineering Culture",
+      "Performance",
+    ],
+    "readMin": 6,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "Why Lighthouse gives a page 96 for accessibility when axe finds nothing, and the checks I run on the page beside both of them.",
+    "toc": [
+      {
+        "id": "two-scores",
+        "text": "Lighthouse measured text that hadn't faded in",
+      },
+      {
+        "id": "settle",
+        "text": "The script scrolls the page before it measures",
+      },
+      {
+        "id": "covered",
+        "text": "axe missed a button that was under the logo",
+      },
+      {
+        "id": "journeys",
+        "text": "Twelve checks use the page",
+      },
+      {
+        "id": "limits",
+        "text": "What they still don't cover",
+      },
+      {
+        "id": "scores",
+        "text": "What each score tells you",
+      },
+    ],
+  },
+  {
+    "id": "outrun-quiz-state",
+    "title": "How five answers change a page that has no server behind it",
+    "deck":
+      "The Outrun Extinction page asks a visitor five questions and then changes its photographs, prices and cards to suit them. I kept the whole thing to one short function and one value in the browser's memory.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 5,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "How a static campaign page turns five quiz answers into one value, how the rest of the page follows it, and what it can't do without a server.",
+    "toc": [
+      {
+        "id": "rule",
+        "text": "The rule is one short function",
+      },
+      {
+        "id": "one-value",
+        "text": "Every section reads one value",
+      },
+      {
+        "id": "announced",
+        "text": "The change has to be announced",
+      },
+      {
+        "id": "cost",
+        "text": "What saving nothing costs",
+      },
+      {
+        "id": "limits",
+        "text": "What the browser can't be trusted with",
+      },
+    ],
+  },
+  {
+    "id": "outrun-second-campaign",
+    "title": "What adding a second campaign showed me about the first",
+    "deck":
+      "I built Outrun Extinction as a site for one campaign, and added a second about eleven hours after the first commit. Building the second one showed me which parts of the code belonged to the first.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Platform",
+    ],
+    "readMin": 6,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
+    "teaser":
+      "How one campaign site became a site for two, what moved into each campaign's own folder, and what now keeps them apart.",
+    "toc": [
+      {
+        "id": "shared",
+        "text": "The sections stayed shared",
+      },
+      {
+        "id": "moved",
+        "text": "What moved into the campaign's folder",
+      },
+      {
+        "id": "boundary",
+        "text": "The boundary is checked",
+      },
+      {
+        "id": "changing",
+        "text": "What changing a campaign takes now",
+      },
+      {
+        "id": "still-shared",
+        "text": "What the campaigns still share",
+      },
+      {
+        "id": "first-day",
+        "text": "The split came on the first day",
+      },
+    ],
+  },
+  {
     "id": "platform-team-outcomes",
     "title": "What 29 apps taught me about measuring a platform",
     "deck":
@@ -853,6 +1471,126 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "shorten-cached-redirects",
+    "title": "How Shorten caches a redirect that depends on who clicks",
+    "deck":
+      "The same short link can send an Android phone and an iPhone to different places, so a stored answer isn't right for everybody. I put a short description of the visitor in the cache key, and a click costs one database read at most.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Performance",
+    ],
+    "readMin": 7,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #1c90e322, #65656511)",
+    "teaser":
+      "How my link shortener stores an answer for each kind of visitor, why the rules read the same value as the cache key, and what that design gives up.",
+    "toc": [
+      {
+        "id": "one-read",
+        "text": "What a click costs without the cache",
+      },
+      {
+        "id": "wrong-answer",
+        "text": "Why one stored answer isn't enough",
+      },
+      {
+        "id": "segment",
+        "text": "One string for each kind of visitor",
+      },
+      {
+        "id": "checking",
+        "text": "Checking that visitors are kept apart",
+      },
+      {
+        "id": "costs",
+        "text": "What this design gives up",
+      },
+      {
+        "id": "when",
+        "text": "Why four values are enough",
+      },
+    ],
+  },
+  {
+    "id": "shorten-click-counts",
+    "title": "Why my click count read zero while its tests passed",
+    "deck":
+      "Shorten counts clicks once a night from CloudFront's log. I tested that job with a log I'd written myself, and my log had a value in it that the real one never has.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 7,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #1c90e322, #f8a41d11)",
+    "teaser":
+      "How my link shortener counts clicks from a log, why the count was zero on the live site, and what the count still can't show.",
+    "toc": [
+      {
+        "id": "why-a-log",
+        "text": "Why the clicks are counted from a log",
+      },
+      {
+        "id": "expected",
+        "text": "What I expected to find in the log",
+      },
+      {
+        "id": "real-log",
+        "text": "What the real log held",
+      },
+      {
+        "id": "the-fix",
+        "text": "Counting a click when part of it is missing",
+      },
+      {
+        "id": "limits",
+        "text": "What the count still can't tell you",
+      },
+      {
+        "id": "real-record",
+        "text": "One real line would have shown it",
+      },
+    ],
+  },
+  {
+    "id": "shorten-no-accounts",
+    "title": "What Shorten uses in place of accounts",
+    "deck":
+      "Nobody signs in to my link shortener. Each link comes with a secret that can change it, so there's no password to store, and no way to recover a secret that's been lost.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 4,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #1c90e322, #01010108)",
+    "teaser":
+      "How a secret for each link replaces an account in my link shortener, how the secret and the link's code are made, and what a secret can't do.",
+    "toc": [
+      {
+        "id": "the-secret",
+        "text": "A secret for each link",
+      },
+      {
+        "id": "the-code",
+        "text": "A code that says nothing about the link",
+      },
+      {
+        "id": "the-costs",
+        "text": "What an account would have done",
+      },
+      {
+        "id": "when",
+        "text": "What a secret covers",
+      },
+    ],
+  },
+  {
     "id": "twenty-five-years",
     "title": "21 reflections after nearly 25 years in tech",
     "deck":
@@ -872,6 +1610,127 @@ export const POSTS: BlogPost[] = [
       {
         "id": "what-i-changed",
         "text": "The three I changed",
+      },
+    ],
+  },
+  {
+    "id": "txtlocal-balance",
+    "title": "How txtlocal counts a payment or a refund only once",
+    "deck":
+      "Stripe can report the same payment twice, and a job that gives a refund can run twice. txtlocal builds the key of each record from the event it describes and writes it in the same transaction as the balance, so a repeat of either one leaves the balance as it was.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 6,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #01010108)",
+    "teaser":
+      "How my texting app takes the price of a send, refunds the unsent part and adds a card payment, without counting a repeat.",
+    "toc": [
+      {
+        "id": "micro-pounds",
+        "text": "Amounts are whole numbers",
+      },
+      {
+        "id": "reserve",
+        "text": "The price is taken before anything is sent",
+      },
+      {
+        "id": "settle",
+        "text": "The refund can only be written once",
+      },
+      {
+        "id": "top-ups",
+        "text": "A payment is recorded by its event id",
+      },
+      {
+        "id": "limits",
+        "text": "What the keys don't cover",
+      },
+      {
+        "id": "choosing-the-key",
+        "text": "Choosing the key",
+      },
+    ],
+  },
+  {
+    "id": "txtlocal-send-once",
+    "title": "How txtlocal avoids sending the same text twice",
+    "deck":
+      "A worker can call AWS and then die before it saves the answer, so it can't know whether the text went out. When you send from the console, txtlocal records each attempt before it makes the call and doesn't repeat it, because a lost text can be refunded and a second copy can't be taken back.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Platform",
+    ],
+    "readMin": 6,
+    "abstract": "DOTS",
+    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
+    "teaser":
+      "Why the worker in my texting app writes two records before it sends a text, and why a repeated job doesn't retry one that AWS might already have.",
+    "toc": [
+      {
+        "id": "second-copy",
+        "text": "Where a second copy comes from",
+      },
+      {
+        "id": "claim",
+        "text": "The worker claims the text first",
+      },
+      {
+        "id": "attempt",
+        "text": "A claim doesn't show that the text was sent",
+      },
+      {
+        "id": "worker-dies",
+        "text": "What happens when a worker dies after the attempt",
+      },
+      {
+        "id": "one-rule",
+        "text": "One rule for every kind of text",
+      },
+    ],
+  },
+  {
+    "id": "txtlocal-send-policy",
+    "title": "Why txtlocal checks a text again before it sends it",
+    "deck":
+      "txtlocal runs seven checks on each number in a Quick SMS, but a text can wait in a queue, or be scheduled for next month. Two of those checks depend on things that change in the meantime, so the worker runs them again.",
+    "date": "2027-01-01",
+    "year": 2027,
+    "topics": [
+      "Architecture",
+      "Engineering Culture",
+    ],
+    "readMin": 6,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
+    "teaser":
+      "The seven checks my texting app runs before it queues a text, and which of them have to run again before it goes out.",
+    "toc": [
+      {
+        "id": "seven-checks",
+        "text": "Seven checks when you press Send",
+      },
+      {
+        "id": "waiting",
+        "text": "What can change while a text waits",
+      },
+      {
+        "id": "daily-limit",
+        "text": "The daily limit is counted at the worker",
+      },
+      {
+        "id": "once",
+        "text": "The checks that only run once",
+      },
+      {
+        "id": "which-to-repeat",
+        "text": "Which checks to run twice",
       },
     ],
   },
@@ -1075,19 +1934,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 3,
     "name": "OpenGuessr",
     "tagline":
-      "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
+      "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the server scores each guess by how close the pin lands.",
     "summary":
       "OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.",
     "story": {
       "Audience":
         "Groups of friends who want a quick geography game with no accounts.",
-      "Outcome":
-        "The host shares one link and friends join with a name. A game is five rounds of 60 seconds, a round is worth up to 5,000 points, and the room can vote in a new host.",
     },
     "client": "My own product, open source",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "JavaScript",
       "Lit",
@@ -1117,19 +1973,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 4,
     "name": "Azadi",
     "tagline":
-      "A car finance portal where the customer sorts out their agreement themselves, built three times to see what each runtime costs to run.",
+      "A self-service portal where car finance customers check their balance, get a settlement figure and change their bank details, with no password to remember.",
     "summary":
-      "Azadi is the customer portal for a car finance company. You log in with your agreement number, date of birth and postcode and can then change your payment date, get your settlement figure or update your bank details yourself. I built it in Spring Boot, Go and Helidon and measured all three live on Cloud Run.",
+      "Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then get a settlement figure, move their payment date or change their bank details themselves. I built it in Spring Boot, Go and Helidon and measured what each one costs to run on Cloud Run.",
     "story": {
       "Audience":
-        "People with a finance agreement on an Azadi car who come to the portal a couple of times a year.",
-      "Outcome":
-        "Customers log in without a password, check their balance and next payment, get a settlement figure, can move their payment date or change their bank details. Card numbers go straight to Stripe and the bank details are encrypted. Go starts the fastest and uses the least memory and a busy hour on it costs the same as it would on Helidon.",
+        "People with a finance agreement on an Azadi car, who use the portal a couple of times a year.",
     },
     "client": "Azadi Financial Services, an imaginary brand",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "Java",
       "Spring",
@@ -1202,18 +2055,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 6,
     "name": "txtlocal",
     "tagline":
-      "Business texting on AWS for small teams who pay per text in pounds, built so that a text goes out once and the balance is correct.",
+      "A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and the console shows the price before you send.",
     "summary":
-      "txtlocal is a texting platform for small teams. You send a text or a campaign, you answer the replies from a shared inbox and you pay per text from a balance in pounds. You can also send from your own code. It's on AWS Lambda and DynamoDB. The bulk of my work was around ensuring that a retried job would never send a text twice and that every change to the balance was counted exactly once.",
+      "txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts from the console wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.",
     "story": {
       "Audience":
-        "Made for small teams (a shop, a clinic front desk etc) who text their customers and pay per message.",
-      "Outcome":
-        "A shop signs up, gets £2 to try it with and sends its first texts out from the console. Later on their developer will then link that same account up to their own code via the API. Regardless of how it's sent out, a retried text only ever gets sent once and the balance is in whole micro-pounds.",
+        "Small teams, such as a shop or a clinic's front desk, who text their customers and pay per message.",
     },
     "client": "My own product",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
     "heroTheme": "dark",
     "stack": [
       "Python",
@@ -1244,19 +2095,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 7,
     "name": "Shorten",
     "tagline":
-      "A link shortener where a single short link can send people to different URLs depending on their country and device.",
+      "A link shortener that sends each visitor to the right page for their country and device, with no account required. One short link holds up to 20 rules, and you can change them later.",
     "summary":
-      "Shorten is a link shortener with no sign up and no charge. You give it a URL and a few rules and the one short link can then send Androids in one country to one place, iPhones to a second and everyone else to a third. Each click is at most one database read and zero reads if CloudFront (Amazon's network in front of the app) already has the answer in its cache.",
+      "Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge, and a click needs one database read at most.",
     "story": {
       "Audience":
-        "Anyone who shares one link with people on different phones and in different countries and doesn't want to sign up for an account.",
-      "Outcome":
-        "One short link takes each group of visitors to the page that's appropriate for them and you can of course change where that link goes months later should you wish to with the secret you've saved.",
+        "Anyone who shares one link with people in different countries, or on different phones, and doesn't want to open an account.",
     },
     "client": "My own product",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "Rust",
       "AWS Lambda",
@@ -1328,21 +2176,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 9,
     "name": "Charity Raffle",
     "tagline":
-      "A charity raffle where every ticket number is accounted for, even under a rush.",
+      "A raffle site for an imaginary UK charity, where supporters buy £1 tickets, add a donation and pay by debit card. Each ticket number goes out once, and staff run a recorded draw.",
     "summary":
       "A raffle site for an imaginary UK charity, running in Stripe's test mode. Supporters pick £1 tickets and pay by debit card, and the charity's staff run a recorded draw from a signed-in console.",
     "story": {
       "Audience":
         "Supporters of a UK charity who buy £1 raffle tickets, and the staff who run the draw.",
-      "Outcome":
-        "Supporters pick up to 20 tickets, add a donation with Gift Aid and pay by debit card. Every ticket number goes out once with no gaps, even when payments land together, and the staff run a recorded draw from a signed-in console.",
     },
     "client": "An imaginary charity",
-    "delivered":
-      "Supporter checkout, ticket ledger, recorded draw, admin console, scheduled checks, stress test",
-    "role": "System author",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Charity Raffle home page while the Winter 2026 raffle was open",
+      "src": "/img/work/donation.webp",
+      "w": 2560,
+      "h": 1440,
+    },
     "stack": [
       "Rust",
       "AWS Lambda",
@@ -1686,18 +2535,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 18,
     "name": "Outrun Extinction",
     "tagline":
-      "This is the charity run page I built for Outrun Extinction (a run that doesn't actually exist) so a visitor can answer five questions and be shown the way in that suits them.",
+      "A campaign page for an imaginary charity run, where five questions show each visitor whether to run alone, bring a team or give. A second campaign runs on the same site.",
     "summary":
-      "Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs from the same build.",
+      "Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs on the same site.",
     "story": {
       "Audience":
-        "It's for people deciding whether to run, bring a team or just give, and for whoever sets up the next campaign.",
-      "Outcome":
-        "Five questions lead a visitor to one of three ways in, and nothing they answer is kept. It's in English and German, and a second campaign runs from the same build. Lighthouse gives it 96 on a phone and 100 on a desktop, and 16 accessibility audits and 12 journeys run before every deploy. It's a static site on Firebase Hosting and GitHub deploys it.",
+        "People deciding whether to run, bring a team or give, and the charity's staff who plan the next campaign.",
     },
     "client": "Outrun Extinction, an imaginary brand",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Outrun Extinction home page",
+      "src": "/img/work/outrun/tour/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "Next.js",
       "React",
@@ -1763,17 +2616,21 @@ export const PROJECTS: WorkProject[] = [
     "order": 20,
     "name": "Crea8ive Design",
     "tagline":
-      "This is the website I built in 2007 for Crea8ive Design, a logo studio that sold logos online to small businesses with eight designers working remotely behind it, and it's still online today.",
+      "I co-founded a logo studio and built the website that sold its logos, from $99, to small businesses it would never meet. Eight designers working remotely drew them.",
     "summary":
-      "Crea8ive Design was a logo studio, run as a partnership from 2007, that sold logos online to small businesses. I built its website and hired and ran a team of eight designers, and the site is still online as it was.",
+      "Crea8ive Design was a logo studio I co-founded, run as a partnership from 2007. I built its website and hired and ran a team of eight designers, and the site is still online as an archive.",
     "story": {
       "Audience":
-        "It's for small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.",
-      "Outcome":
-        "Packages with the price shown up front, from $99, on a 52-page site that showed the work and set out every step of an order. 23 of the pages were each written for one search phrase. Eight designers working remotely delivered more than 10,000 projects from 2007 to 2011, and the site is still online with its original code, now saved as plain pages on Firebase.",
+        "Small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.",
     },
     "client": "Crea8ive Design, a partnership",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Crea8ive Design home page",
+      "src": "/img/work/crea8ive/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "PHP",
       "jQuery",
@@ -1798,18 +2655,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 21,
     "name": "Elite Care Homes",
     "tagline":
-      "I built the website for Elite Care Homes, a care home in Birmingham, in 2014 so that a family choosing care for someone they love could read about it on a phone.",
+      "A website for a residential care home in Birmingham, built in 2014 so that families choosing care for someone they love can read about it, see the house and call from a phone.",
     "summary":
       "Elite Care Homes runs residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website is 12 plain HTML pages with no CMS that rearrange themselves for a phone.",
     "story": {
       "Audience":
-        "It's for the parents and relatives choosing a care home, and for the social workers and local authorities who help them.",
-      "Outcome":
-        "There are 12 pages that explain the care, show the home and say what the company believes in. On a phone the menu folds into one button and the phone number is a link you can tap to call. There's no CMS and no library, and the files are on Firebase Hosting.",
+        "Parents and relatives choosing a care home, and the social workers and local authorities who help them.",
     },
     "client": "Elite Care Homes Ltd",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Elite Care Homes home page",
+      "src": "/img/work/ech-uk/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "HTML5",
       "CSS",

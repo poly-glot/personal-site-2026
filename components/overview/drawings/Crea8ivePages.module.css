@@ -1,0 +1,62 @@
+.site {
+  margin-top: var(--s-5);
+}
+
+.second {
+  margin-top: var(--s-4);
+}
+
+.group {
+  border-top: 1px solid var(--rule-2);
+  column-gap: var(--s-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: var(--s-2);
+  padding-top: var(--s-2);
+  row-gap: var(--s-2);
+}
+
+.count {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  grid-column: 1 / -1;
+}
+
+.pages span {
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--fg);
+  width: 21px;
+}
+
+.main .pages span {
+  background: color-mix(in oklab, var(--diagram) 12%, transparent);
+  border-color: var(--diagram);
+}
+
+@media (min-width: 960px) {
+  .group {
+    align-items: center;
+    grid-template-columns: minmax(0, 17rem) 2rem minmax(0, 1fr);
+  }
+
+  .count {
+    text-align: right;
+  }
+
+  .pages {
+    gap: var(--s-2);
+    grid-column: auto;
+  }
+
+  .pages span {
+    width: 26px;
+  }
+}

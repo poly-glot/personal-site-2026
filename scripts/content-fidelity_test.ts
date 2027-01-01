@@ -8,12 +8,23 @@ import { extract } from "@std/front-matter/yaml";
 const EXPECTED_IDS = [
   "adr-as-build-gates",
   "agentic-ai",
+  "azadi-go-card-and-bank-details",
+  "azadi-go-login-limits",
+  "azadi-go-three-runtimes",
   "c2pa-ai-act",
+  "crea8ive-page-templates",
+  "crea8ive-rounded-corners",
+  "crea8ive-saved-pages",
   "dmozdb-durable-writes",
   "dmozstyle-mcp",
   "dmozstyle-rank-fusion",
   "dmozstyle-search-tests",
   "dmozstyle-sentence-filters",
+  "donation-fair-draw",
+  "donation-ticket-counter",
+  "donation-ticket-numbers",
+  "ech-uk-one-set-of-pages",
+  "ech-uk-plain-html",
   "fizzbuzz-tests",
   "hiring-principal-engineers",
   "hooklab-model-sql",
@@ -23,9 +34,20 @@ const EXPECTED_IDS = [
   "microservice-patterns",
   "monolith-or-microservices",
   "openguessr-fair-play",
+  "openguessr-round-end",
+  "openguessr-street-view",
+  "outrun-accessibility-audits",
+  "outrun-quiz-state",
+  "outrun-second-campaign",
   "platform-team-outcomes",
   "react-hook-budgets",
+  "shorten-cached-redirects",
+  "shorten-click-counts",
+  "shorten-no-accounts",
   "twenty-five-years",
+  "txtlocal-balance",
+  "txtlocal-send-once",
+  "txtlocal-send-policy",
   "work-politics-rules",
   "zig-bplus-tree",
 ];
@@ -134,10 +156,10 @@ Deno.test("openguessr project matches its case study", () => {
   assertEquals(og.abstract, "MAP");
   assertEquals(og.href, "https://openguessr.junaid.guru/");
   assertEquals(og.source, "https://github.com/poly-glot/openguessr");
-  assertEquals(og.layout, "chapters");
+  assertEquals(og.layout, "overview");
   assertEquals(
     og.tagline,
-    "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
+    "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the server scores each guess by how close the pin lands.",
   );
 });
 

@@ -2,16 +2,13 @@
 id: donation
 order: 9
 name: Charity Raffle
-tagline: A charity raffle where every ticket number is accounted for, even under a rush.
+tagline: A raffle site for an imaginary UK charity, where supporters buy £1 tickets, add a donation and pay by debit card. Each ticket number goes out once, and staff run a recorded draw.
 summary: A raffle site for an imaginary UK charity, running in Stripe's test mode. Supporters pick £1 tickets and pay by debit card, and the charity's staff run a recorded draw from a signed-in console.
 story:
   Audience: Supporters of a UK charity who buy £1 raffle tickets, and the staff who run the draw.
-  Outcome: Supporters pick up to 20 tickets, add a donation with Gift Aid and pay by debit card. Every ticket number goes out once with no gaps, even when payments land together, and the staff run a recorded draw from a signed-in console.
 client: An imaginary charity
-delivered: Supporter checkout, ticket ledger, recorded draw, admin console, scheduled checks, stress test
-role: System author
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Rust
   - AWS Lambda
@@ -28,175 +25,70 @@ source: "https://github.com/poly-glot/donation"
 abstract: BLOCKS
 tone: "linear-gradient(135deg, #1c90e322, #ffffff05)"
 cover: /img/work/donation.webp
+heroPicture:
+  alt: Charity Raffle home page while the Winter 2026 raffle was open
+  src: /img/work/donation.webp
+  w: 2560
+  h: 1440
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import Shot from "@/components/story/Shot.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import DonationPayment from "@/components/diagrams/DonationPayment.tsx";
-import TicketLedger from "@/components/diagrams/TicketLedger.tsx";
-import DonationBurst from "@/components/diagrams/DonationBurst.tsx";
-import DonationDraw from "@/components/diagrams/DonationDraw.tsx";
-import DonationSignIn from "@/components/diagrams/DonationSignIn.tsx";
+import DonationNumbers from "@/components/overview/drawings/DonationNumbers.tsx";
+import DonationWinners from "@/components/overview/drawings/DonationWinners.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="A charity has to account for every raffle ticket it sells."
+  src="/img/work/donation/ticket-rules.webp"
+  w={1050}
+  h={650}
+  full="/img/work/donation/pick-tickets.webp"
+  alt="Detail of the ticket card: five choices for a donation, a note that entrants must be 18 or over, live in Great Britain and pay by debit card, and a blue Continue button."
+>I made Charity Raffle for an imaginary UK charity that sells £1 tickets under a gambling licence. It has to check who can enter, take debit cards only, and keep a record of every ticket sold and every prize drawn.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "The product"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "Payment"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Ticket numbers"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "The ceiling"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "The draw"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "The admin console"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="The product"
+  title="Three screens: the ticket card, Gift Aid and the staff sign-in."
+  note="The pictures show the Winter 2026 raffle, which closed on 18 December 2026. The site runs in Stripe's test mode, so no real money changes hands."
+  address="donation.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of Charity Raffle as you scroll: a click on Continue under 10 tickets and a £10 donation, the Gift Aid question and a click on Sign in for the charity's staff"
+  screens={[
+    { name: "Tickets", src: "/img/work/donation/pick-tickets.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.62, y: 0.34 }, to: { x: 0.555, y: 0.711 } } } },
+    { name: "Gift Aid", src: "/img/work/donation/gift-aid.webp", shot: { w: 1600, h: 1000, cursor: { from: { x: 0.555, y: 0.711 }, to: { x: 0.475, y: 0.327 } } } },
+    { name: "Staff sign-in", src: "/img/work/donation/admin-gate.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.475, y: 0.327 }, to: { x: 0.2125, y: 0.553 } } } },
+  ]}
+>
+  <TourStep name="Tickets" href="https://donation.junaid.guru/" action="Open Charity Raffle on the live site" src="/img/work/donation/pick-tickets.webp" w={1600} h={1000} alt="The Charity Raffle home page. A card headed Play the raffle shows 10 tickets and a £10 donation selected, a total of £20.00 and a blue Continue button. Beside it the heading reads Your chance to win £1,000.">This order has 10 tickets and a £10 donation, and a total of £20.00.</TourStep>
+  <TourStep name="Gift Aid" href="https://donation.junaid.guru/" action="Open Charity Raffle on the live site" src="/img/work/donation/gift-aid.webp" w={1600} h={1000} alt="The first of six steps in an order, headed Boost your donation by 25%, with a Yes and a No choice for Gift Aid and a blue Next button.">The first step asks if the charity can claim Gift Aid, 25p for every £1 donated.</TourStep>
+  <TourStep name="Staff sign-in" href="https://donation.junaid.guru/admin.html" action="Open the staff sign-in on the live site" src="/img/work/donation/admin-gate.webp" w={1600} h={1000} alt="The admin console before signing in: the heading Sign in to continue, a note that the console is open only to the charity's named administrators, and a blue Sign in button.">The charity's staff sign in here to look up an order or run the draw.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="Charity Raffle hands out every ticket number once, with no gaps." side="left" visual={<Shot src="/img/work/donation/pick-tickets.webp" w={1600} h={1000} alt="The Charity Raffle home page. A card headed Play the raffle shows 10 tickets and a £10 donation selected, a total of £20.00, a note that entrants must be 18 or over and live in Great Britain, and a blue Continue button. Beside it the heading reads Your chance to win £1,000." />}>
+<Mechanism dark label="The ticket numbers" title="Every ticket number goes out once, with no gaps." drawing={<DonationNumbers />}>An order gets its tickets only after Stripe, the payment service, confirms the payment. The site then makes three changes together, and if one of them fails, none of them is saved. When two orders are paid at the same moment, one goes first and the other takes the numbers after it.</Mechanism>
 
-Charity Raffle is a raffle site that I made for an imaginary UK charity. It runs in Stripe's test mode so there's no real money involved, and you can [have a go on the live site](https://donation.junaid.guru/) with one of Stripe's test cards. You buy £1 tickets (up to 20 an order), add a donation if you like and pay by debit card. You've got to be 18 or over and live in Great Britain. The charity runs the raffle under a Gambling Commission licence, which means it has to keep a record of every ticket that's sold.
+<Mechanism label="The draw" title="Every ticket in the draw has the same chance of winning." drawing={<DonationWinners />}>The draw can't start until sales have closed and the published date has passed. It counts the tickets sold and saves that number, then picks a random ticket for each prize. The time, the method and every winner go on record. A ticket that has already won, or was refunded, is passed over.</Mechanism>
 
-Most of my work went into that record, but first here's what the site looks like if you're buying tickets.
+<Lesson label="What the charity got" title="Every supporter gets ticket numbers, and every sale and draw is on record.">Staff can look up a ticket, an order or a supporter in one console. Every morning a check reads through the record and raises an alarm if a number is missing.</Lesson>
 
-</Scene>
+<Numbers label="In numbers">
+  <Stat value="160">orders arrived at once in a live test on 19 September 2026, and all got tickets, 43 on a second try</Stat>
+  <Stat value="60">milliseconds, the typical wait for ticket numbers at 20 orders a second, in the same test</Stat>
+  <Stat value="£5m">of tickets is the most one raffle can sell, and an order that would go over it is refunded</Stat>
+  <Stat value="7">small programs do the work on Amazon's servers, from taking an order to running the draw</Stat>
+</Numbers>
 
-<Scene num="02" label="The product" title="Three screens: picking tickets, Gift Aid and the admin sign-in." side="right" bleed enlargeable={false} visual={<LaptopScene address="donation.junaid.guru" label="A laptop turns to the viewer and shows three Charity Raffle screens in turn as you scroll: the ticket picker, the Gift Aid step and the admin sign-in" screens={[
-    { name: "Tickets", note: "Pick tickets and a donation on one card", src: "/img/work/donation/pick-tickets.webp" },
-    { name: "Gift Aid", note: "The first of six steps before you pay", src: "/img/work/donation/gift-aid.webp" },
-    { name: "Admin", note: "The sign-in page for the charity's staff", src: "/img/work/donation/admin-gate.webp" }
-]} />}>
+<Posts
+  label="The engineering"
+  title="Read the technical detail in these posts."
+  ids={[
+    "donation-ticket-numbers",
+    "donation-ticket-counter",
+    "donation-fair-draw",
+  ]}
+/>
 
-You select your tickets and a donation on the one card and the total updates as you go. Then there are six short steps (Gift Aid, your details, your address, whether the charity can contact you, a VIP subscription and a review) and then you pay on Stripe's own card form.
-
-If you pay UK tax you can say yes to Gift Aid and the charity gets 25p back on every £1 you give. That only counts on the donation, never the tickets, so the site keeps the two apart. There's a VIP subscription too, which puts you in every future raffle with 10 tickets, and a function that runs every hour charges your saved card once a raffle opens. The last screen is the sign in page for the admin console, which only the charity's named administrators can use.
-
-The part I spent longest on is what happens after you pay.
-
-</Scene>
-
-<Scene num="03" label="Payment" title="Your tickets only exist once Stripe confirms the payment." side="left" visual={<DonationPayment />}>
-
-When you press Pay the api function checks the licence rules before it saves anything. The raffle has to be open, you have to be 18 or over and you have to live in Great Britain. If all that's OK it saves your order as pending and Stripe then gives the page a client secret which it uses to display Stripe's card form. Your card number goes straight to Stripe so it never even touches the raffle's servers.
-
-Once the charge has gone through Stripe will send a signed message (a webhook) to a second function. That function [checks the signature](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/lambdas/stripe-webhook/src/lib.rs#L14-L47) and also checks that it's a debit card, as you can't gamble on a credit card in the UK. A credit card payment will be refunded and the order will fail with no tickets. Your confirmation page asks about the order every 2 seconds for up to a minute and if the numbers aren't there by then it will just tell you to reload.
-
-Those numbers are the part that has to be right.
-
-</Scene>
-
-<Scene num="04" label="Ticket numbers" title="Each order gets its ticket numbers in one database transaction." side="right" visual={<TicketLedger />}>
-
-The webhook function begins by reading the raffle's ticket counter, which is the number of tickets sold so far. If it's at 70 and you've bought 5, your tickets are 71 to 75. It then [makes three writes](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/crates/shared/src/order.rs#L415-L435) to DynamoDB (Amazon's database) as part of a single transaction. It raises the count if it's still at 70, adds your row to the ledger if it's new and marks your order as paid if it's still pending. The ledger is just the list of which order holds which tickets. Either all three writes go through or none of them do.
-
-If another order gets in first and moves the count, the transaction fails. The function waits a random time (up to 25 milliseconds times the attempt number), reads the count again and [tries again](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/crates/shared/src/order.rs#L358-L397), up to 10 times. After that it just returns an error and Stripe sends the message again later. Stripe can send the same message twice, so if the order's already paid the function just stops and doesn't use any numbers. An order that would go over the £5 million cap in the licence gets no tickets and is refunded. Every morning at 06:00 UTC there's a scheduled check (called reconcile) which goes through the ledger of each live raffle and looks for gaps. An alarm goes off if there's a gap or if it doesn't run.
-
-I've got a [test](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/crates/shared/tests/allocation.rs#L218) that does 12 orders at once (1 to 12 tickets) against a local copy of DynamoDB and checks that tickets 1 to 78 each go out once. [GitHub runs it](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/.github/workflows/test.yml) on every pull request. What I couldn't tell from that was how the same race goes on the live site.
-
-</Scene>
-
-<Scene num="05" label="The ceiling" title="One counter refused 43 of 160 orders arriving together, and eight counters refused none." side="left" visual={<DonationBurst />}>
-
-Every paid order on a raffle has to move the same count and it can only do that for one order at a time. On 19 September 2026 I sent the live site bursts of signed payment messages to see where that breaks. With 160 orders coming in at the same time 117 were accepted on the first attempt and 43 were refused, and a typical order waited 2.6 seconds for its tickets. A refused order isn't lost though. I sent each refused message again five seconds later (as Stripe would) and every one of them got its tickets.
-
-I also made a demo raffle with the count split across eight counters, and that one took all 40, all 80 and all 160. At 160 the typical wait was 0.48 seconds. Every counter has its own run of numbers, so a ticket reads something like 3-412, and up to 152 tickets can be left unsold when the raffle hits its cap. The live raffle just has the one counter. At a steady 20 orders a second nothing was refused on either. The orders in those tests were all made up, one £1 ticket each with no Stripe charge, so most of the tickets the live raffle shows as sold came from me.
-
-Once a raffle's closed those tickets have to become winners.
-
-</Scene>
-
-<Scene num="06" label="The draw" title="The draw only picks from tickets sold before it was claimed." side="right" visual={<DonationDraw />}>
-
-The licence asks for a fair draw, a record of it and a named person who's responsible for it. The draw is its own function and it won't start until the raffle has closed, the draw date has gone past and there are tickets sold and prizes set. It writes the draw record and marks the raffle as drawn in [a single transaction](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/crates/shared/src/draw.rs#L90-L120) (but only if there isn't a draw already) so it can only ever happen once. That freezes the count of tickets sold too, which means a payment that lands late can't get into the draw.
-
-For each prize it picks a number between 1 and the tickets sold, using the operating system's random source. Some values would favour the low numbers, so it [throws those away](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/lambdas/draw-run/src/lib.rs#L42-L50) and picks again, which gives every ticket the same chance. If that ticket has already won, or its order was refunded, it picks again, up to 1,000 times for a prize. The record has the method (`os-csprng-uniform-rejection`), who ran the draw and any witness. If a draw stops halfway you can run it again and it carries on from the winners it's already written, and a finished draw just gives back the same winners.
-
-Only the charity's staff can run it, which brings me to the console.
-
-</Scene>
-
-<Scene num="07" label="The admin console" title="The admin console checks your token in the function, not on the page." side="left" visual={<DonationSignIn />}>
-
-Staff use the console to find a supporter, read the ticket ledger and run the draw, so it reads and changes personal data. You sign in on Cognito's own page and the console swaps the code that comes back for an access token. The token stays in the browser tab, so it's gone when you close the tab, and every admin call carries it. Before the admin function reads a single row it [checks the token's signature](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/crates/shared/src/auth.rs#L90-L125), who issued it, which app it was for and that it hasn't expired. The sign-in panel on the page is only a courtesy and the check in the function is what keeps people out. The draw function does the same check.
-
-The other functions have their own callers. The api function answers the public, the webhook answers Stripe, and the hourly charge, the daily reconcile and the five-minute canary run on a schedule. The functions that charge subscribers, run the draw and reconcile can only run once at a time, so two runs can't overlap. The table, the functions, the Cognito pool and the alarms are set up in a separate repository, so this one just [deploys the code](https://github.com/poly-glot/donation/blob/ab7d60cc3b9041cef29bef6821fd09409705bca5/.github/workflows/deploy.yml) on every push to `main`.
-
-That's how it all works, so next is what I haven't done.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="A real charity would hit four limits first." side="left">
-
-One counter takes about 30 orders a second. To go past that on one raffle the README describes a queue that gives each raffle's orders to one worker in batches of ten, but that's written down and not built yet. The database is on a fixed 25 read and 25 write units (the AWS free allowance) and a sale takes several writes, so it can only keep up with about one sale a second. Spare capacity builds up for a burst of about 300 sales, and for a launch the README says to raise the capacity by hand for the window.
-
-Every signed-in administrator can do everything, and there's no record of who did what apart from the user's id in the logs. Age comes from a date of birth that the supporter types in, and there's no electronic age check yet. The spec names the column (`ageVerifiedAt`) to add when a provider is connected. There are 132 tests and GitHub runs all but the 4 load measurements.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="My first counter figures came from a local database, and the live site gave different ones." side="left">
-
-My first figures for the ticket counter came from a local copy of DynamoDB, where a transaction takes a few milliseconds to commit. The real service takes twenty to forty, so 80 orders at once, which all got their tickets locally, lost 14 on the live site. I ran the test again on the live site on 19 September and the README's numbers now come from that run.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Charity Raffle stands" unnumbered>
-
-<div>
-
-Next I want to build the queue that gives one worker each raffle's orders, add roles and a record of who did what in the console, and connect an electronic age check.
-
-</div>
-
-</Chapter>
-
-<Closing label="Try it">
-  <ClosingCopy>Open the Winter 2026 raffle and step through an order in Stripe's test mode.</ClosingCopy>
+<Closing label="See it">
+  <ClosingCopy>Look round the raffle site, and read the code behind it.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://donation.junaid.guru/" external>Open Charity Raffle <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/donation" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

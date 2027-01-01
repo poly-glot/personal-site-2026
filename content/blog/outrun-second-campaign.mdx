@@ -1,0 +1,180 @@
+---
+id: outrun-second-campaign
+title: What adding a second campaign showed me about the first
+deck: I built Outrun Extinction as a site for one campaign, and added a second about eleven hours after the first commit. Building the second one showed me which parts of the code belonged to the first.
+teaser: How one campaign site became a site for two, what moved into each campaign's own folder, and what now keeps them apart.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Platform
+abstract: GRID
+tone: "linear-gradient(135deg, #2193b022, #f8a41d11)"
+---
+
+import GoLive from "@/components/diagrams/GoLive.tsx";
+import PageStacks from "@/components/diagrams/PageStacks.tsx";
+
+[Outrun Extinction](/work/outrun/) is a campaign page I built for an imaginary charity run, with a long home page, a list of cities and an accessibility statement, in English and German. In the first version the site and the campaign were the same thing. The quiz rule, the logo and the heading font sat among the shared code, and nothing marked them as different from it.
+
+About eleven hours after the first commit, I [changed the site to hold more than one campaign](https://github.com/poly-glot/outrun/commit/8029346) and added a second in the same commit. Paws & Pace is a monthly 5K, also imaginary, with three questions in place of five and one language in place of two. Writing it showed me which code belonged to Outrun Extinction, because Paws & Pace needed something different in each of those places.
+
+I'll go through what stayed shared, what moved into a campaign's own folder, and what now stops the two from mixing. Then I'll say what the campaigns still have in common, and what the change cost.
+
+## The sections stayed shared {#shared}
+
+Both home pages are built from the same nine components. A page is [an MDX file](https://github.com/poly-glot/outrun/blob/3732e4d/content/pace/en/index.mdx), which is Markdown that can also contain components, and the file names each section and holds its words. This is how the Paws & Pace page starts one of its card sections:
+
+```mdx
+<Features id="day" menu="On the morning" theme="black"
+  layout="normalPage" backgroundColor="#505050">
+## On the<br />morning
+
+<Feature image="features/day/5k.webp" models="Stride, Pack">
+### The 5K
+```
+
+Outrun Extinction uses the card section, Features, three times and Paws & Pace uses it once. The rest of the order is the same, and the section marked in the diagram is the quiz, where each campaign brings its own rule.
+
+<PageStacks title="Home page sections" description="Two stacks of sections. The Outrun Extinction home page runs hero, welcome, strength, roadshow, raising, decision, technical, features three times and media. The Paws and Pace home page runs the same nine, with features once. The decision section, which is the quiz, is marked in both." heading="Two home pages, one set of sections" focal="decision" pages={[
+  {
+    "name": "Outrun Extinction",
+    "components": [
+      "hero",
+      "welcome",
+      "strength",
+      "roadshow",
+      "raising",
+      "decision",
+      "technical",
+      "features x3",
+      "media"
+    ]
+  },
+  {
+    "name": "Paws & Pace",
+    "components": [
+      "hero",
+      "welcome",
+      "strength",
+      "roadshow",
+      "raising",
+      "decision",
+      "technical",
+      "features",
+      "media"
+    ]
+  }
+]} />
+
+## What moved into the campaign's folder {#moved}
+
+The commit moved the quiz rule, the logo, the heading font, the settings and the pages themselves into folders named after the campaign. The quiz rule shows how easily that kind of code passes for shared code. It was in a folder called `rules`, beside the rest of the site's source, but every line of it is about Solo, Coalition and Guardian, the three ways to take part in Outrun Extinction. Paws & Pace has Stride, Pack and Patron, and asks different questions to choose between them.
+
+Colour worked differently. The site's brand colour was already a named value in the stylesheet, and the commit gave the colour of the charts a name as well. Paws & Pace only has to replace those two. This is [its whole theme](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/pace/theme.css):
+
+```css
+[data-campaign='pace'] {
+    --brand: #4ecdc4;
+    --chart-stroke: #4ecdc4;
+}
+```
+
+Paws & Pace came to 10 files: three files of words in English, its settings, its quiz rule and the test for it, a font, the theme, a list of its pictures and a manifest for the browser.
+
+## The boundary is checked {#boundary}
+
+A folder only suggests where code should go, so a lint rule enforces it. Code in a campaign's folder can use the shared components and helpers, and [the rule](https://github.com/poly-glot/outrun/blob/3732e4d/eslint.config.mjs#L21-L26) refuses an import from the site's pages, sections, content loaders or state:
+
+```js
+{
+  files: ["campaigns/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-imports": ["error", {
+      patterns: [{
+        group: ["@/app/**", "@/mdx/**", "@/sections/**", "@/state/**"],
+        message: CAMPAIGN_IMPORT_MSG,
+      }],
+    }],
+  },
+},
+```
+
+Without it, a quiz rule could reach into the quiz section to change how it looks, and the next edit to that section would then have to be checked against every campaign.
+
+The build covers the opposite mistake. A campaign also has to be listed in two shared files, [one for its settings](https://github.com/poly-glot/outrun/blob/3732e4d/src/mdx/campaign.ts#L19-L29) and [one for its font, logo and quiz rule](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/index.ts). A folder of pages that's missing from the first one stops the build with an error naming the folder. The tests and the accessibility audits find campaigns by reading the content folder, so a new one is checked without anybody adding it to a list.
+
+## What changing a campaign takes now {#changing}
+
+Changing a campaign's words means editing an MDX file in its folder. The [pre-commit hook](https://github.com/poly-glot/outrun/blob/3732e4d/.githooks/pre-commit#L5-L7) runs the type check, the lint and the tests. When I push, GitHub [runs them again](https://github.com/poly-glot/outrun/blob/3732e4d/.github/workflows/deploy.yml#L18-L27), builds the site and audits the pages, and on the main branch it then deploys them.
+
+Photographs and clips go another way. They're in [a storage bucket](https://github.com/poly-glot/outrun/blob/3732e4d/content/outrun/campaign.config.ts#L7) that the pages load from, and each campaign keeps a list of the files it uses. Paws & Pace has the same list as Outrun Extinction, so the second campaign needed no pictures of its own.
+
+<GoLive title="Going live" description="Two columns. When I change the words, I edit an MDX file in the repository, GitHub runs the checks, builds the site and runs the accessibility audits against it, and then Firebase Hosting serves the new pages. When I add a photo or a clip, one script copies the files to a storage bucket, a second script lists each folder's images in the repository, and the pages load the files from the bucket." heading="Two ways a change goes live" columns={[
+  {
+    "caption": "I change the words",
+    "steps": [
+      {
+        "title": "MDX file",
+        "lines": [
+          "I edit the page's text",
+          "in the repository"
+        ]
+      },
+      {
+        "title": "GitHub",
+        "lines": [
+          "Checks and builds it,",
+          "then audits the pages"
+        ],
+        "focal": true
+      },
+      {
+        "title": "Hosting",
+        "lines": [
+          "The new pages",
+          "go live"
+        ]
+      }
+    ]
+  },
+  {
+    "caption": "I add a photo or a clip",
+    "steps": [
+      {
+        "title": "Upload",
+        "lines": [
+          "One script copies the",
+          "files to a bucket"
+        ]
+      },
+      {
+        "title": "Manifest",
+        "lines": [
+          "A second script lists",
+          "each folder's images"
+        ]
+      },
+      {
+        "title": "Pages",
+        "lines": [
+          "They load the files",
+          "from the bucket"
+        ],
+        "focal": true
+      }
+    ]
+  }
+]} />
+
+## What the campaigns still share {#still-shared}
+
+The two campaigns are released together. Every deploy carries both, and a failed check on one of them holds back the other. A change to a shared section also changes both pages at once. Neither campaign can go live on its own.
+
+The nine sections are all that a campaign page can be built from. The number of ways to take part comes from each campaign's settings, and so far both campaigns have three. A campaign that needs a section the site doesn't have means adding it to the shared code, where both of the others could use it as well.
+
+## The split came on the first day {#first-day}
+
+The commit that made the change touched 54 files, on a site that was eleven hours old. Every address gained the campaign's name, so the page at `/en` moved to `/outrun/en`, and [the same commit](https://github.com/poly-glot/outrun/commit/8029346) added redirects from the old addresses.
+
+Had I waited for a third campaign, I'd have been pulling the first apart to find the boundary.

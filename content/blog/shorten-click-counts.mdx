@@ -1,0 +1,102 @@
+---
+id: shorten-click-counts
+title: Why my click count read zero while its tests passed
+deck: Shorten counts clicks once a night from CloudFront's log. I tested that job with a log I'd written myself, and my log had a value in it that the real one never has.
+teaser: How my link shortener counts clicks from a log, why the count was zero on the live site, and what the count still can't show.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Engineering Culture
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #1c90e322, #f8a41d11)"
+---
+
+import ShortenLogSegment from "@/components/diagrams/ShortenLogSegment.tsx";
+import ShortenNightlyCount from "@/components/diagrams/ShortenNightlyCount.tsx";
+
+[Shorten](/work/shorten/) is a link shortener I built, and it shows how many clicks a link got each day. A job counts them once a night from the access log that CloudFront, the Amazon service in front of the app, already keeps. The tests for that job passed, and on the live site it counted nothing.
+
+I'd written the log that the tests read, and I'd put in it what I expected CloudFront to write. Tests like that only check the code against my own assumption, and the assumption was wrong. One line of the real log would have shown me.
+
+I'll start with why the count comes from a log and what I expected to find in it. Then I'll go through what was there, how I changed the job, and what the count still can't tell you.
+
+## Why the clicks are counted from a log {#why-a-log}
+
+The clicks are counted from a log because most of the system never sees them all. CloudFront [stores the answer to a click](/blog/shorten-cached-redirects/) and gives it to the next visitor of the same kind, so many clicks never reach my code. The code that does answer a click only reads from the database. Adding one to a counter would put a write on every click, and all the writes for a popular link would go to the same row.
+
+CloudFront logs every request, including the ones it answers from its own store. At 02:15 UTC each night, [one query](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/athena.rs#L27-L37) runs over the previous day's log files in Athena, Amazon's service for running SQL on files. This is the query for 17 September 2026:
+
+```sql
+SELECT cs_uri_stem, cs_uri_query, count(*) AS clicks
+FROM "aws_cloud"."cloudfront_logs"
+WHERE year = '2026' AND month = '09' AND day = '17' AND sc_status = 302
+GROUP BY 1, 2
+```
+
+`cs_uri_stem` is the path, which holds the link's code, and `cs_uri_query` is the query string. A Lambda function called the rollup then saves one row for each link and each day, and adds the day to the link's total.
+
+<ShortenNightlyCount />
+
+The rollup writes [five rows a second](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L15) at most, because Shorten shares its table with another of my apps and the two of them have 15 writes a second between them. Running the same night twice doesn't double anything. The day's row is replaced, and the link's total [only moves forward](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/link.rs#L20-L21) for a date it hasn't seen.
+
+## What I expected to find in the log {#expected}
+
+I expected each line of the log to hold the visitor's segment. Before CloudFront looks for a stored answer, a small function replaces the query string with the visitor's country, region, platform and device. The code calls that value the segment. It was meant to be in the log as well, and the Top segments table on the Analytics tab was going to use it to show where a link's clicks came from.
+
+So I made [a sample log](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/tests/rollup.rs#L85-L108) with the segment in the query string. These are three of its lines, cut down to the path, the status and the query string:
+
+```text
+/aB3xK9mQ2p  302  s=IN|MH|android|mobile
+/aB3xK9mQ2p  302  s=US|CA|ios|tablet
+/Zq7wLn4Tf1  302  s=DE|BE|other|desktop
+```
+
+I also added lines with a broken segment, and the job discarded those. One of the tests checked that a click with no query string was discarded as well. [All of the tests passed](https://github.com/poly-glot/shorten/actions/runs/35031222222), and the job went live on 15 September 2026.
+
+## What the real log held {#real-log}
+
+On 18 September I [looked at a real log](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L331-L342), and the segment wasn't in it. CloudFront had logged the query string that the visitor sent, from before my function replaced it. An ordinary click has no query string, so it was logged as `-`. Two test clicks that I'd sent with `?s=zzzz` and `?foo=bar` were logged exactly like that.
+
+[Amazon's reference](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html#BasicDistributionFileFormat) says that the field holds the query string of the request URL. It doesn't say which query string that is when a function has changed it.
+
+The job discarded any row without a segment, which was every row. It reported 0 links and 0 clicks, and it finished without an error. It did write a warning with the number of clicks it had thrown away, but no alarm was watching for that warning. On the Analytics tab, it looked the same as a day when nobody had clicked.
+
+<Wide>
+  <ShortenLogSegment />
+</Wide>
+
+## Counting a click when part of it is missing {#the-fix}
+
+The job now counts a click even when the log doesn't say who made it. I [changed it the same day](https://github.com/poly-glot/shorten/commit/eb9af1506ceba2a859a8f5032d573a5f7d900c3b). A row is only discarded if its path isn't a link's code, and a row without a segment is counted under `XX|XX|other|other`, which means an unknown visitor:
+
+```rust
+let Some(code) = link_code(&row.uri_stem) else {
+    aggregated.discarded_clicks += row.clicks;
+    continue;
+};
+
+let segment = match segment_of(&row.uri_query) {
+    Some(segment) => segment,
+    None => {
+        aggregated.unsegmented_clicks += row.clicks;
+        Cow::Owned(Segment::UNKNOWN.to_string())
+    }
+};
+```
+
+The daily totals no longer depend on the segment. The two counters are separate because they mean different things. A discarded row was never a click on a link, and an unsegmented one was a click that lost its details on the way. [A test](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L410-L435) now covers a row with `-` for its query string, and its name says that this is what CloudFront logs for every real click.
+
+## What the count still can't tell you {#limits}
+
+The count can't tell the owner of a link where the clicks came from. The Top segments table has one row in it, the unknown visitor, so the daily total is the only part of the count that means anything yet. [The fix in the spec](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L339-L342) is to take the country from a field that CloudFront can add to the log, and the platform and the device from the browser's user agent, which is there already. CloudFront also lets a function [write a value of its own](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/general-helper-methods.html#log-custom-data-method) to the log, which would keep the segment as it is.
+
+It can't tell them about today either. A click appears the day after it happens. CloudFront usually delivers its log files within an hour, but [some lines can take up to 24 hours](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html#access-logs-timing), and a line that arrives after 02:15 is missed unless I run that day again. CloudFront's real-time logs would be quicker, and they're charged for.
+
+It can't tell me when it's wrong. There are [three alarms](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L247-L265), and they go off when a function crashes or times out, or when the nightly job doesn't run. A night that counts nothing isn't an error to any of them. Neither is a redirect function that answers every click with an error page because it was given the wrong table. Next I'd like a test click on a timer with an alarm of its own, because a night with no clicks and a night when the count has broken look the same at the moment.
+
+## One real line would have shown it {#real-record}
+
+If I'd looked at one real log line before I wrote the sample, I'd have built the count on what CloudFront keeps. The job had been live for three days before I looked at one, and by then the zeros looked like quiet nights.
+
+The sample log hasn't changed, and it still has the segment in it. The test that came with the fix covers the row that CloudFront writes for an ordinary click, and it's still a row typed into the code. No automated test reads a real log, so the tests would pass again if CloudFront changed what it writes. The repository has [a script](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/qa/README.md#L87-L96) that makes real clicks and then reads them back from the real log. It hasn't been run against the live site.

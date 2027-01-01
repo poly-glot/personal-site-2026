@@ -1,0 +1,112 @@
+---
+id: crea8ive-page-templates
+title: How four templates drew 38 of a site's 52 pages
+deck: Most of the Crea8ive Design site comes from four PHP templates. A template can only vary what its pages are able to hand to it, and the browser title shows what happens when they can't.
+teaser: How a PHP site kept 52 pages in step with four templates, and why all of those pages share one title.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Engineering Culture
+abstract: GRID
+tone: "linear-gradient(135deg, #1565c020, #f8a41d0a)"
+---
+
+import Crea8iveTitle from "@/components/diagrams/Crea8iveTitle.tsx";
+
+[Crea8ive Design](/work/crea8ive/) was a logo studio I co-founded, and I built its website. The code in its repository is plain PHP, with no framework and no content management system. The site has 52 pages, and four templates draw 38 of them: 23 case studies, 6 portfolios, 5 price pages and 4 services. The other 14 each have a layout of their own.
+
+A template keeps the pages that use it the same, and it can only vary what each page is able to hand to it. The site does that in three ways. The packages are data, the headings are conditions inside the template, and the browser title can't be changed by a page at all. I'll go through them in that order, because each one gives the page less control than the one before.
+
+## A page file names its section and its template {#page-file}
+
+Most of the page files are very short, because the template does the work. This is the whole of [the logo price page](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/pages/prices_packages_logodesign.php):
+
+```php
+<?php
+    $section = 'logodesign';
+    include __CURRENT_DIR__ . '/inc/pages/template/packages.php';
+```
+
+The other four price pages are the same file with a different section, and so are the services and the portfolios. A change to the layout is made once, in the template, and every page that uses it picks the change up.
+
+A case study has text of its own, so its file holds a function that prints the text, followed by the same kind of `include`. The [case study template](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/pages/template/case_studies.php) gets everything else from the address. It takes `case_studies_free_logo_design`, drops the first two words, and uses "Free Logo Design" as the heading and as the name of the folder to read the pictures from.
+
+## The packages are data {#data}
+
+The packages are kept as data, apart from the layout. All 20 are in [one file](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/config/packages.php), grouped by section. This is the first entry for logos:
+
+```php
+array(
+    'id'                   => 'budget_package',
+    'name'                 => 'Budget Pkg',
+    'discount'             => true,
+    'price'                => '99',
+    'original_price'       => '125',
+    'initial_concepts'     => 4,
+    'team_members'         => 2,
+    'turn_around'          => '1-3',
+    'css_highlight_colour' => 'orange',
+    'css_heading_colour'   => '',
+),
+```
+
+The [packages component](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/components/packages/index.php) takes the list for its section, splits it into rows of three and prints every entry. It doesn't know any package by name, so a new Budget, Basic or Advance package is one new entry in the list. A package of a new kind also needs two images and a few lines in the stylesheet, because each kind has its own colours. The home page shows the first three logo packages from the same list, so a price can't be different in the two places.
+
+## The headings are conditions {#conditions}
+
+The words at the top of each page aren't in that file. The templates choose them with a condition for each section, and this is how [the portfolio template](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/pages/template/portfolio.php#L17-L39) sets its heading, with one line about the industries left out:
+
+```php
+$bluebar_heading = '';
+
+if ($section === 'logodesign') :
+    $bluebar_heading = 'Logo Design';
+endif;
+
+if ($section === 'webdesign') :
+    $bluebar_heading = 'Web Design';
+endif;
+```
+
+Three more blocks like these cover stationery, brochures and illustration. A section without a block gets no heading, and nothing reports it, because the heading starts as an empty string and stays empty.
+
+The list of packages doesn't have that gap. A loop prints whatever is in the list, so there's no second place to keep in step. A condition has to be repeated for every section in every place that needs it. Here the sections are written out in the portfolio template, in the price template and again in [a shared function](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/functions.php#L229-L268).
+
+## The title is printed before the page runs {#title}
+
+A page on this site can't change its browser title, and all 52 pages have the same one. The class that manages a page has [a setter for the title](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/functions.php#L149-L156) that would allow it. No page uses the setter, and it would do nothing if one did.
+
+The reason is the order of [`index.php`](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/index.php#L16-L23), which draws the layout around every page. These two lines are 61 lines apart in that file:
+
+```php
+<title><?php echo $page->title; ?></title>
+
+<?php $page->display(); ?>
+```
+
+The first prints the title and the second runs the page file. By the time a page runs, the title has already been sent.
+
+The 23 case studies lose the most. Each one was written for a phrase that somebody might search for, such as "free logo design" or "professional logo designer", and it links to the home page with that phrase. The phrase is in the address, the heading and the text, but the title is the same as on every other page. Google's [advice on titles](https://developers.google.com/search/docs/appearance/title-link) is to give each page its own, because people can't tell two results apart when the titles match. The pages also share one keywords tag, which Google [said in 2009](https://developers.google.com/search/blog/2009/09/google-does-not-use-keywords-meta-tag) it doesn't use for ranking.
+
+Running the page first and holding its HTML would fix it, using PHP's [output buffering](https://www.php.net/manual/en/function.ob-start.php):
+
+```php
+ob_start();
+$page->display();
+$content = ob_get_clean();
+```
+
+The layout then prints the title, and prints `$content` where the page used to run. The case study template already works out the page's name, so it needs one more line to set the title from it. With both changes made on a local copy of the site on 1 January 2027, all 23 case studies got a title of their own. The live site still has the shared title.
+
+<Wide>
+  <Crea8iveTitle />
+</Wide>
+
+## When a condition belongs in the data {#when}
+
+A condition is enough when one page is different. The logo service page has a block of industry links that no other service has, and one `if` in the template says that clearly.
+
+Once the conditions name every section, they're a table written as code. The heading, the subtitle and the title of each section could sit in the file that already holds its packages. A missing heading would then be a gap in one list, which a check at build time can find. The cost here would be a change to one file and to the templates that read it.
+
+When I changed a layout on this site, I changed it once and every page that used it picked it up. I build my sites the same way now, with components and a content model. To find out what your own templates leave out, add a page with a name none of them has seen. Anything that comes out blank, or the same as on every other page, is something the page had no way to hand over.

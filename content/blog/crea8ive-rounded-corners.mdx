@@ -1,0 +1,81 @@
+---
+id: crea8ive-rounded-corners
+title: How I built rounded boxes before every browser could draw them
+deck: The Crea8ive Design site had to look right in Internet Explorer 6, which couldn't round a corner. I built each box from three images, and only the middle one repeats, so the box fits any amount of text.
+teaser: How three images make a rounded box that grows with its text, what each new width costs, and the CSS property that replaced them.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Engineering Culture
+abstract: FIG
+tone: "linear-gradient(135deg, #1565c020, #f8a41d0a)"
+---
+
+import Crea8iveCorners from "@/components/diagrams/Crea8iveCorners.tsx";
+
+[Crea8ive Design](/work/crea8ive/) was a logo studio I co-founded in 2007, and I built its website. The forms and the testimonials sit in boxes with rounded corners. You'd write that as one line of CSS now, but Internet Explorer [didn't support it until version 9](https://caniuse.com/border-radius), and the site has a stylesheet for each of versions 6 and 7.
+
+A box made from three images solves it, because the corners keep their shape while the middle repeats to fit the text. The price is a new set of images for every width. I'll show how the three images fit together, then what each new width costs, what Internet Explorer 6 needed on top, and what CSS has in its place now.
+
+## Only the middle image repeats {#three-images}
+
+One picture of a rounded box only fits one amount of text. If the text is longer, the picture has to stretch, and the corners stretch with it. Cutting the picture into three avoids that. The top image has the two upper corners, the bottom image has the two lower ones, and the middle is a thin strip with only the two straight sides.
+
+Each image is the background of its own element, so a box takes three inside a wrapper:
+
+```html
+<div class="doubleround">
+  <div class="doubleround-top"><h2>Contact Form</h2></div>
+  <div class="doubleround-body">…</div>
+  <div class="doubleround-bottom"></div>
+</div>
+```
+
+The [stylesheet](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/css/style.css#L820-L826) gives the top and the bottom a fixed height, and leaves the height of the middle to its content:
+
+```css
+.doubleround-top {
+  width: 920px;
+  height: 55px;
+  background: url(../img/doubleround_top_big.png) no-repeat left bottom;
+}
+
+.doubleround-body {
+  width: 920px;
+  background: url(../img/doubleround_spacer_big.png) repeat-y;
+}
+
+.doubleround-bottom {
+  width: 920px;
+  height: 30px;
+  background: url(../img/doubleround_bottom_big.png) no-repeat;
+}
+```
+
+`repeat-y` is the part that does the work. The strip is 30 pixels tall, and the browser draws it again and again until it reaches the end of the text. The bottom image starts where the middle one stops, so the box closes at the right place whether it holds one line or a whole form.
+
+<Wide>
+  <Crea8iveCorners />
+</Wide>
+
+## Every width needs its own images {#widths}
+
+The box can grow taller, but it can't get wider, because the distance between the two corners is drawn into each image. The site has this box at 920, 650 and 386 pixels, and each width has a top, a middle and a bottom of its own. That's nine images for one style of box. The testimonials use a different style, 419 pixels wide, with three more.
+
+The colours are in the images as well. To change the grey of the border, you'd open all nine files in an image editor, save them again and check that the edges still line up. Somebody has to keep the original artwork for that, and it can't be done from the stylesheet.
+
+Every page on this site is in a column 980 pixels wide, so a box only ever needs the few widths its layouts use. On a page that changes width with the screen, three images aren't enough, because the box has to grow in both directions. You'd then need a separate image for each corner and each side.
+
+## Internet Explorer 6 needed a patch {#ie6}
+
+The nine images are PNG files, and most of them have see-through corners, so that the page shows behind the curve. Internet Explorer 6 [doesn't support that kind of transparency](https://caniuse.com/png-alpha), and the corners would have had a solid block behind them.
+
+The site loads [a script and a stylesheet](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/index.php#L36-L53) for that browser alone, inside a comment that only Internet Explorer 6 reads. The script is [DD_belatedPNG](http://www.dillerdesign.com/experiment/DD_belatedPNG/) by Drew Diller, which makes transparent backgrounds work there. You give it a list of selectors, and the tops and the bottoms of the boxes are on the list. Every other browser skips the comment and downloads none of it.
+
+That kept the cost of the oldest browser away from everybody else, but it added a list to look after. A new box with see-through corners has to be added to it, and it would look right in every other browser if somebody forgot.
+
+## What CSS has in its place {#now}
+
+`border-radius` draws a plain rounded box at any width, with the colour in the stylesheet and no images. The site's stylesheet has it already, on the page numbers, with the prefixes that Firefox and Safari needed then. Internet Explorer 8 and older show those with square corners, and the three images give the main boxes their round corners in those browsers as well.
+
+Cutting up an image is still useful when the edge is a drawing that CSS can't make, such as a torn or a hand-drawn border. [`border-image`](https://developer.mozilla.org/en-US/docs/Web/CSS/border-image) does the cutting for you. It takes one picture, keeps the four corners as they are and repeats the sides between them, which is the same idea without the extra elements.

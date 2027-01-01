@@ -1,0 +1,69 @@
+---
+id: txtlocal-send-policy
+title: Why txtlocal checks a text again before it sends it
+deck: txtlocal runs seven checks on each number in a Quick SMS, but a text can wait in a queue, or be scheduled for next month. Two of those checks depend on things that change in the meantime, so the worker runs them again.
+teaser: The seven checks my texting app runs before it queues a text, and which of them have to run again before it goes out.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Engineering Culture
+abstract: GATE
+tone: "linear-gradient(135deg, #2193b022, #f8a41d11)"
+---
+
+import SendPolicy from "@/components/diagrams/SendPolicy.tsx";
+
+[txtlocal](/work/txtlocal/) is my app for sending business texts. When you send a Quick SMS, its form for one-off texts, it checks each number before it takes your money, and then it puts the texts on a queue for a worker to send. The checks are made at one moment and the texts go out at another.
+
+A check only describes the moment it ran. If the thing it looked at can change before the text goes out, the check has to run again next to the send. In txtlocal that's two checks out of seven: whether the person has opted out, and how many texts the account has sent today. I'll go through the seven, then what can change while a text waits, and then the daily limit, which can only be counted at the worker.
+
+## Seven checks when you press Send {#seven-checks}
+
+Each number in a Quick SMS goes through [one function](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/policy.py#L93-L151) with seven checks in it. The same function checks a text sent through the API.
+
+<SendPolicy />
+
+The sender check is there because a business can apply to send under its own name, and that name can't be used until it's approved. The last one only applies in sandbox mode, where AWS only sends to numbers that have been verified.
+
+The function doesn't read anything itself. It's given the account's state, the sender, the number, the price and the time, and it returns either "allowed" or the first reason to refuse. That makes each limit easy to test at its edge: [the tests](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_policy.py#L154-L177) check that a balance equal to the price is enough and that one micro-pound less isn't, and that the 500th text of the day is allowed and the next one isn't.
+
+A refusal is a sentence that the person can act on, such as "This contact has opted out". A Quick SMS leaves out the refused numbers, shows the price of the rest and waits for you to confirm. An API request has nobody there to confirm it, so one refused number refuses the whole request.
+
+## What can change while a text waits {#waiting}
+
+A text can wait a long time between the checks and the send. The worker handles about five texts a second, so the last text in a send of 500 waits for nearly two minutes. A scheduled send can wait for [up to a year](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/campaigns/service.py#L88-L91).
+
+A customer can reply STOP in that time. The reply puts their number on the account's opt-out list, and the check that passed when you pressed Send is now wrong. Sending the text anyway would mean texting somebody after they'd asked you to stop.
+
+So the worker [looks at the opt-out list again](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/service.py#L550-L560) for each text, immediately before it sends it. If the number is on the list, the worker marks the text as refused, and its price is refunded with any others that didn't go. [A test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_service.py#L261-L273) gives the worker a job for a number that has opted out, and expects no call to AWS.
+
+The balance can change as well, but it doesn't need a second check. txtlocal [takes the full price](/blog/txtlocal-balance/) before it queues anything, so that money can't be spent on something else while the texts wait. The trial is checked again at the same moment, and nothing about it matters once the texts are paid for.
+
+## The daily limit is counted at the worker {#daily-limit}
+
+An account can send 500 texts a day by default, and the check when you press Send can't hold that limit by itself. It reads how many texts have gone out today and asks whether there's room for one more. In a send of 600 numbers, each of them is compared with the same count, because none of the others has been sent yet. All 600 pass.
+
+The worker counts each text before it sends it:
+
+```python
+counted = await self.repo.count_send(job.account_id, day_of(now))
+if is_over_daily_cap(counted, self.policy.daily_cap):
+    return RefusalReason.DAILY_CAP
+```
+
+`count_send` adds one to the day's total in DynamoDB and gets the new total back from the same write. Two workers can't both take the last place, because each of them gets a different number. In the send of 600, the last 100 are refused and refunded. [A test](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_service.py#L276-L289) sets the limit to two, runs three jobs and expects the third to be refused.
+
+The first check is still worth running, because it tells somebody who has already reached the limit before they confirm. The person who pays for the gap between the two is the one sending 600 texts, who confirms a price for all of them and gets part of it back.
+
+## The checks that only run once {#once}
+
+The worker doesn't check the country, the sender or the verified number again. AWS applies two limits of its own, because txtlocal sends [a maximum price and the id of a list of allowed countries](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py#L254-L268) with every text. AWS [doesn't send a text](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_SendTextMessage.html) that would cost more than the maximum.
+
+A campaign, which goes to a saved list, relies on the worker more. When you confirm it, the seven checks run once, with the price of the whole campaign and one number from the list. Contacts who have opted out are left out when the campaign starts, and the worker then checks each text as it does for a Quick SMS. The trial, the balance and the sender are the same for every number on the list, so one number is enough to check them, and numbers in other countries are left out of the price.
+
+## Which checks to run twice {#which-to-repeat}
+
+For each check in your own system, ask what it reads and whether that can change before the work is done. A check on something fixed, such as the country of a phone number, can run once, as early as possible. Something that can be taken in advance, such as money, should be taken, and then there's nothing left to check.
+
+What's left is everything that somebody else can change while the work waits. Those checks belong next to the action, and the early version only saves people from waiting for an answer that's already known. In txtlocal, the second look costs one read and one write for each text. It doesn't cover the sender, so if a sender stops being valid while a text waits, the worker doesn't notice and it's left to AWS to refuse the text.

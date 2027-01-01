@@ -238,11 +238,9 @@ function Points() {
   );
 }
 
-export default function HaversineScore(
-  { abreast = false }: { abreast?: boolean },
-) {
+export default function HaversineScore() {
   return (
-    <Pair abreast={abreast}>
+    <Pair>
       <Distance />
       <Points />
     </Pair>

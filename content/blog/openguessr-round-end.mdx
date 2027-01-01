@@ -1,0 +1,94 @@
+---
+id: openguessr-round-end
+title: How OpenGuessr ends a round when no server is watching the clock
+deck: A round of my geography game lasts 60 seconds, but its server code only runs when somebody calls it. The players' browsers ask for the round to end, and the server decides whether it's time.
+teaser: How a multiplayer game on Cloud Functions ends each round for everybody at once, and what happens when a player leaves.
+date: "2027-01-01"
+year: 2027
+topics:
+  - Architecture
+  - Open Source
+abstract: MAP
+tone: "linear-gradient(135deg, #2193b022, #65656511)"
+---
+
+import GuessrRoundEnds from "@/components/diagrams/GuessrRoundEnds.tsx";
+import RevealTogether from "@/components/diagrams/RevealTogether.tsx";
+
+[OpenGuessr](/work/openguessr/) is a geography game I built to play with friends. Everyone in a game sees the same Street View panorama and drops a pin on a map where they think it is. A round lasts 60 seconds, and then everybody should see the result together.
+
+The server side is a set of Cloud Functions, which run when something calls them and then stop. No process stays up for the length of a round, so nothing on the server notices when the 60 seconds have passed. The players' browsers have to ask for the round to end, and a function decides whether it can.
+
+I'll start with why the result waits at all, and then go through how a round ends. The vote for a new host works in the same way, and both of them depend on knowing who is still in the game, which is the part that doesn't work yet.
+
+## The result used to arrive with the guess {#result-with-the-guess}
+
+Until 30 April 2026, each player saw their own result as soon as they guessed. The function that scores a guess replied with the points, the distance and the coordinates of the real place, and the browser opened the result map straight away. A player who guessed early saw the answer while the others were still looking.
+
+I [changed that](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) so that the reply holds only the points and the distance. The browser shows "Guess locked in" and keeps the panorama open. It draws the result map when the round is marked as `revealed` in the game record, which is the bundle of data that the database keeps for each game.
+
+<Wide>
+  <RevealTogether />
+</Wide>
+
+Every browser in the game has a live connection to that record. When a function sets `revealed` to true, the database sends the change to all of them, and each one draws its own result. No browser has to ask whether the round is over.
+
+The change decides when the screen shows the answer. It doesn't keep the coordinates secret, because they're still in the record that every signed-in player can read. [My post on keeping the game fair](/blog/openguessr-fair-play/) covers that gap.
+
+## Three events can end a round {#three-endings}
+
+The simplest ending is the last guess. The function that scores a guess also [checks whether every player now has one](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L52-L73), and reveals the round if they do. The host can also press Next Round, which reveals the current round and starts the next.
+
+<GuessrRoundEnds />
+
+The third ending is the clock. When the host starts a round, a function writes the start time into the game record, and each browser counts down from it. At zero the browser sends the player's pin. If there's no pin on the map, it records a miss worth no points. Then it calls a function named `revealRound`.
+
+When everybody is still playing, those last pins and misses complete the set, and the round ends without needing the clock. The call to `revealRound` matters when somebody has closed the game, because their guess is never going to arrive.
+
+## The browser asks and the server decides {#server-decides}
+
+A browser's countdown can't be trusted to end the round, because its clock might be wrong and the player can change its code. The function compares the start time with the server's own clock. These lines are from [`revealRound`](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L358-L375), where `allGuessed` is the same check that runs after each guess. I've left out the code between them:
+
+```js
+const startedAt = game.roundStartedAt || 0
+const duration = (game.roundTime || ROUND_TIME) * 1000
+const elapsedMs = Date.now() - startedAt
+const timerExpired = startedAt > 0 && elapsedMs >= duration
+
+if (!timerExpired && !allGuessed) {
+  throw new HttpsError(
+    'failed-precondition',
+    'Reveal conditions not met: timer running and not all players have guessed'
+  )
+}
+```
+
+Several browsers can send this request at the same moment, and that's harmless. The first one to pass the check reveals the round. The function tells the others that it has already happened.
+
+A browser whose clock runs fast asks too early and is refused, and it doesn't ask again in that round. The round then ends when another player's browser asks, or when the host moves on.
+
+## The vote for a new host works the same way {#host-vote}
+
+Only the host can start the next round, so a game stops if the host stops playing. Any other player can press Request Host Access, which [starts a vote](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L628-L696) that lasts 60 seconds. Everyone sees a dialog with an Approve button, a Reject button and the votes so far.
+
+The vote ends when everybody has voted. Otherwise it has the same problem as the round, because nothing on the server is waiting for the minute to pass. Each browser counts down and asks the server to close the vote, and [the function](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L748-L775) refuses until the time it stored has passed on its own clock.
+
+The player who asked becomes the host if there are more approvals than rejections. Their request counts as one approval, and a player who doesn't vote isn't counted on either side. None of the functions behind the vote has a test yet.
+
+## A player who leaves still counts {#leaving}
+
+The server doesn't know when somebody has left. Firebase's Realtime Database has a feature for this, called [`onDisconnect`](https://firebase.google.com/docs/database/web/offline-capabilities#section-presence), which makes a write on the browser's behalf when its connection drops. OpenGuessr [asks it](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/src/features/database/index.js#L112-L121) to mark the player as offline. The [database rules](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/database.rules.json#L16-L36) have no entry for that field, so the write is refused and every player who ever joined counts as online.
+
+That has two effects. Once somebody has left, each round runs for the full 60 seconds, unless the host ends it, because one guess is always missing. The automatic handover doesn't start either. The code is meant to pass the host's role to the top scorer when the host goes offline, but it never sees the host go. It would also be refused if it did, because the function that hands over the role only accepts a request from the host. The vote is the only way to replace a host who has gone.
+
+If everybody leaves, no browser asks for anything and the round stays open. A [daily job](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/functions/index.js#L802-L834) deletes games that are more than 24 hours old, so an abandoned game doesn't stay in the database for long.
+
+[Two browser tests](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/tests/reveal-flow.spec.js) play a round with two players. One checks that the result waits for the second guess, and the other lets the clock run out. Neither has a player leave, and the [workflow on GitHub](https://github.com/poly-glot/openguessr/blob/e838f790c036d58461ff88ea4475846148389f1c/.github/workflows/ci.yml#L33-L34) doesn't run the browser tests, so nothing catches this.
+
+## When I'd schedule the ending instead {#when}
+
+Letting the browsers ask works here because the only people who need a round to end are the ones looking at it. If nobody is left to ask, nobody is waiting for the result. It also means there's no timer service to run or pay for.
+
+I'd schedule the ending on the server if something had to happen with nobody there, such as closing an auction or releasing seats that weren't paid for. Firebase can [queue a task for a set time](https://firebase.google.com/docs/functions/task-functions) through Cloud Tasks. The cost is that every round then has a task that can arrive after the host has already moved on, so the function still has to check the state of the game before it changes anything.
+
+Both designs store the start time in the database and check it against the server's clock, so a game can start with the browsers asking and move to the queue later.

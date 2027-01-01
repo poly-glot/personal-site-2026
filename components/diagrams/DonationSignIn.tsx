@@ -29,10 +29,10 @@ const TOKEN_LINES = [
   "it in this tab only.",
 ];
 const ADMIN_LINES = [
-  "Checks the token's signature,",
-  "who issued it, which app it",
-  "was for and when it expires,",
-  "before it reads any row.",
+  "Checks the signature, the",
+  "issuer, the app and the",
+  "expiry date, before it",
+  "reads any row.",
 ];
 
 const FIRST_Y = S5;

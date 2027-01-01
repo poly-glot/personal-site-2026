@@ -1,0 +1,152 @@
+.arrow {
+  fill: none;
+  flex: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  width: 34px;
+}
+
+.menu,
+.same {
+  margin-top: var(--s-5);
+}
+
+.menu ol {
+  display: grid;
+  padding: 0;
+  row-gap: var(--s-2);
+}
+
+.menu ol > li {
+  align-items: center;
+  column-gap: var(--s-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1.2fr);
+}
+
+.ask {
+  text-wrap: balance;
+}
+
+.page {
+  border-style: solid;
+  border-width: 1px;
+  padding: var(--s-2);
+}
+
+.page ul,
+.facts {
+  margin-top: var(--s-2);
+}
+
+.page li,
+.facts li {
+  border-top: 1px solid var(--rule-2);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  padding: var(--s-1) 0;
+}
+
+.page li {
+  border-color: color-mix(in oklab, var(--diagram) 40%, transparent);
+}
+
+.same {
+  display: grid;
+  justify-items: center;
+  row-gap: var(--s-3);
+}
+
+.same > .arrow {
+  rotate: 90deg;
+}
+
+.screen {
+  align-items: start;
+  border-style: solid;
+  border-width: 1px;
+  column-gap: var(--s-4);
+  display: grid;
+  justify-items: center;
+  padding: var(--s-3);
+  row-gap: var(--s-3);
+  width: 100%;
+}
+
+.screen > div {
+  width: 100%;
+}
+
+.wireframe {
+  fill: none;
+  height: 233px;
+  max-width: 100%;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+}
+
+.soft {
+  stroke: var(--muted);
+  stroke-width: 3;
+}
+
+.photo {
+  fill: color-mix(in oklab, var(--fg) 13%, transparent);
+}
+
+.mark {
+  stroke: var(--diagram);
+  stroke-width: 3;
+}
+
+@media (min-width: 960px) {
+  .menu ol {
+    column-gap: var(--s-2);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .menu ol > li {
+    align-items: start;
+    grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    justify-items: center;
+    row-gap: var(--s-3);
+  }
+
+  .menu .arrow {
+    rotate: 90deg;
+  }
+
+  .ask {
+    align-self: end;
+    text-align: center;
+  }
+
+  .page {
+    padding: var(--s-3);
+    width: 100%;
+  }
+
+  .same {
+    align-items: center;
+    column-gap: var(--s-4);
+    grid-template-columns: minmax(0, 1.55fr) 34px minmax(0, 1fr);
+  }
+
+  .same > .arrow {
+    rotate: none;
+  }
+
+  .screen {
+    align-self: stretch;
+    padding: var(--s-4);
+  }
+}
+
+@media (min-width: 1280px) {
+  .screen {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

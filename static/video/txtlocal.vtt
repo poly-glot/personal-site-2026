@@ -22,7 +22,7 @@ From code, one request sends up to 1,000 messages from the same balance.
 
 6
 00:00:33.750 --> 00:00:38.883
-Every send passes seven checks and one gateway, the only code that calls AWS.
+A Quick SMS or API text passes seven checks, then one gateway, the only code that calls AWS.
 
 7
 00:00:39.000 --> 00:00:41.267
@@ -30,7 +30,7 @@ The live site runs a fake carrier.
 
 8
 00:00:42.000 --> 00:00:47.400
-The worker claims each text before it calls AWS, so a retry never sends it twice.
+The worker claims each text before it calls AWS, so a repeated job doesn't send it again.
 
 9
 00:00:50.500 --> 00:00:53.233

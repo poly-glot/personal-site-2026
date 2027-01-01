@@ -14,7 +14,7 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "How the draw picks from the tickets sold. A dashed blue line marks the moment the draw is claimed. Tickets 1 to 70, sold before the claim and drawn as the subject, are in the draw. A late payment for tickets 71 to 75, drawn as a dashed empty outline, is not. The draw then picks a random number from 1 to 70 using the operating system's random source, draws again if the ticket has already won or its order was refunded, and records the winner, the method and who ran the draw.";
+  "How the draw picks from the tickets sold. A dashed blue line marks the moment the draw starts. Tickets 1 to 70, sold before the draw and shown as the subject, are in the draw. Any ticket above 70, shown as a dashed empty outline, is not. The draw then picks a random number from 1 to 70 using the operating system's random source, draws again if the ticket has already won or its order was refunded, and records the winning ticket, its order and its prize.";
 
 const ARROW_GAP = 2;
 const X = S3;
@@ -31,7 +31,7 @@ const BOUNDARY_LABEL_Y = CHIP_Y + CHIP_H + S4;
 
 const PICK_LINES = ["A number from 1 to 70 from the operating system"];
 const CHECK_LINES = ["Already won, or order refunded? Draw again."];
-const RECORD_LINES = ["The winner, the method and who ran the draw"];
+const RECORD_LINES = ["The winning ticket, its order and its prize"];
 
 const PICK_Y = BOUNDARY_LABEL_Y + S4;
 const CHECK_Y = PICK_Y + nodeHeight(PICK_LINES) + S4;
@@ -48,13 +48,13 @@ export default function DonationDraw() {
       description={DESCRIPTION}
       heading="What the draw picks from"
       height={HEIGHT}
-      title="The draw picks only from tickets sold before it is claimed"
+      title="The draw picks only from tickets sold before it starts"
     >
       <Wire d={drop(PICK_Y + nodeHeight(PICK_LINES), CHECK_Y)} />
       <Wire d={drop(CHECK_Y + nodeHeight(CHECK_LINES), RECORD_Y)} />
 
-      <Label kind="caption" text="Sold before the claim" x={X} y={CAPTION_Y} />
-      <Label kind="caption" text="Paid too late" x={LATE_X} y={CAPTION_Y} />
+      <Label kind="caption" text="Sold before the draw" x={X} y={CAPTION_Y} />
+      <Label kind="caption" text="Not in the draw" x={LATE_X} y={CAPTION_Y} />
       <Chip
         h={CHIP_H}
         plain
@@ -67,7 +67,7 @@ export default function DonationDraw() {
       <Chip
         h={CHIP_H}
         plain
-        text="Tickets 71 to 75"
+        text="Above 70"
         tone="ghost"
         w={LATE_W}
         x={LATE_X}
@@ -75,7 +75,7 @@ export default function DonationDraw() {
       />
       <Boundary
         bottom={CHIP_Y + CHIP_H}
-        label="Draw claimed"
+        label="The draw starts"
         labelY={BOUNDARY_LABEL_Y}
         top={CHIP_Y - S1}
         x={(X + SOLD_W + LATE_X) / 2}

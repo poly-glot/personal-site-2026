@@ -1,171 +1,113 @@
 import {
-  Canvas,
-  Label,
   Line,
   Node,
-  S1,
+  nodeHeight,
+  Panel,
+  PANEL_W,
   S2,
   S3,
   S4,
   S5,
-  sheetNodeHeight,
   Wire,
-  Zone,
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "Everything happens in the browser. A visitor answers five questions, and each one opens once they answer the one before. The rule turns the answers into a way in: Guardian if any answer points to giving, then Coalition if the visitor brings others or wants a team total, then Solo. The result is one value, kept in the page's memory and worked out again on each click. Three parts of the page read that value: the photograph in the We recommend panel, the at-a-glance rows for distance, time, entry, target and where the money goes, and both card grids, where Coalition sees 5 of the 6 cards in On the day. Nothing is kept: there is no cookie, no analytics and no server, so a reload starts the quiz again.";
+  "Everything happens in the browser. On the left, five answers go to the rule, which gives Guardian, Coalition or Solo, checked in that order. On the right, the visitor can pick one of the three in the bar below the questions. Both set the same value, the way in being shown, drawn as the subject and kept in the page's memory. Three parts of the page read it: the photographs, the at-a-glance rows and the cards in three sections.";
 
-const QUIZ_LINES = ["Each opens once you", "answer the one before."];
-const RULE_LINES = [
-  "Guardian if any answer points",
-  "to giving, then Coalition if the",
-  "visitor brings others or wants",
-  "a team total, then Solo.",
-];
-const VALUE_LINES = [
-  "Kept in the page's memory.",
-  "Each click works it out",
-  "again and selects it.",
-];
+const ANSWER_LINES = ["Each answer opens", "the next question"];
+const RULE_LINES = ["Guardian, Coalition", "or Solo, in that order"];
+const CHOICE_LINES = ["Any of the three, from", "the bar below"];
+const VALUE_LINES = ["Kept in the page's memory"];
 const READERS = [
-  {
-    lines: ["The photograph in the", "We recommend panel."],
-    title: "Photos",
-  },
-  {
-    lines: ["Distance, time, entry, target", "and where the money goes."],
-    title: "At a glance",
-  },
-  {
-    lines: ["Both grids. Coalition sees 5", "of the 6 cards in On the day."],
-    title: "Card grids",
-  },
-];
-const ABSENT = ["Cookie", "Analytics", "Server"];
+  { line: "Beside the questions and the facts", title: "Photographs" },
+  { line: "Distance, time, entry, target, cause", title: "At a glance" },
+  { line: "Coalition sees 5 of the 6 in On the day", title: "Cards" },
+] as const;
 
-const SHEET_W = 1600;
-const GHOST_H = sheetNodeHeight([]);
+const ARROW_GAP = 2;
+const X = S3;
+const INNER = PANEL_W - 2 * S3;
+const COLUMN_W = (INNER - S4) / 2;
+const RIGHT_X = X + COLUMN_W + S4;
+const LEFT_CENTRE = X + COLUMN_W / 2;
+const RIGHT_CENTRE = RIGHT_X + COLUMN_W / 2;
 
-const EDGE = S3;
-const PAD = S4;
-const HEAD_ROOM = S5 + S1;
-const ZONE_W = SHEET_W - 2 * EDGE;
-const ZONE_RIGHT = EDGE + ZONE_W;
+const ANSWERS_Y = S5;
+const ANSWERS_BOTTOM = ANSWERS_Y + nodeHeight(ANSWER_LINES);
+const RULE_Y = ANSWERS_BOTTOM + S4;
+const RULE_BOTTOM = RULE_Y + nodeHeight(RULE_LINES);
+const VALUE_Y = RULE_BOTTOM + S4;
+const VALUE_BOTTOM = VALUE_Y + nodeHeight(VALUE_LINES);
 
-const QUIZ_X = EDGE + PAD;
-const QUIZ_W = 280;
-const RULE_X = QUIZ_X + QUIZ_W + S5;
-const RULE_W = 340;
-const VALUE_X = RULE_X + RULE_W + S5;
-const VALUE_W = 320;
-const VALUE_RIGHT = VALUE_X + VALUE_W;
-const BUS_X = VALUE_RIGHT + S2;
+const BUS_X = X + S3;
 const READER_X = BUS_X + S4;
-const READER_W = ZONE_RIGHT - PAD - READER_X;
-
-const BROWSER_Y = S4;
-const READER_H = sheetNodeHeight(READERS[0].lines);
-const READER_TOPS = [0, 1, 2].map((index) =>
-  BROWSER_Y + HEAD_ROOM + index * (READER_H + S3)
+const READER_W = X + INNER - READER_X;
+const READER_H = nodeHeight([READERS[0].line]);
+const READER_TOPS = READERS.map((_, index) =>
+  VALUE_BOTTOM + S4 + index * (READER_H + S2)
 );
 const READER_MIDDLES = READER_TOPS.map((top) => top + READER_H / 2);
-const MIDDLE = READER_MIDDLES[1];
-const BROWSER_H = READER_TOPS[2] + READER_H + PAD - BROWSER_Y;
+const HEIGHT = READER_TOPS[2] + READER_H + S3;
 
-const KEPT_Y = BROWSER_Y + BROWSER_H + S3;
-const GHOST_TOP = KEPT_Y + HEAD_ROOM;
-const GHOST_W = 200;
-const GHOST_XS = [0, 1, 2].map((index) => QUIZ_X + index * (GHOST_W + S3));
-const KEPT_H = HEAD_ROOM + GHOST_H + PAD;
-const SHEET_H = KEPT_Y + KEPT_H + S4;
-
-const BUS = `M${BUS_X} ${READER_MIDDLES[0]} L${BUS_X} ${READER_MIDDLES[2]}`;
-
-function centredOn(lines: readonly string[]): number {
-  return MIDDLE - sheetNodeHeight(lines) / 2;
-}
-
-function across(fromX: number, toX: number, y = MIDDLE): string {
-  return `M${fromX} ${y} L${toX - 2} ${y}`;
+function down(x: number, from: number, to: number): string {
+  return `M${x} ${from} L${x} ${to - ARROW_GAP}`;
 }
 
 export default function VisitorPath() {
   return (
-    <Canvas
+    <Panel
       description={DESCRIPTION}
-      title="How five answers rearrange the Outrun page"
-      viewBox={`0 0 ${SHEET_W} ${SHEET_H}`}
+      heading="How the page changes for a visitor"
+      height={HEIGHT}
+      title="How five answers, or the visitor's own choice, change the Outrun page"
     >
-      <Zone
-        h={BROWSER_H}
-        label="In the browser"
-        w={ZONE_W}
-        x={EDGE}
-        y={BROWSER_Y}
-      />
-      <Zone h={KEPT_H} label="Nothing kept" w={ZONE_W} x={EDGE} y={KEPT_Y} />
-
-      <Wire d={across(QUIZ_X + QUIZ_W, RULE_X)} />
-      <Wire d={across(RULE_X + RULE_W, VALUE_X)} />
-      <Line d={BUS} />
+      <Wire d={down(LEFT_CENTRE, ANSWERS_BOTTOM, RULE_Y)} />
+      <Wire d={down(LEFT_CENTRE, RULE_BOTTOM, VALUE_Y)} />
+      <Wire d={down(RIGHT_CENTRE, ANSWERS_BOTTOM, VALUE_Y)} />
+      <Line d={`M${BUS_X} ${VALUE_BOTTOM} L${BUS_X} ${READER_MIDDLES[2]}`} />
       {READER_MIDDLES.map((y) => (
-        <Wire
-          d={across(y === MIDDLE ? VALUE_RIGHT : BUS_X, READER_X, y)}
-          key={y}
-        />
+        <Wire d={`M${BUS_X} ${y} L${READER_X - ARROW_GAP} ${y}`} key={y} />
       ))}
 
       <Node
-        lines={QUIZ_LINES}
-        title="Five questions"
-        w={QUIZ_W}
-        x={QUIZ_X}
-        y={centredOn(QUIZ_LINES)}
+        lines={ANSWER_LINES}
+        title="Five answers"
+        w={COLUMN_W}
+        x={X}
+        y={ANSWERS_Y}
       />
       <Node
         lines={RULE_LINES}
         title="The rule"
-        w={RULE_W}
-        x={RULE_X}
-        y={centredOn(RULE_LINES)}
+        w={COLUMN_W}
+        x={X}
+        y={RULE_Y}
+      />
+      <Node
+        lines={CHOICE_LINES}
+        title="Their own choice"
+        w={COLUMN_W}
+        x={RIGHT_X}
+        y={ANSWERS_Y}
       />
       <Node
         lines={VALUE_LINES}
-        title="One value"
+        title="The way in being shown"
         tone="focal"
-        w={VALUE_W}
-        x={VALUE_X}
-        y={centredOn(VALUE_LINES)}
+        w={INNER}
+        x={X}
+        y={VALUE_Y}
       />
       {READERS.map((reader, index) => (
         <Node
           key={reader.title}
-          lines={reader.lines}
+          lines={[reader.line]}
           title={reader.title}
           w={READER_W}
           x={READER_X}
           y={READER_TOPS[index]}
         />
       ))}
-
-      {ABSENT.map((title, index) => (
-        <Node
-          key={title}
-          lines={[]}
-          title={title}
-          tone="ghost"
-          w={GHOST_W}
-          x={GHOST_XS[index]}
-          y={GHOST_TOP}
-        />
-      ))}
-      <Label
-        kind="aside"
-        text="A reload starts the quiz again."
-        x={GHOST_XS[2] + GHOST_W + S4}
-        y={GHOST_TOP + GHOST_H / 2 + S1}
-      />
-    </Canvas>
+    </Panel>
   );
 }

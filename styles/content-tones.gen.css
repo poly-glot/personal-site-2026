@@ -6,8 +6,32 @@
   --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
 }
 
+[data-tone="azadi-go-card-and-bank-details"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #02292011);
+}
+
+[data-tone="azadi-go-login-limits"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
+[data-tone="azadi-go-three-runtimes"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #03222811);
+}
+
 [data-tone="c2pa-ai-act"] {
   --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
+}
+
+[data-tone="crea8ive-page-templates"] {
+  --bw-tone: linear-gradient(135deg, #1565c020, #f8a41d0a);
+}
+
+[data-tone="crea8ive-rounded-corners"] {
+  --bw-tone: linear-gradient(135deg, #1565c020, #f8a41d0a);
+}
+
+[data-tone="crea8ive-saved-pages"] {
+  --bw-tone: linear-gradient(135deg, #1565c020, #f8a41d0a);
 }
 
 [data-tone="dmozdb-durable-writes"] {
@@ -28,6 +52,26 @@
 
 [data-tone="dmozstyle-sentence-filters"] {
   --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
+[data-tone="donation-fair-draw"] {
+  --bw-tone: linear-gradient(135deg, #1c90e322, #f8a41d11);
+}
+
+[data-tone="donation-ticket-counter"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #1c90e311);
+}
+
+[data-tone="donation-ticket-numbers"] {
+  --bw-tone: linear-gradient(135deg, #1c90e322, #65656511);
+}
+
+[data-tone="ech-uk-one-set-of-pages"] {
+  --bw-tone: linear-gradient(135deg, #00a3e022, #ffffff05);
+}
+
+[data-tone="ech-uk-plain-html"] {
+  --bw-tone: linear-gradient(135deg, #00a3e022, #65656511);
 }
 
 [data-tone="fizzbuzz-tests"] {
@@ -66,6 +110,26 @@
   --bw-tone: linear-gradient(135deg, #f8a41d22, #f8a41d05);
 }
 
+[data-tone="openguessr-round-end"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
+[data-tone="openguessr-street-view"] {
+  --bw-tone: linear-gradient(135deg, #f8a41d22, #2193b011);
+}
+
+[data-tone="outrun-accessibility-audits"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
+[data-tone="outrun-quiz-state"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
+}
+
+[data-tone="outrun-second-campaign"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #f8a41d11);
+}
+
 [data-tone="platform-team-outcomes"] {
   --bw-tone: linear-gradient(135deg, #f8a41d22, #65656520);
 }
@@ -74,8 +138,32 @@
   --bw-tone: linear-gradient(135deg, #f8a41d22, #01010108);
 }
 
+[data-tone="shorten-cached-redirects"] {
+  --bw-tone: linear-gradient(135deg, #1c90e322, #65656511);
+}
+
+[data-tone="shorten-click-counts"] {
+  --bw-tone: linear-gradient(135deg, #1c90e322, #f8a41d11);
+}
+
+[data-tone="shorten-no-accounts"] {
+  --bw-tone: linear-gradient(135deg, #1c90e322, #01010108);
+}
+
 [data-tone="twenty-five-years"] {
   --bw-tone: linear-gradient(135deg, #f8a41d22, #65656511);
+}
+
+[data-tone="txtlocal-balance"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
+}
+
+[data-tone="txtlocal-send-once"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
+}
+
+[data-tone="txtlocal-send-policy"] {
+  --bw-tone: linear-gradient(135deg, #2193b022, #f8a41d11);
 }
 
 [data-tone="work-politics-rules"] {

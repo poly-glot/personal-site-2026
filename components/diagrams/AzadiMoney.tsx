@@ -13,7 +13,7 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "Two kinds of detail are kept apart by a dashed blue line that says the portal never sees a card number. On the bank side, held by the portal, three confirmation boxes are ticked in the browser, the account number and sort code are encrypted with AES-256-GCM before they are saved, and only the last 4 digits of the account, the last 2 of the sort code and the account holder's name stay readable. On the card side, held by Stripe and drawn as the subject, the card number is typed into Stripe's own field and goes to Stripe, the portal's server gets only the amount and the agreement, and Stripe holds the amount on the card. The portal marks a payment as paid only on a signed message from Stripe. Below both sides, payments and changes to bank or contact details are written to an audit trail.";
+  "Two kinds of detail are kept apart by a dashed blue line that says the portal never sees a card number. On the bank side, held by the portal, the customer ticks three confirmation boxes, the account number and sort code are encrypted with AES-256-GCM before they are saved, and only the last 4 digits of the account, the last 2 of the sort code and the account holder's name stay readable. On the card side, held by Stripe and drawn as the subject, the card number is typed into Stripe's own field and goes to Stripe, the portal's server gets only the amount and the agreement, and Stripe holds the amount on the card. The portal marks a payment as paid only on a signed message from Stripe. Below both sides, payments and changes to bank or contact details are written to an audit trail.";
 
 const ARROW_GAP = 2;
 const GAP = S4;
@@ -27,7 +27,7 @@ const AUDIT_W = CARD_X + COLUMN_W - BANK_X;
 const CAPTION_Y = S5 + S2;
 const COLUMN_Y = CAPTION_Y + S2;
 
-const CONFIRM_LINES = ["Three boxes ticked in", "the browser first."];
+const CONFIRM_LINES = ["Three boxes to tick", "before saving."];
 const ENCRYPT_LINES = [
   "Account number and sort",
   "code, encrypted with",
