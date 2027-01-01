@@ -6,14 +6,6 @@
   --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
 }
 
-[data-tone="azadi-go-card-and-bank-details"] {
-  --bw-tone: linear-gradient(135deg, #2193b022, #02292011);
-}
-
-[data-tone="azadi-go-login-limits"] {
-  --bw-tone: linear-gradient(135deg, #2193b022, #65656511);
-}
-
 [data-tone="azadi-go-three-runtimes"] {
   --bw-tone: linear-gradient(135deg, #2193b022, #03222811);
 }

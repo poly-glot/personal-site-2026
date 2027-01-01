@@ -8,8 +8,6 @@ import { extract } from "@std/front-matter/yaml";
 const EXPECTED_IDS = [
   "adr-as-build-gates",
   "agentic-ai",
-  "azadi-go-card-and-bank-details",
-  "azadi-go-login-limits",
   "azadi-go-three-runtimes",
   "c2pa-ai-act",
   "crea8ive-page-templates",
