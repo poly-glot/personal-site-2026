@@ -1,8 +1,8 @@
 ---
 id: hooklab-model-sql
 title: How HookLab checks the SQL a model helps to write
-deck: A model helps to write the SQL behind HookLab's reports, and every user's requests are in one table. My first two checks let through a query that could read everybody's rows, so the server now writes the user filter itself and only accepts what's on a list.
-teaser: Why two checks on a model's SQL let through a query that could read every user's rows, and how the server builds and checks each query now.
+deck: A model helps to write the SQL behind HookLab's reports, and every user's requests are in one table. Three checks on that SQL weren't enough, so the server now writes the user filter itself and only accepts what's on a list.
+teaser: Why three checks on a model's SQL weren't enough to keep each user to their own rows, and how the server builds and checks each query now.
 date: "2027-01-01"
 year: 2027
 topics:
@@ -18,7 +18,7 @@ import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
 
 In the first version, Gemini wrote the whole query and my server checked it before running it. My first two checks let through a query that could read every user's requests. They looked for the user filter in the text of the query, and finding it there doesn't show that it limits the rows.
 
-The server now writes that filter itself, and it accepts Gemini's part of the query only if everything in it is on a list of what's allowed. I'll go through the two checks that failed, and then the two changes that replaced them. After that I'll cover what the new check refuses, and what it still doesn't prove.
+The server now writes that filter itself, and Gemini only supplies parts of the query. My third check compared those parts with a list of banned words, and it had a gap too. In its place, the server now accepts a part only if everything in it is on a list of what's allowed. I'll go through the three checks in order and what replaced each one, and then what the current check refuses and still doesn't prove.
 
 ## One table holds every user's requests {#one-table}
 
@@ -60,15 +60,15 @@ const sql = `SELECT ${selectCols} ` +
 
 `WHERE user_id = @userId` is now a line of my code. It's in the query whatever Gemini returns, so the server no longer has to search for it. The table and the time window are fixed in the same way, and the row limit is kept between 1 and 1,000.
 
-Gemini's condition goes in brackets after the filter. An `OR` inside those brackets can only choose between rows that already belong to the user. The diagram compares the first version with the current one, and the marked line in the second panel is the one that Gemini used to write.
+Gemini's condition goes in brackets after the filter. Because the server refuses a condition that could close those brackets itself, an `OR` inside them can only choose between rows that already belong to the user. The server didn't always check for that, which is the subject of the next section. The diagram compares the first version with the current one, and the marked line in the second panel is the one that Gemini used to write.
 
 <Wide>
   <HookSqlAssembly />
 </Wide>
 
-## A list of banned words left a gap {#banned-words}
+## My third check was a list of banned words {#banned-words}
 
-The brackets only protect the filter while Gemini's condition stays inside them. To keep it there, the assembler first compared each fragment with a list of banned words and symbols, such as `FROM`, `UNION` and the comment markers. The list had no rule about brackets, so a fragment could have closed the server's bracket early and carried on outside it. I [fixed that](https://github.com/poly-glot/hooklab/commit/0a8bdee) on 31 December 2026.
+The brackets only protect the filter while Gemini's condition stays inside them, and my third check didn't make sure of that. The assembler compared each fragment with a list of banned words and symbols, such as `FROM`, `UNION` and the comment markers, and the list had no rule about brackets. The [current check](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) refuses any fragment whose brackets don't open and close inside it.
 
 A list of banned words has the same weakness as my first two checks, because it only recognises what somebody has already thought of. BigQuery's SQL also has system variables, set operators, window functions and functions from other datasets, and each of them would have needed its own rule.
 
@@ -76,7 +76,7 @@ The list refused harmless queries as well. If a service sends a JSON body with a
 
 ## One list for the check and the prompt {#one-list}
 
-On 1 January 2027 I replaced the banned words with [a list of what's allowed](https://github.com/poly-glot/hooklab/blob/b325ea8/server/utils/report-sql.ts). It names the table's 14 columns, 35 functions, and the types, date parts and keywords that a fragment can use. The assembler reads each fragment one word or symbol at a time, and refuses the whole query if it meets anything else. Brackets have to close inside the fragment. Text in quotes is treated as data, so a field called `from` is fine.
+On 1 January 2027 I replaced the banned words with [a list of what's allowed](https://github.com/poly-glot/hooklab/blob/b325ea8/server/utils/report-sql.ts). It names the table's 14 columns, 35 functions, and the types, date parts and keywords that a fragment can use. The assembler reads each fragment one word or symbol at a time, and refuses the whole query if it meets anything else. Text in quotes is treated as data, so a field called `from` is fine.
 
 Comments, sub-selects and window functions are refused because nobody listed them. The check has no rule that names any of them.
 
@@ -88,7 +88,7 @@ const columnList = [...REPORT_COLUMNS]
   .join("\n");
 ```
 
-A strict check refuses good questions when the model doesn't know its rules. In my first version of the list, the prompt was written separately and said nothing about `TIMESTAMP_SUB`, a function that subtracts from a time. Ordinary questions about "today" or "the last 24 hours" failed the check. I [made the prompt and the check read one list](https://github.com/poly-glot/hooklab/commit/506aa21), and [two tests](https://github.com/poly-glot/hooklab/blob/b325ea8/server/utils/__tests__/sql-assembler.test.ts#L323-L353) now fail if either one knows a function that the other doesn't.
+A strict check refuses good questions when the model doesn't know its rules. In my first version of the allowed list, the prompt was written separately and said nothing about `TIMESTAMP_SUB`, a function that subtracts from a time. Ordinary questions about "today" or "the last 24 hours" failed the check. I [made the prompt and the check read one list](https://github.com/poly-glot/hooklab/commit/506aa21), and [two tests](https://github.com/poly-glot/hooklab/blob/b325ea8/server/utils/__tests__/sql-assembler.test.ts#L323-L353) now fail if either one knows a function that the other doesn't.
 
 ## What the check refuses, and what it doesn't prove {#limits}
 

@@ -2,7 +2,7 @@
 id: hooklab-webhook-checks
 title: What it took to make HookLab's limits hold
 deck: A limit holds when one part of the system sees every request it covers, and counts each one before doing the work. Three of the limits in HookLab didn't work that way until I fixed them, and one still doesn't.
-teaser: The five limits in my webhook inspector, why three of them could be passed, and how the server counts each request before it does the work.
+teaser: The limits in my webhook inspector, why three of them could be passed, and how the server counts each request before it does the work.
 date: "2027-01-01"
 year: 2027
 topics:
@@ -17,15 +17,13 @@ import HookTwoWaysIn from "@/components/diagrams/HookTwoWaysIn.tsx";
 
 [HookLab](/work/hooklab/) is a webhook inspector I built. You create an endpoint, give its address to a service such as Stripe or GitHub, and look at the requests that arrive. You can also write the response yourself, as a short script. None of this needs an account. A visitor without one is signed in anonymously, as a guest, so strangers can send requests to my server and give it code to run.
 
-A limit holds when one part of the system sees every request it covers. If the limit needs a count, that part also has to keep the count itself, and add to it before it does the work. On 1 January 2027 I changed three of HookLab's limits to work that way. There are five in all:
+A limit holds when one part of the system sees every request it covers. If the limit needs a count, that part also has to keep the count itself, and add to it before it does the work. On 1 January 2027 I changed three of HookLab's limits to work that way:
 
-- A request body can be 1 MiB at most.
-- A guest can have 10 endpoints and a registered user can have 50.
+- A guest can have 10 endpoints, and a registered user can have 50.
 - A guest's endpoints can receive 100 webhooks a day between them, and a registered user's can receive 10,000.
 - A guest can ask the reporting chat 2 questions a day, and a registered user can ask 50.
-- Each endpoint can receive 100 webhooks a minute.
 
-The size limit doesn't need a count, because the server can measure each request by itself. The next three are the ones I changed. The last one still only holds within each running copy of the server.
+HookLab has two more limits on webhooks. A request body can be 1 MiB at most, which doesn't need a count, because the server can measure each request by itself. Each endpoint can receive 100 webhooks a minute, and that one only holds within each running copy of the server.
 
 I'll start with where each part of HookLab runs, because that decides which requests a check can see. Then I'll go through the checks on a webhook, how the server counts, and the limit that still isn't exact.
 
@@ -94,7 +92,7 @@ There's one record for each user and each UTC day, so a new day starts at zero w
 
 The reporting chat [takes a question off the day's allowance](https://github.com/poly-glot/hooklab/blob/b325ea8/server/routes/reports.ts#L172-L187) before it calls the AI model, and doesn't give it back if the model fails, because that call has already been paid for. It reserves the data a query will read in the same way, from BigQuery's own estimate, and corrects the figure once the query has run. A guest can read 100 MiB a day and a registered user 5 GiB.
 
-The sender carries the cost of this, because a webhook now waits for two reads and a write before its script runs. All of one owner's webhooks also update a single record, and Firestore [limits how often](https://firebase.google.com/docs/firestore/solutions/counters) one record can be updated. HookLab has no test for an owner busy enough to reach that.
+The sender carries the cost of this, because the webhook waits while the server reads the owner's account and the day's count, and then adds to that count. All of one owner's webhooks also update a single record, and Firestore [limits how often](https://firebase.google.com/docs/firestore/solutions/counters) one record can be updated. HookLab has no test for an owner busy enough to reach that.
 
 ## Creating endpoints on the server {#endpoints}
 
@@ -114,14 +112,14 @@ The limit of 100 webhooks a minute still isn't exact, because each running copy 
 const endpointRateLimits = new Map<string, RateLimitEntry>();
 ```
 
-[That map](https://github.com/poly-glot/hooklab/blob/b325ea8/server/routes/webhooks.ts#L29-L48) is in the memory of one Cloud Run instance. Cloud Run [adds instances](https://docs.cloud.google.com/run/docs/about-instance-autoscaling) as traffic grows, and HookLab is set to run [up to 10](https://github.com/poly-glot/firebase-cloud/blob/main/terraform/modules/cloud-run/variables.tf#L32-L35). If one endpoint's webhooks were spread across all of them, about 1,000 a minute could get through. The daily limit doesn't depend on the number of instances, so a guest's endpoints still can't take more than 100 webhooks in the whole day.
+[That map](https://github.com/poly-glot/hooklab/blob/b325ea8/server/routes/webhooks.ts#L29-L48) is in the memory of one Cloud Run instance. Cloud Run [adds instances](https://docs.cloud.google.com/run/docs/about-instance-autoscaling) as traffic grows, so the limit applies to an endpoint on each instance and not to the endpoint as a whole. The daily limit doesn't depend on the number of instances, so a guest's endpoints still can't take more than 100 webhooks in the whole day.
 
-The chat also makes a user wait two seconds between questions, and that wait is counted in the same way. An exact count needs a store that every instance shares, which adds another call to every webhook. That's worth paying for when somebody depends on the exact number, for example if they're buying a number of webhooks a minute.
+The chat also makes a user wait two seconds between questions, and that wait is counted in the same way. The fix for both is a count in a store that every instance shares, which adds another call to every webhook. That's worth paying for when somebody depends on the exact number, for example if they're buying a number of webhooks a minute.
 
-None of these limits applies to a person. Guest accounts are free to create, and each new one [starts with new limits](https://github.com/poly-glot/hooklab/blob/b325ea8/specs/022-quota-management.md#known-gaps). Closing that gap needs Firebase App Check, which checks that a request comes from the real app, or a limit by IP address in front of the server. HookLab has neither yet.
+All of these limits are for each account, and nothing yet limits the number of new guest accounts. [The fix](https://github.com/poly-glot/hooklab/blob/b325ea8/specs/022-quota-management.md#known-gaps) is Firebase App Check, which checks that a request comes from the real app, or a limit by IP address in front of the server.
 
 ## Checking the limits in your own system {#your-limits}
 
-You can look for the same gaps in your own system by taking one limit at a time. List every way a request can reach the thing the limit protects, and see whether each one goes through the check. Then find where the count is kept, and list everything that can change it or keep a second copy. Finally, send more requests at once than there are places left, and see how many get through.
+You can look for the same gaps in your own system by taking one limit at a time. List every way a request can reach the thing the limit protects, and see whether each one goes through the check. Then find the code that adds to the count, and list everything else that can change it or keep a second copy. Finally, in a test environment, send more requests at once than there are places left, and see how many get through.
 
-In HookLab, listing the ways in finds the endpoint limit for registered users, which the web app went around. Listing what can change or copy the count finds the limit for guests, where the browser changed it, and the rate limit, where each instance has its own. Sending requests together finds the question limit, where the check came first and the count came after the work.
+In HookLab, listing the ways in finds the endpoint limit for registered users, which the web app went around. Looking for the code that adds to the count finds the daily limit on webhooks, which had none. Listing what else can change or copy the count finds the limit for guests, where the browser changed it, and the rate limit, where each instance has its own. Sending requests together finds the question limit, where the check came first and the count came after the work.

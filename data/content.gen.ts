@@ -431,7 +431,7 @@ export const POSTS: BlogPost[] = [
     "id": "hooklab-model-sql",
     "title": "How HookLab checks the SQL a model helps to write",
     "deck":
-      "A model helps to write the SQL behind HookLab's reports, and every user's requests are in one table. My first two checks let through a query that could read everybody's rows, so the server now writes the user filter itself and only accepts what's on a list.",
+      "A model helps to write the SQL behind HookLab's reports, and every user's requests are in one table. Three checks on that SQL weren't enough, so the server now writes the user filter itself and only accepts what's on a list.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -442,7 +442,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #65656511)",
     "teaser":
-      "Why two checks on a model's SQL let through a query that could read every user's rows, and how the server builds and checks each query now.",
+      "Why three checks on a model's SQL weren't enough to keep each user to their own rows, and how the server builds and checks each query now.",
     "toc": [
       {
         "id": "one-table",
@@ -458,7 +458,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "banned-words",
-        "text": "A list of banned words left a gap",
+        "text": "My third check was a list of banned words",
       },
       {
         "id": "one-list",
@@ -486,11 +486,11 @@ export const POSTS: BlogPost[] = [
       "Platform",
       "Engineering Culture",
     ],
-    "readMin": 9,
+    "readMin": 10,
     "abstract": "GATE",
     "tone": "linear-gradient(135deg, #2193b022, #65656511)",
     "teaser":
-      "What a Deno Worker couldn't limit when it ran a stranger's script, what a separate process limits instead, and what still has no limit.",
+      "What a Deno Worker couldn't limit when it ran a stranger's script, what a separate process limits instead, and what still isn't limited for each script.",
     "toc": [
       {
         "id": "without-a-sandbox",
@@ -518,7 +518,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "still-open",
-        "text": "What still has no limit",
+        "text": "What isn't limited for each script",
       },
       {
         "id": "when-its-enough",
@@ -541,7 +541,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "HOOK",
     "tone": "linear-gradient(135deg, #2193b022, #65656511)",
     "teaser":
-      "The five limits in my webhook inspector, why three of them could be passed, and how the server counts each request before it does the work.",
+      "The limits in my webhook inspector, why three of them could be passed, and how the server counts each request before it does the work.",
     "toc": [
       {
         "id": "where-each-part-runs",
@@ -1036,9 +1036,9 @@ export const PROJECTS: WorkProject[] = [
     "order": 2,
     "name": "HookLab",
     "tagline":
-      "A webhook inspector for debugging requests and scripting responses, with no account required and each script running in its own sandbox.",
+      "A webhook inspector for debugging requests and scripting responses, with no account required. Each script runs in its own process, with no network or file access.",
     "summary":
-      "HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, a separate process that can't reach the network, files or environment variables.",
+      "HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, a process of its own with no network, file or environment access, a memory limit on its heap and 10 seconds to run.",
     "story": {
       "Audience":
         "Developers who need to see what a service such as Stripe or GitHub sends, and to control the response it gets back.",

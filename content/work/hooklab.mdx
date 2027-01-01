@@ -2,8 +2,8 @@
 id: hooklab
 order: 2
 name: HookLab
-tagline: A webhook inspector for debugging requests and scripting responses, with no account required and each script running in its own sandbox.
-summary: HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, a separate process that can't reach the network, files or environment variables.
+tagline: A webhook inspector for debugging requests and scripting responses, with no account required. Each script runs in its own process, with no network or file access.
+summary: HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, a process of its own with no network, file or environment access, a memory limit on its heap and 10 seconds to run.
 story:
   Audience: Developers who need to see what a service such as Stripe or GitHub sends, and to control the response it gets back.
 client: My own product
@@ -64,7 +64,7 @@ import ScriptSandbox from "@/components/overview/drawings/ScriptSandbox.tsx";
   <TourStep name="Reports" href="https://hooklab.junaid.guru/" action="Open HookLab on the live site" src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Reports screen: a chat with four suggested questions and a choice of answer, from table and chart to summary.">You ask a question about past requests and get a table, a chart or a summary.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="The risk" title="The scripts come from strangers, so each one runs in a sandbox." drawing={<ScriptSandbox />}>A sandbox here is a separate process with its permissions switched off. The server stops any script still running after 10 seconds, and a script that runs out of its own memory doesn't take the server with it.</Mechanism>
+<Mechanism dark label="The risk" title="The scripts come from strangers, so each one runs in a sandbox." drawing={<ScriptSandbox />}>A sandbox here is a process of its own, with no network, file or environment access and a 64 MiB limit on its JavaScript heap. A script that fills its heap or runs for 10 seconds is stopped, and the server keeps answering.</Mechanism>
 
 <Mechanism label="The reporting chat" title="The model writes part of each query, and the server writes the rest." drawing={<QueryParts />}>The chat uses Gemini to turn a question into parts of a database query. The server refuses any part that isn't on its list, and adds the filter that limits each query to the requests of the person asking.</Mechanism>
 
@@ -72,7 +72,7 @@ import ScriptSandbox from "@/components/overview/drawings/ScriptSandbox.tsx";
 
 <Numbers label="In numbers">
   <Stat value="6">demo endpoints ready for a guest, with no sign-up</Stat>
-  <Stat value="7">permissions switched off for every script, including the network, files and subprocesses</Stat>
+  <Stat value="7">permissions switched off for every script: network, reading files, writing files, environment, subprocesses, native code and system information</Stat>
   <Stat value="10">seconds before the server stops a script, at the latest</Stat>
   <Stat value="4">checks on a webhook before its script runs: body size, endpoint, rate limit and daily limit</Stat>
 </Numbers>
