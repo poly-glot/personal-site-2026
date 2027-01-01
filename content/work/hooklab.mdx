@@ -2,14 +2,13 @@
 id: hooklab
 order: 2
 name: HookLab
-tagline: A webhook inspector for debugging requests and scripting responses, with no account required and every script running in an isolated sandbox.
-summary: HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, its own thread with its permissions switched off.
+tagline: A webhook inspector for debugging requests and scripting responses, with no account required and each script running in its own sandbox.
+summary: HookLab gives developers endpoints, addresses that catch webhooks, the automatic messages one service sends another. It shows each request it accepts and answers with a script the developer writes. The scripts come from strangers, so each one runs in a sandbox, a separate process that can't reach the network, files or environment variables.
 story:
-  Audience: Developers who need to see what a service such as Stripe or GitHub sends, and to control the reply it gets back.
-  Outcome: Anyone can create an endpoint, as a guest or with an account, and watch each request it accepts arrive with its headers, body and query string. A short script decides the reply. It runs on its own thread with no access to the network, files, environment variables or subprocesses, and the server stops it after 10 seconds at the latest. A reporting chat answers questions about past requests. The model supplies parts of a database query, and the server writes the user filter, the time window and the row limit itself.
+  Audience: Developers who need to see what a service such as Stripe or GitHub sends, and to control the response it gets back.
 client: My own product
 kind: study
-layout: chapters
+layout: overview
 stack:
   - Deno
   - React
@@ -26,167 +25,68 @@ source: "https://github.com/poly-glot/hooklab"
 abstract: HOOK
 tone: "linear-gradient(135deg, #f8a41d22, #01010108)"
 cover: /img/work/hooklab.webp
-heroTheme: dark
 video:
   src: /video/hooklab.mp4
   poster: /video/hooklab.webp
   captions: /video/hooklab.vtt
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import Shot from "@/components/story/Shot.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import TrustBoundary from "@/components/diagrams/TrustBoundary.tsx";
-import HookRequestPath from "@/components/diagrams/HookRequestPath.tsx";
-import HookTimers from "@/components/diagrams/HookTimers.tsx";
-import HookSqlAssembly from "@/components/diagrams/HookSqlAssembly.tsx";
+import QueryParts from "@/components/overview/drawings/QueryParts.tsx";
+import ScriptSandbox from "@/components/overview/drawings/ScriptSandbox.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="Developers need to see what a service sends them."
+  src="/img/work/hooklab/inspector-detail.webp"
+  w={1243}
+  h={854}
+  full="/img/work/hooklab/inspector.webp"
+  bleed
+  alt="Detail of the Requests screen at full size: the body of a request, a payment event with an amount of 4200 and the currency gbp, laid out line by line."
+>Services such as Stripe and GitHub send webhooks, the automatic messages one service sends another. When an integration breaks, the developer needs to know exactly what arrived, and to control the response.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "The product"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "Where each part runs"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "One request"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "The sandbox"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Two timers"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "The chat's SQL"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
+<ProductTour
+  label="The product"
+  title="Four screens: endpoints, requests, the script and reports."
+  note="A guest can use all four without signing up."
+  address="hooklab.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of HookLab as you scroll: a click on the Stripe Events endpoint, the requests it received, a click on Test in the script editor and a suggested question in the reports chat"
+  screens={[
+    { name: "Endpoints", src: "/img/work/hooklab/endpoints.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.5, y: 0.797 }, to: { x: 0.1, y: 0.9 } } } },
+    { name: "Requests", src: "/img/work/hooklab/inspector.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.1, y: 0.9 }, to: { x: 0.878, y: 0.122 } } } },
+    { name: "Script", src: "/img/work/hooklab/script.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.878, y: 0.122 }, to: { x: 0.655, y: 0.208 } } } },
+    { name: "Reports", src: "/img/work/hooklab/reports.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.655, y: 0.208 }, to: { x: 0.535, y: 0.667 } } } },
+  ]}
+>
+  <TourStep name="Endpoints" href="https://hooklab.junaid.guru/" action="Open HookLab on the live site" src="/img/work/hooklab/endpoints.webp" w={1600} h={1000} alt="The Endpoints screen: six demo endpoints, each with its own address, an Active status and a count of requests.">You name an endpoint and point a service at its address.</TourStep>
+  <TourStep name="Requests" href="https://hooklab.junaid.guru/" action="Open HookLab on the live site" src="/img/work/hooklab/inspector.webp" w={1600} h={1000} alt="The Requests screen: a list of four requests on the left and the body of the selected one on the right, with tabs for its headers, query and response.">You watch each request arrive with its headers, body and query string.</TourStep>
+  <TourStep name="Script" href="https://hooklab.junaid.guru/" action="Open HookLab on the live site" src="/img/work/hooklab/script.webp" w={1600} h={1000} alt="The Script screen: ten lines of code in a dark editor, Test and Save buttons above it and a reference panel on the right.">You write a short script that decides the response, and test it with a real request.</TourStep>
+  <TourStep name="Reports" href="https://hooklab.junaid.guru/" action="Open HookLab on the live site" src="/img/work/hooklab/reports.webp" w={1600} h={1000} alt="The Reports screen: a chat with four suggested questions and a choice of answer, from table and chart to summary.">You ask a question about past requests and get a table, a chart or a summary.</TourStep>
+</ProductTour>
 
-<Scene num="01" label="The brief" title="HookLab runs every script in a sandbox." side="left" visual={<Shot src="/img/work/hooklab/endpoints.webp" w={1600} h={1000} alt="The HookLab dashboard for a guest, listing six demo endpoints named Payment Webhooks, User Signups, Order Notifications, GitHub Push Events, Slack Alerts and Stripe Events. Each shows its hooklab.junaid.guru/w address, an Active status and a request count." />}>
+<Mechanism dark label="The risk" title="The scripts come from strangers, so each one runs in a sandbox." drawing={<ScriptSandbox />}>A sandbox here is a separate process with its permissions switched off. The server stops any script still running after 10 seconds, and a script that runs out of its own memory doesn't take the server with it.</Mechanism>
 
-HookLab is a webhook tester that I built. You point Stripe, GitHub or whatever you're working with at one of your endpoints and every request that they send shows up in HookLab exactly as it arrived. So when an integration breaks you can see precisely what came in. You can write a bit of JavaScript to determine what gets sent back as well. You can [have a go as a guest](https://hooklab.junaid.guru/) without having to sign up and you get six demo endpoints to get you started.
+<Mechanism label="The reporting chat" title="The model writes part of each query, and the server writes the rest." drawing={<QueryParts />}>The chat uses Gemini to turn a question into parts of a database query. The server refuses any part that isn't on its list, and adds the filter that limits each query to the requests of the person asking.</Mechanism>
 
-That means my server runs scripts written by people I've never met. Most of my work went into making that safe, but before I get to it, this is what HookLab looks like.
+<Lesson label="What HookLab's users got" title="Developers can see what a service sends them, and write the response it gets back.">A guest can do both without signing up, starting from six demo endpoints. Anyone can also ask a question about their own past requests in plain English.</Lesson>
 
-</Scene>
+<Numbers label="In numbers">
+  <Stat value="6">demo endpoints ready for a guest, with no sign-up</Stat>
+  <Stat value="7">permissions switched off for every script, including the network, files and subprocesses</Stat>
+  <Stat value="10">seconds before the server stops a script, at the latest</Stat>
+  <Stat value="4">checks on a webhook before its script runs: body size, endpoint, rate limit and daily limit</Stat>
+</Numbers>
 
-<Scene num="02" label="The product" title="Four screens: endpoints, requests, the script and reports." side="right" bleed enlargeable={false} visual={<LaptopScene address="hooklab.junaid.guru" label="A laptop turns to the viewer and shows four HookLab screens in turn as you scroll: the endpoint list, the request inspector, the script editor and the reporting chat" screens={[
-    { name: "Endpoints", note: "The dashboard lists every endpoint and its address", src: "/img/work/hooklab/endpoints.webp" },
-    { name: "Requests", note: "The inspector shows each request an endpoint accepted", src: "/img/work/hooklab/inspector.webp" },
-    { name: "Script", note: "The editor where the reply is written and tested", src: "/img/work/hooklab/script.webp" },
-    { name: "Reports", note: "The chat answers questions about past requests", src: "/img/work/hooklab/reports.webp" }
-]} />}>
-
-You create a new endpoint by giving it a name. It's active straight away with a script that returns a 200 status and a little bit of JSON. Guests can have up to 10 endpoints and 6 of those are the demo set.
-
-The inspector shows the latest 100 requests for an endpoint (newest first), 20 per page. There are tabs for the headers, body, query string and reply. When the Live switch is on new requests will appear as they come in without the need for a refresh. When it's off the endpoint simply turns the requests away. You write your script in an editor which opens from the endpoint page and its Test button will send out a real request, so the test appears in the inspector just like any other.
-
-Then there's the reporting chat. Stripe, GitHub and Slack all send different fields and HookLab just stores every body exactly as it comes in so you'd normally have to write a separate query for each of them. With the chat you just ask something like "Error rate by endpoint" and Gemini will pick the columns out and be able to drill into the fields within the stored JSON and return the answer as a table, a CSV, a JSON, a chart or a summary. Guests get two questions a day and registered users get 50.
-
-</Scene>
-
-<Scene num="03" label="Where each part runs" title="Firebase handles sign-in and storage, and a Deno server runs the scripts." side="left" visual={<TrustBoundary />}>
-
-Most of HookLab is just signing in, saving the endpoints and then displaying them back to you. Firebase does all of that. Firebase Hosting serves the React web app, Firebase Auth handles the sign in and Firestore is where the users, endpoints and the request records are stored. The web app saves the endpoints directly into Firestore and the [security rules](https://github.com/poly-glot/hooklab/blob/main/firestore.rules) determine what each user is allowed to read or change. It's all denied initially and then each collection is opened up with its own rule.
-
-Taking a request from anyone and then running a stranger's script needs a server that I control, so that's a single Deno server on Cloud Run. Firebase Hosting will [pass it two paths](https://github.com/poly-glot/hooklab/blob/main/firebase.json#L50-L68): `/w/**` for webhooks and `/api/**` for the calls that come from the web app itself. The calls to `/api/**` will come with a Firebase sign in token which the server will validate. A webhook has nothing of the sort so the server has to be public and validate every single request to `/w/**` itself.
-
-The Cloud Run service, the service account, Firestore, the Hosting site, BigQuery and the two scheduled jobs are all provisioned via [Terraform](https://github.com/poly-glot/firebase-cloud/blob/main/terraform/apps/hooklab.tf) in my firebase-cloud repo. GitHub deploys HookLab on every push to `main` and logs into Google Cloud via Workload Identity Federation so there are no stored keys.
-
-</Scene>
-
-<Scene num="04" label="One request" title="Every webhook passes three checks before its script runs." side="right" visual={<HookRequestPath />}>
-
-Anyone can send a request to `/w/{id}` and every one that gets through costs me a read and a few writes so I didn't want any rubbish getting anywhere near a script. A request has to pass [three checks](https://github.com/poly-glot/hooklab/blob/main/server/routes/webhooks.ts#L50-L171) before its script will actually run. The rate limit is counted separately on each server instance so it's not exact and if the developer has cleared the script the endpoint just returns its stored default reply.
-
-The server doesn't hang around waiting for the database either. As soon as it has the reply it starts writing the record to Firestore and BigQuery and then sends the reply straight away. If the write fails it just gets logged. You can try it yourself. Go to a [made up id](https://hooklab.junaid.guru/w/does-not-exist-probe) on the live site with a `GET` and you'll get a 404 with `{"error":"Webhook endpoint not found"}` and a `POST` gives you exactly the same.
-
-</Scene>
-
-<Scene num="05" label="The sandbox" title="Each script runs in a fresh Worker with seven permissions switched off." side="left" visual={<Shot src="/img/work/hooklab/script.webp" w={1600} h={1000} alt="The HookLab script editor open on an echo script that returns status 200 with the request body, method and a timestamp as JSON. Above it are the Reset, Test and Save buttons. A Reference column on the right shows the request object (method, url, headers, query, body) and the reply format (status, headers, body), with tips that read Sandboxed Deno Worker (no file/network) and 5-second execution timeout." />}>
-
-A request that gets through the checks makes it to the script and the script could in theory attempt to contact the network, read the server's files or read its environment variables (where things like the email API key are kept). So every request that has a script gets its own brand new Deno Worker (a separate thread with its own memory) and that Worker gets shut down as soon as the result comes back or the time limit is reached. The server [creates the Worker](https://github.com/poly-glot/hooklab/blob/main/server/services/script-runner.ts#L73-L90) with seven permissions switched off: network, file read, file write, environment variables, subprocesses, native code and system info. Deno enforces those permissions itself and that's the main security boundary, which I've marked as such in the [Worker file](https://github.com/poly-glot/hooklab/blob/main/server/workers/sandbox.worker.ts).
-
-The Worker also sets 13 global names to `undefined` (`fetch` and `Deno` amongst them) and will reject any scripts that match a number of import and require patterns. That's a second layer in the event that the first one ever fails.
-
-</Scene>
-
-<Scene num="06" label="Two timers" title="Two timers stop a script: one at 5 seconds while it waits, and one at 10 in every case." side="right" visual={<HookTimers />}>
-
-None of the permissions do anything to deal with time of course and a script in a loop would hang on to its Worker until something external to it terminated it. Inside the Worker the script races a 5 second timer that's baked into the Worker's own file, as the Worker can't access the server settings. Outside the Worker the server has a 10 second timer (set in [config.ts](https://github.com/poly-glot/hooklab/blob/main/server/config.ts#L80-L81)) which will terminate the Worker. Either way the sender gets a 500 with `{"error":"Script execution failed"}` and the actual error is only logged on the server.
-
-A script which is waiting on a slow promise is stopped at 5 seconds. A loop which never waits never gets to the point of starting the inner timer, so it's the outer one that stops it at 10 seconds. A busy loop which takes 6 seconds to finish is not stopped at all.
-
-A new Worker is required for every request which takes a bit of time. The sandbox spec I wrote is happy with that so there's no reuse of Workers and every script starts in a fresh one. The issues I discovered subsequently were in the code surrounding the sandbox, starting with the reporting chat.
-
-</Scene>
-
-<Scene num="07" label="The chat's SQL" title="My checks on the model's SQL failed twice, so the server now writes the query." side="left" visual={<HookSqlAssembly />}>
-
-Every request an endpoint accepts is copied over to a single BigQuery table. That table contains everyone's requests so each query has to be restricted to just the person asking. In the first build Gemini would generate the entire SQL query and the server would validate it. The initial validation just did a substring check for `@userId`. The [6th April fix](https://github.com/poly-glot/hooklab/commit/fd0b8f969405becc50d9147457dfa94f638de7ce) changed it to look for `user_id = @userId`. `WHERE user_id = @userId OR 1=1` still got through though and `OR 1=1` is true for every row. My note in the [reporting spec](https://github.com/poly-glot/hooklab/blob/main/specs/024-bigquery-gemini-reporting.md) described it as "The validator was a substring check, not a predicate-strength check."
-
-Since the [26 April change](https://github.com/poly-glot/hooklab/commit/6d81f588fc46689859ad823fb8138a56d74640f7) Gemini only returns a subset of the query: the columns, an additional condition, the grouping, the ordering and a row limit. The server side [assembler](https://github.com/poly-glot/hooklab/blob/main/server/utils/sql-assembler.ts) then builds the rest of the query. It adds in the user filter and the time window itself, keeps the row limit between 1 and 1,000 and pulls the user id from the sign-in token that it's verified. There's a [test](https://github.com/poly-glot/hooklab/blob/main/server/utils/__tests__/sql-assembler.test.ts#L52-L66) to ensure the model's condition comes after the time window and BigQuery does a dry run first so that a query which would read more than 500 MiB doesn't actually run. It still isn't watertight though, and I've put what's left at the end.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="Some of HookLab's limits are not enforced yet." side="left">
-
-Each user has a daily request quota (100 for guests and 10,000 for registered users) which is stored but not enforced yet, as nothing actually counts requests against it. The endpoint limits of 10 for guests and 50 for registered users aren't enforced on all paths either. And each Worker runs inside the server's own container with no memory or CPU limit of its own.
-
-[GitHub runs](https://github.com/poly-glot/hooklab/blob/main/.github/workflows/ci.yml) the web app's tests and all of the server tests on every pull request but it doesn't run the end-to-end tests yet. Nothing sends Gemini a nasty question either, and the chat's assembler just checks each part of the query against a list of banned terms.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="The server should have written the query from the start." side="left">
-
-The first check on the model's SQL only checked for `@userId` and the second one just let `OR 1=1` through, so on two occasions I had a check in place which would allow queries to read everyone's requests. It wasn't until I removed the user filter from the model and had the server write that bit itself that the filter stopped being dependent on what the model wrote. If the server had been writing the query from the outset I wouldn't have needed either of those checks.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where HookLab stands" unnumbered>
-
-<div>
-
-Next I want to enforce the daily quota and the endpoint limits on every path, tighten the checks on what the model returns for the chat, get the end-to-end tests running in CI and give each Worker its own memory and CPU limit.
-
-</div>
-
-</Chapter>
+<Posts
+  label="The engineering"
+  title="Read the technical detail in these posts."
+  ids={[
+    "hooklab-script-sandbox",
+    "hooklab-model-sql",
+    "hooklab-webhook-checks",
+    "adr-as-build-gates",
+  ]}
+/>
 
 <Closing label="Try it">
   <ClosingCopy>Open HookLab as a guest and send it a webhook.</ClosingCopy>
@@ -195,5 +95,3 @@ Next I want to enforce the daily quota and the endpoint limits on every path, ti
     <ClosingLink href="https://github.com/poly-glot/hooklab" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

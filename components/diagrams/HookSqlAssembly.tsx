@@ -15,10 +15,10 @@ import {
 } from "./parts.tsx";
 
 const BEFORE_TEXT =
-  "Before, step one: a question went to Gemini, which wrote the whole SQL query. The server checked the query for user_id = @userId and sent it on to BigQuery. The check found the filter present, but not whether it limited the rows. The query WHERE user_id = @userId OR 1=1, drawn as the subject, passed the check and matched every row.";
+  "Before, step one: a question went to Gemini, which wrote the whole SQL query. The server checked the query for user_id = @userId and sent it on to BigQuery. The check found the filter present, but not whether it limited the rows. A query with an OR after the filter, drawn as the subject, passes the check and can match every row.";
 
 const AFTER_TEXT =
-  "After, step two: Gemini returns fragments: the columns, a condition, grouping, order and a row limit. The server assembles the query, one line at a time: SELECT the model's columns, FROM the requests table, WHERE user_id = @userId, AND the time window, AND the model's condition, LIMIT 1 to 1,000. Only the model's condition, drawn as the subject, is supplied by the model; every other line is the server's fixed text. BigQuery runs a dry run first, with a 500 MiB cap.";
+  "After, step two: Gemini returns five fragments: the columns, a condition, the grouping, the order and a row limit. The server refuses a fragment with anything that is not on its list, then assembles the query, one line at a time: SELECT Gemini's columns, FROM the requests table, WHERE user_id = @userId, AND the time window, AND Gemini's condition in brackets, GROUP BY and ORDER BY Gemini's choice, LIMIT 1 to 1,000. The line WHERE user_id = @userId, drawn as the subject, is always written by the server. BigQuery then runs the assembled query.";
 
 const ARROW_GAP = 2;
 const X = S3;
@@ -28,35 +28,38 @@ const CODE_X = X + S3;
 const CHIP_H = S4;
 
 const QUERY_W = 276;
-const ASIDE_LINES = ["Passed the check and", "matched every row"];
+const ASIDE_LINES = ["Passes the check and", "can match every row"];
 
 const SQL_LINES = [
-  "SELECT the model's columns",
+  "SELECT Gemini's columns",
   "FROM the requests table",
   "WHERE user_id = @userId",
   "AND the time window",
-  "AND the model's condition",
+  "AND (Gemini's condition)",
+  "GROUP BY, ORDER BY Gemini's choice",
   "LIMIT 1 to 1,000",
 ];
-const MODEL_LINE = 4;
-const MODEL_CHIP_W = 211;
-const MODEL_CHIP_RISE = 15;
+const FILTER_LINE = 2;
+const FILTER_CHIP_W = 200;
+const FILTER_CHIP_RISE = 15;
 
-const QUESTION_LINES = ["Asked in plain words"];
 const FRAGMENTS_LINES = ["Columns, condition, grouping, order, limit"];
-const BIGQUERY_LINES = ["Dry run first, 500 MiB cap"];
+const FRAGMENT_CHECK_LINES = ["Refuses anything that isn't on the list"];
 
 const AFTER_QUESTION_Y = S5;
-const AFTER_QUESTION_BOTTOM = AFTER_QUESTION_Y + nodeHeight(QUESTION_LINES);
+const AFTER_QUESTION_BOTTOM = AFTER_QUESTION_Y + nodeHeight([]);
 const FRAGMENTS_Y = AFTER_QUESTION_BOTTOM + S4;
 const FRAGMENTS_BOTTOM = FRAGMENTS_Y + nodeHeight(FRAGMENTS_LINES);
-const SERVER_Y = FRAGMENTS_BOTTOM + S4;
+const FRAGMENT_CHECK_Y = FRAGMENTS_BOTTOM + S4;
+const FRAGMENT_CHECK_BOTTOM = FRAGMENT_CHECK_Y +
+  nodeHeight(FRAGMENT_CHECK_LINES);
+const SERVER_Y = FRAGMENT_CHECK_BOTTOM + S4;
 const SERVER_H = nodeHeight(SQL_LINES);
 const SERVER_BOTTOM = SERVER_Y + SERVER_H;
 const AFTER_BIGQUERY_Y = SERVER_BOTTOM + S4;
-const HEIGHT = AFTER_BIGQUERY_Y + nodeHeight(BIGQUERY_LINES) + S3;
+const HEIGHT = AFTER_BIGQUERY_Y + nodeHeight([]) + S3;
 
-const CHECK_LINES = ["Present, not limiting"];
+const CHECK_LINES = ["Only looks for the text"];
 const BARE_H = nodeHeight([]);
 const ASIDE_ROOM = S5 + S3 - S4;
 const BEFORE_SPAN = HEIGHT - S3 - S5;
@@ -112,14 +115,14 @@ function Before() {
       />
       <Node
         lines={CHECK_LINES}
-        title="Check for user_id = @userId"
+        title="Check for the user filter"
         w={INNER}
         x={X}
         y={CHECK_Y}
       />
       <Chip
         h={CHIP_H}
-        text="WHERE user_id = @userId OR 1=1"
+        text="WHERE user_id = @userId OR …"
         tone="focal"
         w={QUERY_W}
         x={CENTRE - QUERY_W / 2}
@@ -146,22 +149,23 @@ function Before() {
 }
 
 function After() {
-  const modelBaseline = sqlBaseline(MODEL_LINE);
+  const filterBaseline = sqlBaseline(FILTER_LINE);
 
   return (
     <Panel
       description={AFTER_TEXT}
-      heading="After: the server writes the query"
+      heading="After: the server writes the filter"
       height={HEIGHT}
       step={2}
-      title="After: the server writes the query around the model's fragments"
+      title="After: the server checks Gemini's fragments and writes the user filter"
     >
       <Wire d={drop(AFTER_QUESTION_BOTTOM, FRAGMENTS_Y)} />
-      <Wire d={drop(FRAGMENTS_BOTTOM, SERVER_Y)} />
+      <Wire d={drop(FRAGMENTS_BOTTOM, FRAGMENT_CHECK_Y)} />
+      <Wire d={drop(FRAGMENT_CHECK_BOTTOM, SERVER_Y)} />
       <Wire d={drop(SERVER_BOTTOM, AFTER_BIGQUERY_Y)} />
 
       <Node
-        lines={QUESTION_LINES}
+        lines={[]}
         title="Question"
         w={INNER}
         x={X}
@@ -175,6 +179,13 @@ function After() {
         y={FRAGMENTS_Y}
       />
       <Node
+        lines={FRAGMENT_CHECK_LINES}
+        title="Server checks each fragment"
+        w={INNER}
+        x={X}
+        y={FRAGMENT_CHECK_Y}
+      />
+      <Node
         h={SERVER_H}
         lines={[]}
         title="Server assembles the query"
@@ -185,9 +196,9 @@ function After() {
       <Chip
         h={S3}
         tone="focal"
-        w={MODEL_CHIP_W}
+        w={FILTER_CHIP_W}
         x={X + S2}
-        y={modelBaseline - MODEL_CHIP_RISE}
+        y={filterBaseline - FILTER_CHIP_RISE}
       />
       {SQL_LINES.map((line, index) => (
         <Label
@@ -200,12 +211,12 @@ function After() {
       ))}
       <Label
         kind="note"
-        text="Supplied by the model"
-        x={X + S2 + MODEL_CHIP_W + S2}
-        y={modelBaseline}
+        text="Written by the server"
+        x={X + S2 + FILTER_CHIP_W + S2}
+        y={filterBaseline}
       />
       <Node
-        lines={BIGQUERY_LINES}
+        lines={[]}
         title="BigQuery"
         w={INNER}
         x={X}

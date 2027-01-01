@@ -11,11 +11,11 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "A time axis from 0 to 10 seconds. A dashed blue line at 5 seconds marks the inner timer, inside the Worker, and a dashed blue line at 10 seconds marks the outer timer, on the server. A script waiting on a promise is stopped at 5 seconds. A loop that never waits, drawn as the subject, runs past 5 seconds and is stopped at 10 seconds by the outer timer. Either way the sender gets status 500.";
+  "A time axis from 0 to 10 seconds. A dashed blue line at 5 seconds marks the timer in the script's process, and a dashed blue line at 10 seconds marks the timer on the server. A script waiting on a promise is stopped at 5 seconds. A loop that never waits, drawn as the subject, runs past 5 seconds and is stopped at 10 seconds by the timer on the server. Either way the sender gets status 500.";
 
-const INNER_TIMER = 5;
-const OUTER_TIMER = 10;
-const TICKS = [0, INNER_TIMER, OUTER_TIMER];
+const WORKER_TIMER = 5;
+const SERVER_TIMER = 10;
+const TICKS = [0, WORKER_TIMER, SERVER_TIMER];
 const SECOND_W = 37;
 const ORIGIN_X = S3 + S2;
 const BAR_H = S4;
@@ -75,21 +75,35 @@ export default function HookTimers() {
       height={HEIGHT}
       title="The two timers that stop a script, at 5 and 10 seconds"
     >
+      <Boundary
+        bottom={AXIS_Y}
+        label="Timer in the process"
+        labelY={TIMER_LABEL_Y}
+        top={BOUNDARY_TOP}
+        x={at(WORKER_TIMER)}
+      />
+      <Boundary
+        bottom={AXIS_Y}
+        label="Timer on the server"
+        labelY={TIMER_LABEL_Y}
+        top={BOUNDARY_TOP}
+        x={at(SERVER_TIMER)}
+      />
       <Row
         caption="Script waiting on a promise"
         captionY={FIRST_CAPTION_Y}
-        seconds={INNER_TIMER}
+        seconds={WORKER_TIMER}
         stopped="Stopped at 5 s"
       />
       <Row
         caption="Loop that never waits"
         captionY={SECOND_CAPTION_Y}
         focal
-        seconds={OUTER_TIMER}
+        seconds={SERVER_TIMER}
         stopped="Stopped at 10 s"
       />
 
-      <Line d={`M${at(0)} ${AXIS_Y} L${at(OUTER_TIMER)} ${AXIS_Y}`} />
+      <Line d={`M${at(0)} ${AXIS_Y} L${at(SERVER_TIMER)} ${AXIS_Y}`} />
       {TICKS.map((seconds) => (
         <g key={seconds}>
           <Line
@@ -105,25 +119,10 @@ export default function HookTimers() {
         </g>
       ))}
 
-      <Boundary
-        bottom={AXIS_Y}
-        label="Inner timer, inside the Worker"
-        labelY={TIMER_LABEL_Y}
-        top={BOUNDARY_TOP}
-        x={at(INNER_TIMER)}
-      />
-      <Boundary
-        bottom={AXIS_Y}
-        label="Outer timer, on the server"
-        labelY={TIMER_LABEL_Y}
-        top={BOUNDARY_TOP}
-        x={at(OUTER_TIMER)}
-      />
-
       <Label
         kind="aside"
         text="Either way the sender gets status 500."
-        x={ORIGIN_X}
+        x={S3}
         y={ASIDE_Y}
       />
     </Panel>

@@ -11,7 +11,7 @@ import {
 import styles from "./HookRequestPath.module.css";
 
 const DESCRIPTION =
-  "A request to /w/{id} goes through six steps in order, from top to bottom. The server checks the endpoint: an unknown or switched-off endpoint gets 404. It checks the rate limit: over 100 requests a minute gets 429. It checks the body size: over 1 MiB gets 413. Then it runs the script in a sandbox Worker, drawn as the subject. The Worker cleans up the reply, inside the same Worker. Last, the server sends the reply and starts writing the record to Firestore and BigQuery without waiting for either.";
+  "A request to /w/{id} goes through six steps in order, from top to bottom. The server checks the body size: over 1 MiB gets 413. It checks the endpoint: an unknown or switched-off endpoint gets 404. It checks the rate limit: over 100 requests a minute gets 429. It checks the daily limit: over 100 a day for a guest, or 10,000 for a registered user, gets 429. Then it runs the script in a process of its own, drawn as the subject, and checks the script's reply. Last, the server sends the response and starts writing the record to Firestore and BigQuery without waiting for either.";
 
 interface Step {
   note: string;
@@ -19,18 +19,24 @@ interface Step {
 }
 
 const STEPS: readonly Step[] = [
+  { note: "Over 1 MiB: 413", title: "Check the body size" },
   { note: "Unknown or switched off: 404", title: "Check the endpoint" },
   { note: "Over 100 a minute: 429", title: "Check the rate limit" },
-  { note: "Over 1 MiB: 413", title: "Check the body size" },
-  { note: "In a sandbox Worker", title: "Run the script" },
-  { note: "Inside the same Worker", title: "Clean up the reply" },
+  {
+    note: "Guest over 100 a day, registered over 10,000: 429",
+    title: "Check the daily limit",
+  },
+  {
+    note: "In its own process, then the server checks its reply",
+    title: "Run the script",
+  },
   {
     note: "Record written to Firestore and BigQuery, not awaited",
-    title: "Reply and record",
+    title: "Respond and record",
   },
 ];
 
-const FOCAL_STEP = 3;
+const FOCAL_STEP = 4;
 const ARROW_GAP = 2;
 const X = S3;
 const NODE_W = PANEL_W - 2 * S3;
@@ -54,7 +60,7 @@ export default function HookRequestPath() {
       description={DESCRIPTION}
       heading="One request to /w/{id}"
       height={HEIGHT}
-      title="One request to /w/{id}: three checks, the script, the clean-up and the reply"
+      title="One request to /w/{id}: four checks, the script and the response"
     >
       <g class={styles.steps}>
         {STEPS.map((step, index) => (
