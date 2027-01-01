@@ -18,7 +18,7 @@ import GuessrStreetView from "@/components/diagrams/GuessrStreetView.tsx";
 
 The first version used the Street View frame that Google provides for embedding in a web page. It's quick to add, but a guessing game can't use it, because it shows where the street is and has no setting to hide that. Two days into the project I replaced it with Google's Maps JavaScript API, which has a setting for each control.
 
-I'll start with what the frame showed, and then go through the settings that replaced it and what the change costs. The picture turned out to be only one of the places where a player could find the answer, so I'll finish with the others.
+I'll start with what the frame showed, and then go through the settings that replaced it. After that I'll cover a change to the server's reply that had the same aim, and what the move to the API costs.
 
 ## The embedded frame showed the address {#embedded-frame}
 
@@ -32,7 +32,7 @@ export function createStreetViewUrl (lat, lng, apiKey, fov = 90) {
 }
 ```
 
-The [parameters that Google documents](https://developers.google.com/maps/documentation/embed/embedding-map) for this address set the place, the direction you face, the field of view and the language. None of them removes a control. The page comes from Google, so the browser doesn't let my CSS or JavaScript change anything inside it either.
+The [parameters that Google documents](https://developers.google.com/maps/documentation/embed/embedding-map) for this address set the place, the direction you face, the field of view and the language. None of them removes a control, and my page can't restyle a frame that Google serves.
 
 ## The JavaScript API has a setting for each control {#settings}
 
@@ -55,32 +55,22 @@ this._panorama = new maps.StreetViewPanorama(container, {
 })
 ```
 
-`addressControl`, `linksControl` and `showRoadLabels` are the ones that matter to the game. They remove the address, the arrows and the road names. The compass and the zoom buttons stay, because looking around is how you play. A heading of 0 is north, so every round opens with all the players facing the same way.
+I set out to switch off three things: the address, the arrows, which Google calls links, and the road names. The first three settings that are `false` do that. The compass and the zoom buttons stay, because looking around is how you play. A heading of 0 is north, so every round opens with all the players facing the same way.
 
 <Wide>
   <GuessrStreetView />
 </Wide>
 
-Removing the arrows doesn't stop a player from moving. The options include `clickToGo`, which lets you move by clicking on the road, and Google's reference says it's on by default. OpenGuessr doesn't set it yet. If your game has to keep a player in one place, set that one to false as well.
+## The reply to a guess named the place too {#the-reply}
+
+The address box wasn't the only thing that gave a round away early. Until 30 April 2026, the server's reply to a guess [included the coordinates](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) of the real place, and the player who sent it saw their result while the others were still looking.
+
+The reply now holds only the points and the distance, and the result opens for everybody together. [How OpenGuessr ends a round](/blog/openguessr-round-end/) explains how that works.
 
 ## What the change costs {#cost}
 
-The embedded frame is [free to use](https://developers.google.com/maps/documentation/embed/usage-and-billing), and the JavaScript API isn't once a game gets busy. Google bills its panoramas as Dynamic Street View, with [5,000 free uses a month](https://developers.google.com/maps/documentation/javascript/usage-and-billing) on the standard price list. That's fine for a game between friends, and it's a figure to check before you build something for a large audience.
+The embedded frame is [free to use](https://developers.google.com/maps/documentation/embed/usage-and-billing). Google bills the JavaScript API's panoramas as Dynamic Street View, with [5,000 free uses a month](https://developers.google.com/maps/documentation/javascript/usage-and-billing) on the standard price list.
 
-There's also more code to look after. The page now loads Google's script, waits for it, creates one panorama and moves it to a new position for each round. The frame needed one line of HTML.
+There's also more code to look after. The frame needed one line of HTML. The page now loads Google's script, waits for it, creates one panorama and moves it to a new position for each round.
 
-The tests check less than they did. The old one could read the address of the frame and see the coordinates in it. The [new one](https://github.com/poly-glot/openguessr/commit/e8f563adc1fd2afd4ca194106230b25ae27d07ab) checks that the element for the panorama is on the page, so it would still pass if somebody removed the settings that hide the address.
-
-## The picture was only one way to the answer {#other-ways}
-
-Hiding the labels didn't hide the location, because the game sent it to the browser in other ways. Until 30 April, the reply to a guess [included the coordinates](https://github.com/poly-glot/openguessr/commit/adea15114efc252e522b8a0b918f55148a3b3c9e) of the real place, and the result appeared while other players were still looking. I've since changed [how a round ends](/blog/openguessr-round-end/), so the result opens for everybody together.
-
-The coordinates are also in the game record that every signed-in player can read, and the panorama needs them to know what to show. [My post on keeping the game fair](/blog/openguessr-fair-play/) explains why that gap is still open.
-
-I hid the labels in the first week, and it was nearly a month before I changed the reply. Both gave away the same thing. If I'd listed every route the answer could take at the start, I could have dealt with them together.
-
-## When the embedded frame is enough {#when}
-
-Use the embedded frame when the visitor is supposed to know where they are, such as on a contact page or a hotel listing. The address and the arrows help there, it's free, and there's nothing to maintain.
-
-Move to the JavaScript API when your page has to decide what the panorama shows. Before you do, write down everything that would tell the visitor what you're hiding, because the controls on the picture are only the part you can see.
+The test for this part of the game changed as well. The old test read the frame's address and looked for the coordinates in it. The [new test](https://github.com/poly-glot/openguessr/commit/e8f563adc1fd2afd4ca194106230b25ae27d07ab) checks that the element for the panorama is on the page. It doesn't read the options that were passed in.

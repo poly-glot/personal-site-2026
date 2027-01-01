@@ -15,7 +15,7 @@ tone: "linear-gradient(135deg, #1c90e322, #65656511)"
 import ShortenRedirectPath from "@/components/diagrams/ShortenRedirectPath.tsx";
 import ShortenRedirectRead from "@/components/diagrams/ShortenRedirectRead.tsx";
 
-[Shorten](/work/shorten/) is a link shortener I built. A link can hold up to 20 rules, so one short link can send an Android phone in India to the Play Store, an iPhone to the App Store and everybody else to a website. It's free to use and has no accounts, so each click has to cost me very little.
+[Shorten](/work/shorten/) is a link shortener I built. A link can hold up to 20 rules, so one short link can send an Android phone in India to the Play Store, an iPhone to the App Store and everybody else to a website. A link works for five years. It's free to use and has no accounts, so each click has to cost me very little.
 
 A redirect that depends on the visitor can still be cached, as long as the cache key holds everything the redirect depends on. In Shorten, a small function turns each visitor into one short string, such as `IN|MH|android|mobile`. CloudFront, the Amazon service in front of the app, uses that string to find a stored answer. When there isn't one, the app uses the same string to choose a rule.
 
@@ -41,13 +41,13 @@ The function never writes to the database, so it doesn't count the click. [A nig
 
 The answer is a 302, with a header that lets it be stored for [five minutes](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/redirect/src/lib.rs#L24). [The HTTP standard](https://www.rfc-editor.org/rfc/rfc9110#section-15.4.3) uses a 302 for a target that might change, and the owner of a link can change where it goes. A 301 would tell browsers that the move is permanent.
 
-One read is cheap, but it happens on every click, so a busy link would still use up the database's capacity. Storing the answer in CloudFront avoids the read altogether.
+One read is cheap, but it happens on every click, so the cost grows with each link that gets shared widely. When CloudFront already has the answer, there's no read at all.
 
 ## Why one stored answer isn't enough {#wrong-answer}
 
 One stored answer isn't enough because CloudFront would give it to everybody. [By default](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/understanding-the-cache-key.html), the cache key is the domain and the path, and both are the same for every visitor to a link. If an Android phone in India clicked first, an iPhone that clicked a minute later would be sent to the Play Store.
 
-The key has to describe the visitor as well. CloudFront can work out [what the visitor is using and where they are](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html), and it passes that on in request headers. Shorten uses eight of them: the country, the region, two for the platform and four for the kind of device. A rule can only test four things, so the eight headers are reduced to those four before anything is stored.
+The key has to describe the visitor as well. CloudFront can work out [what the visitor is using and where they are](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/adding-cloudfront-headers.html), and it passes that on in request headers. Shorten uses eight of them: one for the country, one for the region, two that say whether it's Android or iOS, and four that say whether it's a tablet, a phone, a desktop computer or a TV. A rule can only test the country, the region, the platform and the device, so the headers are reduced to those four values before anything is stored.
 
 ## One string for each kind of visitor {#segment}
 
@@ -64,11 +64,11 @@ request.querystring = { s: { value: encodeURIComponent(segment) } };
 
 An Android phone in Maharashtra becomes `IN|MH|android|mobile`. A value that CloudFront can't supply becomes `XX` or `other`. CloudFront marks some tablets as both a tablet and a mobile, so the function checks for a tablet first.
 
-The last line replaces the whole query string with the segment. The cache is [set to use the path and `s`](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L159-L170) as its key and nothing else, so CloudFront stores one answer for each kind of visitor. When there's no stored answer, the redirect function reads the same `s` to choose the rule. It has no other source of information about the visitor, so the redirect can't depend on something that the key leaves out.
+The last line replaces the whole query string with the segment. The cache is [set to use the path and `s`](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L159-L170) as its key and nothing else, so visitors with the same segment share a stored answer. CloudFront [keeps its copies in many locations](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html), and each location has to get its own copy first. When there's no stored answer, the redirect function reads the same `s` to choose the rule. It doesn't read anything else about the visitor, so the redirect can't depend on something that the key leaves out.
 
 <ShortenRedirectPath />
 
-The encoding in that last line matters once the app is deployed. A Lambda function URL [refuses a plain `|`](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/CLAUDE.md#L215-L220) in a query string with a 400, before the function runs. The segment is sent with `%7C` in its place, and the redirect function accepts both.
+The encoding in that last line matters once the app is deployed. AWS Lambda [refuses a plain `|`](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/CLAUDE.md#L215-L220) in a query string with a 400, before the function runs. The segment is sent with `%7C` in its place, and the redirect function accepts both.
 
 ## Checking that visitors are kept apart {#checking}
 
@@ -82,9 +82,9 @@ A change to a link isn't immediate, because Shorten doesn't clear the stored ans
 
 The person sharing the link can't pass a campaign tag through it. The function replaces the whole query string, so a `utm_source` on the short link never reaches the page it leads to. Sending the tag alongside the segment wouldn't be enough by itself, because the redirect would then depend on something that isn't in the key. The first visitor's tag would be stored in the answer and given to everybody after them. The tag would have to be in the key as well, and each new tag would need its own stored answer.
 
-A link that's shared widely gets less from the cache. There are three platforms and five kinds of device, so a country with 20 regions can need [up to 300 stored answers](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L323-L329) for one link. The function has a switch that leaves the region out, which brings that down to 15 and stops any rule about a region from matching.
+A link that's shared widely gets less from the cache. There are three platforms, which are Android, iOS and everything else. There are five kinds of device, because anything that isn't one of the four in the headers is `other`. So a country with 20 regions can need [up to 300 stored answers](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L323-L329) for one link, in each location where it's clicked. The edge function has a switch that leaves the region out, which brings that down to 15 and stops any rule about a region from matching.
 
-The estimate in the repository is [between nothing and 40p a month](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L281-L291) for 1,000 links and 50,000 clicks. Most of that is for three alarms.
+The estimate in the repository is [between nothing and 40p a month](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L281-L291) for 1,000 links and 50,000 clicks.
 
 ## Why four values are enough {#when}
 

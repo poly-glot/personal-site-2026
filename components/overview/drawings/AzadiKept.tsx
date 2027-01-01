@@ -18,7 +18,7 @@ export default function AzadiKept() {
               d="M17 55h21M47 55h21M77 55h21M107 55h21M17 72h34"
             />
           </End>
-          <End focal name="Stripe" note="Keeps the card number">
+          <End focal name="Stripe" note="Holds the amount on the card">
             <path d="M17.75.75h108.5v87.5H17.75z" />
             <circle cx="72" cy="44.5" r="21" />
             <path d="M72 23.5v10M72 55.5v10M51 44.5h10M83 44.5h10" />

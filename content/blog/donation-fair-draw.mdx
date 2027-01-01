@@ -1,7 +1,7 @@
 ---
 id: donation-fair-draw
 title: How Charity Raffle keeps its draw fair
-deck: A raffle draw picks a random number, and most of the work is around that line. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.
+deck: A raffle draw picks a random number, and most of the work is around that step. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.
 teaser: How my raffle app fixes the entries before it picks a winner, gives every ticket the same chance, and checks who can run the draw.
 date: "2027-01-01"
 year: 2027
@@ -17,7 +17,7 @@ import DonationSignIn from "@/components/diagrams/DonationSignIn.tsx";
 
 [Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy numbered tickets, and after sales close the charity's staff run a draw that picks a ticket for each prize.
 
-A fair draw needs more than a good random number. The code has to fix which tickets are in the draw before it picks one, give each ticket the same chance, and only run for somebody who is allowed to run it. I'll take those three in order, and then say what the design leaves out.
+The code has to fix which tickets are in the draw before it picks one, give each ticket the same chance, and only run for somebody who is allowed to run it. I'll take those three in order, and then say what the design leaves out.
 
 ## The entries are fixed before the first pick {#fixed-entries}
 
@@ -25,7 +25,7 @@ The draw [saves the number of tickets sold](https://github.com/poly-glot/donatio
 
 It won't start until the raffle has closed, the published draw date has passed, and there are tickets sold and prizes to win. It then makes two changes [in one transaction](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/draw.rs#L90-L115). It writes the draw record, and it marks the raffle as drawn. Both depend on there being no draw already, so if two people press the button together, only one draw is recorded.
 
-The saved number also marks where the draw stops. A ticket above it isn't part of the draw. On the Winter 2026 raffle, the draw date was two days after sales closed.
+The saved number is also the highest ticket that the draw can pick.
 
 <DonationDraw />
 
@@ -49,7 +49,7 @@ fn uniform(mut random: impl FnMut() -> u64, upper: u64) -> u64 {
 }
 ```
 
-With 64-bit numbers the difference would be far too small to measure in any raffle. Removing it takes one comparison, and the draw record can then name a method that treats every ticket the same, with no margin to explain. With an 8-bit number it would matter: tickets 1 to 46 would have four chances for every three that the other 24 have.
+With 64-bit numbers the difference would be far too small to measure in any raffle. Removing it takes one comparison, and the draw record can then name a method that treats every ticket the same. With an 8-bit number it would matter: tickets 1 to 46 would have four chances for every three that the other 24 have.
 
 If the ticket has already won, or its order was refunded, the code [picks again](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L185-L209), up to 1,000 times for a prize. A refunded ticket keeps its number and stays in the ledger, the list of which order holds which tickets. That way, no other ticket has to change its number.
 
@@ -57,7 +57,7 @@ This only works because the ticket numbers have no gaps. [How Charity Raffle giv
 
 ## The function checks who is asking {#who-can-run-it}
 
-Only the charity's staff can run the draw, and the draw function checks that itself. Staff sign in on a page run by Cognito, Amazon's sign-in service, and the admin console gets an access token that lasts as long as the browser tab is open.
+Only the charity's staff can run the draw, and the draw function checks that itself. Staff sign in on a page run by Cognito, Amazon's sign-in service, and the admin console gets an access token. The token expires after a set time, and the browser forgets it sooner if the tab is closed.
 
 Every call carries that token. Before the function reads the request, it [checks the token's signature](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/auth.rs#L90-L128), who issued it, which app it was issued to, what kind of token it is, and that it hasn't expired. The function that looks up supporters and orders makes the same checks.
 
@@ -69,6 +69,6 @@ The console also hides its screens until somebody signs in, but that's only for 
 
 The draw record holds the time, the number of tickets and the method, and each winner is saved with its ticket, its order and its prize.
 
-The random numbers come from the charity's own server, and they aren't published. The record says how each winner was picked, and a supporter can't repeat the pick to check it.
+It doesn't hold the random numbers. They come from the operating system under the draw function and aren't published, so a supporter can't repeat a pick to check it.
 
-The console has one level of access, so every administrator has the same screens. Adding roles is on my list of what to build next.
+The console has one level of access, with no separate roles for staff yet.

@@ -2,8 +2,8 @@
 id: txtlocal
 order: 6
 name: txtlocal
-tagline: A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and the console shows the price before you send.
-summary: txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts from the console wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.
+tagline: A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and you see the price before you press Send.
+summary: txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts you send from the browser wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.
 story:
   Audience: Small teams, such as a shop or a clinic's front desk, who text their customers and pay per message.
 client: My own product
@@ -47,10 +47,10 @@ import TxtSplitPrice from "@/components/overview/drawings/TxtSplitPrice.tsx";
 
 <ProductTour
   label="The product"
-  title="Four screens: the balance, a text, the replies and the API."
-  note="The live site uses a stand-in for the phone network, so you can try it without a text reaching anybody's phone."
+  title="Four screens: the balance, a text, the replies and the developer guide."
+  note="The product sends its texts through AWS, Amazon's cloud service. The live site is a demo with a substitute for AWS, so nothing you send there reaches a phone."
   address="txtlocal.junaid.guru"
-  laptop="A laptop turns to the viewer and plays a walkthrough of txtlocal as you scroll: the home screen with its balance, a click on Send under the price of a text, a conversation in the shared inbox and the API reference"
+  laptop="A laptop turns to the viewer and plays a walkthrough of txtlocal as you scroll: the home screen with its balance, a click on Send under the price of a text, a conversation in the shared inbox and the guide for developers"
   screens={[
     { name: "Home", src: "/img/work/txtlocal/home-dashboard.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.5, y: 0.7 }, to: { x: 0.042, y: 0.251 } } } },
     { name: "Quick SMS", src: "/img/work/txtlocal/quick-sms-quote.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.042, y: 0.251 }, to: { x: 0.622, y: 0.657 } } } },
@@ -61,12 +61,12 @@ import TxtSplitPrice from "@/components/overview/drawings/TxtSplitPrice.tsx";
   <TourStep name="Home" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/home-dashboard.webp" w={1600} h={1000} alt="The Home screen: a balance of £2.00 at the top, a form for a test message with a phone preview, and a count of 14 trial days left.">You start with £2 of credit and 14 days to use it.</TourStep>
   <TourStep name="Quick SMS" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/quick-sms-quote.webp" w={1600} h={1000} alt="The Quick SMS screen under a box headed Confirm SMS Send, which lists 1 recipient, immediate delivery and a cost of £0.0427.">You write a text, then see who it goes to and what it costs before you send it.</TourStep>
   <TourStep name="Messenger" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/messenger-thread.webp" w={1600} h={1000} alt="The Messenger screen: an inbox with two conversations, and the open one shows an appointment reminder and a customer's reply asking to move it to Thursday.">You answer replies from an inbox that the whole team shares.</TourStep>
-  <TourStep name="API" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/api-documentation.webp" w={1600} h={1000} alt="The API Documentation screen: the account endpoint with a table of the seven fields it returns, and the balance endpoint below it.">Your developer can look up the endpoints and connect your own software.</TourStep>
+  <TourStep name="API" href="https://txtlocal.junaid.guru/" action="Open txtlocal on the live site" src="/img/work/txtlocal/api-documentation.webp" w={1600} h={1000} alt="The API Documentation screen: how to read an account's details, with a table of the seven fields that come back, and how to read its balance below.">The API lets your own software send texts, and this page explains it to a developer.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="Sending once" title="The queue can repeat a job without sending its text again." drawing={<TxtSentOnce />}>A text from the console waits in a queue as a job for a worker, the program that sends it. The queue can hand over the same job twice, and AWS, which carries the texts, would send both. So the worker records its attempt before it sends the text, and a second copy that finds the record stops. If the worker fails while it's sending, the text isn't tried again and its price is refunded later.</Mechanism>
+<Mechanism dark label="Sending once" title="The queue can repeat a job without sending its text again." drawing={<TxtSentOnce />}>A text from the console, the screens shown above, waits in a queue as a job for a worker, the program that hands it to AWS. The queue can deliver the same job twice, and AWS would send both. So the worker records its attempt before it sends the text, and a second copy that finds the record stops. If the worker fails before it saves AWS's answer, the text isn't tried again and its price is refunded.</Mechanism>
 
-<Mechanism label="The balance" title="When a send finishes, the texts that didn't go are refunded." drawing={<TxtSplitPrice />}>When you confirm a send in the console, txtlocal takes its full price from the balance, so two sends can't spend the same money. When AWS has answered for every text in it, the price of any that AWS didn't accept goes back in one refund. The drawing shows an example of 10 UK texts at £0.0427 each.</Mechanism>
+<Mechanism label="The balance" title="When a send finishes, the texts AWS didn't accept are refunded." drawing={<TxtSplitPrice />}>When you confirm a send in the console, txtlocal takes its full price from the balance, so two sends can't spend the same money. When the send finishes, the price of any text that AWS didn't accept goes back in one refund. A text that AWS accepts is charged, even if it isn't delivered. The drawing shows an example of 10 UK texts at £0.0427 each.</Mechanism>
 
 <Lesson label="What txtlocal's users got" title="A small team can text its customers, share the replies and see the price before it presses Send.">There's no contract, and the £2 of trial credit covers 46 short UK texts. When a send from the console finishes, any text that AWS didn't accept is refunded.</Lesson>
 

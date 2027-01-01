@@ -16,7 +16,7 @@ import {
 } from "./parts.tsx";
 
 const BEFORE_TEXT =
-  "Before the fix: a visitor opens /{code} with no query string. The edge function rewrites it to s=IN|MH|android|mobile, but CloudFront's access log keeps what the visitor sent, so the log row's query is a dash. The nightly run keeps only rows with a valid segment, and every row fails that. Every row is discarded, drawn as the subject, and nothing is counted, drawn as absent. The night reports 0 links and 0 clicks, with no alarm.";
+  "Before the fix: a visitor opens /{code} with no query string. The edge function rewrites it to s=IN|MH|android|mobile, but CloudFront's access log keeps what the visitor sent, so the log row's query is a dash. The nightly run keeps only rows with a valid segment, and every row fails that. Every row is discarded, drawn as the subject, and nothing is counted, drawn as absent. The night reports 0 links and 0 clicks.";
 
 const AFTER_TEXT =
   "After the fix of 18 September: the same request and the same log row, with a dash for a query. The nightly run now discards a row only when its path is not a code. A click without a segment is counted under XX|XX|other|other, the unknown segment, drawn as the subject. Discarded rows are reported separately.";
@@ -162,7 +162,7 @@ export default function ShortenLogSegment() {
           lines: [
             "Every row. The night",
             "reports 0 links, 0",
-            "clicks. No alarm.",
+            "clicks.",
           ],
           tone: "focal",
         }}

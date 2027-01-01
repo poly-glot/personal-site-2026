@@ -30,12 +30,12 @@ const CAMPAIGNS = [
 export default function OutrunCampaigns() {
   return (
     <figure
-      aria-label="Drawing of one site with nine shared sections, leading to two campaigns, Outrun Extinction and Paws & Pace, and to a dashed box for the next one."
+      aria-label="Drawing of one site with nine shared parts, leading to two campaigns, Outrun Extinction and Paws & Pace, and to a dashed box for the next one."
       class={`${styles.merge} ${styles.spread} ${own.campaigns}`}
     >
       <End
         focal
-        name="Nine shared sections"
+        name="Nine shared parts"
         note="Such as the opening film, the questions and the gallery"
       >
         <path d="M0.75 0.75h142.5v17h-142.5zM0.75 24.25h66v17h-66zM77.25 24.25h66v17h-66zM0.75 47.75h42v17h-42zM51 47.75h42v17h-42zM101.25 47.75h42v17h-42zM0.75 71.25h42v17h-42zM51 71.25h42v17h-42zM101.25 71.25h42v17h-42z" />

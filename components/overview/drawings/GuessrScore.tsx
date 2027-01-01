@@ -3,7 +3,7 @@ import styles from "./Guessr.module.css";
 export default function GuessrScore() {
   return (
     <figure
-      aria-label="Drawing of one guess: the browser sends only the pin, the server measures the distance to the real place, and the distance becomes points."
+      aria-label="Drawing of one guess: the browser sends only the pin, OpenGuessr measures the distance to the real place, and the distance becomes points."
       class={styles.score}
     >
       <div class={styles.stop}>
@@ -32,7 +32,7 @@ export default function GuessrScore() {
           <circle class={styles.solid} cx="42.9" cy="25.6" r="5" />
           <circle class={styles.solid} cx="101.1" cy="25.6" r="5" />
         </svg>
-        <p class={styles.name}>The server</p>
+        <p class={styles.name}>OpenGuessr</p>
         <p class={styles.note}>Measures how far it is from the real place</p>
       </div>
       <div class={styles.stop}>

@@ -43,12 +43,12 @@ import DonationWinners from "@/components/overview/drawings/DonationWinners.tsx"
   h={650}
   full="/img/work/donation/pick-tickets.webp"
   alt="Detail of the ticket card: five choices for a donation, a note that entrants must be 18 or over, live in Great Britain and pay by debit card, and a blue Continue button."
->I made Charity Raffle for an imaginary UK charity that sells £1 tickets under a gambling licence. It has to check who can enter, take debit cards only, and keep a record of every ticket sold and every prize drawn.</Brief>
+>I made Charity Raffle for an imaginary UK charity that sells £1 tickets under a gambling licence, which a large charity raffle in Great Britain needs. The site asks for a date of birth and an address, and turns away anyone under 18 or outside Great Britain. It takes debit cards only, and keeps a record of every ticket and prize.</Brief>
 
 <ProductTour
   label="The product"
   title="Three screens: the ticket card, Gift Aid and the staff sign-in."
-  note="The pictures show the Winter 2026 raffle, which closed on 18 December 2026. The site runs in Stripe's test mode, so no real money changes hands."
+  note="The pictures show the Winter 2026 raffle, which closed on 18 December 2026. Payments go through Stripe, a card payment service, in its test mode, so no real money changes hands."
   address="donation.junaid.guru"
   laptop="A laptop turns to the viewer and plays a walkthrough of Charity Raffle as you scroll: a click on Continue under 10 tickets and a £10 donation, the Gift Aid question and a click on Sign in for the charity's staff"
   screens={[
@@ -58,20 +58,20 @@ import DonationWinners from "@/components/overview/drawings/DonationWinners.tsx"
   ]}
 >
   <TourStep name="Tickets" href="https://donation.junaid.guru/" action="Open Charity Raffle on the live site" src="/img/work/donation/pick-tickets.webp" w={1600} h={1000} alt="The Charity Raffle home page. A card headed Play the raffle shows 10 tickets and a £10 donation selected, a total of £20.00 and a blue Continue button. Beside it the heading reads Your chance to win £1,000.">This order has 10 tickets and a £10 donation, and a total of £20.00.</TourStep>
-  <TourStep name="Gift Aid" href="https://donation.junaid.guru/" action="Open Charity Raffle on the live site" src="/img/work/donation/gift-aid.webp" w={1600} h={1000} alt="The first of six steps in an order, headed Boost your donation by 25%, with a Yes and a No choice for Gift Aid and a blue Next button.">The first step asks if the charity can claim Gift Aid, 25p for every £1 donated.</TourStep>
-  <TourStep name="Staff sign-in" href="https://donation.junaid.guru/admin.html" action="Open the staff sign-in on the live site" src="/img/work/donation/admin-gate.webp" w={1600} h={1000} alt="The admin console before signing in: the heading Sign in to continue, a note that the console is open only to the charity's named administrators, and a blue Sign in button.">The charity's staff sign in here to look up an order or run the draw.</TourStep>
+  <TourStep name="Gift Aid" href="https://donation.junaid.guru/" action="Open Charity Raffle on the live site" src="/img/work/donation/gift-aid.webp" w={1600} h={1000} alt="The first of six steps in an order, headed Boost your donation by 25%, with a Yes and a No choice for Gift Aid and a blue Next button.">Gift Aid is a UK tax scheme that adds 25p to every £1 a taxpayer donates.</TourStep>
+  <TourStep name="Staff sign-in" href="https://donation.junaid.guru/admin.html" action="Open the staff sign-in on the live site" src="/img/work/donation/admin-gate.webp" w={1600} h={1000} alt="The admin console before signing in: the heading Sign in to continue, a note that the console is open only to the charity's named administrators, and a blue Sign in button.">Staff sign in here to the console where they look up orders and run the draw.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="The ticket numbers" title="Every ticket number goes out once, with no gaps." drawing={<DonationNumbers />}>An order gets its tickets only after Stripe, the payment service, confirms the payment. The site then makes three changes together, and if one of them fails, none of them is saved. When two orders are paid at the same moment, one goes first and the other takes the numbers after it.</Mechanism>
+<Mechanism dark label="The ticket numbers" title="Every ticket number goes out once, with no gaps." drawing={<DonationNumbers />}>An order gets its tickets only after Stripe confirms the payment. The site then moves the count of tickets sold, records the order and marks it as paid, all in one step. If one of those fails, none of them is saved. When two orders are paid at the same moment, one goes first and the other takes the numbers after it.</Mechanism>
 
-<Mechanism label="The draw" title="Every ticket in the draw has the same chance of winning." drawing={<DonationWinners />}>The draw can't start until sales have closed and the published date has passed. It counts the tickets sold and saves that number, then picks a random ticket for each prize. The time, the method and every winner go on record. A ticket that has already won, or was refunded, is passed over.</Mechanism>
+<Mechanism label="The draw" title="Every ticket in the draw has the same chance of winning." drawing={<DonationWinners />}>The draw can't start until sales have closed and the published date has passed. It counts the tickets sold and saves that number, then picks a random ticket for each prize. The time, the number of tickets and every winner go on record. If the ticket has already won, or its order was refunded, the site picks another.</Mechanism>
 
-<Lesson label="What the charity got" title="Every supporter gets ticket numbers, and every sale and draw is on record.">Staff can look up a ticket, an order or a supporter in one console. Every morning a check reads through the record and raises an alarm if a number is missing.</Lesson>
+<Lesson label="What the charity gets" title="Every supporter gets ticket numbers, and every sale and draw is on record.">Staff can look up a ticket, an order or a supporter in one console. Every morning a check reads through the record and raises an alarm if a number is missing.</Lesson>
 
 <Numbers label="In numbers">
-  <Stat value="160">orders arrived at once in a live test on 19 September 2026, and all got tickets, 43 on a second try</Stat>
+  <Stat value="160">made-up orders sent at once on 19 September 2026, with no card charged. All got tickets, 43 on a second try</Stat>
   <Stat value="60">milliseconds, the typical wait for ticket numbers at 20 orders a second, in the same test</Stat>
-  <Stat value="£5m">of tickets is the most one raffle can sell, and an order that would go over it is refunded</Stat>
+  <Stat value="£5m">of tickets is the most one raffle can sell, and the site refunds an order that would pass it</Stat>
   <Stat value="7">small programs do the work on Amazon's servers, from taking an order to running the draw</Stat>
 </Numbers>
 

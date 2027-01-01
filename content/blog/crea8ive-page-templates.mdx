@@ -16,7 +16,7 @@ import Crea8iveTitle from "@/components/diagrams/Crea8iveTitle.tsx";
 
 [Crea8ive Design](/work/crea8ive/) was a logo studio I co-founded, and I built its website. The code in its repository is plain PHP, with no framework and no content management system. The site has 52 pages, and four templates draw 38 of them: 23 case studies, 6 portfolios, 5 price pages and 4 services. The other 14 each have a layout of their own.
 
-A template keeps the pages that use it the same, and it can only vary what each page is able to hand to it. The site does that in three ways. The packages are data, the headings are conditions inside the template, and the browser title can't be changed by a page at all. I'll go through them in that order, because each one gives the page less control than the one before.
+A template keeps the pages that use it the same, and it can only vary what each page is able to hand to it. On this site the packages are data, the headings are conditions inside the template, and the browser title is printed before the page has run. I'll go through them in that order.
 
 ## A page file names its section and its template {#page-file}
 
@@ -30,7 +30,7 @@ Most of the page files are very short, because the template does the work. This 
 
 The other four price pages are the same file with a different section, and so are the services and the portfolios. A change to the layout is made once, in the template, and every page that uses it picks the change up.
 
-A case study has text of its own, so its file holds a function that prints the text, followed by the same kind of `include`. The [case study template](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/pages/template/case_studies.php) gets everything else from the address. It takes `case_studies_free_logo_design`, drops the first two words, and uses "Free Logo Design" as the heading and as the name of the folder to read the pictures from.
+A case study has text of its own, so its file holds a function that prints the text, followed by the same kind of `include`. The case study template draws the layout and calls that function where the text goes.
 
 ## The packages are data {#data}
 
@@ -75,9 +75,9 @@ The list of packages doesn't have that gap. A loop prints whatever is in the lis
 
 ## The title is printed before the page runs {#title}
 
-A page on this site can't change its browser title, and all 52 pages have the same one. The class that manages a page has [a setter for the title](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/functions.php#L149-L156) that would allow it. No page uses the setter, and it would do nothing if one did.
+All 52 pages have the same browser title. The class that manages a page has [a setter for the title](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/functions.php#L149-L156), but no page uses it. A page that did would set the title too late, after the old one had been sent to the browser.
 
-The reason is the order of [`index.php`](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/index.php#L16-L23), which draws the layout around every page. These two lines are 61 lines apart in that file:
+The reason is the order of [`index.php`](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/index.php#L16-L23), which draws the layout around every page. The title comes first in that file, and the page comes 61 lines later:
 
 ```php
 <title><?php echo $page->title; ?></title>
@@ -87,7 +87,7 @@ The reason is the order of [`index.php`](https://github.com/poly-glot/crea8ivede
 
 The first prints the title and the second runs the page file. By the time a page runs, the title has already been sent.
 
-The 23 case studies lose the most. Each one was written for a phrase that somebody might search for, such as "free logo design" or "professional logo designer", and it links to the home page with that phrase. The phrase is in the address, the heading and the text, but the title is the same as on every other page. Google's [advice on titles](https://developers.google.com/search/docs/appearance/title-link) is to give each page its own, because people can't tell two results apart when the titles match. The pages also share one keywords tag, which Google [said in 2009](https://developers.google.com/search/blog/2009/09/google-does-not-use-keywords-meta-tag) it doesn't use for ranking.
+The 23 case studies lose the most. Each one was written for a phrase that somebody might search for, such as "free logo design" or "professional logo designer", and it uses that phrase as the text of its links to the home page. The phrase is in the heading and the text, but the title is the same as on every other page. Google's [advice on titles](https://developers.google.com/search/docs/appearance/title-link) is to give each page its own, because people can't tell two results apart when the titles match. The pages also share one keywords tag, which Google [said in 2009](https://developers.google.com/search/blog/2009/09/google-does-not-use-keywords-meta-tag) it doesn't use for ranking.
 
 Running the page first and holding its HTML would fix it, using PHP's [output buffering](https://www.php.net/manual/en/function.ob-start.php):
 
@@ -97,7 +97,7 @@ $page->display();
 $content = ob_get_clean();
 ```
 
-The layout then prints the title, and prints `$content` where the page used to run. The case study template already works out the page's name, so it needs one more line to set the title from it. With both changes made on a local copy of the site on 1 January 2027, all 23 case studies got a title of their own. The live site still has the shared title.
+The layout then prints the title, and prints `$content` where the page used to run. The case study template already has the page's name, so one line added there sets the title. With both changes made on a local copy of the site on 1 January 2027, all 23 case studies got a title of their own. The live site still has the shared title.
 
 <Wide>
   <Crea8iveTitle />
@@ -107,6 +107,6 @@ The layout then prints the title, and prints `$content` where the page used to r
 
 A condition is enough when one page is different. The logo service page has a block of industry links that no other service has, and one `if` in the template says that clearly.
 
-Once the conditions name every section, they're a table written as code. The heading, the subtitle and the title of each section could sit in the file that already holds its packages. A missing heading would then be a gap in one list, which a check at build time can find. The cost here would be a change to one file and to the templates that read it.
+Once the conditions name every section, they're a table written as code. The heading, the subtitle and the title of each section could sit in the file that already holds its packages. A missing heading would then be a gap in one list, which a check at build time can find. Moving them would mean changing that file and every template that reads it.
 
 When I changed a layout on this site, I changed it once and every page that used it picked it up. I build my sites the same way now, with components and a content model. To find out what your own templates leave out, add a page with a name none of them has seen. Anything that comes out blank, or the same as on every other page, is something the page had no way to hand over.

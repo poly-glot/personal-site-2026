@@ -2,8 +2,8 @@
 id: azadi-go
 order: 4
 name: Azadi
-tagline: A self-service portal where car finance customers check their balance, get a settlement figure and change their bank details, with no password to remember.
-summary: Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then get a settlement figure, move their payment date or change their bank details themselves. I built it in Spring Boot, Go and Helidon and measured what each one costs to run on Cloud Run.
+tagline: A portal where car finance customers check their balance, see what it costs to pay off early and change their bank details. They log in with their agreement number, date of birth and postcode.
+summary: Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then see their balance, find out what it costs to pay off early or change their bank details themselves. I built it once in Go and twice in Java, and measured what each one costs to run.
 story:
   Audience: People with a finance agreement on an Azadi car, who use the portal a couple of times a year.
 client: Azadi Financial Services, an imaginary brand
@@ -43,8 +43,8 @@ import AzadiLogin from "@/components/overview/drawings/AzadiLogin.tsx";
   w={520}
   h={361}
   full="/img/work/azadi-go/my-account.webp"
-  alt="Detail of the My account screen at full size: a table of account details with a balance of £64,999.60, a term of 49 months, an APR of 10% and a contract mileage of 40,000."
->Azadi Financial Services is the finance arm of an imaginary luxury car maker. Its customers need to check a balance, find out what it costs to pay off early, or move a payment to another day. They do it a couple of times a year, which is long enough to forget a password.</Brief>
+  alt="Detail of the My account screen at full size: a table of account details with a balance of £64,999.60, a term of 49 months, a yearly interest rate of 10% and a contract mileage of 40,000."
+>Azadi Financial Services is the finance arm of an imaginary luxury car maker. Its customers need to check a balance, find out what it costs to pay off early, or change the account they pay from. They do it a couple of times a year, which is long enough to forget a password, so they log in with details that are already theirs or on their agreement.</Brief>
 
 <ProductTour
   label="The product"
@@ -59,25 +59,25 @@ import AzadiLogin from "@/components/overview/drawings/AzadiLogin.tsx";
     { name: "Bank details", src: "/img/work/azadi-go/update-bank-details.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.083, y: 0.851 }, to: { x: 0.3425, y: 0.435 } } } },
   ]}
 >
-  <TourStep name="Log in" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/login.webp" w={1600} h={900} alt="The Azadi login page: a white card over a dark car interior, with boxes for date of birth, postcode and agreement number, a Login button and a link to log in as a demo user.">You log in with three details about yourself and your agreement.</TourStep>
-  <TourStep name="My account" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/my-account.webp" w={1600} h={900} alt="The My account screen: a menu on the left, and two tables with the balance, the term, the APR, the last payment and the next one.">You see your balance, your interest rate and your next payment.</TourStep>
-  <TourStep name="Make a payment" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/make-a-payment.webp" w={1600} h={900} alt="The Make a payment screen: a choice of agreement, a box for the amount and a box for the card number.">You enter an amount, and your card number in a box that belongs to Stripe.</TourStep>
+  <TourStep name="Log in" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/login.webp" w={1600} h={900} alt="The Azadi login page: a white card over a dark car interior, with boxes for date of birth, postcode and agreement number, a Login button and a link to log in as a demo user.">Your agreement number, date of birth and postcode replace a password.</TourStep>
+  <TourStep name="My account" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/my-account.webp" w={1600} h={900} alt="The My account screen: a menu on the left, and two tables with the balance, the term, the interest rate, the last payment and the next one.">You see your balance, your interest rate (APR) and your next payment.</TourStep>
+  <TourStep name="Make a payment" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/make-a-payment.webp" w={1600} h={900} alt="The Make a payment screen: a choice of agreement, a box for the amount and a box for the card number.">You enter an amount and a card, and Stripe holds the money on the card.</TourStep>
   <TourStep name="Bank details" href="https://azadi-go.junaid.guru/" action="Open Azadi on the live site" src="/img/work/azadi-go/update-bank-details.webp" w={1600} h={900} alt="The Update bank details screen: three confirmations to tick, a box for the account holder's name and an account number that shows only its last four digits.">You confirm three things about the account before you change it.</TourStep>
 </ProductTour>
 
-<Mechanism label="Logging in" title="Five wrong tries lock an agreement for 30 minutes." drawing={<AzadiLogin />}>Someone else might know your date of birth and postcode, so the portal counts the wrong tries on each agreement number. After the fifth, it refuses even the right details for half an hour. It never says which detail was wrong. A login lasts 15 minutes, and then you have to log in again.</Mechanism>
+<Mechanism label="Logging in" title="Five wrong tries pause the login for 30 minutes." drawing={<AzadiLogin />}>Someone else might know the three details you log in with, so the portal limits the guesses. It allows five wrong tries and never says which detail was wrong. The cost is that a customer who mistypes five times has to wait half an hour. A login lasts 15 minutes, and then you have to log in again.</Mechanism>
 
-<Mechanism dark label="Cards and bank details" title="The portal never receives a card number, and it encrypts bank details before it saves them." drawing={<AzadiKept />}>The card box belongs to Stripe, the payment company, so the number goes straight there from your browser. The portal stores a bank account itself, with only six digits left readable, so that you can recognise it. Today Stripe holds a card payment without taking it, and taking the money is still to be built.</Mechanism>
+<Mechanism dark label="Cards and bank details" title="The portal never receives a card number, and it encrypts bank details before it saves them." drawing={<AzadiKept />}>The card box belongs to Stripe, the payment company, so the number goes straight there from your browser. The portal stores a bank account itself, with only six digits left readable, so that you can recognise it. Stripe holds the amount on your card, and in this demo the money isn't collected.</Mechanism>
 
-<Mechanism label="Three builds" title="Go used far less memory than Java, and a busy hour costs almost the same." drawing={<AzadiBill />}>People often say Java is too heavy for a service that charges by the second. I built the same portal in Go and twice in Java, with Spring Boot and Helidon, and measured all three on Google's Cloud Run. Most of the bill is for the time the server spends working, and an hour of that costs the same on all three. The memory a build uses isn't what Cloud Run charges for.</Mechanism>
+<Mechanism label="Three builds" title="Go used far less memory than Java, and a busy hour costs almost the same." drawing={<AzadiBill />}>People often say Java is too heavy for a hosting service that charges by the second. I built the same portal in Go and in two Java frameworks, Spring Boot and Helidon, and ran all three on one of those services, Google's Cloud Run. Most of the bill is for the time a server spends working, and an hour of that has one price. The rest is for the memory I set aside, however little a build uses.</Mechanism>
 
-<Lesson label="What Azadi got" title="Customers can look after their own agreement, with no password to remember.">They can check a balance, get a settlement figure that's valid for 28 days, and change the account they pay from. Azadi also knows that the choice between Go and Java makes very little difference to the bill.</Lesson>
+<Lesson label="What Azadi got" title="Customers can look after their own agreement without phoning.">They can check a balance, get a price for paying off early that's valid for 28 days, and change the account they pay from. Choosing Go or Java makes very little difference to what the portal costs to run.</Lesson>
 
 <Numbers label="In numbers">
   <Stat value="3">details to log in: agreement number, date of birth and postcode</Stat>
-  <Stat value="28">days that a settlement figure is valid</Stat>
-  <Stat value="17">MiB for the Go build's image, where Spring Boot's is 119, on 13 December 2026</Stat>
-  <Stat value="2">outside libraries in the Go build, one for the database and one for Stripe</Stat>
+  <Stat value="28">days that a price for paying off early is valid</Stat>
+  <Stat value="15">minutes until the portal logs you out</Stat>
+  <Stat value="2">ready-made code libraries in the Go build, one for the database and one for Stripe</Stat>
 </Numbers>
 
 <Posts
@@ -91,7 +91,7 @@ import AzadiLogin from "@/components/overview/drawings/AzadiLogin.tsx";
 />
 
 <Closing label="Try it">
-  <ClosingCopy>Log in as the demo customer and ask for a settlement figure.</ClosingCopy>
+  <ClosingCopy>Log in as the demo customer and get a settlement figure, the cost of paying off early.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://azadi-go.junaid.guru/" external>Open the portal <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/azadi-go" external>Source on GitHub</ClosingLink>

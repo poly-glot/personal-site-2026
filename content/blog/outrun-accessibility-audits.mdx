@@ -1,7 +1,7 @@
 ---
 id: outrun-accessibility-audits
 title: Why two accessibility audits disagreed about the same page
-deck: Lighthouse marks the Outrun Extinction page down for contrast, and axe finds nothing wrong with it. They measured the page at different moments, and axe once missed a button that was hidden under the logo.
+deck: On 14 December 2026 Lighthouse marked the Outrun Extinction page down for contrast, and axe found nothing wrong with it. They measured the page at different moments, and axe once missed a button that was hidden under the logo.
 teaser: Why Lighthouse gives a page 96 for accessibility when axe finds nothing, and the checks I run on the page beside both of them.
 date: "2027-01-01"
 year: 2027
@@ -104,7 +104,7 @@ async function settleReveals(page) {
 
 The rows only fade in once, so they're still at full strength when axe runs. It audits all eight pages at a desktop width and a phone width, which makes 16 audits. The list of pages is read from the content folder, so a new page is audited without anybody adding it.
 
-Settling the page has a cost of its own. Text that never reached full strength would still be caught, but text that stays pale for too long on the way wouldn't be. The page deals with that separately: a control in the header stops all motion, and it follows the operating system's reduced-motion setting.
+Settling the page has a cost of its own. Text that never reached full strength would still be caught, but text that takes too long to fade in wouldn't be. For readers who find the fades hard to follow, a control in the header stops all motion, and it follows the operating system's reduced-motion setting.
 
 ## axe missed a button that was under the logo {#covered}
 
@@ -132,10 +132,10 @@ GitHub runs the audits and the twelve checks on every push, against the built si
 
 ## What they still don't cover {#limits}
 
-Passing all of this doesn't show that the page is pleasant to use with a screen reader. The script can tell that a label exists and is in German, but not whether it makes sense when it's read out, so a five-minute pass with the keyboard and VoiceOver is still done by hand. The site's [accessibility statement](https://outrun.junaid.guru/outrun/en/accessibility) lists what is known to fall short, including gallery photographs with no descriptions, and no check here reports that one.
+Passing all of this doesn't show that the page is pleasant to use with a screen reader. The script can tell that a label exists and is in German, but not whether it makes sense when it's read out, so a five-minute pass with the keyboard and VoiceOver is still done by hand. The site's [accessibility statement](https://outrun.junaid.guru/outrun/en/accessibility) lists what is known to fall short, including gallery photographs with no descriptions, and the script doesn't report that one.
 
 The checks also have to be looked after. Two of them find a section by its id, so a campaign page that renames one has to change the script as well.
 
 ## What each score tells you {#scores}
 
-Lighthouse's 96 describes the home page before anybody has scrolled, and the clean axe result describes all eight pages after the script has scrolled them. Both are right about the page they measured. Neither says whether a control is covered by something else, which is why the script asks the browser.
+Lighthouse's 96 describes the home page before anybody has scrolled, and the clean axe result describes all eight pages after the script has scrolled them. Neither says whether a control is covered by something else, which is why the script asks the browser.

@@ -1,8 +1,8 @@
 ---
 id: donation-ticket-numbers
 title: How Charity Raffle gives out ticket numbers with no gaps
-deck: Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each paid order its numbers, and a daily check looks for anything it missed.
-teaser: How one DynamoDB transaction gives each paid raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.
+deck: Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each accepted order its numbers, and a daily check looks for anything it missed.
+teaser: How one DynamoDB transaction gives each accepted raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.
 date: "2027-01-01"
 year: 2027
 topics:
@@ -14,7 +14,7 @@ tone: "linear-gradient(135deg, #1c90e322, #65656511)"
 import DonationPayment from "@/components/diagrams/DonationPayment.tsx";
 import TicketLedger from "@/components/diagrams/TicketLedger.tsx";
 
-[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy up to 20 tickets at £1 each and pay by debit card, in Stripe's test mode. Each paid order gets a run of ticket numbers, and across the whole raffle those numbers can't repeat or have a gap.
+[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy up to 20 tickets at £1 each and pay by debit card, in Stripe's test mode. Each order that's paid for and accepted gets a run of ticket numbers. One that the site has to refund gets none. Across the whole raffle those numbers can't repeat or have a gap.
 
 One database transaction does that. It only saves an order's numbers if the count of tickets sold is still what the code read a moment earlier. I'll start with when an order gets its numbers, then show the transaction, and then what happens when two orders collide or a message arrives twice. The last part is what having no gaps costs.
 
@@ -22,7 +22,7 @@ One database transaction does that. It only saves an order's numbers if the coun
 
 An order has no ticket numbers until Stripe confirms that it's been paid. Nothing is reserved while the supporter fills in a card, so an abandoned checkout leaves no numbers to take back.
 
-When a supporter reaches the payment step, a function called `api` [checks the licence rules](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/order.rs#L178-L201) before it saves anything. The raffle has to be open, and the supporter has to be 18 or over, live in Great Britain and not have excluded themselves from gambling. The age check uses the supporter's date of birth, and an electronic check isn't connected yet. If the rules pass, `api` creates the payment with Stripe and saves the order as pending.
+When a supporter reaches the payment step, a function called `api` [checks the licence rules](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/order.rs#L178-L201) before it saves anything. The raffle has to be open, and the date of birth and address on the order have to show an adult in Great Britain. Somebody who has excluded themselves from gambling is turned away. If the rules pass, `api` creates the payment with Stripe and saves the order as pending.
 
 The card number goes straight to Stripe. Once the charge has gone through, Stripe sends a webhook to a second function, which [checks the signature](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/stripe-webhook/src/lib.rs#L17-L47) and the type of card. A charge that isn't on a debit card is refunded, and its order fails with no tickets. Everything else in this post happens inside that webhook function.
 
@@ -46,7 +46,7 @@ Charity Raffle [makes three changes together](https://github.com/poly-glot/donat
 - The order's row goes into the ledger, if there isn't one there already.
 - The order is marked as paid, if it's still pending.
 
-DynamoDB saves [all three or none of them](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html). The first condition settles the race. In the code it's the last line here, where `:sold` is the count the function read and `:to` is the last ticket in the order:
+DynamoDB saves [all three or none of them](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html). The first condition settles the race. In the code it's the last line here. This is the branch for a raffle with one counter, where `:sold` is the count the function read and `:to` is the last ticket in the order:
 
 ```rust
 None => (
@@ -75,12 +75,12 @@ The supporter sees very little of this. The confirmation page asks for the order
 
 ## A daily check reads the ledger {#daily-check}
 
-The transaction should make a gap impossible, and two things check that it does. The first is [a test](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/tests/allocation.rs#L217-L258) that runs 12 orders at once, for 1 to 12 tickets, against a local copy of DynamoDB. It fails unless tickets 1 to 78 each go out once. GitHub runs it on every pull request.
+The transaction should make a gap impossible. Before a change is merged, that's covered by [a test](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/tests/allocation.rs#L217-L258) that runs 12 orders at once, for 1 to 12 tickets, against a local copy of DynamoDB. It fails unless tickets 1 to 78 each go out once. GitHub runs it on every pull request.
 
-The second runs on the live site. At 06:00 UTC every day, a function called `reconcile` [reads the ledger of each current raffle](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/reconcile/src/lib.rs#L78-L108) from the first ticket, and reports any row that doesn't start where the last one ended. It also compares the last two days of Stripe charges with the orders, which finds a payment whose message never arrived. An alarm goes off if it finds a problem, or if it doesn't run.
+The live site has its own check. At 06:00 UTC every day, a function called `reconcile` [reads the ledger of each current raffle](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/reconcile/src/lib.rs#L78-L108) from the first ticket, and reports any row that doesn't start where the last one ended. It also compares the last two days of Stripe charges with the orders, which finds a payment whose message never arrived. An alarm goes off if it finds a problem, or if it doesn't run.
 
 ## The orders take turns {#turns}
 
-Having no gaps costs speed, because every order in a raffle has to take its turn at one count. On the live site, one count handles about 30 paid orders a second. In a test on 19 September 2026, a steady 20 orders a second all got their numbers at the first delivery. When 160 orders arrived in the same instant, 43 of them had to wait for the message to be sent again.
+Having no gaps costs speed, because every order in a raffle has to take its turn at one count. In a test on the live site on 19 September 2026, 20 orders a second for five seconds all got their numbers at the first delivery. When 160 orders arrived in the same instant, 43 of them had to wait for the message to be sent again.
 
-[How many orders one ticket counter can take](/blog/donation-ticket-counter/) has the rest of those measurements, and the several-counter version that a raffle can be created with.
+[How many orders one ticket counter can take](/blog/donation-ticket-counter/) has the rest of those measurements, and the version with several counters, where each counter has its own run of numbers with no gaps.

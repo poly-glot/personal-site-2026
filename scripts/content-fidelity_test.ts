@@ -159,7 +159,7 @@ Deno.test("openguessr project matches its case study", () => {
   assertEquals(og.layout, "overview");
   assertEquals(
     og.tagline,
-    "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the server scores each guess by how close the pin lands.",
+    "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the closer your pin lands to the real place, the more you score.",
   );
 });
 

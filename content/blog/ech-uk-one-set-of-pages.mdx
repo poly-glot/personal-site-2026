@@ -20,7 +20,7 @@ I built one set of 12 pages that works on both. That was enough because every vi
 
 ## One breakpoint switches the layout {#one-breakpoint}
 
-Without the breakpoint, every page is a single column. The columns only exist inside a media query that starts at 768 pixels, so a phone gets the simple layout by default. These are the rules that matter for a page with two halves, with the vendor prefixes and the other column widths left out:
+Without the breakpoint, every page is a single column. The columns only exist inside a media query that starts at 768 pixels, so a phone gets the simple layout by default. These are the rules that matter for a page with two halves, with the vendor prefixes and the widths of the grid's other columns left out:
 
 ```css
 @media all and (min-width: 768px) {
@@ -41,9 +41,9 @@ Without the breakpoint, every page is a single column. The columns only exist in
 }
 ```
 
-`sixcol` is half of a 12 column grid. Two of them at 49%, with a 2% gap, fill the row at any width, so the same rules hold on a small tablet and on a desktop. The page stops growing at 1,100 pixels. On the Homes page, the photographs of the house are two to a row above the breakpoint and one to a row below it.
+`sixcol` is half of a 12 column grid. Two of them at 49%, with a 2% gap, fill the row at any width from 768 pixels up, so the same rules hold on a small tablet and on a desktop. The page stops growing at 1,100 pixels. On the Homes page, the photographs of the house are two to a row above the breakpoint and one to a row below it.
 
-There are a few smaller adjustments. The text gets bigger on screens 1,400 pixels wide and up, and two ranges between a tablet and a desktop tighten the menu and the tabs so that they fit. None of them moves a column.
+There are a few smaller adjustments. The text gets bigger on screens 1,400 pixels wide and up, and two ranges between a tablet and a desktop tighten the menu and the tabs so that they fit.
 
 Ethan Marcotte named this approach [responsive web design](https://alistapart.com/article/responsive-web-design/) in 2010, and described it as fluid grids, flexible images and media queries used together.
 
@@ -62,13 +62,13 @@ The breakpoint also decides which photographs a phone asks for. The top of the h
 
 Measured in Chrome on a local copy of the home page on 1 January 2027, a window 1,440 pixels wide requested `care.jpg`, which is 62,443 bytes. A window 390 pixels wide didn't request it, because no rule that applied at that width used it.
 
-The total shows the same thing. Lighthouse, on a local copy of the home page on 14 December 2026, measured 172 KiB on a phone and 233 KiB on a desktop.
+The whole home page is lighter on a phone as well. Lighthouse measured a local copy on 14 December 2026, and the median of three runs was 172 KiB in its mobile test and 233 KiB in its desktop test.
 
 This only works for a picture that the phone doesn't need. A photograph in an `img` element is downloaded at every width, which is right for the photographs of the house, because a family on a phone wants to see those too.
 
 ## The menu needed a second copy and a function {#menu}
 
-The menu is the one part that a change of column widths couldn't fix. Seven links fit along the top of a wide screen, but not across a phone. Each page has the seven links twice, once in the header and once in a separate list, and the breakpoint decides which of the two you can see.
+The menu is the one part that a change of column widths couldn't fix. It links to seven of the 12 pages, and seven links fit along the top of a wide screen, but not across a phone. Each page has the seven links twice, once in the header and once in a separate list, and the breakpoint decides which of the two you can see.
 
 On a phone the header is fixed to the top of the screen and shows a Menu button. The button calls this function:
 
@@ -85,7 +85,7 @@ var mobile_menu = function () {
 };
 ```
 
-It only adds or removes a class, and the stylesheet does the rest. Without the class, the list has no height. With it, the list is fixed under the header and covers the page. The diagram shows that path beside the other thing a visitor does on a phone, which is to ring the office. That one needs no script, because the phone number in the footer is a `tel` link.
+It only adds or removes a class, and the stylesheet does the rest. Without the class, the list has no height. With it, the list is fixed under the header and covers the page. The diagram shows that path beside the other thing a visitor does on a phone, which is to ring the office. Ringing the office needs no script, because the phone number in the footer is a `tel` link.
 
 <GoLive title="On a phone" description="Two columns. To find a page, you tap Menu, one small function adds the class active to the list of pages, and the seven pages open over the page. To ring the office, the footer on every page has the phone number as a tel link, and tapping it starts the call." heading="Two taps on a phone" columns={[{ caption: "Find a page", steps: [{ title: "Menu button", lines: ["You tap Menu in", "the fixed header"], focal: true }, { title: "One function", lines: ["Adds the class active", "to the list of pages"] }, { title: "Seven pages", lines: ["The list opens over", "the page"] }] }, { caption: "Ring the office", steps: [{ title: "Footer", lines: ["On every page"] }, { title: "Phone link", lines: ["A tel link to the", "office number"] }, { title: "Your phone", lines: ["Starts the call"] }] }]} />
 
@@ -95,6 +95,6 @@ The cost of the second copy falls on whoever changes the menu. A new page has to
 
 Each page has one address and one file, so a sentence is corrected once for phones and desktops. Google [recommends responsive design](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing) for a similar reason, and calls it "the easiest design pattern to implement and maintain".
 
-It works here because a family on a phone needs the same content as a family at a desk. The cost is that a phone downloads the whole stylesheet, including the desktop rules it never uses. That's one file of 39 KB for all 12 pages.
+The cost is that a phone downloads the whole stylesheet, including the desktop rules it never uses. That's one file of 39 KB for all 12 pages.
 
-Of everything on the site, this is the part that has aged the best. The same 12 files still fit a phone. Measured in Chrome on a local copy on 1 January 2027, with the window 320 pixels wide, none of the 12 pages scrolled sideways.
+The same 12 files still fit a small phone. Measured in Chrome on a local copy on 1 January 2027, with the window 320 pixels wide, none of the 12 pages scrolled sideways.

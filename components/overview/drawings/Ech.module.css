@@ -24,6 +24,11 @@
   grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1.2fr);
 }
 
+.answers {
+  display: grid;
+  row-gap: var(--s-1);
+}
+
 .ask {
   text-wrap: balance;
 }
@@ -126,6 +131,9 @@
 
   .page {
     padding: var(--s-3);
+  }
+
+  .answers {
     width: 100%;
   }
 

@@ -24,7 +24,7 @@ const WAYS_IN = [
 export default function OutrunWayIn() {
   return (
     <figure
-      aria-label="Drawing of the questions: five answers are checked against three ways in, in order, Guardian, then Coalition, then Solo, and the page shows the prices and cards for the first that fits."
+      aria-label="Drawing of the questions: five answers are checked against three ways in, in order, Guardian, then Coalition, then Solo, and the page shows the price and details for the first that fits."
       class={styles.merge}
     >
       <End name="Five answers">
@@ -50,7 +50,7 @@ export default function OutrunWayIn() {
       <End
         focal
         name="One page"
-        note="Shows the prices and cards for the first way in that fits"
+        note="Shows the price and details for the first that fits"
       >
         <path d="M.75.75h142.5v87.5H.75zM13 13h55v34H13zM13 59h34v17H13zM55 59h34v17H55zM97 59h34v17H97z" />
         <path class={styles.soft} d="M80 17h51M80 30h51M80 43h34" />

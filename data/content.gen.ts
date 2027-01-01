@@ -121,18 +121,18 @@ export const POSTS: BlogPost[] = [
     "id": "azadi-go-login-limits",
     "title": "How Azadi logs customers in without a password",
     "deck":
-      "Azadi's customers log in with three details that other people might know. The portal limits how often anyone can guess them and how long a login lasts, and it counts both within one running copy.",
+      "Azadi's customers log in with three details that other people might know. The portal limits how often anyone can guess them and how long a login lasts, and each limit costs the customer something.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
       "Architecture",
       "Platform",
     ],
-    "readMin": 4,
+    "readMin": 3,
     "abstract": "GATE",
     "tone": "linear-gradient(135deg, #2193b022, #65656511)",
     "teaser":
-      "How a car finance portal limits wrong guesses when there's no password, and where it keeps the counts and the sessions.",
+      "How a car finance portal limits wrong guesses when there's no password, and what those limits cost a customer.",
     "toc": [
       {
         "id": "two-counts",
@@ -144,7 +144,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "memory",
-        "text": "Where the counts and sessions are kept",
+        "text": "Where the sessions are kept",
       },
     ],
   },
@@ -153,7 +153,7 @@ export const POSTS: BlogPost[] = [
     "title":
       "What changed when I built one portal in Spring Boot, Go and Helidon",
     "deck":
-      "I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already fixed somewhere else.",
+      "I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already changed for this website.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -275,7 +275,7 @@ export const POSTS: BlogPost[] = [
     "id": "crea8ive-rounded-corners",
     "title": "How I built rounded boxes before every browser could draw them",
     "deck":
-      "The Crea8ive Design site had to look right in Internet Explorer 6, which couldn't round a corner. I built each box from three images, and only the middle one repeats, so the box fits any amount of text.",
+      "Internet Explorer 6, 7 and 8 couldn't round a corner in CSS. For the Crea8ive Design site I built each box from three images, and only the middle one repeats, so the box fits any amount of text.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -307,9 +307,9 @@ export const POSTS: BlogPost[] = [
   },
   {
     "id": "crea8ive-saved-pages",
-    "title": "How I keep an old PHP site online without a PHP server",
+    "title": "How an old PHP site's 52 pages stay online without a PHP server",
     "deck":
-      "I keep the Crea8ive Design site online by running its PHP once at each deploy and saving every page as HTML. That works when every visitor gets the same page, and when the list of pages to save comes from the site's own links.",
+      "The 52 pages of the Crea8ive Design site are online as HTML that its PHP writes at each deploy. Another 41 addresses that the site links to aren't saved, because the deploy takes its list of pages from the files.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -561,7 +561,7 @@ export const POSTS: BlogPost[] = [
     "id": "donation-fair-draw",
     "title": "How Charity Raffle keeps its draw fair",
     "deck":
-      "A raffle draw picks a random number, and most of the work is around that line. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.",
+      "A raffle draw picks a random number, and most of the work is around that step. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -596,7 +596,7 @@ export const POSTS: BlogPost[] = [
     "id": "donation-ticket-counter",
     "title": "How many orders one ticket counter can take",
     "deck":
-      "Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second, and refused 5 of 40 when they arrived in the same instant.",
+      "Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second for five seconds, and refused 5 of 40 when they arrived in the same instant.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -627,7 +627,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "database-limit",
-        "text": "The database runs out first on a long sale",
+        "text": "A long sale depends on the database",
       },
       {
         "id": "one-counter",
@@ -639,7 +639,7 @@ export const POSTS: BlogPost[] = [
     "id": "donation-ticket-numbers",
     "title": "How Charity Raffle gives out ticket numbers with no gaps",
     "deck":
-      "Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each paid order its numbers, and a daily check looks for anything it missed.",
+      "Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each accepted order its numbers, and a daily check looks for anything it missed.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -649,7 +649,7 @@ export const POSTS: BlogPost[] = [
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #1c90e322, #65656511)",
     "teaser":
-      "How one DynamoDB transaction gives each paid raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.",
+      "How one DynamoDB transaction gives each accepted raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.",
     "toc": [
       {
         "id": "after-payment",
@@ -1179,14 +1179,14 @@ export const POSTS: BlogPost[] = [
     "id": "openguessr-round-end",
     "title": "How OpenGuessr ends a round when no server is watching the clock",
     "deck":
-      "A round of my geography game lasts 60 seconds, but its server code only runs when somebody calls it. The players' browsers ask for the round to end, and the server decides whether it's time.",
+      "A round of my geography game lasts 60 seconds, but its server code only runs when somebody calls it. When time is up, the players' browsers ask for the round to end, and the server checks its own clock first.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
       "Architecture",
       "Open Source",
     ],
-    "readMin": 6,
+    "readMin": 5,
     "abstract": "MAP",
     "tone": "linear-gradient(135deg, #2193b022, #65656511)",
     "teaser":
@@ -1201,8 +1201,8 @@ export const POSTS: BlogPost[] = [
         "text": "Three events can end a round",
       },
       {
-        "id": "server-decides",
-        "text": "The browser asks and the server decides",
+        "id": "server-clock",
+        "text": "The server checks its own clock",
       },
       {
         "id": "host-vote",
@@ -1210,11 +1210,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "leaving",
-        "text": "A player who leaves still counts",
-      },
-      {
-        "id": "when",
-        "text": "When I'd schedule the ending instead",
+        "text": "What happens when players leave",
       },
     ],
   },
@@ -1229,7 +1225,7 @@ export const POSTS: BlogPost[] = [
       "Architecture",
       "Open Source",
     ],
-    "readMin": 4,
+    "readMin": 3,
     "abstract": "MAP",
     "tone": "linear-gradient(135deg, #f8a41d22, #2193b011)",
     "teaser":
@@ -1244,16 +1240,12 @@ export const POSTS: BlogPost[] = [
         "text": "The JavaScript API has a setting for each control",
       },
       {
+        "id": "the-reply",
+        "text": "The reply to a guess named the place too",
+      },
+      {
         "id": "cost",
         "text": "What the change costs",
-      },
-      {
-        "id": "other-ways",
-        "text": "The picture was only one way to the answer",
-      },
-      {
-        "id": "when",
-        "text": "When the embedded frame is enough",
       },
     ],
   },
@@ -1261,7 +1253,7 @@ export const POSTS: BlogPost[] = [
     "id": "outrun-accessibility-audits",
     "title": "Why two accessibility audits disagreed about the same page",
     "deck":
-      "Lighthouse marks the Outrun Extinction page down for contrast, and axe finds nothing wrong with it. They measured the page at different moments, and axe once missed a button that was hidden under the logo.",
+      "On 14 December 2026 Lighthouse marked the Outrun Extinction page down for contrast, and axe found nothing wrong with it. They measured the page at different moments, and axe once missed a button that was hidden under the logo.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -1304,7 +1296,7 @@ export const POSTS: BlogPost[] = [
     "id": "outrun-quiz-state",
     "title": "How five answers change a page that has no server behind it",
     "deck":
-      "The Outrun Extinction page asks a visitor five questions and then changes its photographs, prices and cards to suit them. I kept the whole thing to one short function and one value in the browser's memory.",
+      "The Outrun Extinction page asks a visitor five questions and then changes its photographs, prices and cards to suit them. One short function picks what to recommend, and the rest of the page reads a single value.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -1335,7 +1327,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "limits",
-        "text": "What the browser can't be trusted with",
+        "text": "What the result can't be used for",
       },
     ],
   },
@@ -1524,7 +1516,7 @@ export const POSTS: BlogPost[] = [
       "Architecture",
       "Engineering Culture",
     ],
-    "readMin": 7,
+    "readMin": 6,
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #1c90e322, #f8a41d11)",
     "teaser":
@@ -1552,7 +1544,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "real-record",
-        "text": "One real line would have shown it",
+        "text": "What the tests still assume",
       },
     ],
   },
@@ -1617,7 +1609,7 @@ export const POSTS: BlogPost[] = [
     "id": "txtlocal-balance",
     "title": "How txtlocal counts a payment or a refund only once",
     "deck":
-      "Stripe can report the same payment twice, and a job that gives a refund can run twice. txtlocal builds the key of each record from the event it describes and writes it in the same transaction as the balance, so a repeat of either one leaves the balance as it was.",
+      "Stripe can deliver the same event twice, and a job that gives a refund can run twice. Each time, txtlocal writes a record with a key that the repeat would use again, in the same transaction as the balance, so the repeat leaves the balance as it was.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -1699,7 +1691,7 @@ export const POSTS: BlogPost[] = [
     "id": "txtlocal-send-policy",
     "title": "Why txtlocal checks a text again before it sends it",
     "deck":
-      "txtlocal runs seven checks on each number in a Quick SMS, but a text can wait in a queue, or be scheduled for next month. Two of those checks depend on things that change in the meantime, so the worker runs them again.",
+      "txtlocal runs seven checks on each number in a Quick SMS, but a text can wait in a queue, or be scheduled for next month. The worker runs two of those checks again before it sends, because customers opt out and the day's count goes up while a text waits.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
@@ -1934,7 +1926,7 @@ export const PROJECTS: WorkProject[] = [
     "order": 3,
     "name": "OpenGuessr",
     "tagline":
-      "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the server scores each guess by how close the pin lands.",
+      "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the closer your pin lands to the real place, the more you score.",
     "summary":
       "OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.",
     "story": {
@@ -1973,9 +1965,9 @@ export const PROJECTS: WorkProject[] = [
     "order": 4,
     "name": "Azadi",
     "tagline":
-      "A self-service portal where car finance customers check their balance, get a settlement figure and change their bank details, with no password to remember.",
+      "A portal where car finance customers check their balance, see what it costs to pay off early and change their bank details. They log in with their agreement number, date of birth and postcode.",
     "summary":
-      "Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then get a settlement figure, move their payment date or change their bank details themselves. I built it in Spring Boot, Go and Helidon and measured what each one costs to run on Cloud Run.",
+      "Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then see their balance, find out what it costs to pay off early or change their bank details themselves. I built it once in Go and twice in Java, and measured what each one costs to run.",
     "story": {
       "Audience":
         "People with a finance agreement on an Azadi car, who use the portal a couple of times a year.",
@@ -2055,9 +2047,9 @@ export const PROJECTS: WorkProject[] = [
     "order": 6,
     "name": "txtlocal",
     "tagline":
-      "A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and the console shows the price before you send.",
+      "A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and you see the price before you press Send.",
     "summary":
-      "txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts from the console wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.",
+      "txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts you send from the browser wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.",
     "story": {
       "Audience":
         "Small teams, such as a shop or a clinic's front desk, who text their customers and pay per message.",
@@ -2097,7 +2089,7 @@ export const PROJECTS: WorkProject[] = [
     "tagline":
       "A link shortener that sends each visitor to the right page for their country and device, with no account required. One short link holds up to 20 rules, and you can change them later.",
     "summary":
-      "Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge, and a click needs one database read at most.",
+      "Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge.",
     "story": {
       "Audience":
         "Anyone who shares one link with people in different countries, or on different phones, and doesn't want to open an account.",

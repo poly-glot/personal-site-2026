@@ -1,7 +1,7 @@
 ---
 id: outrun-quiz-state
 title: How five answers change a page that has no server behind it
-deck: The Outrun Extinction page asks a visitor five questions and then changes its photographs, prices and cards to suit them. I kept the whole thing to one short function and one value in the browser's memory.
+deck: The Outrun Extinction page asks a visitor five questions and then changes its photographs, prices and cards to suit them. One short function picks what to recommend, and the rest of the page reads a single value.
 teaser: How a static campaign page turns five quiz answers into one value, how the rest of the page follows it, and what it can't do without a server.
 date: "2027-01-01"
 year: 2027
@@ -14,9 +14,9 @@ tone: "linear-gradient(135deg, #2193b022, #01010108)"
 
 import VisitorPath from "@/components/diagrams/VisitorPath.tsx";
 
-[Outrun Extinction](/work/outrun/) is a campaign page I built for an imaginary charity run. There are three ways to take part: Solo is for running alone, Coalition is for a team of three or more, and Guardian is for people who'd rather give or cheer. The page asks five questions, recommends one of the three, and then shows that one's photographs, prices and cards.
+[Outrun Extinction](/work/outrun/) is a campaign page I built for an imaginary charity run. There are three ways to take part: Solo is for running alone, Coalition is for a team of three or more, and Guardian is for people who'd rather give or cheer. The site calls them ways in. The page asks five questions, recommends one of the three, and then shows that one's photographs, prices and cards.
 
-Every page on the site is a file that Next.js builds ahead of time, so there's no server to work out a recommendation or to remember one. It doesn't need one, because the questions all come down to a single value: which of the three ways in the page is showing.
+Every page on the site is a file that Next.js builds ahead of time, so there's no server to work out a recommendation or to remember one. It doesn't need one, because the questions all come down to a single value: which of the three the page is showing.
 
 I'll start with the function that turns the answers into a recommendation, and then show how the rest of the page follows it. After that I'll go through what a screen reader needs when a page changes like this, and what the page can't do because it saves nothing.
 
@@ -87,14 +87,14 @@ A question's buttons are disabled until the one before it has an answer, so the 
 
 ## What saving nothing costs {#cost}
 
-The answers only exist in the page's memory. Reloading the page starts the questions again, and a link sent to a friend opens the page with no answers. The campaign pays as well, because it can't tell how many people were shown each way in, or which question they stopped at.
+The answers only exist in the page's memory. Reloading the page starts the questions again, and a link sent to a friend opens the page with no answers. The campaign loses something too, because it can't tell how many people were shown each way in, or which question they stopped at.
 
-In return the page sets no cookies and holds nothing about anybody, so there's no consent banner in front of the questions and no store of answers to protect.
+In return the page itself sets no cookies and stores none of the answers, in the browser or anywhere else.
 
-The recommendation also appears after the first answer, when there are four still to come. Somebody who starts with "Point me at the start line" is shown Solo straight away, and it changes to Coalition if they then say they're bringing their family. The page never says that the recommendation might change, so an early one can look final.
+The recommendation also appears after the first answer, when there are four still to come. Somebody whose first answer is "Point me at the start line", the one for people who want to run, is shown Solo straight away, and it changes to Coalition if they then say they're bringing their family. The page never says that the recommendation might change, so an early one can look final.
 
-## What the browser can't be trusted with {#limits}
+## What the result can't be used for {#limits}
 
-The rule is part of the code that every visitor downloads, so anybody can read it and change what it returns. Here that only changes which photographs, prices and cards they see on their own screen. Nothing is sold or booked through the result, and the city links are placeholders.
+The rule is part of the code that every visitor downloads, so anybody can read it and change what it returns. Here that only changes which photographs, prices and cards they see on their own screen. Nothing is sold or booked through the result, and the links in the list of cities are placeholders.
 
 The same function couldn't decide what somebody pays or whether they're allowed to enter, because nothing outside the browser checks it. A page that did either would have to work the result out again on a server.

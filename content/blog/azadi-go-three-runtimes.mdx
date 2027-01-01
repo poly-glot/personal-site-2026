@@ -1,7 +1,7 @@
 ---
 id: azadi-go-three-runtimes
 title: What changed when I built one portal in Spring Boot, Go and Helidon
-deck: I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already fixed somewhere else.
+deck: I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already changed for this website.
 teaser: One customer portal built in Spring Boot, Go and Helidon and measured on Cloud Run, and why the bill and the first page hardly changed.
 date: "2027-01-01"
 year: 2027
@@ -18,7 +18,7 @@ import AzadiRuntimes from "@/components/diagrams/AzadiRuntimes.tsx";
 
 People often say that Java is too heavy for Cloud Run, the Google service that runs a container only while there's work to do and charges for that time. I wanted to check it for myself, so I built the same customer portal in Spring Boot, Go and Helidon, and measured all three in production.
 
-The builds turned out very different in size, memory and start-up time. The bill and the wait for the first page hardly changed, because both of them followed settings that I'd chosen for Cloud Run. I'll start with how the builds differ, then price a busy hour on each, and then explain why a customer waited five seconds for the first page on all three.
+The builds turned out very different in size, memory and start-up time. The bill and the wait for the first page hardly changed, because both of them depend on settings in Cloud Run that were nearly the same for each build. I'll start with how the builds differ, then price a busy hour on each, and then explain why a customer waited five seconds for the first page on all three.
 
 ## How the three builds differ {#builds}
 
@@ -42,11 +42,11 @@ At the December 2026 list price for London, a second of one processor costs abou
 
 <AzadiHourCost />
 
-Memory is 5% of the hour for Go and Helidon, and 9% for Spring Boot. The difference of half a penny comes from the 1 GiB I'd set for Spring Boot, which was using 74 MiB of it. With 512 MiB set, its hour would cost the same as the other two.
+The hour comes to 9.7p for Go and Helidon and 10.2p for Spring Boot. Memory is 5% of it for Go and Helidon, and 9% for Spring Boot. The difference of half a penny comes from the 1 GiB I'd set for Spring Boot, which was using 74 MiB of it. With 512 MiB set, its hour would cost the same as the other two.
 
 Azadi is a demo, so its real bills are smaller still. In the 30 days to 13 December 2026, Cloud Run billed 64 minutes for Go, 62 for Spring Boot and 43 for Helidon, and the most expensive of the three came to 11p.
 
-That hour only compares prices. I haven't measured how many requests each build can answer in it. A runtime that needs less processor time for each page needs fewer instances once the traffic is too much for one, and that saving would show on the bill. Memory also matters more when a service needs a lot of it. With 4 GiB set, it would be 29% of the same hour.
+I haven't measured how many requests each build can answer in that hour. A runtime that needs less processor time for each page needs fewer instances once the traffic is too much for one, and that saving would show on the bill. Memory also matters more when a service needs a lot of it. With 4 GiB set, it would be 29% of the same hour.
 
 ## Why the first page took five seconds on all of them {#first-page}
 
@@ -82,12 +82,12 @@ startup_probe = {
 
 Here the first check runs straight away and the next ones follow every second, so Cloud Run finds out within about a second that the server is ready. The check can fail ten times before Cloud Run gives up, which leaves a slower server about ten seconds to start. An app that needs longer than that needs a higher threshold, or its instance is shut down before it's ready.
 
-Azadi still uses the five-second default. With the second group of settings, each build would serve its first page within about a second of being ready, and Go's start would show.
+Azadi still uses the five-second default. With the settings that this website uses, each build would serve its first page within about a second of being ready, and Go's start would show.
 
 ## What I'd measure first {#measure-first}
 
 I timed how long each build took to be ready. If I'd timed a full first visit as well, I'd have found the health check before I compared any runtimes.
 
-For a portal of this size, the runtime makes very little difference to the bill. Go's faster start would show on a first visit once the check runs straight away, and it would save a customer a little over two seconds.
+For a portal of this size, the runtime makes very little difference to the bill. Go's faster start would show on a first visit once the check runs straight away.
 
 You can check your own service before you think about its runtime. Leave it alone until it has no instances, time one request, and compare that with the time at which its log says the server was ready. If there's a gap between the two, it comes from the platform's settings, and a faster runtime won't close it.

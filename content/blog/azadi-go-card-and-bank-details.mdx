@@ -15,7 +15,7 @@ import AzadiMoney from "@/components/diagrams/AzadiMoney.tsx";
 
 [Azadi](/work/azadi-go/) is a car finance portal I built for an imaginary brand, and two of its pages ask for details worth stealing. One takes a card payment, and the other changes the bank account that a customer pays from.
 
-A server can't leak a number that it never received, so the first thing to settle for each detail is whether the portal needs to hold it. It doesn't need the card number. It does store the bank account, so it has to encrypt it. I'll go through the card first and then the bank account, and finish with the part of a payment that's still to be built. The code is from the [Go build](https://github.com/poly-glot/azadi-go).
+A server can't leak a number that it never received, so the first thing to settle for each detail is whether the portal needs to hold it. It doesn't need the card number. It does store the bank account, so it has to encrypt it. I'll go through the card first and then the bank account, and finish with the part of a payment that's still to be built. I built the portal three times, in Spring Boot, Go and Helidon, and the code here is from the [Go build](https://github.com/poly-glot/azadi-go).
 
 ## The card number goes straight to Stripe {#card}
 
@@ -34,7 +34,7 @@ The cost is that the payment page depends on Stripe's script. If it doesn't load
 
 ## Stripe's message decides that a payment is paid {#paid}
 
-The browser also reports whether the payment worked, but the portal doesn't rely on that, because anybody can change what their own browser sends. The server saves each payment as pending. It changes the payment to completed only when Stripe sends a message saying so, and it [checks the signature](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/payment/webhook.go#L45-L50) on that message first.
+The portal doesn't take the browser's word that a payment worked. The server saves each payment as pending, and in the Go build it stays pending today, because Stripe only holds the money there. I come back to that in the last section. The code for the next step is in place. It changes a payment to completed only when Stripe sends a message saying that the money was taken, and it [checks the signature](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/payment/webhook.go#L45-L50) on that message first.
 
 Stripe [can send the same message more than once](https://docs.stripe.com/webhooks#handle-duplicate-events). The server stores the ID of the message with the payment, and [ignores one that it has already handled](https://github.com/poly-glot/azadi-go/blob/7971f69/internal/payment/webhook.go#L77-L86).
 
@@ -51,19 +51,19 @@ existing.LastFourAccount = accountNumber[len(accountNumber)-4:]
 existing.LastTwoSortCode = sortCode[len(sortCode)-2:]
 ```
 
-The page shows `****5678` and `**-**-40` from the last two fields. Anyone who can read the database can read those six digits and the account holder's name as well, which is enough to recognise an account and not enough to use it.
+The page shows `****5678` and `**-**-40` from the last two fields. Anyone who can read the database can read those six digits and the account holder's name as well. That's enough for a customer to recognise the account.
 
-The diagram puts the card and the bank account side by side. Both end in an audit trail, which records each payment and each change to a customer's bank or contact details, with the time and a hash of the session that made it.
+The diagram puts the card and the bank account side by side. Both end in an audit trail, which records each payment and each change to a customer's bank or contact details, with the time and a scrambled reference to the session that made it.
 
 <AzadiMoney />
 
 ## The portal never reads the full number back {#read-back}
 
-Nothing in the Go build decrypts a bank account except its tests. Every page works from the readable digits. The full numbers would be needed to collect a Direct Debit, and this build doesn't do that. Until something does, the readable digits are the only part of the account that the portal uses.
+The portal stores the full account number and sort code because a payment can't be collected from a bank account with six digits. This build doesn't collect any, so nothing in it decrypts the full numbers except its tests, and every page works from the readable digits.
 
 ## Taking the payment is still to be built {#not-yet}
 
-The Go build holds a card payment and doesn't take it yet. It asks Stripe for a [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method), which means that Stripe holds the amount on the customer's card until the server asks for it, and the step that asks is still to be built. Stripe releases a hold that nobody takes, usually after seven days.
+The Go build holds a card payment and doesn't take it yet, which is why its payments stay pending. It asks Stripe for a [manual capture](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method), which means that Stripe holds the amount on the customer's card until the server asks for it, and the step that asks is still to be built. Stripe releases a hold that nobody takes, usually after seven days.
 
 The [Helidon build](https://github.com/poly-glot/azadi-helidon/blob/4f54da7/src/main/java/guru/junaid/azadi/payment/PaymentService.java#L35-L37) doesn't ask for a hold, so Stripe takes the payment as soon as the customer confirms it. The card number goes straight to Stripe in both.
 

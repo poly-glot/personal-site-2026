@@ -3,7 +3,7 @@ id: shorten
 order: 7
 name: Shorten
 tagline: A link shortener that sends each visitor to the right page for their country and device, with no account required. One short link holds up to 20 rules, and you can change them later.
-summary: Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge, and a click needs one database read at most.
+summary: Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge.
 story:
   Audience: Anyone who shares one link with people in different countries, or on different phones, and doesn't want to open an account.
 client: My own product
@@ -38,11 +38,10 @@ import ShortenNight from "@/components/overview/drawings/ShortenNight.tsx";
   label="The brief"
   title="One link often has to reach people who need different pages."
   src="/img/work/shorten/rule-detail.webp"
-  w={816}
-  h={364}
+  w={1000}
+  h={622}
   full="/img/work/shorten/rule-builder.webp"
-  bleed
-  alt="Detail of the rule form: Rule 1 is for the country IN and the platform android, and it sends those visitors to junaid.guru/work/."
+  alt="Detail of the rule form: android is ticked under Platforms, the target is junaid.guru/work/, and a line at the foot sums the rule up as country IN, any region, platform android, any device."
 >An app has one page on Google Play and another on the App Store, and somebody at a desk needs a website. A poster or a text message has room for one link, so the link has to choose the page.</Brief>
 
 <ProductTour
@@ -58,22 +57,22 @@ import ShortenNight from "@/components/overview/drawings/ShortenNight.tsx";
     { name: "Analytics", src: "/img/work/shorten/analytics-empty.webp", shot: { w: 1600, h: 1000, click: true, cursor: { from: { x: 0.375, y: 0.453 }, to: { x: 0.3925, y: 0.411 } } } },
   ]}
 >
-  <TourStep name="Rules" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/rule-builder.webp" w={1600} h={1000} alt="The Create screen: a rule with boxes for countries, regions, platforms and devices, and the page those visitors go to.">You say which countries and devices go to which page.</TourStep>
+  <TourStep name="Rules" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/rule-builder.webp" w={1600} h={1000} alt="The Create screen: a rule with boxes for countries, regions, platforms and devices, and the page those visitors go to.">You choose a page for each country and device, and one for everybody else.</TourStep>
   <TourStep name="Link" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/link-created.webp" w={1600} h={1000} alt="The Create screen after a link is made: the short link with a Copy link button, and a secret that is shown once.">You get a short link to share, and a secret that lets you change it later.</TourStep>
   <TourStep name="Your links" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/saved-links.webp" w={1600} h={1000} alt="The Manage screen: a list of the links that were made on this device, with one link in it.">You open a saved link on the same device and change where it goes.</TourStep>
   <TourStep name="Analytics" href="https://shorten.junaid.guru/" action="Open Shorten on the live site" src="/img/work/shorten/analytics-empty.webp" w={1600} h={1000} alt="The Analytics screen of a new link: no clicks in the last 90 days, and a note that today's clicks appear tomorrow.">You see how many clicks the link got on each of the last 90 days.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="The hard part" title="A saved answer is only reused for the same kind of visitor." drawing={<ShortenLabels />}>Shorten runs behind CloudFront, Amazon's network, which keeps a copy of each answer for up to five minutes. An iPhone mustn't get the copy that was made for an Android phone. So each click gets a label first, and CloudFront only reuses a copy that has the same label.</Mechanism>
+<Mechanism dark label="The hard part" title="A saved answer is only reused for the same kind of visitor." drawing={<ShortenLabels />}>Shorten answers a click with the address of the right page. CloudFront, an Amazon service that stands in front of it, keeps a copy of that answer for up to five minutes. An iPhone mustn't get the copy that was made for an Android phone, so each click gets a label first, and a copy is only reused for the same label.</Mechanism>
 
-<Mechanism label="Counting clicks" title="Clicks are counted once a night, from a log that's already there." drawing={<ShortenNight />}>CloudFront can answer a click by itself, so the app doesn't see every one. CloudFront's log does. A job reads that log each night and saves one total for each link, so today's clicks appear tomorrow. The total doesn't show where the clicks came from yet.</Mechanism>
+<Mechanism label="Counting clicks" title="Clicks are counted once a night, from a log that's already there." drawing={<ShortenNight />}>CloudFront can answer a click by itself, so Shorten doesn't see every one. CloudFront does, and it keeps a log, a list of every request. A job reads that log each night and saves one total for each link, so today's clicks appear tomorrow. The total doesn't show where the clicks came from yet.</Mechanism>
 
-<Lesson label="What Shorten's users got" title="One short link can take each visitor to the page for their country and device.">Making one takes an address and no account. Whoever keeps the secret can change where the link goes months later, and see how many clicks it got each day.</Lesson>
+<Lesson label="What Shorten's users got" title="One short link can take each visitor to the page for their country and device.">Making one takes an address and no account. With its secret you can change where it goes months later, but a lost secret can't be recovered.</Lesson>
 
 <Numbers label="In numbers">
   <Stat value="20">rules that one link can hold</Stat>
-  <Stat value="1">database read for a click, at most</Stat>
-  <Stat value="5">years before a link expires</Stat>
+  <Stat value="1">look at the database for each click, at most</Stat>
+  <Stat value="5">years that a link works after you make it</Stat>
   <Stat value="90">days of clicks you can look back on</Stat>
 </Numbers>
 

@@ -2,7 +2,7 @@
 id: openguessr
 order: 3
 name: OpenGuessr
-tagline: A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the server scores each guess by how close the pin lands.
+tagline: A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the closer your pin lands to the real place, the more you score.
 summary: OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.
 story:
   Audience: Groups of friends who want a quick geography game with no accounts.
@@ -42,11 +42,11 @@ import GuessrScore from "@/components/overview/drawings/GuessrScore.tsx";
   h={716}
   full="/img/work/openguessr/round.webp"
   alt="Detail of a round in OpenGuessr: a road lined with trees and walls, with a motorcyclist and a car, under a timer that reads 00:54."
->I made OpenGuessr to play with friends, and it's free and open source. One person starts a game and shares the link, and everyone else types a name to join. In each round you all see the same street, and you have a minute to work out where in the world it is.</Brief>
+>I made OpenGuessr to play with friends. It's free and open source, so anyone can read or reuse its code. One person, the host, starts a game and shares the link, and everyone else types a name to join. In each round you all see the same street in Google Street View, and you have a minute to work out where in the world it is.</Brief>
 
 <ProductTour
   label="The product"
-  title="Four screens: the lobby, a round, the result and the final table."
+  title="Four screens: the lobby where you wait, a round, the result and the final table."
   note="A game is five rounds of 60 seconds, and a perfect game scores 25,000 points."
   address="openguessr.junaid.guru"
   laptop="A laptop turns to the viewer and plays a walkthrough of OpenGuessr as you scroll: a click on Start Game in the lobby, a click on Submit Guess in the first round, the result of that round and the final table"
@@ -57,23 +57,23 @@ import GuessrScore from "@/components/overview/drawings/GuessrScore.tsx";
     { name: "Final table", src: "/img/work/openguessr/game-over.webp", shot: { w: 1440, h: 900, click: true, cursor: { from: { x: 0.92, y: 0.122 }, to: { x: 0.306, y: 0.776 } } } },
   ]}
 >
-  <TourStep name="Lobby" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/lobby.webp" w={1440} h={900} alt="The lobby: two players, Junaid (host) and Sam, are waiting, with buttons to copy the link and start the game above an empty map.">You share the link, and the game starts when the host is ready.</TourStep>
-  <TourStep name="Round" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/round.webp" w={1440} h={900} alt="Round 1 of 5: a street on the left with 54 seconds left, and on the right a map with a blue pin in the Gulf of Guinea above a Submit Guess button.">You look around the street, then drop a pin on the map or pick a country.</TourStep>
+  <TourStep name="Lobby" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/lobby.webp" w={1440} h={900} alt="The lobby: two players, Junaid (host) and Sam, are waiting, with buttons to copy the link and start the game above an empty map.">You share the link, and friends wait here until the host starts the game.</TourStep>
+  <TourStep name="Round" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/round.webp" w={1440} h={900} alt="Round 1 of 5: a street on the left with 54 seconds left, and on the right a map with a blue pin in the Gulf of Guinea above a Submit Guess button.">You look around the street, then click the map or pick a country to place your pin.</TourStep>
   <TourStep name="Result" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/result.webp" w={1440} h={900} alt="The result of round 1: a dashed line joins a blue pin in the Gulf of Guinea to a pink marker in Ghana, under the words +2671 pts and 1,254 km away.">You see the real place, how far away your pin was and your points.</TourStep>
   <TourStep name="Final table" href="https://openguessr.junaid.guru/" action="Open OpenGuessr on the live site" src="/img/work/openguessr/game-over.webp" w={1440} h={900} alt="The final table: Junaid is first with 16226 points out of 25000 and Sam is second with 11649, above a Play Again button.">You compare totals after five rounds, and the most points wins.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="The scoring" title="The browser sends the pin, and the server works out the score." drawing={<GuessrScore />}>A player can change anything in their own browser, so it only sends where the pin is. The server measures the distance to the real place, along the curve of the Earth, and turns it into points. The database refuses any browser that tries to change a total.</Mechanism>
+<Mechanism dark label="The scoring" title="Your browser sends the pin, and OpenGuessr works out the score." drawing={<GuessrScore />}>A player can change what their own browser does, so it only sends where the pin is. The scoring runs on Google's computers, out of the players' reach. It measures the distance to the real place, along the curve of the Earth, and turns it into points. If a browser tries to change a total, the change is refused.</Mechanism>
 
-<Mechanism label="The result" title="Everyone sees the result of a round together." drawing={<GuessrReveal />}>When you submit a guess, the game locks it in and you can carry on looking around. The result opens for everybody once the last player has guessed or the 60 seconds have passed. The host can also end a round early.</Mechanism>
+<Mechanism label="The result" title="Everyone sees the result of a round together." drawing={<GuessrReveal />}>Once you submit a guess you can't change it, but you can carry on looking around the street. The result opens for everybody once the last player has guessed or the 60 seconds have passed. The host can also end a round early.</Mechanism>
 
-<Lesson label="What OpenGuessr's users got" title="Friends can compete to find the same street, with no account to create.">One link brings everybody into the game, and a near miss still scores. If the host stops playing, the other players can vote in a new one.</Lesson>
+<Lesson label="What OpenGuessr's users got" title="Friends can play a geography game together without creating an account.">They join by opening a link and typing a name, and a pin in the wrong country can still score points. If the host stops playing, the other players can vote for a new host.</Lesson>
 
 <Numbers label="In numbers" long>
   <Stat value="5">rounds in a game, each on a different street</Stat>
   <Stat value="60">seconds to look around and drop a pin in each round</Stat>
-  <Stat value="5,000">points for a pin on the exact spot, falling to 3,033 at 1,000 km</Stat>
-  <Stat value="24">hours after it was created, a game is due to be deleted by a daily job</Stat>
+  <Stat value="5,000">points for a pin on the exact spot, and 3,033 for one that is 1,000 km away</Stat>
+  <Stat value="24">hours before a game is old enough for the daily clean-up to delete it</Stat>
 </Numbers>
 
 <Posts

@@ -23,7 +23,7 @@ I'll start with why the count comes from a log and what I expected to find in it
 
 ## Why the clicks are counted from a log {#why-a-log}
 
-The clicks are counted from a log because most of the system never sees them all. CloudFront [stores the answer to a click](/blog/shorten-cached-redirects/) and gives it to the next visitor of the same kind, so many clicks never reach my code. The code that does answer a click only reads from the database. Adding one to a counter would put a write on every click, and all the writes for a popular link would go to the same row.
+The clicks are counted from a log because most of the system never sees them all. CloudFront [stores the answer to a click](/blog/shorten-cached-redirects/) and gives it to the next visitor from the same place with the same kind of device, so many clicks never reach my code. The code that does answer a click only reads from the database. Adding one to a counter would put a write on every click, and all the writes for a popular link would go to the same row.
 
 CloudFront logs every request, including the ones it answers from its own store. At 02:15 UTC each night, [one query](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/athena.rs#L27-L37) runs over the previous day's log files in Athena, Amazon's service for running SQL on files. This is the query for 17 September 2026:
 
@@ -38,7 +38,7 @@ GROUP BY 1, 2
 
 <ShortenNightlyCount />
 
-The rollup writes [five rows a second](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L15) at most, because Shorten shares its table with another of my apps and the two of them have 15 writes a second between them. Running the same night twice doesn't double anything. The day's row is replaced, and the link's total [only moves forward](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/link.rs#L20-L21) for a date it hasn't seen.
+Running the same night twice doesn't double anything. The day's row is replaced with a new count, and the link's total [is added to at most once](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/link.rs#L20-L21) for each date.
 
 ## What I expected to find in the log {#expected}
 
@@ -60,7 +60,7 @@ On 18 September I [looked at a real log](https://github.com/poly-glot/shorten/bl
 
 [Amazon's reference](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html#BasicDistributionFileFormat) says that the field holds the query string of the request URL. It doesn't say which query string that is when a function has changed it.
 
-The job discarded any row without a segment, which was every row. It reported 0 links and 0 clicks, and it finished without an error. It did write a warning with the number of clicks it had thrown away, but no alarm was watching for that warning. On the Analytics tab, it looked the same as a day when nobody had clicked.
+The job discarded any row without a segment, which was every row. It reported 0 links and 0 clicks, and it finished without an error. It did write a warning to its own log with the number of clicks it had thrown away. On the Analytics tab, it looked the same as a day when nobody had clicked.
 
 <Wide>
   <ShortenLogSegment />
@@ -85,17 +85,19 @@ let segment = match segment_of(&row.uri_query) {
 };
 ```
 
-The daily totals no longer depend on the segment. The two counters are separate because they mean different things. A discarded row was never a click on a link, and an unsegmented one was a click that lost its details on the way. [A test](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L410-L435) now covers a row with `-` for its query string, and its name says that this is what CloudFront logs for every real click.
+The two counters are separate because they mean different things. A discarded row was never a click on a link, and an unsegmented one was a click that lost its details on the way. [A test](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/rollup/src/lib.rs#L410-L435) now covers a row with `-` for its query string, and its name says that this is what CloudFront logs for every real click.
+
+The log and the query were checked on the live system on 18 September 2026. The query for the day before returned one row, which was one click with `-` for its query string. The old code threw that row away and the new code counts it. The repository doesn't record a check of the live count after the change, so the evidence for the fix itself is the test.
 
 ## What the count still can't tell you {#limits}
 
-The count can't tell the owner of a link where the clicks came from. The Top segments table has one row in it, the unknown visitor, so the daily total is the only part of the count that means anything yet. [The fix in the spec](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L339-L342) is to take the country from a field that CloudFront can add to the log, and the platform and the device from the browser's user agent, which is there already. CloudFront also lets a function [write a value of its own](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/general-helper-methods.html#log-custom-data-method) to the log, which would keep the segment as it is.
+The count can't tell the owner of a link where the clicks came from. The Top segments table has one row in it, the unknown visitor, so the daily total is the part of the count that an owner can use. [The fix in the spec](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/specs/01-dynamodb-data-model.md#L339-L342) is to take the country from a field that CloudFront can add to the log, and the platform and the device from the browser's user agent, which is there already. CloudFront also lets a function [write a value of its own](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/general-helper-methods.html#log-custom-data-method) to the log, which would keep the segment as it is.
 
-It can't tell them about today either. A click appears the day after it happens. CloudFront usually delivers its log files within an hour, but [some lines can take up to 24 hours](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html#access-logs-timing), and a line that arrives after 02:15 is missed unless I run that day again. CloudFront's real-time logs would be quicker, and they're charged for.
+It can't tell them about today either. A click appears the day after it happens. CloudFront usually delivers its log files within an hour, but [some lines can take up to 24 hours](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logs-reference.html#access-logs-timing), and a line that arrives after 02:15 is missed that night. Running the day again puts it in that day's row, but the link's total stays as it was, because it has already counted that date. CloudFront's real-time logs would be quicker, and they're charged for.
 
-It can't tell me when it's wrong. There are [three alarms](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/README.md#L247-L265), and they go off when a function crashes or times out, or when the nightly job doesn't run. A night that counts nothing isn't an error to any of them. Neither is a redirect function that answers every click with an error page because it was given the wrong table. Next I'd like a test click on a timer with an alarm of its own, because a night with no clicks and a night when the count has broken look the same at the moment.
+Next I'd like a test click on a timer. Each night would then have at least one click in it, and a zero would mean that the count had broken.
 
-## One real line would have shown it {#real-record}
+## What the tests still assume {#real-record}
 
 If I'd looked at one real log line before I wrote the sample, I'd have built the count on what CloudFront keeps. The job had been live for three days before I looked at one, and by then the zeros looked like quiet nights.
 

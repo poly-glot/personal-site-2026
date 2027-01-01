@@ -47,8 +47,8 @@ import OutrunWayIn from "@/components/overview/drawings/OutrunWayIn.tsx";
 
 <ProductTour
   label="The product"
-  title="A visitor answers, compares and finds a city."
-  note="The cities, the dates and the prices are invented. The city links are placeholders, because there is no real run to sign up for."
+  title="A visitor answers, compares and sees the cities."
+  note="There is no real run to sign up for, so the cities, the dates and the prices are invented and the city links are placeholders."
   address="outrun.junaid.guru"
   laptop="A laptop turns to the viewer and plays a walkthrough of Outrun Extinction as you scroll: a click on an answer, all five questions answered with Coalition recommended, the details of Coalition, a click on Register and the list of twelve cities"
   screens={[
@@ -59,21 +59,21 @@ import OutrunWayIn from "@/components/overview/drawings/OutrunWayIn.tsx";
     { name: "Cities", src: "/img/work/outrun/tour/cities.webp", shot: { w: 1600, h: 900 } },
   ]}
 >
-  <TourStep name="Questions" href="https://outrun.junaid.guru/outrun/en#decision" action="Answer the questions on the live site" src="/img/work/outrun/tour/recommendation.webp" w={1600} h={900} alt="Five questions in rows, each with one answer picked out in black and yellow, beside a photograph of two cheetahs under the words We recommend Coalition.">You answer five questions, and the page recommends one of three ways in.</TourStep>
-  <TourStep name="Ways in" href="https://outrun.junaid.guru/outrun/en#ways" action="Compare the ways in on the live site" src="/img/work/outrun/tour/ways.webp" w={1600} h={900} alt="The Coalition way in: a short description above the distance, the time, the entry fee, the target and where the money goes, beside a photograph of two cheetahs.">You see what it involves, what it costs and what is laid on for you.</TourStep>
-  <TourStep name="Cities" href="https://outrun.junaid.guru/outrun/en/roadshow" action="See the cities on the live site" src="/img/work/outrun/tour/cities.webp" w={1600} h={900} alt="The list of cities in yellow and white on black: twelve cities with their dates, grouped under England, Scotland, Wales and Northern Ireland.">You press Register and find the nearest of twelve cities and its date.</TourStep>
+  <TourStep name="Questions" href="https://outrun.junaid.guru/outrun/en#decision" action="Answer the questions on the live site" src="/img/work/outrun/tour/recommendation.webp" w={1600} h={900} alt="Five questions in rows, each with one answer picked out in black and yellow, beside a photograph of two cheetahs under the words We recommend Coalition.">You answer five questions, and the page recommends a way to take part.</TourStep>
+  <TourStep name="Ways in" href="https://outrun.junaid.guru/outrun/en#ways" action="Compare the ways in on the live site" src="/img/work/outrun/tour/ways.webp" w={1600} h={900} alt="The Coalition way in: a short description above the distance, the time, the entry fee, the target and where the money goes, beside a photograph of two cheetahs.">You see what it involves, its invented price and what happens on the day.</TourStep>
+  <TourStep name="Cities" href="https://outrun.junaid.guru/outrun/en/roadshow" action="See the cities on the live site" src="/img/work/outrun/tour/cities.webp" w={1600} h={900} alt="The list of cities in yellow and white on black: twelve cities with their dates, grouped under England, Scotland, Wales and Northern Ireland.">You press Register and see twelve invented dates in twelve cities.</TourStep>
 </ProductTour>
 
-<Mechanism dark label="The questions" title="Five answers lead to one way in, with its own prices and cards." drawing={<OutrunWayIn />}>The page checks the answers in a fixed order. Anyone who would rather cheer, give money or spare five minutes a month is shown Guardian, the way in for people who give. Anyone else who brings other people, or wants to watch a team total climb, is shown Coalition, the team entry. Everyone else is shown Solo. Nothing a visitor answers is saved or sent anywhere.</Mechanism>
+<Mechanism dark label="The questions" title="Five answers lead to one way to take part, with its own price and details." drawing={<OutrunWayIn />}>The page checks the answers in a fixed order. Anyone who would rather cheer, give money or spare five minutes a month is shown Guardian, which is for people who give. Anyone else who brings other people, or wants to watch a team total climb, is shown Coalition, the team entry. Everyone else is shown Solo. Nothing a visitor answers is saved or sent anywhere.</Mechanism>
 
-<Mechanism label="The next campaign" title="A second campaign runs on the same site, with its own words and questions." drawing={<OutrunCampaigns />}>Paws & Pace is a monthly 5K that I also made up. It has its own address on the site, and its page is built from the same nine sections as Outrun Extinction. Paws & Pace supplies the words, the logo, the colour and three questions of its own. Another campaign would be added the same way, in a folder of its own, and the first two pages would stay as they are.</Mechanism>
+<Mechanism label="The next campaign" title="A second campaign runs on the same site, with its own words and questions." drawing={<OutrunCampaigns />}>Paws & Pace is a monthly 5K that I also made up. It has its own web address, and its page is built from the same nine parts as Outrun Extinction, such as the opening film and the questions. Paws & Pace supplies the words, the logo, the colour and three questions of its own. Another campaign would be added the same way, in its own folder, and the first two pages wouldn't change.</Mechanism>
 
-<Lesson label="What Outrun Extinction got" title="Supporters can get a recommendation from five questions, in English or in German.">They don't need an account to use the questions, and the page sets no cookies. The charity can also run its next campaign on the same site, as Paws & Pace already does.</Lesson>
+<Lesson label="What Outrun Extinction got" title="Supporters can get a recommendation from five questions.">All of its pages are in English and in German, and nobody needs an account to use the questions. The charity can also run its next campaign on the same site, alongside Paws & Pace.</Lesson>
 
 <Numbers label="In numbers">
   <Stat value="0">cookies set when the home page loads, measured on 1 January 2027</Stat>
-  <Stat value="96">out of 100 for speed on a phone, on 14 December 2026: the middle of three Lighthouse 12.8 runs on the live home page</Stat>
-  <Stat value="16">accessibility audits before every release: eight pages, each at desktop and phone size</Stat>
+  <Stat value="96">out of 100 for speed on a phone from Lighthouse 12.8, Google's page tester: the middle of three runs on the live home page, 14 December 2026</Stat>
+  <Stat value="16">automatic accessibility checks before a new version goes live: eight pages, each at desktop and phone size</Stat>
   <Stat value="10">files of its own in Paws & Pace, the second campaign</Stat>
 </Numbers>
 

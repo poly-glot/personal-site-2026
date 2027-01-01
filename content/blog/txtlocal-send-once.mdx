@@ -17,11 +17,11 @@ import TextPath from "@/components/diagrams/TextPath.tsx";
 
 [txtlocal](/work/txtlocal/) is my app for sending business texts. You write a text in the console and confirm its price, and a worker sends it through AWS a moment later. Like any worker that calls an outside service, it has one awkward case: it can make the call and then die before it saves the answer. Nobody can tell from the database whether that text went out.
 
-txtlocal doesn't retry in that case. The worker records the attempt before it calls AWS, and a repeat of the job that finds the attempt doesn't send the text again, because a lost text can be refunded and a second copy can't be taken back. I'll start with where a second copy comes from, then go through the two records the worker writes before it sends, and finish with what happens when a worker dies.
+txtlocal doesn't retry in that case. The worker records the attempt before it calls AWS, and a repeat of the job that finds the attempt doesn't send the text again. I'll start with where a second copy comes from, then go through the two records the worker writes before it sends, and finish with what happens when a worker dies.
 
 ## Where a second copy comes from {#second-copy}
 
-A second copy can come from the queue, because the queue sometimes delivers the same job twice. When you press Send in Quick SMS, the form for one-off texts, nothing goes out yet. An API function prices the texts, takes the money and puts one job for each recipient on an Amazon SQS queue. The worker picks the jobs up and hands each text to the gateway, which is [the only file that calls AWS](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py#L245-L268).
+A second copy can come from the queue, because the queue sometimes delivers the same job twice. When you press Send in Quick SMS, the form for one-off texts, you start one send, which can go to several people. Nothing goes out yet. An API function prices the texts, takes the money and puts one job for each recipient on an Amazon SQS queue. The worker picks the jobs up and hands each text to the gateway, which is [the only file that calls AWS](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/gateway.py#L245-L268).
 
 <TextPath />
 
@@ -29,11 +29,11 @@ A standard SQS queue promises [at-least-once delivery](https://docs.aws.amazon.c
 
 AWS can't catch the repeat for me. [The call that sends a text](https://docs.aws.amazon.com/pinpoint/latest/apireference_smsvoicev2/API_SendTextMessage.html) has no field for an idempotency key, so the same text sent twice looks like two texts. The worker has to recognise the repeat before it makes the call.
 
-This post is about texts sent from the console. A request to txtlocal's own API sends its texts before it answers, without the queue, and the caller can add an `Idempotency-Key` header in case it has to repeat the request.
+This post is about texts sent from the console. A request to txtlocal's own API sends its texts before it answers, without the queue, so recognising a repeated request is left to the caller. If the caller adds an `Idempotency-Key` header, a repeat within 24 hours isn't sent or charged again. Without the header, txtlocal treats the repeat as a new request and charges for it again.
 
 ## The worker claims the text first {#claim}
 
-The worker claims each text in the database before it calls AWS, and a second copy of the job can't make the same claim. The claim is [one DynamoDB transaction](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L329-L365) that writes two rows. The first is the message itself, with the status `QUEUED`. The second is a marker, and its key is made from the account, the send and the phone number:
+The worker claims each text in the database before it calls AWS, and a second copy of the job can't claim it while the first is at work. The claim is [one DynamoDB transaction](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/repo.py#L329-L365) that writes two rows. The first is the message itself, with the status `QUEUED`. The second is a marker, and its key is made from the account, the send and the phone number:
 
 ```python
 marker_item = marker_key_of(row.account_id, row.campaign_id, row.to) | {
@@ -74,11 +74,11 @@ A text with a recorded attempt and no answer might have been sent, and txtlocal 
 
 An answer that says no is different. If AWS rejects the number, for example, the worker knows that nothing was sent, and it marks the text as failed with the reason.
 
-The sender gets their money back for a text that stays unanswered. A job that runs every minute looks for sends that have made no progress for an hour, and refunds the texts that haven't been counted as accepted. [The refund](/blog/txtlocal-balance/) can only be written once for each send.
+The sender gets their money back for a text that stays unanswered. A job that runs every minute looks for sends that have made no progress for an hour, and refunds the texts in them that aren't recorded as accepted by AWS. [The refund](/blog/txtlocal-balance/) can only be written once for each send.
 
-The cost of this rule falls on two people. The customer might never get the text, and nobody sends it again for them. If AWS did send it, txtlocal has refunded a text that it still has to pay for. When I wrote the worker I decided that a text which might have reached AWS wouldn't be sent again, because a lost text gets refunded and a double one can't be taken back.
+Both the customer and txtlocal can pay for this rule. The customer might never get the text, and nobody sends it again for them. If AWS did send it, txtlocal has refunded a text that it still has to pay for. When I wrote the worker I decided that a text which might have reached AWS wouldn't be sent again, because a lost text gets refunded and a double one can't be taken back.
 
-[The data model spec](https://github.com/poly-glot/txtlocal/blob/c1b2120/specs/01-dynamodb-data-model.md?plain=1#L733-L737) still describes a looser rule, where a worker that crashed during the call sends the text again after 60 seconds. I didn't update it in the same commit as the code, so the code is the version to trust.
+[The data model spec](https://github.com/poly-glot/txtlocal/blob/c1b2120/specs/01-dynamodb-data-model.md?plain=1#L733-L737) still describes an older rule, where a worker that crashed during the call sends the text again after 60 seconds. The code linked in this post doesn't do that.
 
 ## One rule for every kind of text {#one-rule}
 

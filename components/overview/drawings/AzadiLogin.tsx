@@ -5,7 +5,7 @@ import azadi from "./AzadiDrawings.module.css";
 export default function AzadiLogin() {
   return (
     <figure
-      aria-label="Drawing of the login: the same three details lead to the account when they are right, to one error message when any of them is wrong, and to a lock of 30 minutes after five wrong tries."
+      aria-label="Drawing of the login: the same three details lead to the account when they are right, to one error message when any of them is wrong, and to a pause of 30 minutes after five wrong tries."
       class={`${styles.merge} ${styles.spread}`}
     >
       <End name="Three details" note="There's no password">
@@ -41,7 +41,7 @@ export default function AzadiLogin() {
           </Icon>
           <div>
             <p class={styles.name}>Wrong five times</p>
-            <p class={styles.note}>The agreement is locked for 30 minutes</p>
+            <p class={styles.note}>The login pauses for 30 minutes</p>
           </div>
         </li>
       </ul>

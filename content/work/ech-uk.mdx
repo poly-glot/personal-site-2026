@@ -45,7 +45,7 @@ import EchSamePage from "@/components/overview/drawings/EchSamePage.tsx";
 <ProductTour
   label="The site"
   title="A family can read about the beliefs, the care and the house."
-  note="Each of the three has its own page, and the menu on every page links to it."
+  note="The menu on every page links to the Philosophy, Services and Homes pages."
   address="ech.junaid.guru"
   laptop="A laptop turns to the viewer and plays a walkthrough of the Elite Care Homes site as you scroll: a click on Philosophy, a click on Services, a click on Respite Care, a click on Homes and the photographs of the house"
   screens={[
@@ -57,21 +57,21 @@ import EchSamePage from "@/components/overview/drawings/EchSamePage.tsx";
   ]}
 >
   <TourStep name="Philosophy" href="https://ech.junaid.guru/philosophy.html" action="Open the Philosophy page" src="/img/work/ech-uk/tour/philosophy.webp" w={1600} h={900} alt="The Philosophy page: three columns headed Dignity in blue, Respect in black and Choice in pink, with a paragraph under each.">You read what the company means by dignity, respect and choice.</TourStep>
-  <TourStep name="Services" href="https://ech.junaid.guru/services.html" action="Open the Services page" src="/img/work/ech-uk/tour/services.webp" w={1600} h={1000} alt="The Services page: a blue panel about 24 hour residential care for adults aged 18 to 64, above four short descriptions that each link to a page.">You choose one of four topics, such as respite care, and read about it in full.</TourStep>
-  <TourStep name="Homes" href="https://ech.junaid.guru/homes.html" action="Open the Homes page" src="/img/work/ech-uk/homes-photos.webp" w={1600} h={1000} alt="Part of the Homes page: four photographs in two rows, of the red brick front of the house, two views of a lounge and a fitted kitchen.">You look at photographs of the house and open a map that shows where it is.</TourStep>
+  <TourStep name="Services" href="https://ech.junaid.guru/services.html" action="Open the Services page" src="/img/work/ech-uk/tour/services.webp" w={1600} h={1000} alt="The Services page: a blue panel about 24 hour residential care for adults aged 18 to 64, above four short descriptions that each link to a page.">You read about four topics, such as respite care, which is a short stay.</TourStep>
+  <TourStep name="Homes" href="https://ech.junaid.guru/homes.html" action="Open the Homes page" src="/img/work/ech-uk/homes-photos.webp" w={1600} h={1000} alt="Part of the Homes page: four photographs in two rows, of the red brick front of the house, two views of a lounge and a fitted kitchen.">You look at photographs of the house and open a map that shows where the house is.</TourStep>
 </ProductTour>
 
 <Mechanism dark label="On a phone" title="Each page rearranges itself to fit the screen." drawing={<EchSamePage />}>Some families would read the site at a desk and others on a phone, so I built one set of pages that works on both. On a wide screen, seven links run along the top and the photographs are two to a row. On a phone the links fold into a Menu button, the photographs are one to a row, and a tap on the phone number starts a call.</Mechanism>
 
-<Mechanism label="The pages" title="The menu follows the questions a family asks." drawing={<EchMenuOrder />}>After the home page, the menu goes in the order a family would ask: who the company is, what it believes, the care it gives, where your relative would live and what comes next. The Services page leads to four more pages, so a family can read as much about the care as they need.</Mechanism>
+<Mechanism label="The pages" title="The menu follows the questions a family asks." drawing={<EchMenuOrder />}>Seven pages are in the menu. After the home page, the other six go in the order a family would ask: who the company is, what it believes (two pages), the care it gives, where your relative would live and what the company plans next. The Services page leads to four more pages about the care.</Mechanism>
 
 <Lesson label="What Elite Care Homes got" title="Families can read about the care, see the house and call the office from a phone.">Every page ends with the office's phone number and a link that shows its address on a map. Social workers and local authorities can read the same pages.</Lesson>
 
 <Numbers label="In numbers" long>
-  <Stat value="12">pages to read, and seven of them are in the menu</Stat>
+  <Stat value="12">pages to read, seven of them in the menu</Stat>
   <Stat value="8">photographs on the Homes page</Stat>
-  <Stat value="320">pixels wide, and no page scrolled sideways, measured on a local copy on 1 January 2027</Stat>
-  <Stat value="172">KiB to open the home page on a phone, measured on a local copy on 14 December 2026</Stat>
+  <Stat value="320">pixels wide, like a small phone, and no page scrolled sideways on 1 January 2027</Stat>
+  <Stat value="0.18">MB to open the home page on a phone, on 14 December 2026. Both tests used a copy of the site's files.</Stat>
 </Numbers>
 
 <Posts

@@ -34,7 +34,9 @@ Both home pages are built from the same nine components. A page is [an MDX file]
 ### The 5K
 ```
 
-Outrun Extinction uses the card section, Features, three times and Paws & Pace uses it once. The rest of the order is the same, and the section marked in the diagram is the quiz, where each campaign brings its own rule.
+The `models` value names the ways to take part that a card is for, which on Paws & Pace are Stride, Pack and Patron.
+
+Outrun Extinction uses the card section, Features, three times and Paws & Pace uses it once. The rest of the order is the same, and the section marked in the diagram below is the quiz. Its layout is shared, and each campaign brings its own rule.
 
 <PageStacks title="Home page sections" description="Two stacks of sections. The Outrun Extinction home page runs hero, welcome, strength, roadshow, raising, decision, technical, features three times and media. The Paws and Pace home page runs the same nine, with features once. The decision section, which is the quiz, is marked in both." heading="Two home pages, one set of sections" focal="decision" pages={[
   {
@@ -102,7 +104,7 @@ A folder only suggests where code should go, so a lint rule enforces it. Code in
 
 Without it, a quiz rule could reach into the quiz section to change how it looks, and the next edit to that section would then have to be checked against every campaign.
 
-The build covers the opposite mistake. A campaign also has to be listed in two shared files, [one for its settings](https://github.com/poly-glot/outrun/blob/3732e4d/src/mdx/campaign.ts#L19-L29) and [one for its font, logo and quiz rule](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/index.ts). A folder of pages that's missing from the first one stops the build with an error naming the folder. The tests and the accessibility audits find campaigns by reading the content folder, so a new one is checked without anybody adding it to a list.
+The build covers the opposite mistake. A campaign also has to be listed in two shared files, [one for its settings](https://github.com/poly-glot/outrun/blob/3732e4d/src/mdx/campaign.ts#L19-L29) and [one for its font, logo and quiz rule](https://github.com/poly-glot/outrun/blob/3732e4d/campaigns/index.ts). A folder of pages that's missing from the settings file stops the build with an error naming the folder. Once a campaign is listed, the tests and the accessibility audits find its pages by reading the content folder, so they need no list of their own.
 
 ## What changing a campaign takes now {#changing}
 
@@ -169,12 +171,10 @@ Photographs and clips go another way. They're in [a storage bucket](https://gith
 
 ## What the campaigns still share {#still-shared}
 
-The two campaigns are released together. Every deploy carries both, and a failed check on one of them holds back the other. A change to a shared section also changes both pages at once. Neither campaign can go live on its own.
+The two campaigns are released together. Every deploy carries both, and a failed check on one of them holds back the other. A change to a shared section also changes both pages at once. Neither campaign's pages can go live without the other's.
 
-The nine sections are all that a campaign page can be built from. The number of ways to take part comes from each campaign's settings, and so far both campaigns have three. A campaign that needs a section the site doesn't have means adding it to the shared code, where both of the others could use it as well.
+The nine sections are all that a campaign page can be built from. The ways to take part come from each campaign's settings, and each of the two campaigns has three of them. A campaign that needs a section the site doesn't have means adding it to the shared code, where the other campaigns could use it as well.
 
 ## The split came on the first day {#first-day}
 
 The commit that made the change touched 54 files, on a site that was eleven hours old. Every address gained the campaign's name, so the page at `/en` moved to `/outrun/en`, and [the same commit](https://github.com/poly-glot/outrun/commit/8029346) added redirects from the old addresses.
-
-Had I waited for a third campaign, I'd have been pulling the first apart to find the boundary.

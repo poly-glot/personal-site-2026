@@ -23,7 +23,7 @@ My example is [Elite Care Homes](/work/ech-uk/), the website I built in 2014 for
 
 The site only needs somewhere to keep its files, because no page has server code behind it. There's no database to back up, no login to protect and no software to keep up to date. A host only has to send each file as it is.
 
-Deploying it takes one command for the same reason. The files are in a folder called `ech`, in a private repository that holds a few small sites of mine. Since 16 November 2026 that repository has had a GitHub workflow for the folder, and this is the part that says when it runs:
+Deploying it takes one command for the same reason. The files are in a folder called `ech`, in a private repository that holds a few small sites of mine. I added the site to that repository on 16 November 2026, together with a GitHub workflow that deploys it. This is the part that says when the workflow runs:
 
 ```yaml
 on:
@@ -44,9 +44,9 @@ HTML has no include for a shared menu or footer, so the parts that every page ha
 
 <PageStacks title="Page parts" description="Two stacks of parts. The Homes page runs site header, introduction band, text section, photo gallery and site footer. The Respite Care page runs site header, service tabs, text section and site footer. The site footer, which has the phone number and the address, is marked in both." heading="Two pages, one footer with the phone number" focal="Site footer" pages={[{ name: "Homes", components: ["Site header", "Introduction band", "Text section", "Photo gallery", "Site footer"] }, { name: "Respite Care", components: ["Site header", "Service tabs", "Text section", "Site footer"] }]} />
 
-In each file, 49 lines are the menu, the footer and the function that opens the menu on a phone. The shortest page, Respite Care, is 112 lines long, so the copied parts are close to half of it.
+In each file, 49 lines are the menu, the footer and the function that opens the menu on a phone. The menu is in there twice, once for a wide screen and once for a phone. The shortest page, Respite Care, is 112 lines long, so the copied parts are close to half of it.
 
-If the office's phone number changes, that's 12 files to edit. A new menu item is 24 edits, because each page lists its menu twice, once for a wide screen and once for a phone.
+If the office's phone number changes, that's 12 files to edit. A new menu item is 24 edits, because each file has two lists to change.
 
 ## The copies have drifted apart {#drift}
 
@@ -56,15 +56,13 @@ The larger cost is that nothing keeps the copies the same. Eight of the 12 pages
 <a href="#" onclick="return mobile_menu();" class="menu">Menu</a>
 ```
 
-The four service pages have a different one:
+The other four, which are the pages about each service, have a different one:
 
 ```html
 <a href="javascript:mobile_menu()" class="menu">Menu</a>
 ```
 
-Both open the menu, so nobody using the site would notice. Whoever edits it will. A search for the first line finds eight pages and misses the other four, and the person searching has no reason to think there's a second version.
-
-More pages make this worse, and so do more people. Each page is another copy to miss, and each person is somebody who might not know that the copies exist.
+With JavaScript on, both open the menu in the same way, and with it off, neither does. The difference matters to whoever edits the menu. A search for the first line finds eight pages and misses the other four, and the person searching has no reason to think there's a second version.
 
 ## One file for the menu and one for the footer {#one-file}
 

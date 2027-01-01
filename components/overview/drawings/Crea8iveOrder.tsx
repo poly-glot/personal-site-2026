@@ -12,7 +12,7 @@ const PACKAGES = [
 export default function Crea8iveOrder() {
   return (
     <figure
-      aria-label="Drawing of an order: the customer chooses one of three packages, which sets the number of designers and concepts, and a lead designer checks the concepts before the customer sees them."
+      aria-label="Drawing of an order: the customer chooses a package, shown here as three of the six for logos, and it sets the number of designers and concepts, and a lead designer checks the concepts before the customer sees them."
       class={styles.merge}
     >
       <End name="The customer" note="Chooses a package">

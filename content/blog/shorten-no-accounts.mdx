@@ -11,7 +11,7 @@ abstract: GATE
 tone: "linear-gradient(135deg, #1c90e322, #01010108)"
 ---
 
-[Shorten](/work/shorten/) is a link shortener I built. You paste in an address, add rules about which visitors go where, and get a short link. You can come back months later and change it, and you never sign in.
+[Shorten](/work/shorten/) is a link shortener I built. You paste in an address, add rules that send visitors to different pages by country and device, and get a short link that works for five years. You can come back months later and change it, and you never sign in.
 
 A secret can replace an account when the only question is who may change one thing. Each Shorten link comes with its own secret, and whoever has the secret controls the link. That leaves no passwords or email addresses to look after. It also means that nobody can recover a lost secret.
 
@@ -31,7 +31,7 @@ pub fn verify(secret: &str, expected_hash: &str) -> bool {
 }
 ```
 
-A single round of SHA-256 would be a poor choice for a password, because people choose passwords that can be guessed and a fast hash makes guessing cheap. This secret is random and 256 bits long, so there's nothing to guess from, and a slow hash would only add time to each request. `ct_eq` takes the same time wherever the two values differ, so the time of a reply gives nothing away.
+A single round of SHA-256 would be a poor choice for a password, because people choose passwords that can be guessed and a fast hash makes guessing cheap. This secret is random and 256 bits long, so there's nothing to guess from, and a slow hash would only add time to each request. `verify` hashes the secret it was sent and compares that with the stored hash, using a comparison that takes the same time wherever the two differ.
 
 Reading a link's rules, editing it, deleting it and seeing its clicks all go through [one function](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/lambdas/mgmt/src/lib.rs#L224-L238) that checks the secret. The browser sends it in a header and never in the address, because addresses are kept in browser histories and in server logs.
 
@@ -47,14 +47,14 @@ A code stays public for as long as the link works, and anybody who has the link 
 
 ## What an account would have done {#the-costs}
 
-An account gives a person a way back in, and a secret doesn't. If you lose the secret and clear your browser, the link keeps working until its five years are up, and nobody can change it through the app. The page says so when it shows you the secret.
+An account gives a person a way back in, and a secret doesn't. If you lose the secret and clear your browser, the link keeps working until its five years are up, and its rules stay as they are. The page says so when it shows you the secret.
 
 An account also lets you take access away. Anyone you give the secret to can edit the link or delete it, and there's no way to replace the secret with a new one. Shorten doesn't record who made a change, because every change is made with the same secret.
 
-Without an account, the limits have to sit on the requests and the addresses. Each caller can only create a certain number of links a day. A link and its rules can only point to [a public web address](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/url.rs#L80-L102), which rules out private networks and anything that isn't `http` or `https`.
+Without an account, the limits apply to each request. Each caller can only create a certain number of links a day. A link and its rules can only point to [a public web address](https://github.com/poly-glot/shorten/blob/eb9af1506ceba2a859a8f5032d573a5f7d900c3b/crates/shared/src/url.rs#L80-L102), which rules out private networks and anything that isn't `http` or `https`.
 
 ## What a secret covers {#when}
 
 The secret answers one question, which is whether this person may change this link. It works for as long as one person keeps it, or a few people who trust each other share it. It can't tell those people apart, and it can't be reset.
 
-In return, the database holds no name, email address or password, and making a link takes an address and nothing else.
+In return, the database holds no name, email address or password, and the only thing you have to enter to make a link is the page it should go to.

@@ -1,7 +1,7 @@
 ---
 id: crea8ive-saved-pages
-title: How I keep an old PHP site online without a PHP server
-deck: I keep the Crea8ive Design site online by running its PHP once at each deploy and saving every page as HTML. That works when every visitor gets the same page, and when the list of pages to save comes from the site's own links.
+title: How an old PHP site's 52 pages stay online without a PHP server
+deck: The 52 pages of the Crea8ive Design site are online as HTML that its PHP writes at each deploy. Another 41 addresses that the site links to aren't saved, because the deploy takes its list of pages from the files.
 teaser: How a deploy saves an old PHP site as HTML, why the list of pages misses 41 addresses, and what saving the pages doesn't fix.
 date: "2027-01-01"
 year: 2027
@@ -14,9 +14,9 @@ tone: "linear-gradient(135deg, #1565c020, #f8a41d0a)"
 
 import Crea8iveArchive from "@/components/diagrams/Crea8iveArchive.tsx";
 
-[Crea8ive Design](/work/crea8ive/) was a logo studio I co-founded, run as a partnership from 2007. I built its website, which has 52 pages and is written in PHP. The studio no longer takes orders, but the site is still online, and no PHP runs when you visit it. A deploy runs the PHP once for each page, saves the HTML, and Firebase Hosting serves the saved files.
+[Crea8ive Design](/work/crea8ive/) was a logo studio I co-founded, run as a partnership from 2007. I built its website, which has 52 pages and is written in PHP. The studio no longer takes orders, but the 52 pages are still online, and no PHP runs when you visit them. A deploy runs the PHP once for each page, saves the HTML, and Firebase Hosting serves the saved files.
 
-An old site can be kept online this way when every visitor gets the same page, and when the list of pages to save comes from the site's links. This site meets the first condition, but its list comes from the files in a folder. I'll start with why the pages could be saved and how the deploy saves them, then show which addresses the list misses and how to find them, and end with what saving a page leaves as it was.
+An old site can be kept online this way when every visitor gets the same page, and when the list of pages to save comes from the site's links. This site meets the first condition. Its list comes from the files in a folder, so 41 addresses that the site links to aren't saved, and they return page not found. I'll start with why the pages could be saved and how the deploy saves them, then show which addresses the list misses and how to find them, and end with what saving a page leaves as it was.
 
 ## Every visitor gets the same page {#same-page}
 
@@ -40,7 +40,7 @@ render() {
 }
 ```
 
-No web server is involved. The site reads the address from `REQUEST_URI`, which a web server normally sets, so the script sets it and runs `index.php` from the command line. The site's own code didn't have to change for this. Firebase's [`cleanUrls` setting](https://firebase.google.com/docs/hosting/full-config) then serves `about.html` at `/pages/about`, which keeps the old addresses.
+No web server is involved. The site reads the address from `REQUEST_URI`, which a web server normally sets, so the script sets it and runs `index.php` from the command line. The site's own code didn't have to change for this. Firebase's [`cleanUrls` setting](https://firebase.google.com/docs/hosting/full-config) then serves `about.html` at `/pages/about`, so each of the 52 pages keeps its old address.
 
 <Wide>
   <Crea8iveArchive />
@@ -69,11 +69,11 @@ The other three have no page file in the repository. One of them is a case study
 
 ## Following the links finds the pages that are missing {#links}
 
-The addresses a visitor can reach are in the site's own links. A script can start at the home page, save it, read its links, and do the same for each new address until there are none left. On 1 January 2027, a script that did this on a local copy of the site reached 93 addresses with a page file behind them. Those are the 52 pages and the 41 that the list of files misses. The fix isn't deployed, so those addresses still return page not found on the live site.
+The addresses a visitor can reach are in the site's own links. A script can start at the home page, save it, read its links, and do the same for each new address until there are none left. On 1 January 2027, a script that did this on a local copy of the site reached 93 addresses with a page file behind them. Those are the 52 pages and the 41 that the list of files misses. That script isn't part of the deploy yet, so the 41 addresses still return page not found on the live site.
 
 A script that follows links needs one check that a list of files doesn't. When an address has no page file, the site's PHP prints the header and the footer with nothing between them, and it doesn't report an error. Saving whatever came back would turn a mistyped link into an empty page. The script has to look for the page file first, and list the addresses that don't have one.
 
-Following links has a gap of its own, because it can't find a page that nothing links to. On this site the sitemap page links to all 52, so following links reaches every page. A site without a page like that needs both lists, the addresses found through links and the ones taken from the files.
+Following links has a gap of its own, because it can't find a page that nothing links to. On this site the sitemap page links to all 52, so following links reaches every page file. A site without a page like that needs both lists, the addresses found through links and the ones taken from the files.
 
 ## What saving the pages doesn't fix {#not-fixed}
 
@@ -87,6 +87,6 @@ Those faults are in the PHP, so moving the site to another host leaves them wher
 
 Saving the pages works for a site that's finished, shows every visitor the same thing, and has code that still runs on a version of PHP you can install. It leaves no PHP server to patch. The cost is that any change needs a deploy, and the build still depends on PHP, because every deploy runs it.
 
-It doesn't work for a site with accounts, a basket or prices that change during the day. Those pages depend on who is asking or when, so they need a program running when the visitor arrives.
+It doesn't suit a site with accounts or a basket, because those pages depend on who is asking. Prices that change during the day would need a deploy for each change, or a script in the page that fetches them.
 
 On this site, I'd save the 41 missing addresses. If you're moving a site of your own, the old server can check the list while it's still running. Ask it for every address that the site links to, and compare its answers with the saved pages.

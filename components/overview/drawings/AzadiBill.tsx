@@ -22,7 +22,8 @@ const CHARTS: readonly Chart[] = [
       { amount: 104, name: "Helidon", text: "104 MiB" },
     ],
     heading: "Memory each build used",
-    note: "Medians over the 30 days to 13 December 2026",
+    note:
+      "Median over the 30 days to 13 December 2026. A MiB is about a megabyte.",
   },
   {
     bars: [
