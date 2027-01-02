@@ -148,9 +148,12 @@ so fix this file.
   makes Rollup split the island in two, and Fresh then leaves out its stylesheet
   in the production build only, so every laptop page loses its layout while the
   dev server looks right. Pass the values in, as `shotFrameAt` does.
-- NEVER: **Put engineering detail in the page.** Write it as a blog post and add
-  the post's id to `Posts`. An id that does not exist stops the page from
-  rendering.
+- NEVER: **Put engineering detail in the page.** Leave it out. It becomes a blog
+  post only when the post answers a question that a reader would ask, and then
+  the post's id goes in `Posts`. An id that does not exist stops the page from
+  rendering. A page without such a post has no `Posts` block: the block and its
+  posts came off Outrun, Crea8ive, ECH UK and txtlocal (requested 2 January
+  2027).
 - DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
   `components/overview/drawings/`, so that it restacks on a phone. It keeps the
   diagram colours: ink for structure, muted for what is secondary, the diagram
