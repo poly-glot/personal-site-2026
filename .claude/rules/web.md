@@ -88,12 +88,14 @@ so fix this file.
   cell is a string, and the first cell of a row is its header. Write a
   non-breaking space (`\u00a0`) inside a cell where a line break would split a
   figure. Keep cells short enough to read in three columns on a phone.
-- DO: **Use a table for three or more parallel items that each have two or more
-  figures**, such as the three limits in `hooklab-webhook-checks.mdx`. Two
-  items, or one figure for each of several items, stay in prose, and so do
-  figures that a sentence ties to a cause or a decision. A table never repeats
-  the figures that a chart on the page already shows: the figures beside
-  `AzadiHourCost`, `GraphTrial` and `HaversineScore` stay in prose.
+- DO: **Use a table for three or more parallel items that are compared on the
+  same two or more points.** The points can be figures, such as the three limits
+  in `hooklab-webhook-checks.mdx`, or words, such as the three approaches at the
+  end of `donation-ticket-counter.mdx`. Two items, or one point for each of
+  several items, stay in prose, and so do figures that a sentence ties to a
+  cause or a decision. A table never repeats the figures that a chart on the
+  page already shows: the figures beside `AzadiHourCost`, `GraphTrial` and
+  `HaversineScore` stay in prose.
 - NEVER: **Type a table as text in a code block.** A code block holds code, or
   output copied from a terminal.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
