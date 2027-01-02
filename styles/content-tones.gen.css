@@ -18,10 +18,6 @@
   --bw-tone: linear-gradient(135deg, #2193b022, #01010108);
 }
 
-[data-tone="dmozstyle-mcp"] {
-  --bw-tone: linear-gradient(135deg, #2193b022, #f8a41d11);
-}
-
 [data-tone="dmozstyle-rank-fusion"] {
   --bw-tone: linear-gradient(135deg, #2193b022, #f8a41d11);
 }

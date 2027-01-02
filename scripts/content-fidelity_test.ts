@@ -11,7 +11,6 @@ const EXPECTED_IDS = [
   "azadi-go-three-runtimes",
   "c2pa-ai-act",
   "dmozdb-durable-writes",
-  "dmozstyle-mcp",
   "dmozstyle-rank-fusion",
   "dmozstyle-search-tests",
   "dmozstyle-sentence-filters",

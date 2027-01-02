@@ -227,49 +227,6 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
-    "id": "dmozstyle-mcp",
-    "title": "What an AI assistant is allowed to do in my web directory",
-    "deck":
-      "Any AI assistant can search DMOZSTYLE without an account, and it can approve or reject links once an admin has signed it in. I'll show how the website checks that permission, and what its checks don't cover.",
-    "date": "2026-12-30",
-    "year": 2026,
-    "topics": [
-      "Architecture",
-      "Platform",
-    ],
-    "readMin": 11,
-    "abstract": "MAP",
-    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
-    "teaser":
-      "How AI assistants use my web directory through MCP, when they have to sign in, and why the website checks their permission again.",
-    "toc": [
-      {
-        "id": "reach",
-        "text": "What an assistant can reach",
-      },
-      {
-        "id": "sign-in",
-        "text": "When an assistant has to sign in",
-      },
-      {
-        "id": "second-check",
-        "text": "The website checks the account again",
-      },
-      {
-        "id": "own-link",
-        "text": "Why an assistant can't submit a link of its own",
-      },
-      {
-        "id": "limits",
-        "text": "What the checks don't cover",
-      },
-      {
-        "id": "when",
-        "text": "When I'd build it this way",
-      },
-    ],
-  },
-  {
     "id": "dmozstyle-rank-fusion",
     "title": "How I merge three searches into one ranked list",
     "deck":
