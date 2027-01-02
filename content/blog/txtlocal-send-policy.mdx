@@ -26,7 +26,7 @@ Each number in a Quick SMS goes through [one function](https://github.com/poly-g
 
 The sender check is there because a business can apply to send under its own name, and that name can't be used until it's approved. The last one only applies in sandbox mode, where AWS only sends to numbers that have been verified.
 
-The function doesn't read anything itself. It's given the account's state, the sender, the number, the price and the time, and it returns either "allowed" or the first reason to refuse. That makes each limit easy to test at its edge: [the tests](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_policy.py#L154-L177) check that a balance equal to the price is enough and that one micro-pound less isn't, and that the 500th text of the day is allowed and the next one isn't.
+The function doesn't read anything itself. It's given the account's state, the sender, the number, the price and the time, and it returns either "allowed" or the first reason to refuse. That makes each limit easy to test at its edge: [the tests](https://github.com/poly-glot/txtlocal/blob/c1b2120/src/txtlocal/slices/messaging/tests/test_policy.py#L154-L177) check that a balance equal to the price is enough and that one micro-pound, a millionth of a pound, less isn't, and that the 500th text of the day is allowed and the next one isn't.
 
 A refusal is a sentence that the person can act on, such as "This contact has opted out". A Quick SMS leaves out the refused numbers, shows the price of the rest and waits for you to confirm. An API request has nobody there to confirm it, so one refused number refuses the whole request.
 

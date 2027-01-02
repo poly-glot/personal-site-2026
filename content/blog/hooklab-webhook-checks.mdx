@@ -19,9 +19,15 @@ import HookTwoWaysIn from "@/components/diagrams/HookTwoWaysIn.tsx";
 
 A limit holds when one part of the system sees every request it covers. If the limit needs a count, that part also has to keep the count itself, and add to it before it does the work. On 1 January 2027 I changed three of HookLab's limits to work that way:
 
-- A guest can have 10 endpoints, and a registered user can have 50.
-- A guest's endpoints can receive 100 webhooks a day between them, and a registered user's can receive 10,000.
-- A guest can ask the reporting chat 2 questions a day, and a registered user can ask 50.
+<Table
+  caption="The three limits, for a guest and for a registered user"
+  head={["Limit", "Guest", "Registered user"]}
+  rows={[
+    ["Endpoints", "10", "50"],
+    ["Webhooks a day, all endpoints", "100", "10,000"],
+    ["Questions to the reporting chat a day", "2", "50"],
+  ]}
+/>
 
 HookLab has two more limits on webhooks. A request body can be 1 MiB at most, which doesn't need a count, because the server can measure each request by itself. Each endpoint can receive 100 webhooks a minute, and that one only holds within each running copy of the server.
 
