@@ -26,3 +26,12 @@ Deno.test("the feed is dated by its newest post", () => {
     "<id>https://junaid.guru/blog/</id>\n  <updated>2026-03-04T00:00:00.000Z</updated>",
   );
 });
+
+Deno.test("an updated post keeps its own date as published", () => {
+  const post = { ...POSTS[0], date: "2025-01-02", updated: "2026-03-04" };
+
+  assertStringIncludes(
+    buildFeed([post]),
+    "<published>2025-01-02T00:00:00.000Z</published>\n    <updated>2026-03-04T00:00:00.000Z</updated>",
+  );
+});

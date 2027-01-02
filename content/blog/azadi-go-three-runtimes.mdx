@@ -3,8 +3,9 @@ id: azadi-go-three-runtimes
 title: Why Go and Java both took over five seconds to answer on Cloud Run
 deck: I rewrote a Java portal in Go and its first page came only 0.2 seconds sooner, because one of my own settings was holding every build back. This is what I measured, what changing that setting did and which build I'd keep.
 teaser: The same portal in Spring Boot, Go and Helidon, why each one took over five seconds to answer a first visit on Cloud Run, and why I wouldn't rewrite a working Java service to fix that.
-date: "2027-01-02"
-year: 2027
+date: "2026-10-01"
+updated: "2027-01-02"
+year: 2026
 topics:
   - Performance
   - Platform
@@ -56,7 +57,7 @@ The [Go build](https://github.com/poly-glot/azadi-go) is the lightest of the thr
   ]}
 />
 
-The third column is the time from the instance starting to the server opening its port. Those times and the memory are medians from Cloud Run's own logs and metrics. Helidon's 3.0 seconds is from before I rebuilt its image on 22 December, and it now starts faster, as the timings after the change will show. All three builds run in Google's London region, get [extra processor time](https://docs.cloud.google.com/run/docs/configuring/services/cpu) from Cloud Run while they start, and serve the same pages from their own copies of the data.
+The third column is the time from the instance starting to the server opening its port. Those times and the memory are medians from Cloud Run's own logs and metrics. Helidon's 3.0 seconds is from before I rebuilt its image on 22 December 2026, and it now starts faster, as the timings after the change will show. All three builds run in Google's London region, get [extra processor time](https://docs.cloud.google.com/run/docs/configuring/services/cpu) from Cloud Run while they start, and serve the same pages from their own copies of the data.
 
 The two Java builds start quickly in different ways. [Spring Boot](https://github.com/poly-glot/azadi) is compiled ahead of time into a native image with GraalVM. [Helidon](https://github.com/poly-glot/azadi-helidon) runs on a Java runtime cut down to the modules the portal needs, with some of its class loading done in advance. Native images usually [start in milliseconds](https://www.graalvm.org/latest/reference-manual/native-image/), and I haven't traced why this one takes 2.8 seconds. An ordinary Spring Boot jar [starts more slowly](https://docs.spring.io/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images.html) than a native image, and I haven't measured one.
 
@@ -79,7 +80,7 @@ With those settings, Cloud Run waits five seconds before the first check, and te
 
 <AzadiColdStart />
 
-Go lost the most to the delay, because it was listening first. A server that needed six seconds would have missed the first check and waited for the second, at 15 seconds. The times in the chart are medians, with the start times from December and the page times from January.
+Go lost the most to the delay, because it was listening first. A server that needed six seconds would have missed the first check and waited for the second, at 15 seconds. The times in the chart are medians, with the start times from December 2026 and the page times from January 2027.
 
 Helidon's page took 6.5 seconds, about a second longer than the other two, and the check isn't the reason. To see where that second went, I asked a new Helidon instance for its health page first, which is the page that Cloud Run's check asks for. It came after 5.5 seconds, soon after the first check at five, and the login page after it took another 1.1. When I asked for the login page again, it took 0.2. The likely reason is that Java loads and compiles code as it's first used, and a native image has had [that work done](https://www.graalvm.org/latest/reference-manual/native-image/) when it was built.
 
@@ -159,7 +160,7 @@ The first check now runs as soon as the instance starts, and the next ones follo
 
 Go gained the most, because it had been waiting the longest, and its first page now comes about two and a half seconds before Spring Boot's. The times move in steps of about a second, because a server that just misses one check waits for the next. That would explain why one of Helidon's five visits took 4.3 seconds when the others took 3.2 to 3.4. One of Spring Boot's took 1.8 when the others took 3.2 to 3.7. That's sooner than its server usually starts listening, so Cloud Run may already have been starting that instance when I asked.
 
-Helidon's two times here are both from the image I rebuilt on 22 December, and that image starts faster than the one in my first table. I asked two new instances for the health page first, as I had before, and it came after 2.3 and 2.4 seconds. The server in the old image wasn't listening until 3.0. The code is the same in both images, and I haven't found out why the new one is faster. On the login page, a Java runtime with no native build is now about as quick as my Spring Boot native image.
+Helidon's two times here are both from the image I rebuilt on 22 December 2026, and that image starts faster than the one in my first table. I asked two new instances for the health page first, as I had before, and it came after 2.3 and 2.4 seconds. The server in the old image wasn't listening until 3.0. The code is the same in both images, and I haven't found out why the new one is faster. On the login page, a Java runtime with no native build is now about as quick as my Spring Boot native image.
 
 ## What the solution costs {#costs}
 

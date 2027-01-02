@@ -30,6 +30,13 @@
 
 .barMeta {
   color: var(--fg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-1);
+}
+
+.barMeta > :not(:last-child)::after {
+  content: " ·";
 }
 
 .head {

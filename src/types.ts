@@ -39,6 +39,7 @@ export interface BlogPost {
   title: string;
   deck: string;
   date: string;
+  updated?: string;
   year: number;
   topics: string[];
   readMin: number;

@@ -85,8 +85,9 @@ export const POSTS: BlogPost[] = [
       "Why Go and Java both took over five seconds to answer on Cloud Run",
     "deck":
       "I rewrote a Java portal in Go and its first page came only 0.2 seconds sooner, because one of my own settings was holding every build back. This is what I measured, what changing that setting did and which build I'd keep.",
-    "date": "2027-01-02",
-    "year": 2027,
+    "date": "2026-10-01",
+    "updated": "2027-01-02",
+    "year": 2026,
     "topics": [
       "Performance",
       "Platform",
