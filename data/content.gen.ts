@@ -82,36 +82,54 @@ export const POSTS: BlogPost[] = [
   {
     "id": "azadi-go-three-runtimes",
     "title":
-      "What changed when I built one portal in Spring Boot, Go and Helidon",
+      "Why Go and Java both took over five seconds to answer on Cloud Run",
     "deck":
-      "I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already changed for this website.",
-    "date": "2027-01-01",
+      "I rewrote a Java portal in Go and its first page came only 0.2 seconds sooner, because one of my own settings was holding every build back. This is what I measured, what changing that setting did and which build I'd keep.",
+    "date": "2027-01-02",
     "year": 2027,
     "topics": [
       "Performance",
       "Platform",
     ],
-    "readMin": 6,
+    "readMin": 19,
     "abstract": "GRID",
     "tone": "linear-gradient(135deg, #2193b022, #03222811)",
     "teaser":
-      "One customer portal built in Spring Boot, Go and Helidon and measured on Cloud Run, and why the bill and the first page hardly changed.",
+      "The same portal in Spring Boot, Go and Helidon, why each one took over five seconds to answer a first visit on Cloud Run, and why I wouldn't rewrite a working Java service to fix that.",
     "toc": [
       {
-        "id": "builds",
-        "text": "How the three builds differ",
+        "id": "question",
+        "text":
+          "The question: would a rewrite in Go bring the first page sooner?",
       },
       {
-        "id": "busy-hour",
-        "text": "What a busy hour costs",
+        "id": "answer",
+        "text": "The answer: hardly, until I changed my own settings",
       },
       {
-        "id": "first-page",
-        "text": "Why the first page took five seconds on all of them",
+        "id": "evidence",
+        "text": "The evidence: what I measured on the three builds",
       },
       {
-        "id": "measure-first",
-        "text": "What I'd measure first",
+        "id": "approaches",
+        "text": "Three approaches I considered",
+      },
+      {
+        "id": "built",
+        "text": "The solution I built asks every second",
+      },
+      {
+        "id": "costs",
+        "text": "What the solution costs",
+      },
+      {
+        "id": "decision",
+        "text": "When I'd use each approach",
+      },
+      {
+        "id": "final-remarks",
+        "text":
+          "Final remarks: I'd keep Go, and a Java team should stick with Java",
       },
     ],
   },

@@ -1,9 +1,9 @@
 ---
 id: azadi-go-three-runtimes
-title: What changed when I built one portal in Spring Boot, Go and Helidon
-deck: I spent most of the comparison on memory, and it came to less than a tenth of the bill. The wait for the first page was five seconds on all three builds, because of a setting I'd already changed for this website.
-teaser: One customer portal built in Spring Boot, Go and Helidon and measured on Cloud Run, and why the bill and the first page hardly changed.
-date: "2027-01-01"
+title: Why Go and Java both took over five seconds to answer on Cloud Run
+deck: I rewrote a Java portal in Go and its first page came only 0.2 seconds sooner, because one of my own settings was holding every build back. This is what I measured, what changing that setting did and which build I'd keep.
+teaser: The same portal in Spring Boot, Go and Helidon, why each one took over five seconds to answer a first visit on Cloud Run, and why I wouldn't rewrite a working Java service to fix that.
+date: "2027-01-02"
 year: 2027
 topics:
   - Performance
@@ -12,47 +12,59 @@ abstract: GRID
 tone: "linear-gradient(135deg, #2193b022, #03222811)"
 ---
 
+import AzadiApproaches from "@/components/diagrams/AzadiApproaches.tsx";
 import AzadiColdStart from "@/components/diagrams/AzadiColdStart.tsx";
+import AzadiFirstVisit from "@/components/diagrams/AzadiFirstVisit.tsx";
 import AzadiHourCost from "@/components/diagrams/AzadiHourCost.tsx";
-import AzadiRuntimes from "@/components/diagrams/AzadiRuntimes.tsx";
+import BarChart from "@/components/diagrams/BarChart.tsx";
 
-People often say that Java is too heavy for Cloud Run, the Google service that runs a container only while there's work to do and charges for that time. I wanted to check it for myself, so I built the same customer portal in Spring Boot, Go and Helidon, and measured all three in production.
+[Azadi](/work/azadi-go/) is a car finance portal that I made for an imaginary brand. I built it in Spring Boot in April 2026 and rewrote it in Go the same month. In October I built it a third time on Helidon, a smaller Java framework. All three builds run on Cloud Run, Google's service for running containers, and both of the Java builds are set up to start quickly. That let me measure what a team would gain by moving to Go, compared with staying in Java and making it start faster.
 
-The builds turned out very different in size, memory and start-up time. The bill and the wait for the first page hardly changed, because both of them depend on settings in Cloud Run that were nearly the same for each build. I'll start with how the builds differ, then price a busy hour on each, and then explain why a customer waited five seconds for the first page on all three.
+I'll set out the question and the answer, and then the evidence. After that I'll compare three ways to make the first page faster, and show what the one I built did to the same first visits. I'll end with why I'd keep the Go build for its security, and why a team that's comfortable with Java should stick with Java.
 
-## How the three builds differ {#builds}
+## The question: would a rewrite in Go bring the first page sooner? {#question}
 
-All three builds are the same portal, so the runtime is the main thing that changes between them. [Azadi](/work/azadi-go/) is a car finance portal for an imaginary brand. Its customers log in to check a balance, get a figure for paying off early, or change the bank account they pay from. Each build serves the same pages from its own copy of the data, and each is live in Google's London region.
+A customer who arrives when nothing is running has to wait for a server to start, and Java has a reputation for making that wait long. I'd expect people to use a portal like Azadi a couple of times a year, to check a balance or to change the bank account they pay from. Cloud Run [stops the portal](https://docs.cloud.google.com/run/docs/about-instance-autoscaling) within 15 minutes of its last request, and it costs nothing while it's stopped. The next customer then waits while Cloud Run starts a new instance.
 
-I built the [Spring Boot version](https://github.com/poly-glot/azadi) first, in April 2026, and compiled it ahead of time into a native image with GraalVM. The [Go version](https://github.com/poly-glot/azadi-go) followed in the same month. It uses the standard library and [two others](https://github.com/poly-glot/azadi-go/blob/7971f69/go.mod), one for the database and one for Stripe.
+These are two visits to the login page of the Spring Boot build before I changed anything, one with an instance running and one without:
 
-A native image starts quickly, but [building one takes a quarter of an hour](https://github.com/poly-glot/azadi-helidon/blob/4f54da7/README.md#why-helidon-se-and-why-not-a-native-image). In October I added [Helidon](https://github.com/poly-glot/azadi-helidon), a small Java web server, to see whether ordinary Java could be small enough without that step. It runs on a cut-down Java runtime that holds only the modules the portal needs.
+<Wide>
+  <AzadiFirstVisit />
+</Wide>
 
-<AzadiRuntimes />
+Go programs start quickly and use little memory, so a rewrite in Go looks like the fix. The question is whether it would bring that first page any sooner, and whether it would cut the bill.
 
-Go is the smallest in every column. It was using 8 MiB of memory where Helidon used 104, and it was ready half a second after its instance started, where the two Java builds took about three. If the bill followed those numbers, Go would be far cheaper to run.
+## The answer: hardly, until I changed my own settings {#answer}
 
-I've since built the portal in [Rust](https://github.com/poly-glot/azadi-rust) as well. It came after these measurements and isn't part of them.
+The rewrite in Go made almost no difference to the first page, which took 5.2 seconds on Go and 5.4 on Spring Boot. Cloud Run passes a visitor's request on only after the new server has passed a startup check, and on every build the first check came five seconds after the instance started. The Go server was listening after half a second, and then it waited. The five seconds was a setting of mine, in the Terraform code that all three builds share.
 
-## What a busy hour costs {#busy-hour}
+An hour of one busy instance costs almost the same as well, 9.7p on Go and 10.2p on Spring Boot. Nearly all of that pays for the processor, which costs the same whatever language it runs. The half penny between them is for memory, because I'd given Spring Boot twice as much as Go, and Spring Boot was using less than a tenth of it.
 
-The bill doesn't follow those numbers, because Cloud Run charges for processor time and for the memory I set, whether the server uses it or not. On its [default billing](https://docs.cloud.google.com/run/docs/configuring/billing-settings), it charges while an instance is starting, answering requests or shutting down. I'd set 512 MiB for [Go](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi-go.tf) and [Helidon](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi-helidon.tf), and 1 GiB for [Spring Boot](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi.tf).
+<Highlight>So I'd change the setting before I changed the language.</Highlight> I've now done that on all three builds, and the first page takes 1.2 seconds on Go and 3.6 on Spring Boot. With the setting changed, the rewrite is worth about two and a half seconds to a customer who arrives when nothing is running. At the end I'll say why that isn't enough for me to recommend it.
 
-At the December 2026 list price for London, a second of one processor costs about ten times as much as a second of 1 GiB of memory. The diagram prices one instance that's busy for a whole hour.
+## The evidence: what I measured on the three builds {#evidence}
 
-<AzadiHourCost />
+The [Go build](https://github.com/poly-glot/azadi-go) is the lightest of the three on every point in this table:
 
-The hour comes to 9.7p for Go and Helidon and 10.2p for Spring Boot. Memory is 5% of it for Go and Helidon, and 9% for Spring Boot. The difference of half a penny comes from the 1 GiB I'd set for Spring Boot, which was using 74 MiB of it. With 512 MiB set, its hour would cost the same as the other two.
+<Table
+  caption="The three builds on Cloud Run, 13 December 2026"
+  head={["Build", "Container image", "Listening after", "Memory in use"]}
+  rows={[
+    ["Go", "17\u00a0MiB", "0.5\u00a0s", "8\u00a0MiB"],
+    ["Spring Boot", "119\u00a0MiB", "2.8\u00a0s", "74\u00a0MiB"],
+    ["Helidon, since rebuilt", "94\u00a0MiB", "3.0\u00a0s", "104\u00a0MiB"],
+  ]}
+/>
 
-Azadi is a demo, so its real bills are smaller still. In the 30 days to 13 December 2026, Cloud Run billed 64 minutes for Go, 62 for Spring Boot and 43 for Helidon, and the most expensive of the three came to 11p.
+The third column is the time from the instance starting to the server opening its port. Those times and the memory are medians from Cloud Run's own logs and metrics. Helidon's 3.0 seconds is from before I rebuilt its image on 22 December, and it now starts faster, as the timings after the change will show. All three builds run in Google's London region, get [extra processor time](https://docs.cloud.google.com/run/docs/configuring/services/cpu) from Cloud Run while they start, and serve the same pages from their own copies of the data.
 
-I haven't measured how many requests each build can answer in that hour. A runtime that needs less processor time for each page needs fewer instances once the traffic is too much for one, and that saving would show on the bill. Memory also matters more when a service needs a lot of it. With 4 GiB set, it would be 29% of the same hour.
+The two Java builds start quickly in different ways. [Spring Boot](https://github.com/poly-glot/azadi) is compiled ahead of time into a native image with GraalVM. [Helidon](https://github.com/poly-glot/azadi-helidon) runs on a Java runtime cut down to the modules the portal needs, with some of its class loading done in advance. Native images usually [start in milliseconds](https://www.graalvm.org/latest/reference-manual/native-image/), and I haven't traced why this one takes 2.8 seconds. An ordinary Spring Boot jar [starts more slowly](https://docs.spring.io/spring-boot/reference/packaging/native-image/introducing-graalvm-native-images.html) than a native image, and I haven't measured one.
 
-## Why the first page took five seconds on all of them {#first-page}
+### The first page took over five seconds on all three {#first-page}
 
-Go's faster start should have shown on the first page after a quiet spell, and it didn't. When nobody has visited for a while, Cloud Run shuts down every instance, and the next customer waits for a new one. It doesn't send that customer's request to the new instance until the [startup check has passed](https://docs.cloud.google.com/run/docs/configuring/healthchecks). The check is a small request that asks the server whether it's ready.
+The customer saw almost nothing of Go's faster start. On 2 January 2027 I left each live site alone for at least 17 minutes, so that Cloud Run would stop it, and then timed one request for the login page with curl. I repeated that until each build had given me at least five visits that started a new instance. Those visits took between 5.2 and 6.6 seconds. A visit that found an instance running took 0.2 or 0.3, and all of these times include the network.
 
-All three services use my own Terraform module for Cloud Run, and these were its [default settings](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/modules/cloud-run/variables.tf#L70-L84) for that check:
+Cloud Run holds a request until the new instance has passed its [startup check](https://docs.cloud.google.com/run/docs/configuring/healthchecks), which the settings call a startup probe. I hadn't chosen one for these builds, so all three had [the default in my Terraform module](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/modules/cloud-run/variables.tf#L70-L84):
 
 ```hcl
 default = {
@@ -63,31 +75,142 @@ default = {
 }
 ```
 
-The first line is the one that matters. Cloud Run waited five seconds before it asked any of them for the first time.
+With those settings, Cloud Run waits five seconds before the first check, and ten seconds between one check and the next. Every server was listening well before the first check, and then it waited. This is how a first visit went on Go and on Spring Boot:
 
 <AzadiColdStart />
 
-Go was ready in half a second and then waited another 4.5 seconds to be asked. Spring Boot and Helidon were ready after about three seconds and waited for the rest. The customer saw the first page at about five seconds on every build.
+Go lost the most to the delay, because it was listening first. A server that needed six seconds would have missed the first check and waited for the second, at 15 seconds. The times in the chart are medians, with the start times from December and the page times from January.
 
-I'd already fixed this once. This website uses the same module, and in June 2026 I found that its server was ready in 1.7 seconds and still took 5.1 to answer. I [gave it its own settings](https://github.com/poly-glot/firebase-cloud/commit/45e84b92013f9d8cc07df4f25304ac3c8aac0866) and left the module's default as it was, so that no other service would change:
+Helidon's page took 6.5 seconds, about a second longer than the other two, and the check isn't the reason. To see where that second went, I asked a new Helidon instance for its health page first, which is the page that Cloud Run's check asks for. It came after 5.5 seconds, soon after the first check at five, and the login page after it took another 1.1. When I asked for the login page again, it took 0.2. The likely reason is that Java loads and compiles code as it's first used, and a native image has had [that work done](https://www.graalvm.org/latest/reference-manual/native-image/) when it was built.
+
+### A busy hour costs almost the same on each {#busy-hour}
+
+The bill hardly depends on the language either, because Cloud Run charges for the processor and the memory I set for an instance, whether the server uses them or not. On its [default billing](https://docs.cloud.google.com/run/docs/configuring/billing-settings), it charges while an instance is starting, answering requests or shutting down, and the extra processor time at the start is on the bill too. I set one processor for each build, with 512 MiB of memory for [Go](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi-go.tf) and [Helidon](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi-helidon.tf) and 1 GiB for [Spring Boot](https://github.com/poly-glot/firebase-cloud/blob/3ec383f/terraform/apps/azadi.tf). At London's list price in December 2026, the processor cost about ten times as much as 1 GiB of memory for the same time. This is one instance that's answering requests for a whole hour:
+
+<AzadiHourCost />
+
+Spring Boot was using 74 MiB of its 1 GiB. With 512 MiB set, its hour would cost the same as the other two. Memory matters more to a service that needs a lot of it. With 4 GiB set, the hour would cost 13p, and 29% of that would be memory. Google's small fee for each request comes on top, and it's the same for every build.
+
+Azadi is a demo, so these are small sums. In the 30 days to 13 December 2026, Cloud Run billed 64 minutes for Go, 62 for Spring Boot and 43 for Helidon, which is pence a month for each, before Google's free tier.
+
+I haven't measured how many pages each build can serve in that hour. A build that needs less processor time for each page would need fewer instances under heavy traffic, and that saving would show on the bill.
+
+## Three approaches I considered {#approaches}
+
+A first visit goes through the same three steps each time. The server starts, Cloud Run checks whether it's ready, and the first page goes out. I considered three ways to shorten that:
+
+<Wide>
+  <AzadiApproaches />
+</Wide>
+
+### A server that starts faster {#faster-server}
+
+A rewrite in Go shortens the first step by more than two seconds, and none of that reaches the customer while the first check waits until five.
+
+Java has ways to start faster as well, and they have costs of their own. The Spring Boot native image takes [a quarter of an hour to build](https://github.com/poly-glot/azadi-helidon/blob/4f54da7/README.md#why-helidon-se-and-why-not-a-native-image). GraalVM also [leaves out code that it can't see being used](https://www.graalvm.org/latest/reference-manual/native-image/metadata/), so I had to [list the classes](https://github.com/poly-glot/azadi/blob/1f10041/src/main/java/com/azadi/config/NativeHints.java) that the page templates call. Helidon needs no native build, but it has less built in, so I had to write its sessions and its CSRF protection myself. An ordinary Spring Boot application can also [load its classes in advance](https://docs.spring.io/spring-boot/reference/packaging/aot-cache.html), the way my Helidon build does, and I haven't tried that.
+
+### One instance that never stops {#min-instances}
+
+Cloud Run can [keep one instance running](https://docs.cloud.google.com/run/docs/configuring/min-instances), so that a first visit has nothing to wait for. I haven't built this one. Google charges less for an instance while it's idle, and at [London's list price](https://cloud.google.com/run/pricing) that comes to about £10 a month for one processor with 512 MiB of memory, or £14 with 1 GiB.
+
+Some visitors would still wait. Google says it can restart that instance at any time, and when the traffic needs a second instance, that one has to start.
+
+### A check that asks sooner {#earlier-check}
+
+The third way leaves the server as it is and has Cloud Run ask sooner. I can do that with Cloud Run's default check, or with one of my own that asks for a page every second, and the choice depends on when the server can answer. If it can answer as soon as its port is open, [the default](https://docs.cloud.google.com/run/docs/configuring/healthchecks#tcp-startup-probe) is enough. It only tests the port, in one attempt that waits up to 240 seconds for the port to open, so it passes as soon as the server is listening.
+
+I [tried that default](https://github.com/poly-glot/firebase-cloud/commit/920d5a2) on my WordPress sites, which are on Cloud Run too, in September 2026. They run on FrankenPHP, a PHP server that opened its port about 180 milliseconds before it could answer, so the check passed too soon. A request that arrived in that gap was never answered, and [Cloud Run gave up on it](https://github.com/poly-glot/firebase-cloud/commit/7ce4fbf) after 300 seconds. A service like that needs a check that asks for a page, so I gave those sites one.
+
+A check that asks for a page has to ask often. Its [first request goes out before the port is open](https://github.com/poly-glot/firebase-cloud/commit/8018eb3), and when that one fails, Cloud Run waits for the whole time between checks before it asks again. If I'd taken the delay out of my settings and kept the ten seconds between checks, the second check would have come at ten seconds, and a first visit would have taken more than ten seconds instead of five.
+
+## The solution I built asks every second {#built}
+
+With a check every second, the first page came four seconds sooner on Go and nearly two seconds sooner on Spring Boot. I first found the delay on the website you're reading, which runs on Cloud Run with the same Terraform module as Azadi. In June 2026, Cloud Run's log for one start showed where the time went:
+
+```text
+21:51:51.286  Starting new instance
+21:51:52.970  Listening on 0.0.0.0:8080
+21:51:56.328  STARTUP HTTP probe succeeded after 1 attempt
+```
+
+The server was listening after 1.7 seconds, and the check passed 3.4 seconds later. I [gave the website its own settings](https://github.com/poly-glot/firebase-cloud/commit/45e84b92013f9d8cc07df4f25304ac3c8aac0866) and left the module's defaults alone, so that no other service would change. On 2 January 2027, once I'd timed the Azadi builds as they were, I [gave them a check every second](https://github.com/poly-glot/firebase-cloud/commit/26bfe17) too:
 
 ```hcl
 startup_probe = {
+  failure_threshold     = 30
   initial_delay_seconds = 0
   period_seconds        = 1
-  failure_threshold     = 10
   timeout_seconds       = 1
 }
 ```
 
-Here the first check runs straight away and the next ones follow every second, so Cloud Run finds out within about a second that the server is ready. The check can fail ten times before Cloud Run gives up, which leaves a slower server about ten seconds to start. An app that needs longer than that needs a higher threshold, or its instance is shut down before it's ready.
+The first check now runs as soon as the instance starts, and the next ones follow every second, so Cloud Run finds out within about a second that the server is ready. I timed first visits again in the same way, five to each build. These are the medians before and after the change:
 
-Azadi still uses the five-second default. With the settings that this website uses, each build would serve its first page within about a second of being ready, and Go's start would show.
+<BarChart
+  readings={[
+    { label: "Go, before", amount: 5.2, value: "5.2 s" },
+    { label: "Go, after", amount: 1.2, chosen: true, value: "1.2 s" },
+    { label: "Spring Boot, before", amount: 5.4, value: "5.4 s" },
+    { label: "Spring Boot, after", amount: 3.6, chosen: true, value: "3.6 s" },
+    { label: "Helidon, before", amount: 6.5, value: "6.5 s" },
+    { label: "Helidon, after", amount: 3.3, chosen: true, value: "3.3 s" },
+  ]}
+/>
 
-## What I'd measure first {#measure-first}
+Go gained the most, because it had been waiting the longest, and its first page now comes about two and a half seconds before Spring Boot's. The times move in steps of about a second, because a server that just misses one check waits for the next. That would explain why one of Helidon's five visits took 4.3 seconds when the others took 3.2 to 3.4. One of Spring Boot's took 1.8 when the others took 3.2 to 3.7. That's sooner than its server usually starts listening, so Cloud Run may already have been starting that instance when I asked.
 
-I timed how long each build took to be ready. If I'd timed a full first visit as well, I'd have found the health check before I compared any runtimes.
+Helidon's two times here are both from the image I rebuilt on 22 December, and that image starts faster than the one in my first table. I asked two new instances for the health page first, as I had before, and it came after 2.3 and 2.4 seconds. The server in the old image wasn't listening until 3.0. The code is the same in both images, and I haven't found out why the new one is faster. On the login page, a Java runtime with no native build is now about as quick as my Spring Boot native image.
 
-For a portal of this size, the runtime makes very little difference to the bill. Go's faster start would show on a first visit once the check runs straight away.
+## What the solution costs {#costs}
 
-You can check your own service before you think about its runtime. Leave it alone until it has no instances, time one request, and compare that with the time at which its log says the server was ready. If there's a gap between the two, it comes from the platform's settings, so changing to a faster runtime won't remove it.
+A check every second can still keep a ready server waiting for up to a second. Go is listening after half a second, and the next check comes at one. Cloud Run's own default should let it through sooner, and it would suit all three builds, because each of them opens its port only when everything else is ready. I haven't tried it on Azadi, because the Terraform module that the three builds share gives every service a check that asks for a page, and has no setting to leave it out.
+
+The number of attempts now decides how long a server may take to start. Azadi's check can fail 30 times, a second apart, and then Cloud Run [shuts the instance down](https://docs.cloud.google.com/run/docs/configuring/healthchecks), so a build has about 30 seconds. With the old settings it had until the third check, at 25 seconds. A server that needs longer never comes up, so the number has to cover the slowest start.
+
+The health page also has one second to answer, where it used to have three, because Cloud Run doesn't let an attempt [last longer than the time between checks](https://docs.cloud.google.com/run/docs/configuring/healthchecks). If it takes longer, the visitor waits for the next attempt.
+
+The visitor still waits for the server's own start, which is most of the 3.6 seconds on Spring Boot. An earlier check can't shorten that.
+
+## When I'd use each approach {#decision}
+
+I'd start with the check, because it adds nothing to the bill and the application stays as it is. If the server can answer as soon as its port opens, I'd leave my own check out and rely on Cloud Run's default. If it can't, I'd ask for a page every second. The other two approaches cost money or work, and each has a case where it's the right one:
+
+<Table
+  caption="The three approaches compared"
+  head={["Approach", "When I'd use it", "What it costs"]}
+  rows={[
+    ["A check that asks sooner", "When the server is ready well before the check passes", "Nothing on the bill, but it needs enough attempts for the slowest start"],
+    ["One instance that never stops", "When the wait that's left still loses customers", "About £10 to £14 a month for each service"],
+    ["A server that starts faster", "When the server's own start is most of the wait", "A longer build in Java, or a rewrite in\u00a0Go"],
+  ]}
+/>
+
+Three lines in the log tell you which case you're in. Leave your service alone until it has no instances, ask it for one page, and find the lines for the instance starting, your server listening and the check passing. The time between the first two is mostly the server's own start, which is the part that a faster language shortens. The time between the last two is mostly the wait that your settings add. If the page still comes late after the check has passed, the application is slow to make its first page, as Helidon was. Starts vary, so do it a few times before you decide.
+
+## Final remarks: I'd keep Go, and a Java team should stick with Java {#final-remarks}
+
+If I could keep only one of the three builds, I'd keep Go. Its first page comes soonest, but my main reason is that it's the most self-contained. Its web server and its page templates come from Go's own standard library. Both Java builds use Thymeleaf for their templates, and Spring Boot uses Tomcat for its server. I added only two libraries to the Go build, one for the database and one for Stripe, and those bring in 31 more.
+
+That matters in a supply-chain attack, where somebody takes over the publisher of a library that you use, and the attacker's code [reaches you when you next upgrade](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/). So I counted the publishers behind the libraries that each build brings in, with each organisation or person counted once:
+
+<BarChart
+  readings={[
+    { label: "Go", amount: 6, chosen: true, value: "6 publishers" },
+    { label: "Spring Boot", amount: 23, value: "23 publishers" },
+    { label: "Helidon", amount: 18, value: "18 publishers" },
+  ]}
+/>
+
+Each of those publishers is one more that I have to trust. The number doesn't say how careful any of them is, or how often a build needs updating. I counted publishers instead of libraries because Go and Java split code up differently, so Go's 33 modules aren't the same unit as Spring Boot's 172 Maven artifacts or Helidon's 114. I took the counts on 2 January 2027 from each project's build file and Google's [Open Source Insights](https://deps.dev/), and left out libraries used only for tests or for the front end.
+
+OWASP puts supply-chain failures third in [its 2025 list of risks](https://owasp.org/Top10/2025/) to web applications, and [Go's own team](https://go.dev/blog/supply-chain) says the strongest protection is a small dependency tree. A short list doesn't remove the work, though. Go [publishes security fixes of its own](https://go.dev/doc/devel/release) through the year, and any fix to code that the portal uses means building it again.
+
+Go's list of libraries is also short because I wrote more of the code myself. The Spring Boot build gets its sessions, CSRF protection and security headers from Tomcat and Spring Security, and in Go I wrote those in about 330 lines. I test them, but nobody will publish a security notice about a mistake that my tests miss.
+
+<Highlight>A team that's comfortable with Java should stick with Java, because the saving is too small to pay for a rewrite.</Highlight> I'd have that team look at its startup check first, because changing mine took nearly two seconds off a first visit to Spring Boot. The rewrite takes about two and a half more off the 3.6 seconds that are left, but only for the customer who arrives when nothing is running. If that wait loses customers, an instance that never stops costs about £120 to £170 a year for a service of this size, and one engineer's first week on a rewrite costs more than that. The rewrite also saves half a penny on a busy hour, and that goes once both builds have the same memory.
+
+I'd say the same to a team that runs an ordinary jar. I haven't measured one, and it's likely to start later than both of my Java builds. I'd close that gap inside Java first, by loading its classes in advance as my Helidon build does. The Spring team [measured a small application](https://spring.io/blog/2024/08/29/spring-boot-cds-support-and-project-leyden-anticipation) starting about 1.5 times as fast as its ordinary jar that way, and twice as fast with Spring's ahead-of-time processing added. The team keeps its code and the language it knows, and it can go on to a native image if that isn't enough.
+
+Security doesn't change that for me. A Java team can lower the same risk by removing the libraries it doesn't use and watching the rest for security notices, as OWASP recommends. I don't expect that to bring it down to Go's six publishers. But a rewrite would swap that risk for security code that the team writes itself, in a language it's new to.
+
+All of this comes from one quiet portal and about ten first visits to each build. For a busy service, or one that needs several gigabytes of memory, I'd measure a busy hour on both before I decided.
