@@ -130,7 +130,7 @@ The queue and the second function would cost pence at launch volume, and they'd 
 
 Of the two changes that raise the counter's limit, I built several counters. They're a setting on a raffle and a change inside the webhook function, and they need no new AWS resource.
 
-A raffle can be created with [several counters](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L128-L143) instead of one, and the raffle form has a field for the number. Each counter is its own item under its own partition key, so the counters don't share one partition's limit, and each owns an equal share of the tickets the raffle may sell. A hash of the order's id picks a counter. If that counter has no room for the whole order, the function moves on to the next one, and then it runs the same transaction against the counter it found.
+A raffle can be created with [several counters](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L128-L143) instead of one, and the raffle form has a field for the number. Each counter is its own item under its own partition key, so DynamoDB can [keep busy counters on separate partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html), and each owns an equal share of the tickets the raffle may sell. A hash of the order's id picks a counter. If that counter has no room for the whole order, the function moves on to the next one, and then it runs the same transaction against the counter it found.
 
 I ran the same five runs against a demo raffle with eight counters, in the same table. No order in the three bursts was refused, and the run at 50 a second still refused 43:
 
