@@ -24,8 +24,6 @@ const EXPECTED_IDS = [
   "microservice-patterns",
   "monolith-or-microservices",
   "openguessr-fair-play",
-  "openguessr-round-end",
-  "openguessr-street-view",
   "platform-team-outcomes",
   "react-hook-budgets",
   "twenty-five-years",
