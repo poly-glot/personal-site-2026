@@ -1,7 +1,7 @@
 ---
 id: donation-fair-draw
 title: How Charity Raffle keeps its draw fair
-deck: A raffle draw picks a random number, and most of the work is around that step. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.
+deck: My raffle app's draw has to settle which tickets are in it, give each one the same chance, and check who is running it. I go through how the code does each, and what the design leaves out.
 teaser: How my raffle app fixes the entries before it picks a winner, gives every ticket the same chance, and checks who can run the draw.
 date: "2027-01-01"
 year: 2027
@@ -14,6 +14,7 @@ tone: "linear-gradient(135deg, #1c90e322, #f8a41d11)"
 
 import DonationDraw from "@/components/diagrams/DonationDraw.tsx";
 import DonationSignIn from "@/components/diagrams/DonationSignIn.tsx";
+import DrawRemainder from "@/components/diagrams/DrawRemainder.tsx";
 
 [Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy numbered tickets, and after sales close the charity's staff run a draw that picks a ticket for each prize.
 
@@ -23,19 +24,45 @@ The code has to fix which tickets are in the draw before it picks one, give each
 
 The draw [saves the number of tickets sold](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L147-L161) before it picks anything, and every pick uses that saved number. If 70 tickets were sold, every prize is a pick between 1 and 70, however long the draw takes.
 
-It won't start until the raffle has closed, the published draw date has passed, and there are tickets sold and prizes to win. It then makes two changes [in one transaction](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/draw.rs#L90-L115). It writes the draw record, and it marks the raffle as drawn. Both depend on there being no draw already, so if two people press the button together, only one draw is recorded.
+The number has to be saved because it can still rise after sales close. A paid order gets its tickets when Stripe's webhook for the payment arrives, and Stripe [sends a webhook again](https://docs.stripe.com/webhooks#automatic-retries) when a delivery fails, so an order can get its tickets after the draw has started. Those tickets are numbered above the saved number, and they aren't in the draw.
 
-The saved number is also the highest ticket that the draw can pick.
+The draw won't start until the raffle has closed, the published draw date has passed, and there are tickets sold and prizes to win. Before the first pick it makes two changes [in one transaction](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/draw.rs#L90-L115). It writes the draw record, which holds the saved number, and it marks the raffle as drawn. The transaction is saved only if the raffle has no draw record yet and isn't marked as drawn. If two people press the button together, one draw is recorded, and the other person gets an error that says the raffle was drawn by another run.
+
+A draw that stops halfway can be run again. The record already exists, so the code [carries on after the winners it has saved](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L116-L137), using the same number of tickets. Each winner is saved only if its prize has no winner yet, so two runs at the same time can't both fill a prize. Running a finished draw again returns the same winners and picks nothing.
+
+For each prize, the draw picks a ticket number, checks that the ticket can still win, and saves the winner:
 
 <DonationDraw />
 
-A draw that stops halfway can be run again. The record already exists, so the code [carries on after the winners it has saved](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L116-L137), using the same number of tickets. Running a finished draw again returns the same winners and picks nothing.
-
 ## Every ticket has the same chance {#same-chance}
 
-Each prize starts with a 64-bit random number from the operating system, which the code turns into a ticket number. The usual way is to divide by the number of tickets and keep the remainder, and that favours the low tickets slightly. The possible values don't divide evenly by 70, so a few tickets at the start get one extra value each.
+Each pick is equally likely to land on any ticket number from 1 to the saved number. A pick starts with a 64-bit random number from the operating system, and the code has to turn it into a ticket number. The usual way to do that gives some tickets a slightly better chance than others. With numbers this large the difference is far too small to measure, and the draw removes it anyway, which makes the chances equal for any number of tickets.
 
-This function throws those leftover values away and asks for another number. `upper` is the number of tickets sold:
+### The usual method favours the low tickets {#modulo-bias}
+
+The usual method takes a remainder. Here `sample` is the random number and `upper` is the number of tickets sold:
+
+```rust
+let ticket = sample % upper + 1;
+```
+
+A small case shows what goes wrong. Let's say 70 tickets were sold, and the random number is one byte, so it's a value from 0 to 255. The remainder sends the values round the tickets in order. The value 0 lands on ticket 1, 69 lands on ticket 70, and 70 lands on ticket 1 again. This is where all 256 values land:
+
+<DrawRemainder />
+
+Each row is one pass through the tickets. The first three rows cover all 70 tickets once each. The last row has only the 46 values from 210 to 255, so it covers tickets 1 to 46 and stops. In all, ticket 1 wins on 4 of the 256 values and ticket 70 wins on 3. That uneven chance is called modulo bias.
+
+The method is fair only when the last row is a full one, which needs the number of possible values to be a multiple of the number of tickets.
+
+A 64-bit number has a short last row as well. The count of possible 64-bit values, divided by 70, leaves a remainder of 16, so the last row holds 16 values. Tickets 1 to 16 each win on one value more than the other 54 tickets do, out of about 18 quintillion values.
+
+### The draw throws the last row away {#rejection-sampling}
+
+The draw never uses a random number from the last row. If the number falls in that row, the draw discards it and asks for another. In the one-byte case a value from 210 to 255 is never used, and every ticket wins on 3 of the remaining 210 values.
+
+<DrawRemainder discard />
+
+This is the function. `random` returns the next 64-bit random number, and `zone` is where the last row starts:
 
 ```rust
 fn uniform(mut random: impl FnMut() -> u64, upper: u64) -> u64 {
@@ -49,26 +76,28 @@ fn uniform(mut random: impl FnMut() -> u64, upper: u64) -> u64 {
 }
 ```
 
-With 64-bit numbers the difference would be far too small to measure in any raffle. Removing it takes one comparison, and the draw record can then name a method that treats every ticket the same. With an 8-bit number it would matter: tickets 1 to 46 would have four chances for every three that the other 24 have.
+The line that sets `zone` finds the start of the last row by stepping back from the largest value. In the one-byte case the largest value is 255. Dividing 255 by 70 leaves 45, so 255 is 45 places past the start of its row, and stepping back 45 gives 210. The row has 46 values because it includes both ends. The function does the same from `u64::MAX`, the largest 64-bit value. A sample below `zone` is in a full row and becomes a ticket, and a sample at or above `zone` is discarded. The function discards the last row even when that row happens to be full, which wastes a few values and leaves the chances equal.
 
-If the ticket has already won, or its order was refunded, the code [picks again](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L185-L209), up to 1,000 times for a prize. A refunded ticket keeps its number and stays in the ledger, the list of which order holds which tickets. That way, no other ticket has to change its number.
+Discarding part of a random range to keep the rest even is called rejection sampling. Its cost is the line that works out `zone` and one comparison, and the loop almost never runs twice, because with 70 tickets it discards 16 values out of about 18 quintillion.
 
-This only works because the ticket numbers have no gaps. [How Charity Raffle gives out ticket numbers with no gaps](/blog/donation-ticket-numbers/) explains how that's done.
+### A ticket that can't win is picked again {#pick-again}
 
-## The function checks who is asking {#who-can-run-it}
+If the ticket has already won, or its order was refunded, the code [picks again](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/draw-run/src/lib.rs#L185-L209). It tries up to 1,000 times for a prize. If none of those picks can win, the draw stops with an error and saves no winner for that prize, and running it again carries on from there. Picking again keeps the chances equal among the tickets that can still win, because every try is as likely to land on one of them as on any other. A refunded ticket keeps its number and stays in the ledger, the list of which order holds which tickets, so no other ticket has to change its number.
 
-Only the charity's staff can run the draw, and the draw function checks that itself. Staff sign in on a page run by Cognito, Amazon's sign-in service, and the admin console gets an access token. The token expires after a set time, and the browser forgets it sooner if the tab is closed.
+Every number that the draw can pick belongs to an order, because the ticket numbers have no gaps. [How Charity Raffle gives out ticket numbers with no gaps](/blog/donation-ticket-numbers/) explains how that's done.
 
-Every call carries that token. Before the function reads the request, it [checks the token's signature](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/auth.rs#L90-L128), who issued it, which app it was issued to, what kind of token it is, and that it hasn't expired. The function that looks up supporters and orders makes the same checks.
+## The draw function checks who is asking {#who-can-run-it}
+
+The draw runs only for somebody who has signed in to the admin console, and the draw function checks that itself. Nobody can sign up for the console, because an administrator creates each account in Cognito, Amazon's sign-in service. A member of staff signs in on a page that Cognito runs. Cognito sends them back to the console with a code, and the console swaps the code for an access token. The token expires after a set time, and the browser forgets it sooner if the tab is closed.
+
+Every call from the console carries that token. Before the draw function reads the request, it [checks the token's signature](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/auth.rs#L90-L128), who issued it, which app it was issued to, what kind of token it is, and that it hasn't expired. The rest of the console calls a second function, which looks up supporters and orders, and that function makes the same checks.
 
 <DonationSignIn />
 
-The console also hides its screens until somebody signs in, but that's only for convenience. The check in the function is what keeps people out.
+The console also hides its screens until somebody signs in, which is only a convenience. A request can be sent to the function without the console, and the function's own check refuses it.
 
 ## What the design leaves out {#limits}
 
-The draw record holds the time, the number of tickets and the method, and each winner is saved with its ticket, its order and its prize.
+A supporter can't check a pick for themselves. The draw record holds the time, the number of tickets, the method, and the names entered for the person who ran the draw and for a witness if there was one. Each winner is saved with its ticket, its order and its prize. The method is stored as `os-csprng-uniform-rejection`, which says that the numbers came from the operating system's cryptographic random number generator and that rejection made them uniform. The record doesn't hold the random numbers themselves. They come from the operating system under the draw function and aren't published, so nobody can repeat a pick.
 
-It doesn't hold the random numbers. They come from the operating system under the draw function and aren't published, so a supporter can't repeat a pick to check it.
-
-The console has one level of access, with no separate roles for staff yet.
+The console also has one level of access. Anybody who can sign in can run the draw, and there are no separate roles for staff.

@@ -18,6 +18,7 @@
   --accent-fg: #010101;
   --accent-on-band: var(--accent);
   --accent-tint: color-mix(in oklab, var(--accent) var(--tint), var(--bg));
+  --d-wash: 0.004;
   --diagram: #2193b0;
   --highlight-from: #d6219c;
   --highlight-peak: #f0437a;

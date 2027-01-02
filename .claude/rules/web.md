@@ -82,6 +82,20 @@ so fix this file.
   with the sentence that links to the original inside it. It shares its type
   with the blog introduction, and `BlogDetail` lifts it out of the article so it
   runs full width below the sidebar.
+- DO: **Put figures that a post compares in `<Table caption head rows>`**
+  (requested 2 January 2027; `donation-ticket-counter.mdx` has four). Markdown
+  pipe tables do not render, because the MDX pipeline has no GFM plugin. Every
+  cell is a string, and the first cell of a row is its header. Write a
+  non-breaking space (`\u00a0`) inside a cell where a line break would split a
+  figure. Keep cells short enough to read in three columns on a phone.
+- DO: **Use a table for three or more parallel items that each have two or more
+  figures**, such as the three limits in `hooklab-webhook-checks.mdx`. Two
+  items, or one figure for each of several items, stay in prose, and so do
+  figures that a sentence ties to a cause or a decision. A table never repeats
+  the figures that a chart on the page already shows: the figures beside
+  `AzadiHourCost`, `GraphTrial` and `HaversineScore` stay in prose.
+- NEVER: **Type a table as text in a code block.** A code block holds code, or
+  output copied from a terminal.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
   mono at weight 500 with no mark. The mark is for links, emphasis and hover, so
   it keeps meaning "this is interactive or important".

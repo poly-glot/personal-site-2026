@@ -492,14 +492,14 @@ export const POSTS: BlogPost[] = [
     "id": "donation-fair-draw",
     "title": "How Charity Raffle keeps its draw fair",
     "deck":
-      "A raffle draw picks a random number, and most of the work is around that step. The code has to settle which tickets are in the draw, give each one the same chance, and check who is running it.",
+      "My raffle app's draw has to settle which tickets are in it, give each one the same chance, and check who is running it. I go through how the code does each, and what the design leaves out.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
       "Architecture",
       "Process",
     ],
-    "readMin": 4,
+    "readMin": 8,
     "abstract": "GATE",
     "tone": "linear-gradient(135deg, #1c90e322, #f8a41d11)",
     "teaser":
@@ -515,7 +515,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         "id": "who-can-run-it",
-        "text": "The function checks who is asking",
+        "text": "The draw function checks who is asking",
       },
       {
         "id": "limits",
@@ -525,44 +525,48 @@ export const POSTS: BlogPost[] = [
   },
   {
     "id": "donation-ticket-counter",
-    "title": "How many orders one ticket counter can take",
+    "title": "How many orders one DynamoDB counter can take",
     "deck":
-      "Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second for five seconds, and refused 5 of 40 when they arrived in the same instant.",
+      "Every paid order in my raffle app changes one counter. I measured what that counter takes on the live site, compared three ways to take more, and built one of them.",
     "date": "2027-01-01",
     "year": 2027,
     "topics": [
       "Performance",
       "Architecture",
     ],
-    "readMin": 5,
+    "readMin": 19,
     "abstract": "BLOCKS",
     "tone": "linear-gradient(135deg, #2193b022, #1c90e311)",
     "teaser":
-      "What happened when I sent 160 orders to one DynamoDB counter in the same instant, and what eight counters changed.",
+      "What happened when 160 paid orders reached one DynamoDB counter in the same instant, the three changes I compared, and the one I built.",
     "toc": [
       {
-        "id": "one-count",
-        "text": "Every paid order changes the same count",
+        "id": "challenge",
+        "text": "The challenge is that every paid order changes one counter",
       },
       {
-        "id": "bursts",
-        "text": "Orders that arrive together get refused",
+        "id": "measured",
+        "text": "What one counter takes",
       },
       {
-        "id": "local-tests",
-        "text": "My local tests hid the limit",
+        "id": "table-capacity",
+        "text": "The table's capacity is a second, lower limit",
       },
       {
-        "id": "eight-counters",
-        "text": "Eight counters took every burst",
+        "id": "approaches",
+        "text": "Three approaches I considered",
       },
       {
-        "id": "database-limit",
-        "text": "A long sale depends on the database",
+        "id": "built",
+        "text": "The solution I built has several counters",
       },
       {
-        "id": "one-counter",
-        "text": "The live raffle has one counter",
+        "id": "costs",
+        "text": "What several counters cost",
+      },
+      {
+        "id": "decision",
+        "text": "Which approach I'd use, and when",
       },
     ],
   },

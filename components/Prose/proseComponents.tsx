@@ -10,6 +10,7 @@ import { Highlight, LargeWords } from "@/components/Highlight/Highlight.tsx";
 import { External } from "@/components/Icons/Icons.tsx";
 import { Lead, Rule, Rules, Take } from "@/components/Rules/Rules.tsx";
 import Summary from "@/components/Summary/Summary.tsx";
+import Table from "@/components/Table/Table.tsx";
 import styles from "./proseComponents.module.css";
 
 interface HeadingProps {
@@ -77,6 +78,7 @@ export const proseComponents = {
   Rule,
   Rules,
   Summary,
+  Table,
   Take,
   Wide: (p: { bleed?: boolean; children?: ComponentChildren }) => (
     <div class={`${styles.wide} ${p.bleed ? styles.bleed : ""}`} data-wide>

@@ -1,8 +1,8 @@
 ---
 id: donation-ticket-counter
-title: How many orders one ticket counter can take
-deck: Every paid order in my raffle app has to update the same number. I sent orders to the live site to see where that stops working. It kept up with 20 a second for five seconds, and refused 5 of 40 when they arrived in the same instant.
-teaser: What happened when I sent 160 orders to one DynamoDB counter in the same instant, and what eight counters changed.
+title: How many orders one DynamoDB counter can take
+deck: Every paid order in my raffle app changes one counter. I measured what that counter takes on the live site, compared three ways to take more, and built one of them.
+teaser: What happened when 160 paid orders reached one DynamoDB counter in the same instant, the three changes I compared, and the one I built.
 date: "2027-01-01"
 year: 2027
 topics:
@@ -12,66 +12,183 @@ abstract: BLOCKS
 tone: "linear-gradient(135deg, #2193b022, #1c90e311)"
 ---
 
+import DonationApproaches from "@/components/diagrams/DonationApproaches.tsx";
 import DonationBurst from "@/components/diagrams/DonationBurst.tsx";
+import DonationHotCount from "@/components/diagrams/DonationHotCount.tsx";
 
-[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Every paid order moves one count of tickets sold, and the count decides the order's ticket numbers. Only one order can move it at a time.
+[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy £1 tickets and pay by card, and each paid order is given the next ticket numbers. The site runs on AWS Lambda and one DynamoDB table.
 
-On 19 September 2026 I tested that count on the live site. At 20 orders a second for five seconds nothing was refused, but when 40 orders arrived in the same instant, 5 of them were. I'll show those results first, then why my local tests gave a different answer, and then what eight counters changed and what they cost.
+Those numbers come from one counter, and every paid order has to change it. On 19 September 2026 I tested that counter on the live site. It took about 30 orders a second. When 160 orders arrived in the same instant, 43 of them failed at the first try, and they got their tickets only when the payment webhook was sent again.
 
-## Every paid order changes the same count {#one-count}
+The live raffle still has that one counter, and its table still has the 25 write units a second that AWS's free tier covers. That capacity is the lower of the site's two limits. It sustains about one sale a second, with a reserve that covers about 300 sales. I sized the site for a charity's launch morning, when a few hundred supporters buy in the busiest minute. That's a few orders a second, so the counter has plenty of room, and I'd raise the capacity for the launch.
 
-When Stripe confirms a payment, a function reads the count, works out the order's numbers and saves both in one DynamoDB transaction. The transaction only succeeds if the count hasn't moved since it was read. [How Charity Raffle gives out ticket numbers with no gaps](/blog/donation-ticket-numbers/) goes through that code.
+I'll start with why the counter is there and what I measured on it. Then I'll show the table's limit, compare three ways to take more orders, show the one I built and what it costs, and say which I'd use.
 
-An order that loses the race waits for a random few milliseconds and tries again, up to 10 times. If it loses all 10, the function returns an error, and Stripe sends the message again later. I'll call that order refused. It's been paid for and it isn't lost, but the supporter has to wait for the next message before they get their numbers.
+## The challenge is that every paid order changes one counter {#challenge}
 
-## Orders that arrive together get refused {#bursts}
+Ticket numbers in a raffle can't repeat or skip, so they have to be given out one order at a time. The list of numbers is the charity's record of what it sold, and a missing number would look like a missing sale. The draw also picks a number between 1 and the number of tickets sold, so every number in that range has to belong to an order.
 
-To measure that, the test creates real orders through the site's checkout, and then sends the signed message that Stripe would send for each one. No card was charged, and each order was for one £1 ticket. On the live raffle, which has one counter, the first delivery went like this:
+An order gets its numbers when Stripe confirms the payment. Stripe sends a webhook to a Lambda function, and the function makes a consistent read of the counter, which is one item in the table that holds the number of tickets sold. Let's say it holds 412 and the order is for three tickets. The order gets tickets 413 to 415, and the counter has to move to 415.
 
-- 40 orders in the same instant: 5 refused, and a typical wait of 1.3 seconds for the numbers.
-- 80 in the same instant: 14 refused, 1.3 seconds.
-- 160 in the same instant: 43 refused, 2.6 seconds.
-- 20 a second for 5 seconds: none refused, 60 milliseconds.
-- 50 a second for 3 seconds: 57 of 150 refused, 0.24 seconds.
+The function makes that change in one DynamoDB transaction of three writes. It moves the counter, adds a row to the ledger to say which order holds tickets 413 to 415, and marks the order as paid. The transaction is saved only if the counter still holds 412 and the order is still unpaid. When several orders read 412 at the same moment, DynamoDB saves one transaction and cancels the others with nothing written, either because the counter has moved or because [another transaction was still changing it](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html#transaction-conflict-handling). [How Charity Raffle gives out ticket numbers with no gaps](/blog/donation-ticket-numbers/) goes through that code.
 
-The test sent each refused message again after five seconds, and every one of those orders then got its tickets. None of the numbers were lost in the test, although the burst made some of them arrive late. Stripe chooses its own times to send a message again, so the wait for a refused order could be longer.
+An order that loses tries again. It waits for a random time, up to 25 milliseconds multiplied by the number of the attempt, so that orders which lost together don't all come back together. Then it reads the counter and runs the transaction again. After 10 attempts the function gives up and answers Stripe with an error, and Stripe sends the webhook again later. I'll call that order refused. It's paid for and nothing is lost, but the supporter has no ticket numbers until the second webhook arrives. Their confirmation page checks for a minute, and then says that the tickets are still being allocated and asks them to reload.
 
-While the database has capacity to spare, the count moves about 30 times a second. At 20 orders a second most orders find it free. When 160 arrive together, the last of them has to lose again and again while the others take their turns, and 10 attempts aren't enough for all of them. At 50 a second the orders arrive faster than the count can move, so they pile up in the same way.
+<Wide>
+  <DonationHotCount />
+</Wide>
 
-## My local tests hid the limit {#local-tests}
+Writing only if a value hasn't changed since it was read is optimistic locking, and it's cheap while collisions are rare. Here every paid order in a raffle writes to the same item, which makes that item a hot key. A hot key is usually limited by its partition, which takes [1,000 write units a second](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html). This counter gives out long before that, because only one of the orders that read the same value can be saved.
 
-My first figures came from a local copy of DynamoDB, and they were better than the live ones. Locally, all 80 orders in a burst of 80 got their tickets at the first delivery. On the live site, 14 of 80 were refused.
+DynamoDB can also [add to a number in one step](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html#WorkingWithItems.AtomicCounters), with no read and no condition. Updates like that are applied in the order they arrive, and none of them is cancelled. It doesn't fit here, because the ledger row in the same transaction has to name the ticket numbers, so the function has to know them before it writes. Adding to the counter first and saving the order afterwards would take two steps, and a failure between them would leave numbers that nobody holds.
 
-The [README from that morning](https://github.com/poly-glot/donation/blob/bea9098/README.md#scalability) has the reason. A transaction takes a few milliseconds on the local copy, and twenty to forty on the real service. Each order holds up the others for longer, so more of them run out of attempts.
+## What one counter takes {#measured}
 
-The local copy did refuse orders once the burst was big enough, 60 out of 160. I ran the test on the live site the same day, and the README now uses those results.
+One counter took 20 orders a second for five seconds with none refused, and it refused part of every burst, including the smallest.
 
-## Eight counters took every burst {#eight-counters}
+My first figures came from a local copy of DynamoDB, and they were far better. Locally, a burst of 80 orders and a rate of 100 a second both went through with none refused. The local copy commits a transaction in a few milliseconds, and AWS says that it [doesn't raise transaction conflicts](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.UsageNotes.html#DynamoDBLocal.Differences), so its figures are an upper bound.
 
-A raffle can now be created with [several counters](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L128-L143) instead of one. Each counter owns an equal share of the raffle's limit. The order's id decides which counter it uses, and if that one is full it moves to the next, so eight counters have about an eighth of the orders competing for each.
+So I ran [the test](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/stripe-webhook/tests/stress.rs#L518-L550) against the live site. It creates real orders through the checkout, and then sends the webhook for each one itself, signed the way Stripe signs it, at the rate I choose. No card is charged, and each order is for one £1 ticket. The times in the table are how long the function took to answer a webhook, for every order in a run, including the ones it refused. After each run the test waits up to two minutes for the tickets, and then sends the refused webhooks again. These are the five runs against the live raffle, in the order they ran:
 
-I ran the same bursts against a demo raffle with eight counters. It accepted all 40, all 80 and all 160 at the first delivery, and at 160 the typical wait fell from 2.6 seconds to 0.48.
+<Table
+  caption="Five runs against one counter on the live site"
+  head={["Orders sent", "Refused first time", "Median answer", "Slowest answer"]}
+  rows={[
+    ["40 in the same instant", "5\u00a0of\u00a040", "1.3\u00a0s", "1.8\u00a0s"],
+    ["80 in the same instant", "14\u00a0of\u00a080", "1.3\u00a0s", "2.0\u00a0s"],
+    ["160 in the same instant", "43\u00a0of\u00a0160", "2.6\u00a0s", "4.0\u00a0s"],
+    ["20 a second for 5 seconds", "0\u00a0of\u00a0100", "0.06\u00a0s", "0.16\u00a0s"],
+    ["50 a second for 3 seconds", "57\u00a0of\u00a0150", "0.24\u00a0s", "2.4\u00a0s"],
+  ]}
+/>
+
+The largest burst gives a figure for the counter's limit. Of its 160 orders, 117 were saved, and the slowest answer came after 4.0 seconds, which is about 30 orders a second. The two paced runs sit either side of that figure. Nothing was refused at 20 a second, and 57 of 150 orders were refused at 50. It's an estimate from three short runs, and it fits the time a write takes. A transaction on the real service takes 20 to 40 milliseconds, and only one that changes the counter can be saved at a time.
+
+Part of a burst is refused even when the burst is small. The first run was only 40 orders, and 5 of them were refused. All 40 start competing in the same instant, and only one can be saved at a time. The 5 that were refused had each lost ten attempts in a row, which took under two seconds. Giving each order more attempts would let more of a burst through. Each order would then hold its function for longer and spend more write units on attempts that lose, and the counter would still save one order at a time.
+
+The first run is also slow for its size, with the same median as the run of 80. A cold start is a likely cause, because the first burst needs 40 copies of the function at once and Lambda has to start every copy it doesn't already have. The test records the status and the time of each answer and nothing else, so it can't confirm that.
+
+The live raffle expects a few orders a second. At 20 a second nothing was refused, and the median answer took 60 milliseconds. The last run, at 50 a second, refused 57 of its 150 orders. Some of those refusals may be the table's and not the counter's, for a reason that the next section gives.
+
+Every refused order got its tickets when the test sent its webhook again. In production that second webhook is Stripe's to send. [Its documentation](https://docs.stripe.com/webhooks#automatic-retries) says that in live mode it retries for up to three days with an exponential back off, and doesn't give the first delay. This site runs in Stripe's test mode, which is a sandbox, and there Stripe retries three times over a few hours. A webhook that arrives twice does no harm, because the second one finds the order already paid. Lambda wasn't a limit in the test, and ran 160 copies of the function at once.
+
+## The table's capacity is a second, lower limit {#table-capacity}
+
+The table sustains about one sale a second, which is far below the counter's 30. Its capacity is provisioned, and fixed at the 25 read and 25 write units a second that AWS's free tier covers, which is enough between raffles and while tickets sell steadily.
+
+A write unit pays for one write of a small item, and a write inside a transaction costs two. The 25 write units are split between the table and its two indexes. The first index finds a supporter's rows, and the second finds an order from its Stripe payment. A whole sale spends units in all three places. The checkout writes four rows, for the supporter, their consent, their Gift Aid declaration and the order, and the transaction's three writes cost six units. Both indexes copy every attribute, so each is written whenever a row it covers changes. For the first index that's five times a sale: the supporter's row and the order at the checkout, and then the ledger row, the order and the counter in the transaction. For the second it's twice, when the order is created and when it's paid.
+
+<Table
+  caption="Write units for one sale, against what each part is given"
+  head={["Written to", "Units a sale", "Units a second", "Sales a second"]}
+  rows={[
+    ["The table", "10", "15", "about\u00a01.5"],
+    ["The first index", "5", "5", "about\u00a01"],
+    ["The second index", "2", "5", "about\u00a02.5"],
+  ]}
+/>
+
+The first index runs out first, at about one sale a second, and a throttled index throttles writes to the table with it.
+
+That sum leaves out lost attempts. DynamoDB [charges a cancelled transaction](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html#transaction-capacity-handling) the write units of a saved one, so each attempt that an order loses can cost the table six more units. In a burst on one counter, the table's own 15 units can run out before the index's.
+
+A short test doesn't show this limit. DynamoDB [keeps up to five minutes of unused capacity](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html) for busy moments, which from idle covers about 300 sales. That reserve let runs of a few hundred orders go far above one sale a second. It also means that the five runs weren't independent, because each one started with whatever reserve the runs before it had left. The test doesn't record how much that was, so I can't say how many of the 57 refusals at 50 a second were the counter's and how many were the table's. A throttled transaction comes back cancelled, and the function counts it as a lost attempt like any other.
+
+The reserve covers the busiest minute of the launch I sized for, and not much more. When sales stay above one a second for longer than the reserve lasts, writes are throttled. [The AWS SDK retries](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.Errors.html#Programming.Errors.RetryAndBackoff) the checkout's throttled writes, which absorbs a short overrun, and an alarm goes off for a long one. While writes are throttled, the checkout and the webhook function are both slower, and an order can use up its ten attempts on throttled transactions.
+
+## Three approaches I considered {#approaches}
+
+Three changes would let the site take more orders. More capacity raises the table's limit. Several counters and a queue raise the counter's, and they do it in different ways.
+
+<Wide>
+  <DonationApproaches />
+</Wide>
+
+### More capacity for the table {#more-capacity}
+
+A launch needs more capacity before anything else. For the launch window I'd raise the provisioned figure by hand, which costs a few pounds, and lower it afterwards. Five sales a second need 50 write units on the table, 25 on the first index and 10 on the second, before any lost attempts. For a much bigger sale I'd switch the table to on-demand capacity for the day, which bills for each request. The rest of the time the table stays provisioned, because those 25 units are free.
+
+Autoscaling looks like the way to avoid doing that by hand. I tried it and took it out, because each scaling policy creates its own CloudWatch alarms, and those are billed beyond the ten that the free tier includes. It's also slow for a spike. [DynamoDB's autoscaling](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/AutoScaling.html) changes the figure only when the load has stayed high for several minutes, and leaves anything shorter to the same reserve.
+
+None of this moves the counter's limit. An order that loses to another order isn't short of capacity, and its lost attempts use capacity up as well. In a local test of 160 orders at once, lost attempts used about five write units for every unit that went on a saved order. I haven't measured that ratio on the live site.
+
+### Several counters {#several-counters}
+
+With several counters, fewer orders compete for each one. A raffle with eight counters sends about an eighth of a burst to each, so 160 orders at once become about 20 for each counter. DynamoDB's documentation calls this [write sharding](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html).
+
+The cost is the raffle's single sequence of numbers. Each counter gives out its own sequence with no gaps, so a ticket needs both parts to name it. Ticket 3-412 is ticket 412 from counter 3.
+
+### A queue with one writer {#queue}
+
+With a queue, orders don't compete at all. I've designed this one and haven't built it. The webhook function would check the signature, put the event on an SQS FIFO queue with the raffle's id as the message group, and answer Stripe at once. FIFO delivers one batch at a time for each group, so a second function would be the only writer for a raffle. It would read the counter once and give ten orders their numbers in one transaction.
+
+With one writer for each raffle the retry loop isn't needed, no write units go on lost attempts, and the raffle keeps a single sequence of numbers. I expect a batch of ten to take about as long as one order takes today, which would be a few hundred orders a second, and I haven't measured it. The queue has a limit of its own near that figure, because a FIFO queue takes [300 sends a second](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html) unless it's in high-throughput mode.
+
+The queue and the second function would cost pence at launch volume, and they'd be more to look after. There's the queue, the second function, and a dead-letter queue, because one message that can't be processed would block every order behind it in that raffle. The 200 that Stripe gets back would also change. Today it says that the tickets were given out, and with a queue it would say only that the event was accepted.
+
+## The solution I built has several counters {#built}
+
+Of the two changes that raise the counter's limit, I built several counters. They're a setting on a raffle and a change inside the webhook function, and they need no new AWS resource.
+
+A raffle can be created with [several counters](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L128-L143) instead of one, and the raffle form has a field for the number. Each counter is its own item under its own partition key, so the counters don't share one partition's limit, and each owns an equal share of the tickets the raffle may sell. A hash of the order's id picks a counter. If that counter has no room for the whole order, the function moves on to the next one, and then it runs the same transaction against the counter it found.
+
+I ran the same five runs against a demo raffle with eight counters, in the same table. No order in the three bursts was refused, and the run at 50 a second still refused 43:
 
 <DonationBurst />
 
-Eight counters have three costs:
+The answers were faster as well:
 
-- There are eight runs of numbers, so a ticket reads 3-412 where it used to read 412. Both parts are needed to find it.
-- Up to 152 tickets can be left unsold when the raffle reaches its limit, because an order's tickets all have to come from one counter. An order can be for 20, so each of the eight can be left with 19.
-- The draw has [one more step](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L63-L74) to turn its random number into a counter and a ticket, and the daily check for missing numbers has eight runs to read.
+<Table
+  caption="Median answer for the same five runs"
+  head={["Orders sent", "One counter", "Eight counters"]}
+  rows={[
+    ["40 in the same instant", "1.3\u00a0s", "0.95\u00a0s"],
+    ["80 in the same instant", "1.3\u00a0s", "0.22\u00a0s"],
+    ["160 in the same instant", "2.6\u00a0s", "0.48\u00a0s"],
+    ["20 a second for 5 seconds", "0.06\u00a0s", "0.06\u00a0s"],
+    ["50 a second for 3 seconds", "0.24\u00a0s", "0.11\u00a0s"],
+  ]}
+/>
 
-## A long sale depends on the database {#database-limit}
+For the largest burst the median answer fell from 2.6 seconds to 0.48, and none of its 160 orders had to wait for a second webhook. With one counter, a quarter of them did. Both sets ran against the same table at the same capacity, and the only change was the number of counters, so the single counter is why the bursts in the first set were refused. The test doesn't say how each order failed. An order can lose ten attempts to other orders, and lost attempts also use write units, which can throttle the table and cost more attempts.
 
-All of those runs were short. On a longer sale the limit is the database, because one sale takes several writes and the table has a fixed capacity. That's lower than what one counter can handle, so adding counters doesn't raise it.
+The run at 50 a second still refused 43 of its 150 orders. I put those down to the table's capacity, because the counters had just taken 160 orders at once with none refused, and 150 orders spread over three seconds is an easier load than that. The run came last, after the set had put 380 sales through in about three minutes, against a reserve that covers about 300. The test can't confirm that. The table's capacity is also why I haven't found the ceiling of eight counters.
 
-DynamoDB [saves some unused capacity](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/burst-adaptive-capacity.html) for busy moments, and my short runs used it. The last run on the eight-counter raffle, at 50 orders a second, came after the others had used most of it up, and 43 of its 150 orders were refused the first time.
+The first run is slow for its size here as well, with a median of 0.95 seconds for 40 orders.
 
-The README's advice for a busy launch is to raise the capacity by hand for those hours and lower it again afterwards.
+## What several counters cost {#costs}
 
-## The live raffle has one counter {#one-counter}
+Several counters cost the raffle its single sequence of numbers, and the other costs follow from that:
 
-The live raffle still has one counter, and its tickets have one run of numbers. The number of counters is a field on the form that creates a raffle, and it can't be changed afterwards.
+- A ticket reads 3-412 where it used to read 412, on the confirmation page, in the admin console and in the ledger.
+- Up to 152 tickets can stay unsold. An order's tickets all come from one counter and an order can be for up to 20, so a counter with 19 tickets left has no room for an order of 20. In the worst case all eight counters end that way. An order that no counter has room for is refunded, as it is when a raffle with one counter sells out.
+- The draw still picks one number between 1 and the total sold, and it has [one more step](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/shard.rs#L63-L74) to turn that number into a counter and a ticket. With 10 tickets sold on one counter and 15 on the next, the number 12 is the second counter's ticket 2.
+- A function that reads the ledger for gaps every morning has eight sequences to read.
 
-For more orders on one raffle, the README describes a queue that hands them to one worker in batches of ten. It would keep a single run of numbers. It's written down and not built yet.
+The number of counters can't be changed once the raffle exists.
 
-These results are for short runs of made-up orders, one ticket each, with database capacity saved up. Under those conditions one counter refused none at 20 orders a second for five seconds, and 5 of 40 in the same instant. A longer sale at the same rate would need more database capacity first.
+## Which approach I'd use, and when {#decision}
+
+For the live raffle I'd change nothing in the code. I sized it for a morning when a few hundred supporters buy in the busiest minute, which is a few paid orders a second, and one counter took 20 a second with none refused. The test's bursts, 40 or more orders in the same instant, are a harder shape than that morning brings. If one did arrive, the refused orders would get their tickets when Stripe sent the webhook again, and those supporters would wait for it.
+
+That morning needs more capacity for the launch window, because the reserve covers about 300 sales and the busiest minute alone can bring that many.
+
+The site has no queue on purpose. A raffle of this size doesn't need one, and I wrote down the point at which it would, which is about 30 paid orders a second on one raffle.
+
+For a bigger sale, this is how I'd choose:
+
+<Table
+  caption="When I'd use each approach"
+  head={["Approach", "When I'd use it", "What it costs"]}
+  rows={[
+    ["More capacity for the table", "Every launch", "A few pounds for the launch window"],
+    ["Several counters", "Orders that arrive together, with no queue to look after", "A sequence of numbers for each counter"],
+    ["A queue with one writer", "Orders that arrive together, or more than about 30 a second", "A queue, a second function and a dead-letter queue to look after"],
+  ]}
+/>
+
+The queue is my first choice when a launch's capacity is being paid for, because it keeps one sequence of numbers and spends no write units on lost attempts. The counters are for a raffle where I don't want a queue to look after. They're already built, and they took 160 orders at once with none refused.
+
+These figures come from short runs of made-up orders, each for one £1 ticket, with the table at its free 25 units. The test can't tell an order that lost to other orders from one that was throttled, or from a function that started cold. Before I built the queue I'd run both sets again with the capacity raised and the function logging why each transaction was cancelled.
+
+If your own table has an item that every request has to change, measure it on the real service, and send it a burst as well as a steady rate. The local copy of DynamoDB took 100 orders a second without refusing one. On the live site the counter took about 30, and it refused 5 of the first 40 orders that arrived together.
