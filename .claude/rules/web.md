@@ -152,8 +152,8 @@ so fix this file.
   post only when the post answers a question that a reader would ask, and then
   the post's id goes in `Posts`. An id that does not exist stops the page from
   rendering. A page without such a post has no `Posts` block: the block and its
-  posts came off Outrun, Crea8ive, ECH UK, txtlocal and HookLab (requested 2
-  January 2027).
+  posts came off Outrun, Crea8ive, ECH UK, txtlocal, HookLab and Shorten
+  (requested 2 January 2027).
 - DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
   `components/overview/drawings/`, so that it restacks on a phone. It keeps the
   diagram colours: ink for structure, muted for what is secondary, the diagram

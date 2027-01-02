@@ -86,18 +86,6 @@
   --bw-tone: linear-gradient(135deg, #f8a41d22, #01010108);
 }
 
-[data-tone="shorten-cached-redirects"] {
-  --bw-tone: linear-gradient(135deg, #1c90e322, #65656511);
-}
-
-[data-tone="shorten-click-counts"] {
-  --bw-tone: linear-gradient(135deg, #1c90e322, #f8a41d11);
-}
-
-[data-tone="shorten-no-accounts"] {
-  --bw-tone: linear-gradient(135deg, #1c90e322, #01010108);
-}
-
 [data-tone="twenty-five-years"] {
   --bw-tone: linear-gradient(135deg, #f8a41d22, #65656511);
 }
