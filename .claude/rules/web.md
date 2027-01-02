@@ -89,13 +89,13 @@ so fix this file.
   non-breaking space (`\u00a0`) inside a cell where a line break would split a
   figure. Keep cells short enough to read in three columns on a phone.
 - DO: **Use a table for three or more parallel items that are compared on the
-  same two or more points.** The points can be figures, such as the three limits
-  in `hooklab-webhook-checks.mdx`, or words, such as the three approaches at the
-  end of `donation-ticket-counter.mdx`. Two items, or one point for each of
-  several items, stay in prose, and so do figures that a sentence ties to a
-  cause or a decision. A table never repeats the figures that a chart on the
-  page already shows: the figures beside `AzadiHourCost`, `GraphTrial` and
-  `HaversineScore` stay in prose.
+  same two or more points.** The points can be figures, such as the five test
+  runs in `donation-ticket-counter.mdx`, or words, such as the three approaches
+  at the end of that post. Two items, or one point for each of several items,
+  stay in prose, and so do figures that a sentence ties to a cause or a
+  decision. A table never repeats the figures that a chart on the page already
+  shows: the figures beside `AzadiHourCost`, `GraphTrial` and `HaversineScore`
+  stay in prose.
 - NEVER: **Type a table as text in a code block.** A code block holds code, or
   output copied from a terminal.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
@@ -152,8 +152,8 @@ so fix this file.
   post only when the post answers a question that a reader would ask, and then
   the post's id goes in `Posts`. An id that does not exist stops the page from
   rendering. A page without such a post has no `Posts` block: the block and its
-  posts came off Outrun, Crea8ive, ECH UK and txtlocal (requested 2 January
-  2027).
+  posts came off Outrun, Crea8ive, ECH UK, txtlocal and HookLab (requested 2
+  January 2027).
 - DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
   `components/overview/drawings/`, so that it restacks on a phone. It keeps the
   diagram colours: ink for structure, muted for what is secondary, the diagram
