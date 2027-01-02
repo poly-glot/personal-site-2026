@@ -2,13 +2,12 @@
 id: crea8ive
 order: 20
 name: Crea8ive Design
-tagline: This is the website I built in 2007 for Crea8ive Design, a logo studio that sold logos online to small businesses with eight designers working remotely behind it, and it's still online today.
-summary: Crea8ive Design was a logo studio, run as a partnership from 2007, that sold logos online to small businesses. I built its website and hired and ran a team of eight designers, and the site is still online as it was.
+tagline: I co-founded a logo studio and built the website that sold its logos, from $99, to small businesses it would never meet. Eight designers working remotely drew them.
+summary: Crea8ive Design was a logo studio I co-founded, run as a partnership from 2007. I built its website and hired and ran a team of eight designers, and the site is still online as an archive.
 story:
-  Audience: It's for small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.
-  Outcome: "Packages with the price shown up front, from $99, on a 52-page site that showed the work and set out every step of an order. 23 of the pages were each written for one search phrase. Eight designers working remotely delivered more than 10,000 projects from 2007 to 2011, and the site is still online with its original code, now saved as plain pages on Firebase."
+  Audience: Small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.
 client: Crea8ive Design, a partnership
-layout: chapters
+layout: overview
 stack:
   - PHP
   - jQuery
@@ -25,310 +24,64 @@ source: "https://github.com/poly-glot/crea8ivedesign"
 abstract: DOTS
 tone: "linear-gradient(135deg, #1565c020, #f8a41d0a)"
 cover: /img/work/crea8ive.webp
+heroPicture:
+  alt: Crea8ive Design home page
+  src: /img/work/crea8ive/board/home.webp
+  w: 1600
+  h: 900
 ---
 
-import Scene from "@/components/story/Scene.tsx";
-import SceneRow from "@/components/story/SceneRow.tsx";
-import ScreenGrid from "@/components/story/ScreenGrid.tsx";
-import LaptopScene from "@/islands/LaptopScene.tsx";
-import StoryRail from "@/islands/StoryRail.tsx";
-import Crea8iveSiteMap from "@/components/diagrams/Crea8iveSiteMap.tsx";
-import Crea8iveCorners from "@/components/diagrams/Crea8iveCorners.tsx";
-import Crea8iveSearch from "@/components/diagrams/Crea8iveSearch.tsx";
-import Crea8iveArchive from "@/components/diagrams/Crea8iveArchive.tsx";
-import Scorecard from "@/components/diagrams/Scorecard.tsx";
+import Crea8iveArchivePages from "@/components/overview/drawings/Crea8iveArchivePages.tsx";
+import Crea8iveOrder from "@/components/overview/drawings/Crea8iveOrder.tsx";
+import Crea8ivePages from "@/components/overview/drawings/Crea8ivePages.tsx";
 
-<Study>
+<Brief
+  label="The brief"
+  title="Small businesses wanted a logo from a studio they had never met."
+  src="/img/work/crea8ive/packages.webp"
+  w={1468}
+  h={735}
+  full="/img/work/crea8ive/tour/prices.webp"
+  alt="Three of the six logo packages, as the home page shows them: Budget for $99, Basic for $199 and Advance for $399, each with its number of concepts, its number of designers and unlimited revisions."
+>Most small businesses found a designer through someone they knew. Crea8ive Design sold to strangers, so its website had to show the work, the price and the steps of an order before anyone got in touch.</Brief>
 
-<StoryRail scenes={[
-  {
-    "id": "scene-01",
-    "num": "01",
-    "label": "The brief"
-  },
-  {
-    "id": "scene-02",
-    "num": "02",
-    "label": "Content architecture"
-  },
-  {
-    "id": "scene-03",
-    "num": "03",
-    "label": "The site"
-  },
-  {
-    "id": "scene-04",
-    "num": "04",
-    "label": "Components"
-  },
-  {
-    "id": "scene-05",
-    "num": "05",
-    "label": "How the studio worked"
-  },
-  {
-    "id": "scene-06",
-    "num": "06",
-    "label": "Accessibility and speed"
-  },
-  {
-    "id": "scene-07",
-    "num": "07",
-    "label": "Going live"
-  },
-  {
-    "id": "scene-08",
-    "num": "08",
-    "label": "What remains open"
-  },
-  {
-    "id": "scene-09",
-    "num": "09",
-    "label": "What I learned"
-  }
-]} />
-
-<Scene num="01" label="The brief" title="A small business wanted a logo with the price up front, from a studio it would never meet." side="right" bleed enlargeable={false} visual={<LaptopScene address="crea8ivedesign.junaid.guru" label="A laptop showing the Crea8ive Design home page turns to the viewer, then shuts as you scroll" screens={[{ name: "Crea8ive Design home page", note: "", src: "/img/work/crea8ive/board/home.webp" }]} />}>
-
-Crea8ive Design was a logo studio that I ran as a partnership from 2007, and we sold logos online to small businesses at prices from $99 as well as websites, stationery, brochures and illustration. Most small businesses found a designer through someone they knew back then, so we had to go out and win over a stranger who'd never meet us.
-
-I built the website and I had eight designers on board, and they worked on the orders from wherever they were while I ran the team. Between 2007 and 2011 they delivered more than 10,000 projects. The home page in the picture still says happy 2011 to you, and how I planned the rest of the site is just below.
-
-</Scene>
-
-<Scene num="02" label="Content architecture" title="There are 52 pages, and four templates drew 38 of them." side="left" visual={<Crea8iveSiteMap />}>
-
-I started with a site map of all 52 pages. Every page has the same menu and the four services get a bar of their own above it, and the case studies are down in the footer. [One PHP file](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/index.php) answers every address and [picks the page from it](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/functions.php#L116-L126), and four templates draw 38 of the pages. The content sits in two data files, [one with all 20 packages](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/config/packages.php#L1-L16) and one with the 32 sections of the logo portfolio. The blue line shows one way a customer could get from the home page to the logo prices.
-
-That's the plan, so here are the pages I built from it.
-
-</Scene>
-
-<Scene num="03" label="The site" title="One of each of the 18 kinds of page." side="right" bleed enlargeable={false} visual={<ScreenGrid label="Every kind of page on the Crea8ive Design site" screens={[
-  {
-    "alt": "The Crea8ive Design home page: a black logo tab and a Happy New Year 2011 greeting over a list of industries with a blue Start with just $99 badge and a Logo Creators slideshow, a dark band headed A recognized logo can be the difference, the Budget, Basic and Advance logo packages, See All of Our Packages Now and Begin Here buttons, Design-a-Logo, Design-a-Web Site and Design Stationery blurbs, a special offer, a customer testimonial, the guarantee and the footer.",
-    "h": 1781,
-    "src": "/img/work/crea8ive/pages/home.webp",
-    "w": 960
-  },
-  {
-    "alt": "The About page: the heading About Crea8ive Design, Custom Logo Creation at an Unbeatable Price, a note that the team is here 24 hours a day, a graphic of two people in a looping logo shape, and customer quotes above the guarantee and the footer.",
-    "h": 914,
-    "src": "/img/work/crea8ive/pages/about.webp",
-    "w": 960
-  },
-  {
-    "alt": "The work process page: the heading Step-by-step Guide to Your Delivered Project over eight numbered steps from Signup to Deliver Final Files, then the 8 Steps to Your Finished Project list with a paragraph for each step, and the footer.",
-    "h": 1442,
-    "src": "/img/work/crea8ive/pages/how-it-works.webp",
-    "w": 960
-  },
-  {
-    "alt": "The quick turnaround page: the heading The Crea8ive Design Process, Quick and Quality Work Hand-in-Hand, beside a figure running along a red arrow, a Teamwork is the Key panel, two offer banners and the footer.",
-    "h": 1073,
-    "src": "/img/work/crea8ive/pages/quick-turnaround.webp",
-    "w": 960
-  },
-  {
-    "alt": "The logo design prices page: tabs for logo, web, stationery, brochure and illustration prices, the Budget, Basic and Advance packages at $99, $199 and $399 above three more, an Included With Every Package box, a testimonial, the guarantee and the footer.",
-    "h": 1502,
-    "src": "/img/work/crea8ive/pages/prices.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Why choose us page: the heading 10 of the Top Reasons Why Crea8ive Design is the Choice for You over a numbered list of ten reasons, and the footer.",
-    "h": 1504,
-    "src": "/img/work/crea8ive/pages/why-choose-us.webp",
-    "w": 960
-  },
-  {
-    "alt": "The designers page: the heading Your Crea8ive Design Team, a photo and profile of the Creative Director with six of his recent logos and arrows to move to the next designer, and the footer.",
-    "h": 914,
-    "src": "/img/work/crea8ive/pages/designers.webp",
-    "w": 960
-  },
-  {
-    "alt": "The logo portfolio: the heading Crea8ive design, Recent Logo Design, tabs for the five portfolios, an Industry Wise Portfolio list beside eight logos in two columns, the start buttons, the guarantee and the footer.",
-    "h": 1343,
-    "src": "/img/work/crea8ive/pages/portfolio.webp",
-    "w": 960
-  },
-  {
-    "alt": "The quote page: the heading Request a Custom Design Quote, a Need to talk live? box with Google Talk and Skype contacts, the Tell Us About Your Needs form, and the footer.",
-    "h": 1165,
-    "src": "/img/work/crea8ive/pages/request-a-quote.webp",
-    "w": 960
-  },
-  {
-    "alt": "The testimonials page: the heading Testimonials, Proof of success, and quotes from clients with their photos and logos and arrows to move on, above the footer.",
-    "h": 918,
-    "src": "/img/work/crea8ive/pages/testimonials.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Logo Design service page: the heading Custom Logo Design, Nothing is More Important than a Perfect Logo, a few paragraphs, a note that pricing starts at just $99, the Recent Crea8ive Designs Logo Creations, a recommendation, a special offer and the footer.",
-    "h": 1327,
-    "src": "/img/work/crea8ive/pages/service.webp",
-    "w": 960
-  },
-  {
-    "alt": "The contact page: the heading Reach Us Anytime, office hours of 9AM to 9PM EST Monday to Friday, Google Talk and Skype contacts, a contact form, and the footer.",
-    "h": 976,
-    "src": "/img/work/crea8ive/pages/contact-us.webp",
-    "w": 960
-  },
-  {
-    "alt": "The case studies index: the heading Crea8ive Design, Case Studies, three columns listing the 23 case studies from Corporate Logo Design to Custom Web Design, a Browse our custom logo portfolio by Industry panel, and the footer.",
-    "h": 1057,
-    "src": "/img/work/crea8ive/pages/case-studies.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Free Logo Design case study: the heading Free Logo Design, Case Study, six paragraphs with the key phrase linked in blue, four recent logos, a link to the complete logo portfolio, and the footer.",
-    "h": 683,
-    "src": "/img/work/crea8ive/pages/case-study.webp",
-    "w": 960
-  },
-  {
-    "alt": "The guarantee page: the heading Our Guarantee, in no nonsense Plain English, a blue and orange loop graphic, and Our 100% Guarantee Applies to Everything We Do with its reasons, above the footer.",
-    "h": 1447,
-    "src": "/img/work/crea8ive/pages/guarantee.webp",
-    "w": 960
-  },
-  {
-    "alt": "The terms page: headed Our Guarantee, in no nonsense Plain English, with two columns of ticked terms such as Unlimited Revisions and Money Back Guarantee, above a General Service Agreement and the footer.",
-    "h": 1225,
-    "src": "/img/work/crea8ive/pages/terms.webp",
-    "w": 960
-  },
-  {
-    "alt": "The Resources and Partners page: a note on the team's freelance work, the heading Crea8ivedesign Services around the world, and the Freelancer, Elance and Logo Designs Work logos with View Profile buttons, above the footer.",
-    "h": 600,
-    "src": "/img/work/crea8ive/pages/resources.webp",
-    "w": 960
-  },
-  {
-    "alt": "The sitemap: the heading Crea8ivedesign, Website Map, with link lists for the site, Portfolio, Services, Prices and Packages, Client Area, Case Studies and Contact us.",
-    "h": 949,
-    "src": "/img/work/crea8ive/pages/sitemap.webp",
-    "w": 960
-  }
-]} />}>
-
-These are the pages themselves, one of each kind, 18 in all and in the order of the menu. Fourteen of them are one-offs and four come from templates, so the logo design page stands in for all four services and the logo prices page for the five price pages. The portfolios and the case studies work the same way. If you click on one you'll see the whole page.
-
-I made the site for desktop screens and every page sits in a column 980 pixels wide.
-
-</Scene>
-
-<Scene num="04" label="Components" title="Each rounded box on the site is three images stacked." side="left" visual={<Crea8iveCorners />}>
-
-The site has [16 components](https://github.com/poly-glot/crea8ivedesign/tree/37361f3/webapp/inc/components) and I wrote each one once. The packages component shows the logo packages on the home page and on every price page, and it reads them from one data file, so adding a package meant adding one entry.
-
-In 2007 you couldn't round a corner with CSS in most browsers, so I built every rounded box from three images, a top, a bottom and a strip in the middle that repeats to fit the text. Internet Explorer 6 couldn't show see-through PNG images either, so I patched them and gave IE 6 and 7 a stylesheet each. The rest is XHTML 1.0 Strict, with four jQuery plugins running the slideshows, the full-size view of the work, the dropdown menus and the tooltips.
-
-Now for how anyone found the site in the first place.
-
-</Scene>
-
-<Scene num="05" label="How the studio worked" title="Strangers found the studio through 23 search phrases, and an order went to a team of eight designers." side="right" visual={<Crea8iveSearch />}>
-
-Nobody had heard of Crea8ive Design, so 23 of the 52 pages are case studies, each one written to be found for a search phrase like free logo design or professional logo designer. Every case study links to the home page with its own phrase, six of them are in the footer of every page and the sitemap page links to all 52.
-
-Orders went through eight steps, and the [How it works](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/webapp/inc/pages/how_it_works.php#L28-L100) page lays them out from creating an account to getting the final files. The first concepts came back in two to three days, with up to eight on the biggest logo package. The customer picked one and could ask for as many revisions as they liked. Budget had two designers on it, Basic three and Advance four, and a lead designer looked over the concepts before the customer saw them.
-
-Next I ran the site through Lighthouse.
-
-</Scene>
-
-<Scene num="06" label="Accessibility and speed" title="The home page loads quickly and scores 52 for accessibility." side="left" enlargeable={false} visual={<Scorecard compact
-  runs={[
-    {
-      label: "Mobile",
-      scores: [
-        { label: "Performance", value: 86 },
-        { label: "Accessibility", value: 52 },
-        { label: "Best practices", value: 89 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "4.1 s" },
-        { label: "Blocking time", value: "50 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "700 KiB" },
-      ],
-    },
-    {
-      label: "Desktop",
-      scores: [
-        { label: "Performance", value: 100 },
-        { label: "Accessibility", value: 52 },
-        { label: "Best practices", value: 96 },
-        { label: "SEO", value: 100 },
-      ],
-      metrics: [
-        { label: "Largest content shown", value: "0.6 s" },
-        { label: "Blocking time", value: "0 ms" },
-        { label: "Layout shift", value: "0" },
-        { label: "Page weight", value: "699 KiB" },
-      ],
-    },
+<ProductTour
+  label="The product"
+  title="You could see the work, the price and the process before you ordered."
+  note="The site is an archive now. You can read every page in the menu, but you can't place an order and the forms don't send anything."
+  address="crea8ivedesign.junaid.guru"
+  laptop="A laptop turns to the viewer and plays a walkthrough of the Crea8ive Design site as you scroll: a click on Portfolio, the logo portfolio, a click through to the logo prices and the eight steps of an order"
+  screens={[
+    { name: "Portfolio", src: "/img/work/crea8ive/tour/home.webp", shot: { w: 1600, h: 900, click: true, cursor: { from: { x: 0.45, y: 0.6 }, to: { x: 0.632, y: 0.092 } } } },
+    { name: "Portfolio", src: "/img/work/crea8ive/tour/portfolio.webp", shot: { w: 1600, h: 2740, scroll: 1, click: true, cursor: { from: { x: 0.632, y: 0.092 }, to: { x: 0.264, y: 0.893 } } } },
+    { name: "Prices", src: "/img/work/crea8ive/tour/prices.webp", shot: { w: 1600, h: 2415, scroll: 0.46 } },
+    { name: "Process", src: "/img/work/crea8ive/tour/process.webp", shot: { w: 1600, h: 2189, scroll: 0.2 } },
   ]}
-  checksLabel="Checked on the live site"
-  checks={[
-    { label: "Axe, WCAG 2.2 AA", value: "Violations on all 18 pages" },
-    { label: "Viewport tag", value: "None" },
-    { label: "Tests in the repo", value: "None" },
-  ]}
-  source="Lighthouse 12.8 on the live home page, 14 December 2026: the middle of three desktop runs and of three mobile runs."
-/>}>
+>
+  <TourStep name="Portfolio" href="https://crea8ivedesign.junaid.guru/pages/portfolio_logodesign" action="See the logos on the live site" src="/img/work/crea8ive/portfolio.webp" w={1600} h={1030} alt="The logo portfolio: six logos in two columns, including Norian, Infidati and Smartercomms, beside a list of industries.">You look through logos the studio has drawn.</TourStep>
+  <TourStep name="Prices" href="https://crea8ivedesign.junaid.guru/pages/prices_packages_logodesign" action="See the prices on the live site" src="/img/work/crea8ive/prices.webp" w={1600} h={880} alt="The logo prices page: tabs for five kinds of work above the Budget, Basic and Advance packages at $99, $199 and $399, each with a list of what it includes.">You compare six logo packages, from $99 to $1,325.</TourStep>
+  <TourStep name="Process" href="https://crea8ivedesign.junaid.guru/pages/how_it_works" action="Read the eight steps on the live site" src="/img/work/crea8ive/process.webp" w={1600} h={890} alt="The How it works page: eight numbered steps from Signup to Deliver Final Files, above a paragraph for each of the first two steps.">You read what happens at each of the eight steps of an order.</TourStep>
+</ProductTour>
 
-I ran Lighthouse on the live home page three times on mobile and three on desktop and went with the middle run of each. On desktop performance is 100 and on mobile it's 86, and the page weighs 700 KiB. The biggest thing on the page takes 4.1 seconds to show on mobile. Accessibility is a poor 52 on both, with buttons and links that have no names, form fields with no labels, text that's too faint and touch targets that are too small.
+<Mechanism dark label="The studio" title="A lead designer checked the concepts before the customer saw them." drawing={<Crea8iveOrder />}>I hired and ran eight designers, and each of them worked from wherever they were. The package a customer chose set how many designers worked on the logo and how many concepts they drew. The drawing shows three of the six logo packages. The first concepts came back in two to three days. The customer picked one, and could ask for as many revisions as they liked.</Mechanism>
 
-The site has no viewport tag, so a phone shows the whole 980 pixel page shrunk to fit. I ran axe over one of each kind of page as well and every one had violations. There are no tests in the repo either.
+<Mechanism label="Being found" title="23 of the 52 pages were each written for one search phrase." drawing={<Crea8ivePages />}>Strangers had to find the studio before they could buy from it, so the site had 23 case studies, each written for a phrase that people type into a search engine. One is for "free logo design", which is only a search phrase, because the cheapest logo cost $99. The 23 pages share one template, and three more templates draw the portfolios, the prices and the services. A change to a layout is made once, and every page that uses it picks it up.</Mechanism>
 
-</Scene>
+<Mechanism label="Still online" title="The site stays online as saved pages, with no PHP server to run." drawing={<Crea8iveArchivePages />}>The site is written in PHP, which normally builds a page each time somebody asks for it. In April 2026 I moved it to Firebase Hosting, which only serves files. Now the PHP runs once for each page when I deploy, and visitors get the saved copies.</Mechanism>
 
-<Scene num="07" label="Going live" title="A deploy runs the PHP once for each page, and Firebase serves the saved files." side="right" visual={<Crea8iveArchive />}>
+<Lesson label="What Crea8ive Design got" title="The studio could sell to people it would never meet.">Customers could see its work, all its prices and every step of an order before they got in touch. Eight designers could work on those orders from wherever they were, with a lead designer checking the concepts.</Lesson>
 
-In 2007 the site ran as PHP on a web server and it built each page when someone asked for it. I don't have the history for how a change got there, because the repository only starts on 24 September 2023, when I put the same code in a container on Kubernetes. I moved it to Firebase Hosting on 15 April 2026. These days I push to main, [GitHub](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/.github/workflows/deploy.yaml#L22-L42) sets up PHP and [runs it once for each page](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/scripts/render.sh#L23-L37), then it saves the HTML and deploys the saved pages. Apart from [one setting that hides PHP's error messages](https://github.com/poly-glot/crea8ivedesign/commit/d327034) the code is the same as it was, and no server builds a page while a visitor waits any more.
-
-</Scene>
-
-<SceneRow>
-
-<Scene num="08" label="What remains open" title="Nobody can order from the archive, and 44 of the 100 addresses the pages link to open nothing." side="left">
-
-I followed every link on all 52 pages and found 100 different addresses, and 44 of them return page not found. They include the 31 industry filters on the logo portfolio, the tabs on How it works, the links to single packages and one case study whose link was mistyped from the start. The deploy saves one file for each page, so an address with a section after the page name has no file behind it. I've got a fix that saves 41 more files and it works on my computer, but it isn't deployed.
-
-Ordering, My Account and the support tickets ran on a separate system that isn't in the archive, so you can't order anything. [Order Now opens the quote page and the log-in link opens the contact page](https://github.com/poly-glot/crea8ivedesign/blob/37361f3/firebase.json#L8-L11), and neither form sends anything. All 52 pages share one title as well, so every search result looks the same. Google has ignored the keywords tag on each page since 2009.
-
-</Scene>
-
-<Scene num="09" label="What I learned" title="Writing each layout once is what kept 52 pages manageable." side="left">
-
-Four templates drew 38 of the 52 pages. When I changed a layout I changed it once and every page that used it picked it up. I build my sites the same way now, with components and a content model. The designers worked to the same idea, with a lead designer looking over every set of concepts, so each customer got the same standard.
-
-</Scene>
-
-</SceneRow>
-
-<Chapter label="Closing" title="Where Crea8ive Design stands" unnumbered>
-
-<div>
-
-I'd start with a line on the quote and contact pages saying nobody can order from the archive. Then I'd save the missing addresses and give each case study its own title. The viewport tag and the names for the form fields and buttons would come after that.
-
-</div>
-
-</Chapter>
+<Numbers label="In numbers">
+  <Stat value="20">packages with the price on the page, 6 of them for logos</Stat>
+  <Stat value="52">pages on the site, 38 of them drawn by four templates</Stat>
+  <Stat value="23">case studies, each written for one search phrase</Stat>
+  <Stat value="8">steps in an order, from creating an account to getting the final files</Stat>
+</Numbers>
 
 <Closing label="Try it">
-  <ClosingCopy>Open the home page and you'll get the greeting for 2011, then open How it works and read the eight steps every order went through. It's an archive now, so nothing you send goes anywhere.</ClosingCopy>
+  <ClosingCopy>The home page still shows a happy new year greeting for 2011.</ClosingCopy>
   <ClosingLinks>
     <ClosingLink href="https://crea8ivedesign.junaid.guru/" external>Open Crea8ive Design <span aria-hidden="true">→</span></ClosingLink>
     <ClosingLink href="https://github.com/poly-glot/crea8ivedesign" external>Source on GitHub</ClosingLink>
   </ClosingLinks>
 </Closing>
-
-</Study>

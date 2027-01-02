@@ -25,13 +25,14 @@ function feedEntry(post: BlogPost): string {
     <link href="${url}"/>
     <id>${url}</id>
     <published>${timestamp(post.date)}</published>
-    <updated>${timestamp(post.date)}</updated>
+    <updated>${timestamp(post.updated ?? post.date)}</updated>
     <summary>${escapeXml(post.deck)}</summary>
   </entry>`;
 }
 
 export function buildFeed(posts: BlogPost[]): string {
-  const newest = posts.map((post) => post.date).toSorted().at(-1);
+  const newest = posts.map((post) => post.updated ?? post.date).toSorted()
+    .at(-1);
   const updated = timestamp(newest ?? "1970-01-01");
 
   return `<?xml version="1.0" encoding="UTF-8"?>

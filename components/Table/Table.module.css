@@ -1,0 +1,78 @@
+.frame {
+  background: color-mix(
+    in srgb,
+    var(--fg) calc(var(--d-wash) * 100%),
+    var(--bg)
+  );
+  border: 1px solid var(--rule);
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--s-3);
+}
+
+.table {
+  border-collapse: collapse;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  width: 100%;
+}
+
+.caption {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  padding-bottom: var(--s-3);
+  text-align: left;
+  text-wrap: balance;
+}
+
+.column,
+.name,
+.cell {
+  padding: var(--s-2) 0 var(--s-2) var(--s-3);
+  text-align: left;
+}
+
+.column:first-child,
+.name {
+  padding-left: 0;
+}
+
+.column {
+  color: var(--muted);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  padding-block: 0 var(--s-1);
+  vertical-align: bottom;
+}
+
+.name,
+.cell {
+  font-size: 0.9375rem;
+  vertical-align: top;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.row {
+  border-top: 1px solid var(--rule);
+}
+
+.row:last-child .name,
+.row:last-child .cell {
+  padding-bottom: 0;
+}
+
+@media (max-width: 479px) {
+  .column,
+  .cell {
+    padding-left: var(--s-2);
+  }
+
+  .column:first-child {
+    padding-left: 0;
+    width: 36%;
+  }
+}

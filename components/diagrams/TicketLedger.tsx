@@ -1,197 +1,167 @@
-import { Canvas, Node, S4, S5, sheetNodeHeight, Wire, Zone } from "./parts.tsx";
+import {
+  Node,
+  nodeHeight,
+  Pair,
+  Panel,
+  PANEL_W,
+  S3,
+  S4,
+  S5,
+  Wire,
+} from "./parts.tsx";
 
-const DESCRIPTION =
-  "Each paid order: a card payment succeeds and Stripe sends a webhook. A function on AWS Lambda checks the signature and that the card is a debit card. It reads the ticket counter, the tickets sold so far, say 70, so an order for 5 takes 71 to 75. One transaction, the subject of the picture, raises the count if it still reads 70, adds the ledger row if it is new and marks the order paid if it is still pending, and all three writes succeed or fail together. The order then holds tickets 71 to 75. A repeat message: Stripe can send the same message twice, and if the order is already paid the function stops and spends no numbers. Losing a race: if another order moved the count first, the function waits a random time of up to 25 ms times the attempt number, reads the count again and retries. After 10 attempts it answers with an error, and Stripe sends the message again later.";
+const ONE_ORDER_TEXT =
+  "Step one, one paid order for 5 tickets. The webhook function reads the count of tickets sold, which is 70. One transaction, drawn as the subject, moves the count from 70 to 75, adds the order to the ledger and marks it as paid. The order then holds tickets 71 to 75.";
 
-const STRIPE = { w: 244, x: 76 };
-const WEBHOOK = { w: 264, x: STRIPE.x + STRIPE.w + S4 };
-const COUNTER = { w: 264, x: WEBHOOK.x + WEBHOOK.w + S4 };
-const COMMIT = { w: 320, x: COUNTER.x + COUNTER.w + S4 };
-const LEDGER = { w: 220, x: COMMIT.x + COMMIT.w + S4 };
+const TWO_ORDERS_TEXT =
+  "Step two, two paid orders at once. Order A, for 5 tickets, and order B, for 3, both read a count of 70. Order A goes first and moves the count from 70 to 75, so it holds tickets 71 to 75. Order B is refused, drawn as a dashed outline, because the count isn't 70 any more, and nothing is saved for it. Order B then tries again, drawn as the subject: it reads a count of 75 and holds tickets 76 to 78.";
 
-const ZONE_LEFT = STRIPE.x - S4;
-const ZONE_RIGHT = LEDGER.x + LEDGER.w + S4;
-const ZONE_TOP = S4;
-const ZONE_GAP = 21;
+const ARROW_GAP = 2;
+const X = S3;
+const INNER = PANEL_W - 2 * S3;
+const CENTRE = PANEL_W / 2;
 
-const STRIPE_LINES = [
-  "A card payment",
-  "succeeds, and Stripe",
-  "sends a webhook.",
+const PAID_LINES = ["Stripe confirms 5 tickets on a debit card."];
+const COUNT_LINES = ["70 tickets are sold so far."];
+const TRANSACTION_LINES = [
+  "Move the count from 70 to 75.",
+  "Add the order to the ledger.",
+  "Mark the order as paid.",
 ];
-const WEBHOOK_LINES = [
-  "On AWS Lambda, it",
-  "checks the signature",
-  "and that the card is",
-  "a debit card.",
-];
-const COUNTER_LINES = [
-  "Tickets sold so far,",
-  "say 70, so an order",
-  "for 5 takes 71 to 75.",
-];
-const COMMIT_LINES = [
-  "Raise the count if it",
-  "still reads 70, add the",
-  "ledger row if it is new,",
-  "mark the order paid if",
-  "still pending. All succeed",
-  "or fail together.",
-];
-const LEDGER_LINES = ["This order holds", "tickets 71 to 75."];
-const REPEAT_LINES = [
-  "Stripe can send the",
-  "same message twice.",
-  "The function stops",
-  "and spends no numbers.",
-];
-const RETRY_LINES = [
-  "Another order moved the",
-  "count first. Wait a random",
-  "time of up to 25 ms times",
-  "the attempt number, then",
-  "read the count again.",
-];
-const ERROR_LINES = [
-  "After 10 attempts.",
-  "Stripe sends the",
-  "message again",
-  "later.",
-];
+const HOLDS_LINES = ["All three changes are saved, or none."];
 
-const ROW_OFFSET = S5 + S4;
-const MIDDLE_OFFSET = sheetNodeHeight(STRIPE_LINES) / 2;
+const PAID_Y = S5;
+const COUNT_Y = PAID_Y + nodeHeight(PAID_LINES) + S4;
+const TRANSACTION_Y = COUNT_Y + nodeHeight(COUNT_LINES) + S4;
+const HOLDS_Y = TRANSACTION_Y + nodeHeight(TRANSACTION_LINES) + S4;
+const HEIGHT = HOLDS_Y + nodeHeight(HOLDS_LINES) + S3;
 
-const TOP_ROW = ZONE_TOP + ROW_OFFSET;
-const TOP_MIDDLE = TOP_ROW + MIDDLE_OFFSET;
-const TOP_ZONE_H = sheetNodeHeight(COMMIT_LINES) + ROW_OFFSET + S4;
+const COLUMN_W = 222;
+const B_X = PANEL_W - S3 - COLUMN_W;
+const A_CENTRE = X + COLUMN_W / 2;
+const B_CENTRE = B_X + COLUMN_W / 2;
 
-const LOWER_ZONE_TOP = ZONE_TOP + TOP_ZONE_H + ZONE_GAP;
-const LOWER_ROW = LOWER_ZONE_TOP + ROW_OFFSET;
-const LOWER_MIDDLE = LOWER_ROW + MIDDLE_OFFSET;
-const LOWER_ZONE_H = sheetNodeHeight(RETRY_LINES) + ROW_OFFSET + S4;
+const A_LINES = ["It has 5 tickets and", "reads a count of 70."];
+const B_LINES = ["It has 3 tickets and", "reads a count of 70."];
+const FIRST_LINES = ["It moves the count", "from 70 to 75."];
+const REFUSED_LINES = ["The count isn't 70 now,", "so nothing is saved."];
+const AGAIN_LINES = ["It reads a count of 75."];
+const ROW_LINES = ["One row in the ledger."];
 
-const HEIGHT = LOWER_ZONE_TOP + LOWER_ZONE_H + S4;
+const RESULT_Y = S5 + nodeHeight(A_LINES) + S4;
+const AGAIN_Y = RESULT_Y + nodeHeight(FIRST_LINES) + S4;
+const B_HOLDS_Y = AGAIN_Y + nodeHeight(AGAIN_LINES) + S4;
 
-function rightOf(column: { w: number; x: number }): number {
-  return column.x + column.w;
+function drop(x: number, from: number, lines: readonly string[]): string {
+  const start = from + nodeHeight(lines);
+
+  return `M${x} ${start} L${x} ${start + S4 - ARROW_GAP}`;
 }
 
-function across(from: { w: number; x: number }, to: { x: number }, y: number) {
-  return `M${rightOf(from)} ${y} L${to.x - 2} ${y}`;
+function OneOrder() {
+  return (
+    <Panel
+      description={ONE_ORDER_TEXT}
+      heading="One paid order"
+      height={HEIGHT}
+      step={1}
+      title="How one paid order gets tickets 71 to 75"
+    >
+      <Wire d={drop(CENTRE, PAID_Y, PAID_LINES)} />
+      <Wire d={drop(CENTRE, COUNT_Y, COUNT_LINES)} />
+      <Wire d={drop(CENTRE, TRANSACTION_Y, TRANSACTION_LINES)} />
+
+      <Node lines={PAID_LINES} title="Payment" w={INNER} x={X} y={PAID_Y} />
+      <Node
+        lines={COUNT_LINES}
+        title="Ticket counter"
+        w={INNER}
+        x={X}
+        y={COUNT_Y}
+      />
+      <Node
+        lines={TRANSACTION_LINES}
+        title="One transaction"
+        tone="focal"
+        w={INNER}
+        x={X}
+        y={TRANSACTION_Y}
+      />
+      <Node
+        lines={HOLDS_LINES}
+        title="Tickets 71 to 75"
+        w={INNER}
+        x={X}
+        y={HOLDS_Y}
+      />
+    </Panel>
+  );
 }
 
-function down(column: { w: number; x: number }, lines: readonly string[]) {
-  const x = rightOf(column) - S5;
-  const start = TOP_ROW + sheetNodeHeight(lines);
+function TwoOrders() {
+  return (
+    <Panel
+      description={TWO_ORDERS_TEXT}
+      heading="Two paid orders at once"
+      height={HEIGHT}
+      step={2}
+      title="How two orders that read the same count get different tickets"
+    >
+      <Wire d={drop(A_CENTRE, S5, A_LINES)} />
+      <Wire d={drop(A_CENTRE, RESULT_Y, FIRST_LINES)} />
+      <Wire d={drop(B_CENTRE, S5, B_LINES)} />
+      <Wire d={drop(B_CENTRE, RESULT_Y, REFUSED_LINES)} />
+      <Wire d={drop(B_CENTRE, AGAIN_Y, AGAIN_LINES)} />
 
-  return `M${x} ${start} L${x} ${LOWER_ROW - 2}`;
+      <Node lines={A_LINES} title="Order A" w={COLUMN_W} x={X} y={S5} />
+      <Node
+        lines={FIRST_LINES}
+        title="Goes first"
+        w={COLUMN_W}
+        x={X}
+        y={RESULT_Y}
+      />
+      <Node
+        lines={ROW_LINES}
+        title="Tickets 71 to 75"
+        w={COLUMN_W}
+        x={X}
+        y={AGAIN_Y}
+      />
+
+      <Node lines={B_LINES} title="Order B" w={COLUMN_W} x={B_X} y={S5} />
+      <Node
+        lines={REFUSED_LINES}
+        title="Refused"
+        tone="ghost"
+        w={COLUMN_W}
+        x={B_X}
+        y={RESULT_Y}
+      />
+      <Node
+        lines={AGAIN_LINES}
+        title="Tries again"
+        tone="focal"
+        w={COLUMN_W}
+        x={B_X}
+        y={AGAIN_Y}
+      />
+      <Node
+        lines={ROW_LINES}
+        title="Tickets 76 to 78"
+        w={COLUMN_W}
+        x={B_X}
+        y={B_HOLDS_Y}
+      />
+    </Panel>
+  );
 }
-
-const COUNTER_CENTRE = COUNTER.x + COUNTER.w / 2;
-const LOOP_BACK =
-  `M${COMMIT.x} ${LOWER_MIDDLE} L${COUNTER_CENTRE} ${LOWER_MIDDLE} L${COUNTER_CENTRE} ${
-    TOP_ROW + sheetNodeHeight(COUNTER_LINES) + 2
-  }`;
 
 export default function TicketLedger() {
   return (
-    <Canvas
-      description={DESCRIPTION}
-      title="How Charity Raffle hands out each ticket number once"
-      viewBox={`0 0 1600 ${HEIGHT}`}
-    >
-      <Zone
-        h={TOP_ZONE_H}
-        label="Each paid order"
-        w={ZONE_RIGHT - ZONE_LEFT}
-        x={ZONE_LEFT}
-        y={ZONE_TOP}
-      />
-      <Zone
-        h={LOWER_ZONE_H}
-        label="A repeat message"
-        w={WEBHOOK.w + 2 * S4}
-        x={WEBHOOK.x - S4}
-        y={LOWER_ZONE_TOP}
-      />
-      <Zone
-        h={LOWER_ZONE_H}
-        label="Losing a race"
-        w={ZONE_RIGHT - COMMIT.x + S4}
-        x={COMMIT.x - S4}
-        y={LOWER_ZONE_TOP}
-      />
-
-      <Wire d={across(STRIPE, WEBHOOK, TOP_MIDDLE)} />
-      <Wire d={across(WEBHOOK, COUNTER, TOP_MIDDLE)} />
-      <Wire d={across(COUNTER, COMMIT, TOP_MIDDLE)} />
-      <Wire d={across(COMMIT, LEDGER, TOP_MIDDLE)} />
-      <Wire d={down(WEBHOOK, WEBHOOK_LINES)} />
-      <Wire d={down(COMMIT, COMMIT_LINES)} />
-      <Wire d={across(COMMIT, LEDGER, LOWER_MIDDLE)} />
-      <Wire d={LOOP_BACK} />
-
-      <Node
-        lines={STRIPE_LINES}
-        title="Stripe"
-        w={STRIPE.w}
-        x={STRIPE.x}
-        y={TOP_ROW}
-      />
-      <Node
-        lines={WEBHOOK_LINES}
-        title="Webhook"
-        w={WEBHOOK.w}
-        x={WEBHOOK.x}
-        y={TOP_ROW}
-      />
-      <Node
-        lines={COUNTER_LINES}
-        title="Ticket counter"
-        w={COUNTER.w}
-        x={COUNTER.x}
-        y={TOP_ROW}
-      />
-      <Node
-        lines={COMMIT_LINES}
-        title="One transaction"
-        tone="focal"
-        w={COMMIT.w}
-        x={COMMIT.x}
-        y={TOP_ROW}
-      />
-      <Node
-        lines={LEDGER_LINES}
-        title="Ledger"
-        w={LEDGER.w}
-        x={LEDGER.x}
-        y={TOP_ROW}
-      />
-
-      <Node
-        lines={REPEAT_LINES}
-        title="Already paid"
-        tone="ghost"
-        w={WEBHOOK.w}
-        x={WEBHOOK.x}
-        y={LOWER_ROW}
-      />
-      <Node
-        lines={RETRY_LINES}
-        title="Retry"
-        w={COMMIT.w}
-        x={COMMIT.x}
-        y={LOWER_ROW}
-      />
-      <Node
-        lines={ERROR_LINES}
-        title="Error"
-        tone="ghost"
-        w={LEDGER.w}
-        x={LEDGER.x}
-        y={LOWER_ROW}
-      />
-    </Canvas>
+    <Pair>
+      <OneOrder />
+      <TwoOrders />
+    </Pair>
   );
 }

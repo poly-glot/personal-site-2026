@@ -39,6 +39,7 @@ async function readPost(path: string): Promise<BlogPost> {
     title: fm.title as string,
     deck: fm.deck as string,
     date: fm.date as string,
+    updated: fm.updated as string | undefined,
     year: Number(fm.year ?? new Date(fm.date as string).getFullYear()),
     topics: fm.topics as string[],
     readMin: fm.readMin !== undefined

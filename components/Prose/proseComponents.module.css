@@ -41,6 +41,7 @@
 
 .out {
   margin-left: 0.22em;
+  white-space: nowrap;
 }
 
 .out svg {

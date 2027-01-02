@@ -11,7 +11,7 @@ import {
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "Paying for an order, in three steps that zigzag down the page across a dashed blue line. On the left of the line is Charity Raffle, on the right is Stripe. First, the api function checks the licence rules, saves the order as pending and creates a payment with Stripe, then sends the checkout page a client secret. Second, the page shows Stripe's own card form on the right of the line, so the card number goes to Stripe and nowhere else. Third, the webhook function, drawn as the subject, receives a signed message from Stripe when the charge succeeds. Only then are ticket numbers handed out.";
+  "Paying for an order, in three steps that zigzag down the page across a dashed blue line. On the left of the line is Charity Raffle, on the right is Stripe. First, the api function checks the licence rules, creates a payment with Stripe and saves the order as pending, then sends the checkout page a client secret. Second, the page shows Stripe's own card form on the right of the line, so the card number goes to Stripe and nowhere else. Third, the webhook function, drawn as the subject, receives a signed message from Stripe when the charge succeeds. Only then are ticket numbers handed out.";
 
 const ARROW_GAP = 2;
 const NODE_W = 222;
@@ -23,8 +23,8 @@ const BOUNDARY_X = PANEL_W / 2;
 
 const API_LINES = [
   "Checks the licence rules,",
-  "saves a pending order",
-  "and creates the payment.",
+  "creates the payment and",
+  "saves a pending order.",
 ];
 const CARD_LINES = [
   "The card number goes to",

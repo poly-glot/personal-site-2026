@@ -80,6 +80,61 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "azadi-go-three-runtimes",
+    "title":
+      "Why Go and Java both took over five seconds to answer on Cloud Run",
+    "deck":
+      "I rewrote a Java portal in Go and its first page came only 0.2 seconds sooner, because one of my own settings was holding every build back. This is what I measured, what changing that setting did and which build I'd keep.",
+    "date": "2026-10-01",
+    "updated": "2027-01-02",
+    "year": 2026,
+    "topics": [
+      "Performance",
+      "Platform",
+    ],
+    "readMin": 19,
+    "abstract": "GRID",
+    "tone": "linear-gradient(135deg, #2193b022, #03222811)",
+    "teaser":
+      "The same portal in Spring Boot, Go and Helidon, why each one took over five seconds to answer a first visit on Cloud Run, and why I wouldn't rewrite a working Java service to fix that.",
+    "toc": [
+      {
+        "id": "question",
+        "text":
+          "The question: would a rewrite in Go bring the first page sooner?",
+      },
+      {
+        "id": "answer",
+        "text": "The answer: hardly, until I changed my own settings",
+      },
+      {
+        "id": "evidence",
+        "text": "The evidence: what I measured on the three builds",
+      },
+      {
+        "id": "approaches",
+        "text": "Three approaches I considered",
+      },
+      {
+        "id": "built",
+        "text": "The solution I built asks every second",
+      },
+      {
+        "id": "costs",
+        "text": "What the solution costs",
+      },
+      {
+        "id": "decision",
+        "text": "When I'd use each approach",
+      },
+      {
+        "id": "final-remarks",
+        "text":
+          "Final remarks: I'd keep Go, and a Java team should stick with Java",
+      },
+    ],
+  },
+  {
     "id": "c2pa-ai-act",
     "title":
       "What the EU AI Act says about marking AI content, and how I did it with C2PA",
@@ -169,49 +224,6 @@ export const POSTS: BlogPost[] = [
       {
         "id": "when-its-enough",
         "text": "When one wait is enough",
-      },
-    ],
-  },
-  {
-    "id": "dmozstyle-mcp",
-    "title": "What an AI assistant is allowed to do in my web directory",
-    "deck":
-      "Any AI assistant can search DMOZSTYLE without an account, and it can approve or reject links once an admin has signed it in. I'll show how the website checks that permission, and what its checks don't cover.",
-    "date": "2026-12-30",
-    "year": 2026,
-    "topics": [
-      "Architecture",
-      "Platform",
-    ],
-    "readMin": 11,
-    "abstract": "MAP",
-    "tone": "linear-gradient(135deg, #2193b022, #f8a41d11)",
-    "teaser":
-      "How AI assistants use my web directory through MCP, when they have to sign in, and why the website checks their permission again.",
-    "toc": [
-      {
-        "id": "reach",
-        "text": "What an assistant can reach",
-      },
-      {
-        "id": "sign-in",
-        "text": "When an assistant has to sign in",
-      },
-      {
-        "id": "second-check",
-        "text": "The website checks the account again",
-      },
-      {
-        "id": "own-link",
-        "text": "Why an assistant can't submit a link of its own",
-      },
-      {
-        "id": "limits",
-        "text": "What the checks don't cover",
-      },
-      {
-        "id": "when",
-        "text": "When I'd build it this way",
       },
     ],
   },
@@ -337,6 +349,130 @@ export const POSTS: BlogPost[] = [
     ],
   },
   {
+    "id": "donation-fair-draw",
+    "title": "How Charity Raffle keeps its draw fair",
+    "deck":
+      "My raffle app's draw has to settle which tickets are in it, give each one the same chance, and check who is running it. I go through how the code does each, and what the design leaves out.",
+    "date": "2026-10-25",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+      "Process",
+    ],
+    "readMin": 8,
+    "abstract": "GATE",
+    "tone": "linear-gradient(135deg, #1c90e322, #f8a41d11)",
+    "teaser":
+      "How my raffle app fixes the entries before it picks a winner, gives every ticket the same chance, and checks who can run the draw.",
+    "toc": [
+      {
+        "id": "fixed-entries",
+        "text": "The entries are fixed before the first pick",
+      },
+      {
+        "id": "same-chance",
+        "text": "Every ticket has the same chance",
+      },
+      {
+        "id": "who-can-run-it",
+        "text": "The draw function checks who is asking",
+      },
+      {
+        "id": "limits",
+        "text": "What the design leaves out",
+      },
+    ],
+  },
+  {
+    "id": "donation-ticket-counter",
+    "title": "How many orders one DynamoDB counter can take",
+    "deck":
+      "Every paid order in my raffle app changes one counter. I measured what that counter takes on the live site, compared three ways to take more, and built one of them.",
+    "date": "2026-10-25",
+    "year": 2026,
+    "topics": [
+      "Performance",
+      "Architecture",
+    ],
+    "readMin": 19,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #2193b022, #1c90e311)",
+    "teaser":
+      "What happened when 160 paid orders reached one DynamoDB counter in the same instant, the three changes I compared, and the one I built.",
+    "toc": [
+      {
+        "id": "challenge",
+        "text": "The challenge is that every paid order changes one counter",
+      },
+      {
+        "id": "measured",
+        "text": "What one counter takes",
+      },
+      {
+        "id": "table-capacity",
+        "text": "The table's capacity is a second, lower limit",
+      },
+      {
+        "id": "approaches",
+        "text": "Three approaches I considered",
+      },
+      {
+        "id": "built",
+        "text": "The solution I built has several counters",
+      },
+      {
+        "id": "costs",
+        "text": "What several counters cost",
+      },
+      {
+        "id": "decision",
+        "text": "Which approach I'd use, and when",
+      },
+    ],
+  },
+  {
+    "id": "donation-ticket-numbers",
+    "title": "How Charity Raffle gives out ticket numbers with no gaps",
+    "deck":
+      "Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each accepted order its numbers, and a daily check looks for anything it missed.",
+    "date": "2026-10-25",
+    "year": 2026,
+    "topics": [
+      "Architecture",
+    ],
+    "readMin": 6,
+    "abstract": "BLOCKS",
+    "tone": "linear-gradient(135deg, #1c90e322, #65656511)",
+    "teaser":
+      "How one DynamoDB transaction gives each accepted raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.",
+    "toc": [
+      {
+        "id": "after-payment",
+        "text": "Tickets only exist after the payment",
+      },
+      {
+        "id": "same-count",
+        "text": "Two orders can read the same count",
+      },
+      {
+        "id": "one-transaction",
+        "text": "One transaction makes three changes",
+      },
+      {
+        "id": "retries",
+        "text": "An order that loses tries again",
+      },
+      {
+        "id": "daily-check",
+        "text": "A daily check reads the ledger",
+      },
+      {
+        "id": "turns",
+        "text": "The orders take turns",
+      },
+    ],
+  },
+  {
     "id": "fizzbuzz-tests",
     "title": "What FizzBuzz taught me about testing before I refactor",
     "deck":
@@ -424,148 +560,6 @@ export const POSTS: BlogPost[] = [
       {
         "id": "closing",
         "text": "The same test for me",
-      },
-    ],
-  },
-  {
-    "id": "hooklab-model-sql",
-    "title": "How HookLab checks the SQL a model helps to write",
-    "deck":
-      "A model helps to write the SQL behind HookLab's reports, and every user's requests are in one table. Three checks on that SQL weren't enough, so the server now writes the user filter itself and only accepts what's on a list.",
-    "date": "2027-01-01",
-    "year": 2027,
-    "topics": [
-      "Architecture",
-      "Engineering Culture",
-    ],
-    "readMin": 8,
-    "abstract": "BLOCKS",
-    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
-    "teaser":
-      "Why three checks on a model's SQL weren't enough to keep each user to their own rows, and how the server builds and checks each query now.",
-    "toc": [
-      {
-        "id": "one-table",
-        "text": "One table holds every user's requests",
-      },
-      {
-        "id": "first-checks",
-        "text": "My first two checks only looked for the filter",
-      },
-      {
-        "id": "server-writes-it",
-        "text": "The server writes the filter",
-      },
-      {
-        "id": "banned-words",
-        "text": "My third check was a list of banned words",
-      },
-      {
-        "id": "one-list",
-        "text": "One list for the check and the prompt",
-      },
-      {
-        "id": "limits",
-        "text": "What the check refuses, and what it doesn't prove",
-      },
-      {
-        "id": "when",
-        "text": "When a model can write the whole query",
-      },
-    ],
-  },
-  {
-    "id": "hooklab-script-sandbox",
-    "title": "Why HookLab runs each stranger's script in its own process",
-    "deck":
-      "HookLab lets anyone write the script that answers a webhook. A Worker kept those scripts away from my server's data but couldn't limit their memory, so each script now runs in a process of its own.",
-    "date": "2027-01-01",
-    "year": 2027,
-    "topics": [
-      "Architecture",
-      "Platform",
-      "Engineering Culture",
-    ],
-    "readMin": 10,
-    "abstract": "GATE",
-    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
-    "teaser":
-      "What a Deno Worker couldn't limit when it ran a stranger's script, what a separate process limits instead, and what still isn't limited for each script.",
-    "toc": [
-      {
-        "id": "without-a-sandbox",
-        "text": "What a script could reach without a sandbox",
-      },
-      {
-        "id": "hidden-names",
-        "text": "Why hiding Deno and fetch isn't enough",
-      },
-      {
-        "id": "worker-limits",
-        "text": "What a Worker couldn't limit",
-      },
-      {
-        "id": "one-process",
-        "text": "One process for each script",
-      },
-      {
-        "id": "two-timers",
-        "text": "Stopping a script that never finishes",
-      },
-      {
-        "id": "reply",
-        "text": "Checking what a script sends back",
-      },
-      {
-        "id": "still-open",
-        "text": "What isn't limited for each script",
-      },
-      {
-        "id": "when-its-enough",
-        "text": "When a Worker is enough",
-      },
-    ],
-  },
-  {
-    "id": "hooklab-webhook-checks",
-    "title": "What it took to make HookLab's limits hold",
-    "deck":
-      "A limit holds when one part of the system sees every request it covers, and counts each one before doing the work. Three of the limits in HookLab didn't work that way until I fixed them, and one still doesn't.",
-    "date": "2027-01-01",
-    "year": 2027,
-    "topics": [
-      "Architecture",
-      "Platform",
-    ],
-    "readMin": 9,
-    "abstract": "HOOK",
-    "tone": "linear-gradient(135deg, #2193b022, #65656511)",
-    "teaser":
-      "The limits in my webhook inspector, why three of them could be passed, and how the server counts each request before it does the work.",
-    "toc": [
-      {
-        "id": "where-each-part-runs",
-        "text": "Where each part runs",
-      },
-      {
-        "id": "checks",
-        "text": "The checks on a webhook",
-      },
-      {
-        "id": "count-first",
-        "text": "Counting before the work",
-      },
-      {
-        "id": "endpoints",
-        "text": "Creating endpoints on the server",
-      },
-      {
-        "id": "rate-limit",
-        "text": "A limit that each instance counts for itself",
-      },
-      {
-        "id": "your-limits",
-        "text": "Checking the limits in your own system",
       },
     ],
   },
@@ -1075,19 +1069,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 3,
     "name": "OpenGuessr",
     "tagline":
-      "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
+      "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the closer your pin lands to the real place, the more you score.",
     "summary":
       "OpenGuessr is a free, open-source game for a group of friends. Everyone sees the same Street View panorama, a street-level photograph you can look around, and drops a pin on a map where they think it is. A Cloud Function, code that runs on Google's servers, works out each score from the distance, and everyone sees the result at the same moment.",
     "story": {
       "Audience":
         "Groups of friends who want a quick geography game with no accounts.",
-      "Outcome":
-        "The host shares one link and friends join with a name. A game is five rounds of 60 seconds, a round is worth up to 5,000 points, and the room can vote in a new host.",
     },
     "client": "My own product, open source",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "JavaScript",
       "Lit",
@@ -1117,19 +1108,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 4,
     "name": "Azadi",
     "tagline":
-      "A car finance portal where the customer sorts out their agreement themselves, built three times to see what each runtime costs to run.",
+      "A portal where car finance customers check their balance, see what it costs to pay off early and change their bank details. They log in with their agreement number, date of birth and postcode.",
     "summary":
-      "Azadi is the customer portal for a car finance company. You log in with your agreement number, date of birth and postcode and can then change your payment date, get your settlement figure or update your bank details yourself. I built it in Spring Boot, Go and Helidon and measured all three live on Cloud Run.",
+      "Azadi is the customer portal for a car finance company. Customers log in with their agreement number, date of birth and postcode, then see their balance, find out what it costs to pay off early or change their bank details themselves. I built it once in Go and twice in Java, and measured what each one costs to run.",
     "story": {
       "Audience":
-        "People with a finance agreement on an Azadi car who come to the portal a couple of times a year.",
-      "Outcome":
-        "Customers log in without a password, check their balance and next payment, get a settlement figure, can move their payment date or change their bank details. Card numbers go straight to Stripe and the bank details are encrypted. Go starts the fastest and uses the least memory and a busy hour on it costs the same as it would on Helidon.",
+        "People with a finance agreement on an Azadi car, who use the portal a couple of times a year.",
     },
     "client": "Azadi Financial Services, an imaginary brand",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "Java",
       "Spring",
@@ -1202,18 +1190,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 6,
     "name": "txtlocal",
     "tagline":
-      "Business texting on AWS for small teams who pay per text in pounds, built so that a text goes out once and the balance is correct.",
+      "A texting platform for small teams to message customers and answer the replies in one inbox. You pay per text, and you see the price before you press Send.",
     "summary":
-      "txtlocal is a texting platform for small teams. You send a text or a campaign, you answer the replies from a shared inbox and you pay per text from a balance in pounds. You can also send from your own code. It's on AWS Lambda and DynamoDB. The bulk of my work was around ensuring that a retried job would never send a text twice and that every change to the balance was counted exactly once.",
+      "txtlocal is a texting platform for small teams. You send a text or a campaign, answer the replies from a shared inbox and pay per text from a balance in pounds. Texts you send from the browser wait in a queue, and a worker records each attempt before it sends, so a repeated job doesn't send the text again.",
     "story": {
       "Audience":
-        "Made for small teams (a shop, a clinic front desk etc) who text their customers and pay per message.",
-      "Outcome":
-        "A shop signs up, gets £2 to try it with and sends its first texts out from the console. Later on their developer will then link that same account up to their own code via the API. Regardless of how it's sent out, a retried text only ever gets sent once and the balance is in whole micro-pounds.",
+        "Small teams, such as a shop or a clinic's front desk, who text their customers and pay per message.",
     },
     "client": "My own product",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
     "heroTheme": "dark",
     "stack": [
       "Python",
@@ -1244,19 +1230,16 @@ export const PROJECTS: WorkProject[] = [
     "order": 7,
     "name": "Shorten",
     "tagline":
-      "A link shortener where a single short link can send people to different URLs depending on their country and device.",
+      "A link shortener that sends each visitor to the right page for their country and device, with no account required. One short link holds up to 20 rules, and you can change them later.",
     "summary":
-      "Shorten is a link shortener with no sign up and no charge. You give it a URL and a few rules and the one short link can then send Androids in one country to one place, iPhones to a second and everyone else to a third. Each click is at most one database read and zero reads if CloudFront (Amazon's network in front of the app) already has the answer in its cache.",
+      "Shorten turns an address and a few rules into one short link, which can send an Android phone, an iPhone and a desktop computer to three different pages. There's no sign-up and no charge.",
     "story": {
       "Audience":
-        "Anyone who shares one link with people on different phones and in different countries and doesn't want to sign up for an account.",
-      "Outcome":
-        "One short link takes each group of visitors to the page that's appropriate for them and you can of course change where that link goes months later should you wish to with the secret you've saved.",
+        "Anyone who shares one link with people in different countries, or on different phones, and doesn't want to open an account.",
     },
     "client": "My own product",
     "kind": "study",
-    "layout": "chapters",
-    "heroTheme": "dark",
+    "layout": "overview",
     "stack": [
       "Rust",
       "AWS Lambda",
@@ -1328,21 +1311,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 9,
     "name": "Charity Raffle",
     "tagline":
-      "A charity raffle where every ticket number is accounted for, even under a rush.",
+      "A raffle site for an imaginary UK charity, where supporters buy £1 tickets, add a donation and pay by debit card. Each ticket number goes out once, and staff run a recorded draw.",
     "summary":
       "A raffle site for an imaginary UK charity, running in Stripe's test mode. Supporters pick £1 tickets and pay by debit card, and the charity's staff run a recorded draw from a signed-in console.",
     "story": {
       "Audience":
         "Supporters of a UK charity who buy £1 raffle tickets, and the staff who run the draw.",
-      "Outcome":
-        "Supporters pick up to 20 tickets, add a donation with Gift Aid and pay by debit card. Every ticket number goes out once with no gaps, even when payments land together, and the staff run a recorded draw from a signed-in console.",
     },
     "client": "An imaginary charity",
-    "delivered":
-      "Supporter checkout, ticket ledger, recorded draw, admin console, scheduled checks, stress test",
-    "role": "System author",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Charity Raffle home page while the Winter 2026 raffle was open",
+      "src": "/img/work/donation.webp",
+      "w": 2560,
+      "h": 1440,
+    },
     "stack": [
       "Rust",
       "AWS Lambda",
@@ -1686,18 +1670,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 18,
     "name": "Outrun Extinction",
     "tagline":
-      "This is the charity run page I built for Outrun Extinction (a run that doesn't actually exist) so a visitor can answer five questions and be shown the way in that suits them.",
+      "A campaign page for an imaginary charity run, where five questions show each visitor whether to run alone, bring a team or give. A second campaign runs on the same site.",
     "summary":
-      "Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs from the same build.",
+      "Outrun Extinction 2027 is an imaginary charity run, twelve Sunday mornings across the UK to raise money for cheetahs. Its page asks five questions and then shows the way in that suits the visitor, and a second campaign runs on the same site.",
     "story": {
       "Audience":
-        "It's for people deciding whether to run, bring a team or just give, and for whoever sets up the next campaign.",
-      "Outcome":
-        "Five questions lead a visitor to one of three ways in, and nothing they answer is kept. It's in English and German, and a second campaign runs from the same build. Lighthouse gives it 96 on a phone and 100 on a desktop, and 16 accessibility audits and 12 journeys run before every deploy. It's a static site on Firebase Hosting and GitHub deploys it.",
+        "People deciding whether to run, bring a team or give, and the charity's staff who plan the next campaign.",
     },
     "client": "Outrun Extinction, an imaginary brand",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Outrun Extinction home page",
+      "src": "/img/work/outrun/tour/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "Next.js",
       "React",
@@ -1763,17 +1751,21 @@ export const PROJECTS: WorkProject[] = [
     "order": 20,
     "name": "Crea8ive Design",
     "tagline":
-      "This is the website I built in 2007 for Crea8ive Design, a logo studio that sold logos online to small businesses with eight designers working remotely behind it, and it's still online today.",
+      "I co-founded a logo studio and built the website that sold its logos, from $99, to small businesses it would never meet. Eight designers working remotely drew them.",
     "summary":
-      "Crea8ive Design was a logo studio, run as a partnership from 2007, that sold logos online to small businesses. I built its website and hired and ran a team of eight designers, and the site is still online as it was.",
+      "Crea8ive Design was a logo studio I co-founded, run as a partnership from 2007. I built its website and hired and ran a team of eight designers, and the site is still online as an archive.",
     "story": {
       "Audience":
-        "It's for small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.",
-      "Outcome":
-        "Packages with the price shown up front, from $99, on a 52-page site that showed the work and set out every step of an order. 23 of the pages were each written for one search phrase. Eight designers working remotely delivered more than 10,000 projects from 2007 to 2011, and the site is still online with its original code, now saved as plain pages on Firebase.",
+        "Small businesses anywhere in the world that wanted a logo and had never met the people who would draw it.",
     },
     "client": "Crea8ive Design, a partnership",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Crea8ive Design home page",
+      "src": "/img/work/crea8ive/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "PHP",
       "jQuery",
@@ -1798,18 +1790,22 @@ export const PROJECTS: WorkProject[] = [
     "order": 21,
     "name": "Elite Care Homes",
     "tagline":
-      "I built the website for Elite Care Homes, a care home in Birmingham, in 2014 so that a family choosing care for someone they love could read about it on a phone.",
+      "A website for a residential care home in Birmingham, built in 2014 so that families choosing care for someone they love can read about it, see the house and call from a phone.",
     "summary":
       "Elite Care Homes runs residential care in Birmingham for adults aged 18 to 64 with autism, Asperger's syndrome and learning disabilities. Its website is 12 plain HTML pages with no CMS that rearrange themselves for a phone.",
     "story": {
       "Audience":
-        "It's for the parents and relatives choosing a care home, and for the social workers and local authorities who help them.",
-      "Outcome":
-        "There are 12 pages that explain the care, show the home and say what the company believes in. On a phone the menu folds into one button and the phone number is a link you can tap to call. There's no CMS and no library, and the files are on Firebase Hosting.",
+        "Parents and relatives choosing a care home, and the social workers and local authorities who help them.",
     },
     "client": "Elite Care Homes Ltd",
     "kind": "study",
-    "layout": "chapters",
+    "layout": "overview",
+    "heroPicture": {
+      "alt": "Elite Care Homes home page",
+      "src": "/img/work/ech-uk/board/home.webp",
+      "w": 1600,
+      "h": 900,
+    },
     "stack": [
       "HTML5",
       "CSS",

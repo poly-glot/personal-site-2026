@@ -74,7 +74,13 @@ export default function BlogDetail(
         </a>
         <span class={styles.barMeta}>
           <time dateTime={post.date}>{formatDate(post.date)}</time>
-          {` · ${post.readMin} min read`}
+          {post.updated && (
+            <span>
+              Updated{" "}
+              <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+            </span>
+          )}
+          <span>{post.readMin} min read</span>
         </span>
       </div>
 

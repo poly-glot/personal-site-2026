@@ -1,0 +1,97 @@
+.bill,
+.kept {
+  --wire: 1px;
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
+}
+
+.lane {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-3);
+}
+
+.kept > div + div {
+  border-top: 2px dashed var(--diagram);
+  padding-top: var(--s-5);
+}
+
+.bars {
+  display: grid;
+  margin: var(--s-3) 0;
+}
+
+.bars li {
+  align-items: center;
+  border-top: 1px solid var(--rule-2);
+  column-gap: var(--s-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--s-2) 0;
+  row-gap: var(--s-1);
+}
+
+.bar {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: var(--s-3);
+  overflow: visible;
+  width: 100%;
+}
+
+.bar rect {
+  fill: color-mix(in oklab, var(--fg) 8%, transparent);
+  stroke: var(--fg);
+  vector-effect: non-scaling-stroke;
+}
+
+.cost .bar rect {
+  fill: color-mix(in oklab, var(--diagram) 24%, transparent);
+  stroke: var(--diagram);
+}
+
+ul > li.locked {
+  border-color: var(--diagram);
+}
+
+@media (min-width: 960px) {
+  .bill {
+    gap: var(--s-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bars li {
+    grid-template-columns: 7.5rem minmax(0, 1fr) 4.5rem;
+    padding: var(--s-3) 0;
+  }
+
+  .bar {
+    grid-column: 2;
+    grid-row: 1;
+    height: var(--s-4);
+  }
+
+  .lane {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .kept {
+    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kept > div:first-child {
+    padding-right: var(--s-5);
+  }
+
+  .kept > div + div {
+    border-left: 2px dashed var(--diagram);
+    border-top: 0;
+    padding-left: var(--s-5);
+    padding-top: 0;
+  }
+}

@@ -8,17 +8,17 @@ import { extract } from "@std/front-matter/yaml";
 const EXPECTED_IDS = [
   "adr-as-build-gates",
   "agentic-ai",
+  "azadi-go-three-runtimes",
   "c2pa-ai-act",
   "dmozdb-durable-writes",
-  "dmozstyle-mcp",
   "dmozstyle-rank-fusion",
   "dmozstyle-search-tests",
   "dmozstyle-sentence-filters",
+  "donation-fair-draw",
+  "donation-ticket-counter",
+  "donation-ticket-numbers",
   "fizzbuzz-tests",
   "hiring-principal-engineers",
-  "hooklab-model-sql",
-  "hooklab-script-sandbox",
-  "hooklab-webhook-checks",
   "interview-questions",
   "microservice-patterns",
   "monolith-or-microservices",
@@ -134,10 +134,10 @@ Deno.test("openguessr project matches its case study", () => {
   assertEquals(og.abstract, "MAP");
   assertEquals(og.href, "https://openguessr.junaid.guru/");
   assertEquals(og.source, "https://github.com/poly-glot/openguessr");
-  assertEquals(og.layout, "chapters");
+  assertEquals(og.layout, "overview");
   assertEquals(
     og.tagline,
-    "A geography game where friends join from one link, see the same street and score by how close their pin lands.",
+    "A multiplayer geography game for guessing where a street is, with no account required. Friends join from one link, and the closer your pin lands to the real place, the more you score.",
   );
 });
 

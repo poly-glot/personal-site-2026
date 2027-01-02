@@ -1,0 +1,86 @@
+---
+id: donation-ticket-numbers
+title: How Charity Raffle gives out ticket numbers with no gaps
+deck: Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each accepted order its numbers, and a daily check looks for anything it missed.
+teaser: How one DynamoDB transaction gives each accepted raffle order its ticket numbers once, even when two payments land together or Stripe sends a message twice.
+date: "2026-10-25"
+year: 2026
+topics:
+  - Architecture
+abstract: BLOCKS
+tone: "linear-gradient(135deg, #1c90e322, #65656511)"
+---
+
+import DonationPayment from "@/components/diagrams/DonationPayment.tsx";
+import TicketLedger from "@/components/diagrams/TicketLedger.tsx";
+
+[Charity Raffle](/work/donation/) is a raffle site I made for an imaginary UK charity. Supporters buy up to 20 tickets at £1 each and pay by debit card, in Stripe's test mode. Each order that's paid for and accepted gets a run of ticket numbers. One that the site has to refund gets none. Across the whole raffle those numbers can't repeat or have a gap.
+
+One database transaction does that. It only saves an order's numbers if the count of tickets sold is still what the code read a moment earlier. I'll start with when an order gets its numbers, then show the transaction, and then what happens when two orders collide or a message arrives twice. The last part is what having no gaps costs.
+
+## Tickets only exist after the payment {#after-payment}
+
+An order has no ticket numbers until Stripe confirms that it's been paid. Nothing is reserved while the supporter fills in a card, so an abandoned checkout leaves no numbers to take back.
+
+When a supporter reaches the payment step, a function called `api` [checks the licence rules](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/order.rs#L178-L201) before it saves anything. The raffle has to be open, and the date of birth and address on the order have to show an adult in Great Britain. Somebody who has excluded themselves from gambling is turned away. If the rules pass, `api` creates the payment with Stripe and saves the order as pending.
+
+The card number goes straight to Stripe. Once the charge has gone through, Stripe sends a webhook to a second function, which [checks the signature](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/stripe-webhook/src/lib.rs#L17-L47) and the type of card. A charge that isn't on a debit card is refunded, and its order fails with no tickets. Everything else in this post happens inside that webhook function.
+
+<DonationPayment />
+
+A supporter can also subscribe when they buy, which saves their card and buys them ten tickets in each raffle after that one. A subscriber's order ends up in the same place. A function that runs every hour charges the saved cards once a raffle opens, and the webhook gives those orders their numbers in the same way.
+
+## Two orders can read the same count {#same-count}
+
+The count of tickets sold decides the next numbers, and two orders can read it at the same moment. Let's say 70 tickets are sold, order A is for 5 and order B is for 3. Both read 70, so A works out that its tickets are 71 to 75 and B works out 71 to 73. If both were saved, three tickets would have two owners.
+
+A database sequence would stop the repeats, but it wouldn't prevent gaps. When a transaction fails, the number it took isn't given back, and [PostgreSQL's documentation](https://www.postgresql.org/docs/current/functions-sequence.html) says its sequences can't be used for gapless numbers. DynamoDB's own [atomic counter](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/WorkingWithItems.html#WorkingWithItems.AtomicCounters) has the same fault. It adds to the count in one step, so the order would have to be saved in a second one, and a failure between the two would leave numbers that nobody holds.
+
+A gap matters in two places here. The ledger, which is the list of which order holds which tickets, is the charity's record of what it sold, and a missing number looks like a missing sale. The draw also picks a number between 1 and the count, so every number in that range has to belong to somebody.
+
+## One transaction makes three changes {#one-transaction}
+
+Charity Raffle [makes three changes together](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/order.rs#L415-L435) in DynamoDB, Amazon's key-value database, and each change has its own condition:
+
+- The count moves from 70 to 75, if it's still 70.
+- The order's row goes into the ledger, if there isn't one there already.
+- The order is marked as paid, if it's still pending.
+
+DynamoDB saves [all three or none of them](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html). The first condition settles the race. In the code it's the last line here. This is the branch for a raffle with one counter, where `:sold` is the count the function read and `:to` is the last ticket in the order:
+
+```rust
+None => (
+    raffle_pk(&order.raffle_id),
+    METADATA_SK,
+    "SET ticketsSold = :to, ticketRevenuePence = ticketRevenuePence + :revenue, donationPence = donationPence + :donation",
+    "ticketsSold = :sold",
+),
+```
+
+When A and B both expect 70, only one of them can find it. The other transaction is cancelled and leaves nothing behind, so there's no number to give back.
+
+<Wide>
+  <TicketLedger />
+</Wide>
+
+## An order that loses tries again {#retries}
+
+An order that loses the race [waits, reads the count again and retries](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/src/order.rs#L358-L397), up to 10 times. The wait is random, up to 25 milliseconds multiplied by the number of the attempt, so that orders which lost together don't all come back together. After the tenth attempt the function returns an error, and Stripe [sends the message again later](https://docs.stripe.com/webhooks#automatic-retries).
+
+Stripe can also [send the same message twice](https://docs.stripe.com/webhooks#handle-duplicate-events). If the order is already paid, the function stops before it works out any numbers. If two copies run at the same moment, the third condition cancels the slower one, because the order isn't pending any more.
+
+An order that would take the raffle over its limit of £5 million in tickets gets none, and the payment is refunded. The limit is checked against the same count, so the orders in a race can't go over it together.
+
+The supporter sees very little of this. The confirmation page asks for the order every 2 seconds for up to a minute. If the numbers still aren't there, it says that they're being allocated and to keep the order number.
+
+## A daily check reads the ledger {#daily-check}
+
+The transaction should make a gap impossible. Before a change is merged, that's covered by [a test](https://github.com/poly-glot/donation/blob/ab7d60c/crates/shared/tests/allocation.rs#L217-L258) that runs 12 orders at once, for 1 to 12 tickets, against a local copy of DynamoDB. It fails unless tickets 1 to 78 each go out once. GitHub runs it on every pull request.
+
+The live site has its own check. At 06:00 UTC every day, a function called `reconcile` [reads the ledger of each current raffle](https://github.com/poly-glot/donation/blob/ab7d60c/lambdas/reconcile/src/lib.rs#L78-L108) from the first ticket, and reports any row that doesn't start where the last one ended. It also compares the last two days of Stripe charges with the orders, which finds a payment whose message never arrived. An alarm goes off if it finds a problem, or if it doesn't run.
+
+## The orders take turns {#turns}
+
+Having no gaps costs speed, because every order in a raffle has to take its turn at one count. In a test on the live site on 19 September 2026, 20 orders a second for five seconds all got their numbers at the first delivery. When 160 orders arrived in the same instant, 43 of them had to wait for the message to be sent again.
+
+[How many orders one DynamoDB counter can take](/blog/donation-ticket-counter/) has the rest of those measurements. It also has the version with several counters, where each counter has its own sequence of numbers with no gaps, and the design for a queue with one writer, where orders don't compete for the count at all.

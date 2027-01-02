@@ -82,6 +82,22 @@ so fix this file.
   with the sentence that links to the original inside it. It shares its type
   with the blog introduction, and `BlogDetail` lifts it out of the article so it
   runs full width below the sidebar.
+- DO: **Put figures that a post compares in `<Table caption head rows>`**
+  (requested 2 January 2027; `donation-ticket-counter.mdx` has four). Markdown
+  pipe tables do not render, because the MDX pipeline has no GFM plugin. Every
+  cell is a string, and the first cell of a row is its header. Write a
+  non-breaking space (`\u00a0`) inside a cell where a line break would split a
+  figure. Keep cells short enough to read in three columns on a phone.
+- DO: **Use a table for three or more parallel items that are compared on the
+  same two or more points.** The points can be figures, such as the five test
+  runs in `donation-ticket-counter.mdx`, or words, such as the three approaches
+  at the end of that post. Two items, or one point for each of several items,
+  stay in prose, and so do figures that a sentence ties to a cause or a
+  decision. A table never repeats the figures that a chart on the page already
+  shows: the figures beside `AzadiHourCost`, `GraphTrial` and `HaversineScore`
+  stay in prose.
+- NEVER: **Type a table as text in a code block.** A code block holds code, or
+  output copied from a terminal.
 - DO: **Numerals stay plain.** Index numbers, years and eyebrow numerals are ink
   mono at weight 500 with no mark. The mark is for links, emphasis and hover, so
   it keeps meaning "this is interactive or important".
@@ -132,9 +148,12 @@ so fix this file.
   makes Rollup split the island in two, and Fresh then leaves out its stylesheet
   in the production build only, so every laptop page loses its layout while the
   dev server looks right. Pass the values in, as `shotFrameAt` does.
-- NEVER: **Put engineering detail in the page.** Write it as a blog post and add
-  the post's id to `Posts`. An id that does not exist stops the page from
-  rendering.
+- NEVER: **Put engineering detail in the page.** Leave it out. It becomes a blog
+  post only when the post answers a question that a reader would ask, and then
+  the post's id goes in `Posts`. An id that does not exist stops the page from
+  rendering. A page without such a post has no `Posts` block: the block and its
+  posts came off Outrun, Crea8ive, ECH UK, txtlocal, HookLab and Shorten
+  (requested 2 January 2027).
 - DO: **Build the drawing inside a `Mechanism` in HTML and CSS**, in
   `components/overview/drawings/`, so that it restacks on a phone. It keeps the
   diagram colours: ink for structure, muted for what is secondary, the diagram

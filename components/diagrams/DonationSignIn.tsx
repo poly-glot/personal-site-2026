@@ -1,17 +1,18 @@
 import {
   Boundary,
+  Label,
   Node,
   nodeHeight,
   Panel,
   PANEL_W,
+  S2,
   S3,
   S4,
-  S5,
   Wire,
 } from "./parts.tsx";
 
 const DESCRIPTION =
-  "Signing in to the admin console, in three steps that zigzag down the page. On the left is the browser, on the right is AWS. First, the admin console sends you to Cognito's sign-in page, and Cognito checks your password and hands back a code. Second, the console swaps the code for an access token and keeps it in the browser tab only. Third, every admin call carries that token to the admin function, drawn as the subject, which checks the token's signature, who issued it, which app it was for and when it expires before it reads any row. A dashed blue line is captioned: the check is in the function, not the page.";
+  "Signing in to the admin console, in three steps that zigzag down the page. On the left is the browser, on the right is AWS. First, the admin console sends you to Cognito's sign-in page, and Cognito checks your password and hands back a code. Second, the console swaps the code for an access token and keeps it in the browser tab only. Third, every call carries that token to the draw function, drawn as the subject, which checks the token's signature, who issued it, which app it was for, what kind of token it is and when it expires before it reads the request. A dashed blue line is captioned: the check is in the function, not the page.";
 
 const ARROW_GAP = 2;
 const NODE_W = 222;
@@ -29,13 +30,15 @@ const TOKEN_LINES = [
   "it in this tab only.",
 ];
 const ADMIN_LINES = [
-  "Checks the token's signature,",
-  "who issued it, which app it",
-  "was for and when it expires,",
-  "before it reads any row.",
+  "Checks the signature, the",
+  "issuer, the app, the kind",
+  "of token and the expiry",
+  "date, before it reads",
+  "the request.",
 ];
 
-const FIRST_Y = S5;
+const COLUMN_CAPTION_Y = 68;
+const FIRST_Y = COLUMN_CAPTION_Y + S2;
 const FIRST_H = nodeHeight(CONSOLE_LINES);
 const TOKEN_Y = FIRST_Y + FIRST_H + S4;
 const TOKEN_BOTTOM = TOKEN_Y + nodeHeight(TOKEN_LINES);
@@ -73,6 +76,18 @@ export default function DonationSignIn() {
       <Wire d={TO_TOKEN} />
       <Wire d={TO_ADMIN} />
 
+      <Label
+        kind="caption"
+        text="In the browser"
+        x={LEFT_X}
+        y={COLUMN_CAPTION_Y}
+      />
+      <Label
+        kind="caption"
+        text="On AWS"
+        x={RIGHT_X}
+        y={COLUMN_CAPTION_Y}
+      />
       <Node
         lines={CONSOLE_LINES}
         title="Admin console"
@@ -96,7 +111,7 @@ export default function DonationSignIn() {
       />
       <Node
         lines={ADMIN_LINES}
-        title="Admin function"
+        title="Draw function"
         tone="focal"
         w={NODE_W}
         x={RIGHT_X}
@@ -107,7 +122,7 @@ export default function DonationSignIn() {
         bottom={ADMIN_BOTTOM}
         label="The check is in the function, not the page"
         labelY={CAPTION_Y}
-        top={S5}
+        top={FIRST_Y}
         x={BOUNDARY_X}
       />
     </Panel>
