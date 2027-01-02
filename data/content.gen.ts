@@ -353,8 +353,8 @@ export const POSTS: BlogPost[] = [
     "title": "How Charity Raffle keeps its draw fair",
     "deck":
       "My raffle app's draw has to settle which tickets are in it, give each one the same chance, and check who is running it. I go through how the code does each, and what the design leaves out.",
-    "date": "2027-01-01",
-    "year": 2027,
+    "date": "2026-10-25",
+    "year": 2026,
     "topics": [
       "Architecture",
       "Process",
@@ -388,8 +388,8 @@ export const POSTS: BlogPost[] = [
     "title": "How many orders one DynamoDB counter can take",
     "deck":
       "Every paid order in my raffle app changes one counter. I measured what that counter takes on the live site, compared three ways to take more, and built one of them.",
-    "date": "2027-01-01",
-    "year": 2027,
+    "date": "2026-10-25",
+    "year": 2026,
     "topics": [
       "Performance",
       "Architecture",
@@ -435,8 +435,8 @@ export const POSTS: BlogPost[] = [
     "title": "How Charity Raffle gives out ticket numbers with no gaps",
     "deck":
       "Raffle tickets need numbers that never repeat and never skip, and payments don't arrive in a tidy queue. One database transaction gives each accepted order its numbers, and a daily check looks for anything it missed.",
-    "date": "2027-01-01",
-    "year": 2027,
+    "date": "2026-10-25",
+    "year": 2026,
     "topics": [
       "Architecture",
     ],
